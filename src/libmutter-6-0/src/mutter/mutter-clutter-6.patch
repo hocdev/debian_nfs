@@ -1,0 +1,125 @@
+Restore the Clutter 6 paint-volume API and clone invalidation.
+Based on upstream Mutter paint-volume changes and the VOS ELF behavior.
+
+diff --git a/clutter/clutter/clutter-actor.c b/clutter/clutter/clutter-actor.c
+index a67c35f..79bee46 100644
+--- a/clutter/clutter/clutter-actor.c
++++ b/clutter/clutter/clutter-actor.c
+@@ -2594,6 +2594,40 @@ clutter_actor_notify_if_geometry_changed (ClutterActor          *self,
+  * Return value: %TRUE if the allocation of the #ClutterActor has been
+  *   changed, and %FALSE otherwise
+  */
++static void
++queue_update_paint_volume (ClutterActor *actor)
++{
++  ClutterActorPrivate *priv = actor->priv;
++
++  if (priv->clones != NULL)
++    {
++      GHashTableIter iter;
++      gpointer clone;
++
++      g_hash_table_iter_init (&iter, priv->clones);
++      while (g_hash_table_iter_next (&iter, &clone, NULL))
++        queue_update_paint_volume (clone);
++    }
++
++  for (; actor != NULL; actor = actor->priv->parent)
++    actor->priv->needs_paint_volume_update = TRUE;
++}
++
++/**
++ * clutter_actor_invalidate_paint_volume:
++ * @self: a #ClutterActor
++ *
++ * Invalidates the paint volume cached for @self, its clones and the
++ * affected parents. Call this after changing a custom paint volume.
++ */
++void
++clutter_actor_invalidate_paint_volume (ClutterActor *self)
++{
++  g_return_if_fail (CLUTTER_IS_ACTOR (self));
++
++  queue_update_paint_volume (self);
++}
++
+ static inline gboolean
+ clutter_actor_set_allocation_internal (ClutterActor           *self,
+                                        const ClutterActorBox  *box,
+@@ -2636,6 +2670,7 @@ clutter_actor_set_allocation_internal (ClutterActor           *self,
+                     _clutter_actor_get_debug_name (self));
+
+       priv->transform_valid = FALSE;
++      queue_update_paint_volume (self);
+
+       g_object_notify_by_pspec (obj, obj_props[PROP_ALLOCATION]);
+
+@@ -6462,55 +6497,6 @@ clutter_actor_real_get_paint_volume (ClutterActor       *self,
+   return res;
+ }
+
+-/**
+- * clutter_actor_get_default_paint_volume:
+- * @self: a #ClutterActor
+- *
+- * Retrieves the default paint volume for @self.
+- *
+- * This function provides the same #ClutterPaintVolume that would be
+- * computed by the default implementation inside #ClutterActor of the
+- * #ClutterActorClass.get_paint_volume() virtual function.
+- *
+- * This function should only be used by #ClutterActor subclasses that
+- * cannot chain up to the parent implementation when computing their
+- * paint volume.
+- *
+- * Return value: (transfer none): a pointer to the default
+- *   #ClutterPaintVolume, relative to the #ClutterActor, or %NULL if
+- *   the actor could not compute a valid paint volume. The returned value
+- *   is not guaranteed to be stable across multiple frames, so if you
+- *   want to retain it, you will need to copy it using
+- *   clutter_paint_volume_copy().
+- *
+- * Since: 1.10
+- */
+-const ClutterPaintVolume *
+-clutter_actor_get_default_paint_volume (ClutterActor *self)
+-{
+-  ClutterPaintVolume volume;
+-  ClutterPaintVolume *res;
+-
+-  g_return_val_if_fail (CLUTTER_IS_ACTOR (self), NULL);
+-
+-  res = NULL;
+-  _clutter_paint_volume_init_static (&volume, self);
+-  if (clutter_actor_update_default_paint_volume (self, &volume))
+-    {
+-      ClutterActor *stage = _clutter_actor_get_stage_internal (self);
+-
+-      if (stage != NULL)
+-        {
+-          res = _clutter_stage_paint_volume_stack_allocate (CLUTTER_STAGE (stage));
+-          _clutter_paint_volume_copy_static (&volume, res);
+-        }
+-    }
+-
+-  clutter_paint_volume_free (&volume);
+-
+-  return res;
+-}
+-
+ static gboolean
+ clutter_actor_real_has_overlaps (ClutterActor *self)
+ {
+diff --git a/clutter/clutter/clutter-actor.h b/clutter/clutter/clutter-actor.h
+index a414002..c75a98c 100644
+--- a/clutter/clutter/clutter-actor.h
++++ b/clutter/clutter/clutter-actor.h
+@@ -645,7 +645,7 @@ CLUTTER_EXPORT
+ const ClutterPaintVolume *      clutter_actor_get_transformed_paint_volume      (ClutterActor               *self,
+                                                                                  ClutterActor               *relative_to_ancestor);
+ CLUTTER_EXPORT
+-const ClutterPaintVolume *      clutter_actor_get_default_paint_volume          (ClutterActor               *self);
++void clutter_actor_invalidate_paint_volume (ClutterActor *self);
+
+ /* Events */
+ CLUTTER_EXPORT

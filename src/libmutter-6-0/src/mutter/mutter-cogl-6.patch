@@ -1,0 +1,754 @@
+Backport the Cogl driver changes present in the VOS Mutter 6 ABI.
+GNOME commits by Adam Jackson and contributors:
+d133f94f8f711cef436e6f4cf5bd4d0bbbe81f22
+d6f5ac56038d86c13e90df1571f52e0da8e16d4b
+1285619bcf18f3ad4502108e43abb842961146ab
+ca79073014d1639d334188e4a591f1984cbbd2b8
+e03c75bac760ebd24036f8c7d009b3080c64743d
+245977e525f34d8cd162132cf3f743857649a1a3
+
+diff --git a/cogl/cogl/cogl-context-private.h b/cogl/cogl/cogl-context-private.h
+index 1880dbc..a4af3c0 100644
+--- a/cogl/cogl/cogl-context-private.h
++++ b/cogl/cogl/cogl-context-private.h
+@@ -46,7 +46,6 @@
+ #include "cogl-pipeline-cache.h"
+ #include "cogl-texture-2d.h"
+ #include "cogl-sampler-cache-private.h"
+-#include "cogl-gpu-info-private.h"
+ #include "cogl-gl-header.h"
+ #include "cogl-framebuffer-private.h"
+ #include "cogl-onscreen-private.h"
+@@ -71,14 +70,12 @@ struct _CoglContext
+
+   CoglDriver driver;
+
+-  /* Information about the GPU and driver which we can use to
+-     determine certain workarounds */
+-  CoglGpuInfo gpu;
+-
+   /* vtables for the driver functions */
+   const CoglDriverVtable *driver_vtable;
+   const CoglTextureDriver *texture_driver;
+
++  void *driver_context;
++
+   int glsl_major;
+   int glsl_minor;
+
+@@ -130,9 +127,6 @@ struct _CoglContext
+   CoglMatrixEntryCache builtin_flushed_projection;
+   CoglMatrixEntryCache builtin_flushed_modelview;
+
+-  GArray           *texture_units;
+-  int               active_texture_unit;
+-
+   /* Only used for comparing other pipelines when reading pixels. */
+   CoglPipeline     *opaque_color_pipeline;
+
+@@ -331,18 +325,4 @@ void
+ _cogl_context_set_current_modelview_entry (CoglContext *context,
+                                            CoglMatrixEntry *entry);
+
+-/*
+- * _cogl_context_get_gl_extensions:
+- * @context: A CoglContext
+- *
+- * Return value: a NULL-terminated array of strings representing the
+- *   supported extensions by the current driver. This array is owned
+- *   by the caller and should be freed with g_strfreev().
+- */
+-char **
+-_cogl_context_get_gl_extensions (CoglContext *context);
+-
+-const char *
+-_cogl_context_get_gl_version (CoglContext *context);
+-
+ #endif /* __COGL_CONTEXT_PRIVATE_H */
+diff --git a/cogl/cogl/cogl-context.c b/cogl/cogl/cogl-context.c
+index 688c3b3..d01a767 100644
+--- a/cogl/cogl/cogl-context.c
++++ b/cogl/cogl/cogl-context.c
+@@ -45,7 +45,6 @@
+ #include "cogl-onscreen-private.h"
+ #include "cogl-attribute-private.h"
+ #include "cogl1-context.h"
+-#include "cogl-gpu-info-private.h"
+ #include "cogl-gtype-private.h"
+ #include "winsys/cogl-winsys-private.h"
+
+@@ -57,28 +56,6 @@
+ #define GL_POINT_SPRITE 0x8861
+ #endif
+
+-#ifndef GL_NUM_EXTENSIONS
+-#define GL_NUM_EXTENSIONS 0x821D
+-#endif
+-
+-/* This is a relatively new extension */
+-#ifndef GL_PURGED_CONTEXT_RESET_NV
+-#define GL_PURGED_CONTEXT_RESET_NV 0x92BB
+-#endif
+-
+-/* These aren't defined in the GLES2 headers */
+-#ifndef GL_GUILTY_CONTEXT_RESET_ARB
+-#define GL_GUILTY_CONTEXT_RESET_ARB 0x8253
+-#endif
+-
+-#ifndef GL_INNOCENT_CONTEXT_RESET_ARB
+-#define GL_INNOCENT_CONTEXT_RESET_ARB 0x8254
+-#endif
+-
+-#ifndef GL_UNKNOWN_CONTEXT_RESET_ARB
+-#define GL_UNKNOWN_CONTEXT_RESET_ARB 0x8255
+-#endif
+-
+ static void _cogl_context_free (CoglContext *context);
+
+ COGL_OBJECT_DEFINE (Context, context);
+@@ -493,94 +470,6 @@ _cogl_context_set_current_modelview_entry (CoglContext *context,
+   context->current_modelview_entry = entry;
+ }
+
+-char **
+-_cogl_context_get_gl_extensions (CoglContext *context)
+-{
+-  const char *env_disabled_extensions;
+-  char **ret;
+-
+-  /* In GL 3, querying GL_EXTENSIONS is deprecated so we have to build
+-   * the array using glGetStringi instead */
+-#ifdef HAVE_COGL_GL
+-  if (context->driver == COGL_DRIVER_GL3)
+-    {
+-      int num_extensions, i;
+-
+-      context->glGetIntegerv (GL_NUM_EXTENSIONS, &num_extensions);
+-
+-      ret = g_malloc (sizeof (char *) * (num_extensions + 1));
+-
+-      for (i = 0; i < num_extensions; i++)
+-        {
+-          const char *ext =
+-            (const char *) context->glGetStringi (GL_EXTENSIONS, i);
+-          ret[i] = g_strdup (ext);
+-        }
+-
+-      ret[num_extensions] = NULL;
+-    }
+-  else
+-#endif
+-    {
+-      const char *all_extensions =
+-        (const char *) context->glGetString (GL_EXTENSIONS);
+-
+-      ret = g_strsplit (all_extensions, " ", 0 /* max tokens */);
+-    }
+-
+-  if ((env_disabled_extensions = g_getenv ("COGL_DISABLE_GL_EXTENSIONS")))
+-    {
+-      char **split_env_disabled_extensions;
+-      char **src, **dst;
+-
+-      if (env_disabled_extensions)
+-        split_env_disabled_extensions =
+-          g_strsplit (env_disabled_extensions,
+-                      ",",
+-                      0 /* no max tokens */);
+-      else
+-        split_env_disabled_extensions = NULL;
+-
+-      for (dst = ret, src = ret;
+-           *src;
+-           src++)
+-        {
+-          char **d;
+-
+-          if (split_env_disabled_extensions)
+-            for (d = split_env_disabled_extensions; *d; d++)
+-              if (!strcmp (*src, *d))
+-                goto disabled;
+-
+-          *(dst++) = *src;
+-          continue;
+-
+-        disabled:
+-          g_free (*src);
+-          continue;
+-        }
+-
+-      *dst = NULL;
+-
+-      if (split_env_disabled_extensions)
+-        g_strfreev (split_env_disabled_extensions);
+-    }
+-
+-  return ret;
+-}
+-
+-const char *
+-_cogl_context_get_gl_version (CoglContext *context)
+-{
+-  const char *version_override;
+-
+-  if ((version_override = g_getenv ("COGL_OVERRIDE_GL_VERSION")))
+-    return version_override;
+-  else
+-    return (const char *) context->glGetString (GL_VERSION);
+-
+-}
+-
+ int64_t
+ cogl_get_clock_time (CoglContext *context)
+ {
+@@ -595,24 +484,11 @@ cogl_get_clock_time (CoglContext *context)
+ CoglGraphicsResetStatus
+ cogl_get_graphics_reset_status (CoglContext *context)
+ {
+-  if (!context->glGetGraphicsResetStatus)
+-    return COGL_GRAPHICS_RESET_STATUS_NO_ERROR;
+-
+-  switch (context->glGetGraphicsResetStatus ())
+-    {
+-    case GL_GUILTY_CONTEXT_RESET_ARB:
+-      return COGL_GRAPHICS_RESET_STATUS_GUILTY_CONTEXT_RESET;
+-
+-    case GL_INNOCENT_CONTEXT_RESET_ARB:
+-      return COGL_GRAPHICS_RESET_STATUS_INNOCENT_CONTEXT_RESET;
+-
+-    case GL_UNKNOWN_CONTEXT_RESET_ARB:
+-      return COGL_GRAPHICS_RESET_STATUS_UNKNOWN_CONTEXT_RESET;
+-
+-    case GL_PURGED_CONTEXT_RESET_NV:
+-      return COGL_GRAPHICS_RESET_STATUS_PURGED_CONTEXT_RESET;
++  return context->driver_vtable->get_graphics_reset_status (context);
++}
+
+-    default:
+-      return COGL_GRAPHICS_RESET_STATUS_NO_ERROR;
+-    }
++gboolean
++cogl_context_is_hardware_accelerated (CoglContext *context)
++{
++  return context->driver_vtable->is_hardware_accelerated (context);
+ }
+diff --git a/cogl/cogl/cogl-context.h b/cogl/cogl/cogl-context.h
+index ed0923d..bbaadd1 100644
+--- a/cogl/cogl/cogl-context.h
++++ b/cogl/cogl/cogl-context.h
+@@ -354,6 +354,16 @@ typedef enum _CoglGraphicsResetStatus
+ COGL_EXPORT CoglGraphicsResetStatus
+ cogl_get_graphics_reset_status (CoglContext *context);
+
++/**
++ * cogl_context_is_hardware_accelerated:
++ * @context: a #CoglContext pointer
++ *
++ * Returns: %TRUE if the @context is hardware accelerated, or %FALSE if
++ * not.
++ */
++COGL_EXPORT gboolean
++cogl_context_is_hardware_accelerated (CoglContext *context);
++
+ G_END_DECLS
+
+ #endif /* __COGL_CONTEXT_H__ */
+diff --git a/cogl/cogl/cogl-driver.h b/cogl/cogl/cogl-driver.h
+index 5dcecf8..204e6be 100644
+--- a/cogl/cogl/cogl-driver.h
++++ b/cogl/cogl/cogl-driver.h
+@@ -46,6 +46,12 @@ struct _CoglDriverVtable
+   void
+   (* context_deinit) (CoglContext *context);
+
++  gboolean
++  (* is_hardware_accelerated) (CoglContext *context);
++
++  CoglGraphicsResetStatus
++  (* get_graphics_reset_status) (CoglContext *context);
++
+   /* TODO: factor this out since this is OpenGL specific and
+    * so can be ignored by non-OpenGL drivers. */
+   gboolean
+diff --git a/cogl/cogl/driver/gl/cogl-pipeline-opengl.c b/cogl/cogl/driver/gl/cogl-pipeline-opengl.c
+index 44a968a..df1ce13 100644
+--- a/cogl/cogl/driver/gl/cogl-pipeline-opengl.c
++++ b/cogl/cogl/driver/gl/cogl-pipeline-opengl.c
+@@ -94,47 +94,51 @@ CoglTextureUnit *
+ _cogl_get_texture_unit (int index_)
+ {
+   _COGL_GET_CONTEXT (ctx, NULL);
++  CoglGLContext *glctx = _cogl_driver_gl_context(ctx);
+
+-  if (ctx->texture_units->len < (index_ + 1))
++  if (glctx->texture_units->len < (index_ + 1))
+     {
+       int i;
+-      int prev_len = ctx->texture_units->len;
+-      ctx->texture_units = g_array_set_size (ctx->texture_units, index_ + 1);
++      int prev_len = glctx->texture_units->len;
++      glctx->texture_units = g_array_set_size (glctx->texture_units,
++                                               index_ + 1);
+       for (i = prev_len; i <= index_; i++)
+         {
+           CoglTextureUnit *unit =
+-            &g_array_index (ctx->texture_units, CoglTextureUnit, i);
++            &g_array_index (glctx->texture_units, CoglTextureUnit, i);
+
+           texture_unit_init (ctx, unit, i);
+         }
+     }
+
+-  return &g_array_index (ctx->texture_units, CoglTextureUnit, index_);
++  return &g_array_index (glctx->texture_units, CoglTextureUnit, index_);
+ }
+
+ void
+ _cogl_destroy_texture_units (CoglContext *ctx)
+ {
+   int i;
++  CoglGLContext *glctx = _cogl_driver_gl_context(ctx);
+
+-  for (i = 0; i < ctx->texture_units->len; i++)
++  for (i = 0; i < glctx->texture_units->len; i++)
+     {
+       CoglTextureUnit *unit =
+-        &g_array_index (ctx->texture_units, CoglTextureUnit, i);
++        &g_array_index (glctx->texture_units, CoglTextureUnit, i);
+       texture_unit_free (unit);
+     }
+-  g_array_free (ctx->texture_units, TRUE);
++  g_array_free (glctx->texture_units, TRUE);
+ }
+
+ void
+ _cogl_set_active_texture_unit (int unit_index)
+ {
+   _COGL_GET_CONTEXT (ctx, NO_RETVAL);
++  CoglGLContext *glctx = _cogl_driver_gl_context(ctx);
+
+-  if (ctx->active_texture_unit != unit_index)
++  if (glctx->active_texture_unit != unit_index)
+     {
+       GE (ctx, glActiveTexture (GL_TEXTURE0 + unit_index));
+-      ctx->active_texture_unit = unit_index;
++      glctx->active_texture_unit = unit_index;
+     }
+ }
+
+@@ -190,11 +194,12 @@ _cogl_delete_gl_texture (GLuint gl_texture)
+   int i;
+
+   _COGL_GET_CONTEXT (ctx, NO_RETVAL);
++  CoglGLContext *glctx = _cogl_driver_gl_context(ctx);
+
+-  for (i = 0; i < ctx->texture_units->len; i++)
++  for (i = 0; i < glctx->texture_units->len; i++)
+     {
+       CoglTextureUnit *unit =
+-        &g_array_index (ctx->texture_units, CoglTextureUnit, i);
++        &g_array_index (glctx->texture_units, CoglTextureUnit, i);
+
+       if (unit->gl_texture == gl_texture)
+         {
+@@ -218,11 +223,12 @@ _cogl_pipeline_texture_storage_change_notify (CoglTexture *texture)
+   int i;
+
+   _COGL_GET_CONTEXT (ctx, NO_RETVAL);
++  CoglGLContext *glctx = _cogl_driver_gl_context(ctx);
+
+-  for (i = 0; i < ctx->texture_units->len; i++)
++  for (i = 0; i < glctx->texture_units->len; i++)
+     {
+       CoglTextureUnit *unit =
+-        &g_array_index (ctx->texture_units, CoglTextureUnit, i);
++        &g_array_index (glctx->texture_units, CoglTextureUnit, i);
+
+       if (unit->layer &&
+           _cogl_pipeline_layer_get_texture (unit->layer) == texture)
+@@ -704,11 +710,12 @@ foreach_texture_unit_update_filter_and_wrap_modes (void)
+   int i;
+
+   _COGL_GET_CONTEXT (ctx, NO_RETVAL);
++  CoglGLContext *glctx = _cogl_driver_gl_context(ctx);
+
+-  for (i = 0; i < ctx->texture_units->len; i++)
++  for (i = 0; i < glctx->texture_units->len; i++)
+     {
+       CoglTextureUnit *unit =
+-        &g_array_index (ctx->texture_units, CoglTextureUnit, i);
++        &g_array_index (glctx->texture_units, CoglTextureUnit, i);
+
+       if (unit->layer)
+         {
+diff --git a/cogl/cogl/driver/gl/cogl-util-gl-private.h b/cogl/cogl/driver/gl/cogl-util-gl-private.h
+index 52279be..5aad4ed 100644
+--- a/cogl/cogl/driver/gl/cogl-util-gl-private.h
++++ b/cogl/cogl/driver/gl/cogl-util-gl-private.h
+@@ -76,6 +76,14 @@ _cogl_gl_error_to_string (GLenum error_code);
+
+ #endif /* COGL_GL_DEBUG */
+
++typedef struct _CoglGLContext {
++  GArray           *texture_units;
++  int               active_texture_unit;
++} CoglGLContext;
++
++CoglGLContext *
++_cogl_driver_gl_context (CoglContext *context);
++
+ gboolean
+ _cogl_driver_gl_context_init (CoglContext *context);
+
+@@ -91,6 +99,23 @@ _cogl_gl_util_clear_gl_errors (CoglContext *ctx);
+ gboolean
+ _cogl_gl_util_catch_out_of_memory (CoglContext *ctx, GError **error);
+
++gboolean
++_cogl_driver_gl_is_hardware_accelerated (CoglContext *context);
++
++/*
++ * _cogl_context_get_gl_extensions:
++ * @context: A CoglContext
++ *
++ * Return value: a NULL-terminated array of strings representing the
++ *   supported extensions by the current driver. This array is owned
++ *   by the caller and should be freed with g_strfreev().
++ */
++char **
++_cogl_context_get_gl_extensions (CoglContext *context);
++
++const char *
++_cogl_context_get_gl_version (CoglContext *context);
++
+ /* Parses a GL version number stored in a string. @version_string must
+  * point to the beginning of the version number (ie, it can't point to
+  * the "OpenGL ES" part on GLES). The version number can be followed
+@@ -102,4 +127,7 @@ _cogl_gl_util_parse_gl_version (const char *version_string,
+                                 int *major_out,
+                                 int *minor_out);
+
++CoglGraphicsResetStatus
++_cogl_gl_get_graphics_reset_status (CoglContext *context);
++
+ #endif /* _COGL_UTIL_GL_PRIVATE_H_ */
+diff --git a/cogl/cogl/driver/gl/cogl-util-gl.c b/cogl/cogl/driver/gl/cogl-util-gl.c
+index 34488c7..c618b74 100644
+--- a/cogl/cogl/driver/gl/cogl-util-gl.c
++++ b/cogl/cogl/driver/gl/cogl-util-gl.c
+@@ -37,6 +37,24 @@
+ #include "driver/gl/cogl-pipeline-opengl-private.h"
+ #include "driver/gl/cogl-util-gl-private.h"
+
++/* This is a relatively new extension */
++#ifndef GL_PURGED_CONTEXT_RESET_NV
++#define GL_PURGED_CONTEXT_RESET_NV 0x92BB
++#endif
++
++/* These aren't defined in the GLES2 headers */
++#ifndef GL_GUILTY_CONTEXT_RESET_ARB
++#define GL_GUILTY_CONTEXT_RESET_ARB 0x8253
++#endif
++
++#ifndef GL_INNOCENT_CONTEXT_RESET_ARB
++#define GL_INNOCENT_CONTEXT_RESET_ARB 0x8254
++#endif
++
++#ifndef GL_UNKNOWN_CONTEXT_RESET_ARB
++#define GL_UNKNOWN_CONTEXT_RESET_ARB 0x8255
++#endif
++
+ #ifdef COGL_GL_DEBUG
+ /* GL error to string conversion */
+ static const struct {
+@@ -75,15 +93,30 @@ _cogl_gl_error_to_string (GLenum error_code)
+ }
+ #endif /* COGL_GL_DEBUG */
+
++CoglGLContext *
++_cogl_driver_gl_context (CoglContext *context)
++{
++  return context->driver_context;
++}
++
+ gboolean
+ _cogl_driver_gl_context_init (CoglContext *context)
+ {
+-  context->texture_units =
++  CoglGLContext *gl_context;
++
++  if (!context->driver_context)
++    context->driver_context = g_new0 (CoglGLContext, 1);
++
++  gl_context = _cogl_driver_gl_context (context);
++  if (!gl_context)
++    return FALSE;
++
++  gl_context->texture_units =
+     g_array_new (FALSE, FALSE, sizeof (CoglTextureUnit));
+
+   /* See cogl-pipeline.c for more details about why we leave texture unit 1
+    * active by default... */
+-  context->active_texture_unit = 1;
++  gl_context->active_texture_unit = 1;
+   GE (context, glActiveTexture (GL_TEXTURE1));
+
+   return TRUE;
+@@ -93,6 +126,7 @@ void
+ _cogl_driver_gl_context_deinit (CoglContext *context)
+ {
+   _cogl_destroy_texture_units (context);
++  g_free (context->driver_context);
+ }
+
+ GLenum
+@@ -147,6 +181,94 @@ _cogl_gl_util_catch_out_of_memory (CoglContext *ctx, GError **error)
+   return FALSE;
+ }
+
++char **
++_cogl_context_get_gl_extensions (CoglContext *context)
++{
++  const char *env_disabled_extensions;
++  char **ret;
++
++  /* In GL 3, querying GL_EXTENSIONS is deprecated so we have to build
++   * the array using glGetStringi instead */
++#ifdef HAVE_COGL_GL
++  if (context->driver == COGL_DRIVER_GL3)
++    {
++      int num_extensions, i;
++
++      context->glGetIntegerv (GL_NUM_EXTENSIONS, &num_extensions);
++
++      ret = g_malloc (sizeof (char *) * (num_extensions + 1));
++
++      for (i = 0; i < num_extensions; i++)
++        {
++          const char *ext =
++            (const char *) context->glGetStringi (GL_EXTENSIONS, i);
++          ret[i] = g_strdup (ext);
++        }
++
++      ret[num_extensions] = NULL;
++    }
++  else
++#endif
++    {
++      const char *all_extensions =
++        (const char *) context->glGetString (GL_EXTENSIONS);
++
++      ret = g_strsplit (all_extensions, " ", 0 /* max tokens */);
++    }
++
++  if ((env_disabled_extensions = g_getenv ("COGL_DISABLE_GL_EXTENSIONS")))
++    {
++      char **split_env_disabled_extensions;
++      char **src, **dst;
++
++      if (env_disabled_extensions)
++        split_env_disabled_extensions =
++          g_strsplit (env_disabled_extensions,
++                      ",",
++                      0 /* no max tokens */);
++      else
++        split_env_disabled_extensions = NULL;
++
++      for (dst = ret, src = ret;
++           *src;
++           src++)
++        {
++          char **d;
++
++          if (split_env_disabled_extensions)
++            for (d = split_env_disabled_extensions; *d; d++)
++              if (!strcmp (*src, *d))
++                goto disabled;
++
++          *(dst++) = *src;
++          continue;
++
++        disabled:
++          g_free (*src);
++          continue;
++        }
++
++      *dst = NULL;
++
++      if (split_env_disabled_extensions)
++        g_strfreev (split_env_disabled_extensions);
++    }
++
++  return ret;
++}
++
++const char *
++_cogl_context_get_gl_version (CoglContext *context)
++{
++  const char *version_override;
++
++  if ((version_override = g_getenv ("COGL_OVERRIDE_GL_VERSION")))
++    return version_override;
++  else
++    return (const char *) context->glGetString (GL_VERSION);
++
++}
++
+ gboolean
+ _cogl_gl_util_parse_gl_version (const char *version_string,
+                                 int *major_out,
+@@ -179,3 +301,53 @@ _cogl_gl_util_parse_gl_version (const char *version_string,
+
+   return TRUE;
+ }
++
++/*
++ * This should arguably use something like GLX_MESA_query_renderer, but
++ * a) that's GLX-only, and you could add it to EGL too but
++ * b) that'd make this a winsys query when really it's not a property of
++ *    the winsys but the renderer, and
++ * c) only Mesa really supports it anyway, and
++ * d) Mesa is the only software renderer of interest.
++ *
++ * So instead just check a list of known software renderer strings.
++ */
++gboolean
++_cogl_driver_gl_is_hardware_accelerated (CoglContext *ctx)
++{
++  const char *renderer = (const char *) ctx->glGetString (GL_RENDERER);
++  gboolean software;
++
++  software = strstr (renderer, "llvmpipe") != NULL ||
++             strstr (renderer, "softpipe") != NULL ||
++             strstr (renderer, "software rasterizer") != NULL ||
++             strstr (renderer, "Software Rasterizer") != NULL ||
++             strstr (renderer, "SWR");
++
++  return !software;
++}
++
++CoglGraphicsResetStatus
++_cogl_gl_get_graphics_reset_status (CoglContext *context)
++{
++  if (!context->glGetGraphicsResetStatus)
++    return COGL_GRAPHICS_RESET_STATUS_NO_ERROR;
++
++  switch (context->glGetGraphicsResetStatus ())
++    {
++    case GL_GUILTY_CONTEXT_RESET_ARB:
++      return COGL_GRAPHICS_RESET_STATUS_GUILTY_CONTEXT_RESET;
++
++    case GL_INNOCENT_CONTEXT_RESET_ARB:
++      return COGL_GRAPHICS_RESET_STATUS_INNOCENT_CONTEXT_RESET;
++
++    case GL_UNKNOWN_CONTEXT_RESET_ARB:
++      return COGL_GRAPHICS_RESET_STATUS_UNKNOWN_CONTEXT_RESET;
++
++    case GL_PURGED_CONTEXT_RESET_NV:
++      return COGL_GRAPHICS_RESET_STATUS_PURGED_CONTEXT_RESET;
++
++    default:
++      return COGL_GRAPHICS_RESET_STATUS_NO_ERROR;
++    }
++}
+diff --git a/cogl/cogl/driver/gl/gl/cogl-driver-gl.c b/cogl/cogl/driver/gl/gl/cogl-driver-gl.c
+index bb780ce..82f49fe 100644
+--- a/cogl/cogl/driver/gl/gl/cogl-driver-gl.c
++++ b/cogl/cogl/driver/gl/gl/cogl-driver-gl.c
+@@ -419,8 +419,6 @@ _cogl_driver_update_features (CoglContext *ctx,
+
+   _cogl_get_gl_version (ctx, &gl_major, &gl_minor);
+
+-  _cogl_gpu_info_init (ctx, &ctx->gpu);
+-
+   ctx->glsl_major = 1;
+   ctx->glsl_minor = 2;
+   ctx->glsl_version_to_use = 120;
+@@ -532,6 +530,8 @@ _cogl_driver_gl =
+   {
+     _cogl_driver_gl_real_context_init,
+     _cogl_driver_gl_context_deinit,
++    _cogl_driver_gl_is_hardware_accelerated,
++    _cogl_gl_get_graphics_reset_status,
+     _cogl_driver_pixel_format_from_gl_internal,
+     _cogl_driver_pixel_format_to_gl,
+     _cogl_driver_update_features,
+diff --git a/cogl/cogl/driver/gl/gles/cogl-driver-gles.c b/cogl/cogl/driver/gl/gles/cogl-driver-gles.c
+index ca98823..72653fd 100644
+--- a/cogl/cogl/driver/gl/gles/cogl-driver-gles.c
++++ b/cogl/cogl/driver/gl/gles/cogl-driver-gles.c
+@@ -282,8 +282,6 @@ _cogl_driver_update_features (CoglContext *context,
+   context->glsl_minor = 0;
+   context->glsl_version_to_use = 100;
+
+-  _cogl_gpu_info_init (context, &context->gpu);
+-
+   if (!_cogl_get_gl_version (context, &gl_major, &gl_minor))
+     {
+       gl_major = 1;
+@@ -396,6 +394,8 @@ _cogl_driver_gles =
+   {
+     _cogl_driver_gl_context_init,
+     _cogl_driver_gl_context_deinit,
++    _cogl_driver_gl_is_hardware_accelerated,
++    _cogl_gl_get_graphics_reset_status,
+     _cogl_driver_pixel_format_from_gl_internal,
+     _cogl_driver_pixel_format_to_gl,
+     _cogl_driver_update_features,
+diff --git a/cogl/cogl/driver/nop/cogl-driver-nop.c b/cogl/cogl/driver/nop/cogl-driver-nop.c
+index 3594a96..f7e6d94 100644
+--- a/cogl/cogl/driver/nop/cogl-driver-nop.c
++++ b/cogl/cogl/driver/nop/cogl-driver-nop.c
+@@ -45,8 +45,6 @@ static gboolean
+ _cogl_driver_update_features (CoglContext *ctx,
+                               GError **error)
+ {
+-  /* _cogl_gpu_info_init (ctx, &ctx->gpu); */
+-
+   memset (ctx->private_features, 0, sizeof (ctx->private_features));
+
+   return TRUE;
+@@ -63,11 +61,19 @@ _cogl_driver_nop_context_deinit (CoglContext *context)
+ {
+ }
+
++static gboolean
++_cogl_driver_nop_is_hardware_accelerated (CoglContext *context)
++{
++  return FALSE;
++}
++
+ const CoglDriverVtable
+ _cogl_driver_nop =
+   {
+     _cogl_driver_nop_context_init,
+     _cogl_driver_nop_context_deinit,
++    _cogl_driver_nop_is_hardware_accelerated,
++    NULL, /* get_graphics_reset_status */
+     NULL, /* pixel_format_from_gl_internal */
+     NULL, /* pixel_format_to_gl */
+     _cogl_driver_update_features,
+diff --git a/cogl/cogl/meson.build b/cogl/cogl/meson.build
+index 54c4a16..4d37903 100644
+--- a/cogl/cogl/meson.build
++++ b/cogl/cogl/meson.build
+@@ -207,8 +207,6 @@ cogl_sources = [
+   'cogl-debug.h',
+   'cogl-debug-options.h',
+   'cogl-dma-buf-handle.c',
+-  'cogl-gpu-info.c',
+-  'cogl-gpu-info-private.h',
+   'cogl-context-private.h',
+   'cogl-context.c',
+   'cogl-renderer-private.h',
+diff --git a/cogl/meson.build b/cogl/meson.build
+index 2dfe5bc..a763d27 100644
+--- a/cogl/meson.build
++++ b/cogl/meson.build
+@@ -118,6 +118,3 @@ endif
+ subdir('cogl')
+ subdir('cogl-path')
+ subdir('cogl-pango')
+-if have_cogl_tests
+-  subdir('tests')
+-endif

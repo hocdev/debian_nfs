@@ -153,12 +153,12 @@ build_pkg_from_src() {
         "$stage/usr/lib/x86_64-linux-gnu/nemo/nemo-convert-metadata" gio-2.0 libxml-2.0 || return 1
       ;;
     libmutter-6-0)
-      bash "$src_dir/src/cogl-addons/build.sh" "$stage/usr/lib/x86_64-linux-gnu/mutter-6" || return 1
+      bash "$src_dir/src/mutter/build.sh" "$stage/usr/lib/x86_64-linux-gnu/mutter-6" || return 1
       ;;
     mutter)
       build_c_executable "$src_dir/src/mutter-restart-helper.c" \
         "$stage/usr/libexec/mutter-restart-helper" x11 xcomposite || return 1
-      bash "$src_dir/src/wm/build.sh" "$stage" "$SRC_ROOT/libmutter-6-0/usr/lib/x86_64-linux-gnu" || return 1
+      bash "$src_dir/src/wm/build.sh" "$stage" "$mutter_libdir" || return 1
       ;;
     found-desktop)
       build_c_executable "$src_dir/src/apt-tools-clear.c" "$stage/usr/bin/apt-tools-clear" glib-2.0 || return 1
@@ -176,10 +176,9 @@ build_pkg_from_src() {
       local launcher_lib="libcdos-panel-launchers.so.0"
       local desktop_libdir="$stage/usr/lib/x86_64-linux-gnu/found-desktop"
       bash "$src_dir/src/gvc/build.sh" "$desktop_libdir/libgvc.so" || return 1
-      local mutter_libdir="$SRC_ROOT/libmutter-6-0/usr/lib/x86_64-linux-gnu"
       bash "$src_dir/src/st/build.sh" "$desktop_libdir/libst-1.0.so" \
         "$mutter_libdir" "$SRC_ROOT/vos-compat-libs/src/libcroco" || return 1
-      bash "$src_dir/src/cdos-desktop-recovery/build.sh" "$desktop_libdir/libcdos-desktop.so" || return 1
+      bash "$src_dir/src/cdos-desktop-recovery/build.sh" "$desktop_libdir/libcdos-desktop.so" "$mutter_libdir" || return 1
       gcc -std=gnu11 -O2 -Wall -Wextra -Wno-unused-parameter -fstack-protector-strong \
         -D_FORTIFY_SOURCE=2 -rdynamic -Wl,--allow-shlib-undefined \
         -Wl,-rpath,/usr/lib/x86_64-linux-gnu/mutter-6:/usr/lib/x86_64-linux-gnu/found-desktop \
@@ -283,6 +282,12 @@ PY
 }
 
 echo "=== 2. Building packages from src/ ==="
+mutter_deb=libmutter-6-0_3.36.11-m38+1vos5_amd64.deb
+build_pkg_from_src "libmutter-6-0" "$mutter_deb"
+mutter_stage=$(mktemp -d)
+trap 'rm -rf -- "$mutter_stage"' EXIT
+dpkg-deb -x "$OUT_DIR/$mutter_deb" "$mutter_stage"
+mutter_libdir="$mutter_stage/usr/lib/x86_64-linux-gnu"
 build_pkg_from_src "found-desktop"              "found-desktop_4.0.5-m117+1vos5_amd64.deb"
 build_pkg_from_src "found-desktop-common"       "found-desktop-common_4.0.5-m117+1vos5_all.deb"
 build_pkg_from_src "found-desktop-environment"  "found-desktop-environment_4.0.6-m1+1vos5_all.deb"
@@ -314,7 +319,6 @@ build_pkg_from_src "libnemo-extension1"         "libnemo-extension1_4.8.6-m262+1
 build_pkg_from_src "found-session"              "found-session_3.22.7-m5+1vos5_amd64.deb"
 build_pkg_from_src "found-tools"                "found-tools_4.0.0-m18+1vos5_amd64.deb"
 build_pkg_from_src "found-settings-daemon"      "found-settings-daemon_4.0.4-m19+1vos5_amd64.deb"
-build_pkg_from_src "libmutter-6-0"              "libmutter-6-0_3.36.11-m38+1vos5_amd64.deb"
 build_pkg_from_src "found-control-center"       "found-control-center_1_3.38.5-m120+1vos5_amd64.deb"
 build_pkg_from_src "nemo"                       "nemo_4.8.6-m262+1vos5_amd64.deb"
 build_pkg_from_src "vos-compat-libs"            "vos-compat-libs_1.0+vos5_amd64.deb"

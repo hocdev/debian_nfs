@@ -6,8 +6,7 @@ src_root=$(cd "$sources/../../.." && pwd)
 output=$1
 archive="$sources/found-desktop-4.0.1.tar.gz"
 archive_sha256=933735c127f960ddd725fd12366d0a097bff0ef2368c88c02c4137d6bac86908
-mutter_package="$src_root/libmutter-6-0"
-mutter_libdir="$mutter_package/usr/lib/x86_64-linux-gnu"
+mutter_libdir=$2
 mutter_headers="$sources/../st/mutter-6"
 croco_sources="$src_root/vos-compat-libs/src/libcroco"
 desktop_libdir="$src_root/libfound-desktop-4/usr/lib/x86_64-linux-gnu"
@@ -22,7 +21,8 @@ git -C "$work/source" apply --whitespace=error "$sources/found-desktop-4.0.5.pat
 ln -s "$mutter_libdir/libmutter-6.so.0.0.0" "$work/lib/"
 ln -s "$mutter_libdir/mutter-6/libmutter-clutter-6.so.0.0.0" "$work/lib/"
 ln -s "$mutter_libdir/mutter-6/libmutter-cogl-6.so.0.0.0" "$work/lib/"
-bash "$mutter_package/src/cogl-addons/build.sh" "$work/lib"
+ln -s "$mutter_libdir/mutter-6/libmutter-cogl-pango-6.so.0.0.0" "$work/lib/"
+ln -s "$mutter_libdir/mutter-6/libmutter-cogl-path-6.so.0.0.0" "$work/lib/"
 bash "$croco_sources/build.sh" "$work/lib/libcroco-0.6.so.3"
 
 for library in libmutter-6 mutter-clutter-6 mutter-cogl-6 mutter-cogl-pango-6; do
