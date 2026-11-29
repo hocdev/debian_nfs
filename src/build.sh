@@ -171,6 +171,8 @@ build_pkg_from_src() {
       local desktop_libdir="$stage/usr/lib/x86_64-linux-gnu/found-desktop"
       bash "$src_dir/src/gvc/build.sh" "$desktop_libdir/libgvc.so" || return 1
       local mutter_libdir="$SRC_ROOT/libmutter-6-0/usr/lib/x86_64-linux-gnu"
+      bash "$src_dir/src/st/build.sh" "$desktop_libdir/libst-1.0.so" \
+        "$mutter_libdir" "$SRC_ROOT/vos-compat-libs/src/libcroco" || return 1
       gcc -std=gnu11 -O2 -Wall -Wextra -Wno-unused-parameter -fstack-protector-strong \
         -D_FORTIFY_SOURCE=2 -rdynamic -Wl,--allow-shlib-undefined \
         -Wl,-rpath,/usr/lib/x86_64-linux-gnu/mutter-6:/usr/lib/x86_64-linux-gnu/found-desktop \
