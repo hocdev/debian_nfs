@@ -1,0 +1,227 @@
+--- a/util/libcrypto.num
++++ b/util/libcrypto.num
+@@ -4591,3 +4591,18 @@
+ X509_REQ_set0_signature                 4545	1_1_1h	EXIST::FUNCTION:
+ X509_REQ_set1_signature_algo            4546	1_1_1h	EXIST::FUNCTION:
+ EC_KEY_decoded_from_explicit_params     4547	1_1_1h	EXIST::FUNCTION:EC
++ERR_load_SM2_strings                    4548	1_1_1n	EXIST::FUNCTION:SM2
++SM4_decrypt                             4549	1_1_1n	EXIST::FUNCTION:SM4
++SM4_encrypt                             4550	1_1_1n	EXIST::FUNCTION:SM4
++SM4_set_key                             4551	1_1_1n	EXIST::FUNCTION:SM4
++sm2_ciphertext_size                     4552	1_1_1n	EXIST::FUNCTION:SM2
++sm2_decrypt                             4553	1_1_1n	EXIST::FUNCTION:SM2
++sm2_do_sign                             4554	1_1_1n	EXIST::FUNCTION:SM2
++sm2_do_verify                           4555	1_1_1n	EXIST::FUNCTION:SM2
++sm2_encrypt                             4556	1_1_1n	EXIST::FUNCTION:SM2
++sm2_plaintext_size                      4557	1_1_1n	EXIST::FUNCTION:SM2
++sm2_sign                                4558	1_1_1n	EXIST::FUNCTION:SM2
++sm2_verify                              4559	1_1_1n	EXIST::FUNCTION:SM2
++sm3_final                               4560	1_1_1n	EXIST::FUNCTION:SM3
++sm3_init                                4561	1_1_1n	EXIST::FUNCTION:SM3
++sm3_update                              4562	1_1_1n	EXIST::FUNCTION:SM3
+--- a/util/mkdef.pl
++++ b/util/mkdef.pl
+@@ -254,7 +254,10 @@
+ my $symhacks="include/openssl/symhacks.h";
+ 
+ my @ssl_symbols = &do_defs("LIBSSL", $ssl, $symhacks);
++$crypto .= " " . join(" ", map { catfile($config{sourcedir}, "include", "crypto", $_) }
++                          qw(sm2.h sm2err.h sm3.h sm4.h));
+ my @crypto_symbols = &do_defs("LIBCRYPTO", $crypto, $symhacks);
++@crypto_symbols = grep { !/^(?:sm2_compute_z_digest|sm3_block_data_order)\\/ } @crypto_symbols;
+ 
+ if ($do_update) {
+ 
+--- a/crypto/evp/pmeth_lib.c
++++ b/crypto/evp/pmeth_lib.c
+@@ -110,6 +110,15 @@
+             return 0;
+         id = pkey->type;
+     }
++#ifndef OPENSSL_NO_SM2
++    if (id == EVP_PKEY_EC && pkey != NULL) {
++        const EC_KEY *key = EVP_PKEY_get0_EC_KEY(pkey);
++        const EC_GROUP *group = key == NULL ? NULL : EC_KEY_get0_group(key);
++
++        if (group != NULL && EC_GROUP_get_curve_name(group) == NID_sm2)
++            id = EVP_PKEY_SM2;
++    }
++#endif
+ #ifndef OPENSSL_NO_ENGINE
+     if (e == NULL && pkey != NULL)
+         e = pkey->pmeth_engine != NULL ? pkey->pmeth_engine : pkey->engine;
+--- a/crypto/ec/ec_ameth.c
++++ b/crypto/ec/ec_ameth.c
+@@ -521,7 +521,13 @@
+ #endif
+ 
+     case ASN1_PKEY_CTRL_DEFAULT_MD_NID:
+-        if (EVP_PKEY_id(pkey) == EVP_PKEY_SM2) {
++        if (EVP_PKEY_id(pkey) == EVP_PKEY_SM2
++#ifndef OPENSSL_NO_SM2
++            || (EVP_PKEY_id(pkey) == EVP_PKEY_EC && pkey->pkey.ec != NULL
++                && EC_KEY_get0_group(pkey->pkey.ec) != NULL
++                && EC_GROUP_get_curve_name(EC_KEY_get0_group(pkey->pkey.ec)) == NID_sm2)
++#endif
++            ) {
+             /* For SM2, the only valid digest-alg is SM3 */
+             *(int *)arg2 = NID_sm3;
+         } else {
+--- a/crypto/ec/ec_curve.c
++++ b/crypto/ec/ec_curve.c
+@@ -3202,7 +3202,10 @@
+     {"P-224", NID_secp224r1},
+     {"P-256", NID_X9_62_prime256v1},
+     {"P-384", NID_secp384r1},
+-    {"P-521", NID_secp521r1}
++    {"P-521", NID_secp521r1},
++#ifndef OPENSSL_NO_SM2
++    {"SM2", NID_sm2},
++#endif
+ };
+ 
+ const char *EC_curve_nid2nist(int nid)
+--- a/crypto/sm2/sm2_pmeth.c
++++ b/crypto/sm2/sm2_pmeth.c
+@@ -85,6 +85,50 @@
+     return 1;
+ }
+ 
++static int pkey_sm2_paramgen(EVP_PKEY_CTX *ctx, EVP_PKEY *pkey)
++{
++    const SM2_PKEY_CTX *smctx = ctx->data;
++    EC_KEY *ec;
++
++    if (smctx->gen_group == NULL) {
++        SM2err(SM2_F_PKEY_SM2_PARAMGEN, SM2_R_NO_PARAMETERS_SET);
++        return 0;
++    }
++    ec = EC_KEY_new();
++    if (ec == NULL)
++        return 0;
++    if (!EC_KEY_set_group(ec, smctx->gen_group)
++        || !EVP_PKEY_assign_EC_KEY(pkey, ec)) {
++        EC_KEY_free(ec);
++        return 0;
++    }
++    return 1;
++}
++
++static int pkey_sm2_keygen(EVP_PKEY_CTX *ctx, EVP_PKEY *pkey)
++{
++    const SM2_PKEY_CTX *smctx = ctx->data;
++    EC_KEY *ec;
++    int ok;
++
++    if (ctx->pkey == NULL && smctx->gen_group == NULL) {
++        SM2err(SM2_F_PKEY_SM2_KEYGEN, SM2_R_NO_PARAMETERS_SET);
++        return 0;
++    }
++    ec = EC_KEY_new();
++    if (ec == NULL)
++        return 0;
++    if (!EVP_PKEY_assign_EC_KEY(pkey, ec)) {
++        EC_KEY_free(ec);
++        return 0;
++    }
++    if (ctx->pkey != NULL)
++        ok = EVP_PKEY_copy_parameters(pkey, ctx->pkey);
++    else
++        ok = EC_KEY_set_group(ec, smctx->gen_group);
++    return ok ? EC_KEY_generate_key(ec) : 0;
++}
++
+ static int pkey_sm2_sign(EVP_PKEY_CTX *ctx, unsigned char *sig, size_t *siglen,
+                          const unsigned char *tbs, size_t tbslen)
+ {
+@@ -265,15 +309,9 @@
+     const EVP_MD *md = EVP_MD_CTX_md(mctx);
+     int mdlen = EVP_MD_size(md);
+ 
+-    if (!smctx->id_set) {
+-        /*
+-         * An ID value must be set. The specifications are not clear whether a
+-         * NULL is allowed. We only allow it if set explicitly for maximum
+-         * flexibility.
+-         */
+-        SM2err(SM2_F_PKEY_SM2_DIGEST_CUSTOM, SM2_R_ID_NOT_SET);
+-        return 0;
+-    }
++    const uint8_t *id = smctx->id_set
++        ? smctx->id : (const uint8_t *)SM2_DEFAULT_USERID;
++    size_t id_len = smctx->id_set ? smctx->id_len : sizeof(SM2_DEFAULT_USERID) - 1;
+ 
+     if (mdlen < 0) {
+         SM2err(SM2_F_PKEY_SM2_DIGEST_CUSTOM, SM2_R_INVALID_DIGEST);
+@@ -281,7 +319,7 @@
+     }
+ 
+     /* get hashed prefix 'z' of tbs message */
+-    if (!sm2_compute_z_digest(z, md, smctx->id, smctx->id_len, ec))
++    if (!sm2_compute_z_digest(z, md, id, id_len, ec))
+         return 0;
+ 
+     return EVP_DigestUpdate(mctx, z, (size_t)mdlen);
+@@ -295,10 +333,10 @@
+     pkey_sm2_cleanup,
+ 
+     0,
+-    0,
++    pkey_sm2_paramgen,
+ 
+     0,
+-    0,
++    pkey_sm2_keygen,
+ 
+     0,
+     pkey_sm2_sign,
+--- a/include/crypto/sm2err.h
++++ b/include/crypto/sm2err.h
+@@ -43,6 +43,8 @@
+ #  define SM2_F_SM2_SIG_GEN                                106
+ #  define SM2_F_SM2_SIG_VERIFY                             107
+ #  define SM2_F_SM2_VERIFY                                 108
++#  define SM2_F_PKEY_SM2_PARAMGEN                           116
++#  define SM2_F_PKEY_SM2_KEYGEN                             117
+ 
+ /*
+  * SM2 reason codes.
+--- a/crypto/sm2/sm2_err.c
++++ b/crypto/sm2/sm2_err.c
+@@ -34,6 +34,8 @@
+     {ERR_PACK(ERR_LIB_SM2, SM2_F_SM2_SIG_GEN, 0), "sm2_sig_gen"},
+     {ERR_PACK(ERR_LIB_SM2, SM2_F_SM2_SIG_VERIFY, 0), "sm2_sig_verify"},
+     {ERR_PACK(ERR_LIB_SM2, SM2_F_SM2_VERIFY, 0), "sm2_verify"},
++    {ERR_PACK(ERR_LIB_SM2, SM2_F_PKEY_SM2_PARAMGEN, 0), "pkey_sm2_paramgen"},
++    {ERR_PACK(ERR_LIB_SM2, SM2_F_PKEY_SM2_KEYGEN, 0), "pkey_sm2_keygen"},
+     {0, NULL}
+ };
+ 
+--- a/crypto/objects/objects.txt
++++ b/crypto/objects/objects.txt
+@@ -384,6 +384,7 @@
+ 
+ sm-scheme 401           : SM3                   : sm3
+ sm-scheme 504           : RSA-SM3		: sm3WithRSAEncryption
++sm-scheme 501           : SM2-SM3               : sm3WithSM2Sign
+ 
+ # From RFC4231
+ rsadsi 2 8		:			: hmacWithSHA224
+--- a/crypto/objects/obj_xref.txt
++++ b/crypto/objects/obj_xref.txt
+@@ -64,3 +64,5 @@
+ dhSinglePass_cofactorDH_sha256kdf_scheme	sha256	dh_cofactor_kdf
+ dhSinglePass_cofactorDH_sha384kdf_scheme	sha384	dh_cofactor_kdf
+ dhSinglePass_cofactorDH_sha512kdf_scheme	sha512	dh_cofactor_kdf
++
++sm3WithSM2Sign          sm3              X9_62_id_ecPublicKey
+--- a/crypto/x509/x509_set.c
++++ b/crypto/x509/x509_set.c
+@@ -227,6 +227,7 @@
+         case NID_sha256:
+         case NID_sha384:
+         case NID_sha512:
++        case NID_sm3:
+         siginf->flags |= X509_SIG_INFO_TLS;
+     }
+ }

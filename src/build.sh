@@ -121,6 +121,7 @@ build_pkg_from_src() {
       ;;
     vos-compat-libs)
       local compat_libdir="$stage/usr/lib/x86_64-linux-gnu"
+      bash "$src_dir/src/openssl-1.1/build.sh" "$compat_libdir" || return 1
       bash "$src_dir/src/openssl-padlock/build.sh" "$compat_libdir/engines-1.1/padlock.so" \
         "$compat_libdir/libcrypto.so.1.1" || return 1
       bash "$src_dir/src/openssl-afalg/build.sh" "$compat_libdir/engines-1.1/afalg.so" \
