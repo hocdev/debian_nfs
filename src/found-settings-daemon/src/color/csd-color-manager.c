@@ -21,8 +21,6 @@
 #include "config.h"
 
 #include <glib/gi18n.h>
-#include <gdk/gdk.h>
-#include <gtk/gtk.h>
 
 #include "csd-color-calibrate.h"
 #include "csd-color-manager.h"
@@ -30,11 +28,9 @@
 #include "csd-color-state.h"
 #include "csd-night-light.h"
 
-#define CSD_DBUS_NAME "org.freedesktop.SettingsDaemon"
 #define CSD_DBUS_PATH "/org/freedesktop/SettingsDaemon"
 #define CSD_DBUS_BASE_INTERFACE "org.freedesktop.SettingsDaemon"
 
-#define CSD_COLOR_DBUS_NAME                     CSD_DBUS_NAME
 #define CSD_COLOR_DBUS_PATH                     CSD_DBUS_PATH "/Color"
 #define CSD_COLOR_DBUS_INTERFACE                CSD_DBUS_BASE_INTERFACE ".Color"
 
@@ -64,7 +60,7 @@ struct _CsdColorManager
         GObject            parent;
 
         /* D-Bus */
-        guint              name_id;
+        guint              dbus_registration_id;
         GDBusNodeInfo     *introspection_data;
         GDBusConnection   *connection;
         GCancellable      *bus_cancellable;
@@ -269,13 +265,12 @@ csd_color_manager_finalize (GObject *object)
                 g_clear_object (&manager->bus_cancellable);
         }
 
+        if (manager->dbus_registration_id != 0)
+                g_dbus_connection_unregister_object (manager->connection,
+                                                     manager->dbus_registration_id);
+
         g_clear_pointer (&manager->introspection_data, g_dbus_node_info_unref);
         g_clear_object (&manager->connection);
-
-        if (manager->name_id != 0) {
-                g_bus_unown_name (manager->name_id);
-                manager->name_id = 0;
-        }
 
         if (manager->nlight_forced_timeout_id)
                 g_source_remove (manager->nlight_forced_timeout_id);
@@ -374,7 +369,7 @@ handle_get_property (GDBusConnection *connection,
         }
 
         if (g_str_equal (property_name, "BrightnessPercentage"))
-                return g_variant_new_int16 (csd_color_state_get_brightness_percentage (manager->state));
+                return g_variant_new_int32 (csd_color_state_get_brightness_percentage (manager->state));
 
         if (g_strcmp0 (property_name, "NightLightActive") == 0)
                 return g_variant_new_boolean (csd_night_light_get_active (manager->nlight));
@@ -463,13 +458,6 @@ static const GDBusInterfaceVTable interface_vtable =
 };
 
 static void
-name_lost_handler_cb (GDBusConnection *connection, const gchar *name, gpointer user_data)
-{
-        g_debug ("lost name, so exiting");
-        gtk_main_quit ();
-}
-
-static void
 on_bus_gotten (GObject             *source_object,
                GAsyncResult        *res,
                CsdColorManager     *manager)
@@ -487,21 +475,20 @@ on_bus_gotten (GObject             *source_object,
 
         manager->connection = connection;
 
-        g_dbus_connection_register_object (connection,
-                                           CSD_COLOR_DBUS_PATH,
-                                           manager->introspection_data->interfaces[0],
-                                           &interface_vtable,
-                                           manager,
-                                           NULL,
-                                           NULL);
-
-        manager->name_id = g_bus_own_name_on_connection (connection,
-                                                      CSD_COLOR_DBUS_NAME,
-                                                      G_BUS_NAME_OWNER_FLAGS_NONE,
-                                                      NULL,
-                                                      name_lost_handler_cb,
-                                                      manager,
-                                                      NULL);
+        /* The daemon owns the bus name on this shared session connection. */
+        manager->dbus_registration_id =
+                g_dbus_connection_register_object (connection,
+                                                   CSD_COLOR_DBUS_PATH,
+                                                   manager->introspection_data->interfaces[0],
+                                                   &interface_vtable,
+                                                   manager,
+                                                   NULL,
+                                                   &error);
+        if (manager->dbus_registration_id == 0) {
+                g_warning ("Could not export color settings: %s", error->message);
+                g_clear_error (&error);
+                g_clear_object (&manager->connection);
+        }
 
         /* setup night light module */
         if (!csd_night_light_start (manager->nlight, &error)) {

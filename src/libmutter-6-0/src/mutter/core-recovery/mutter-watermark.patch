@@ -1,0 +1,323 @@
+Restore the FoundUI X11 window watermark property and compositor drawing.
+
+diff --git a/src/compositor/meta-window-actor-x11.c b/src/compositor/meta-window-actor-x11.c
+index 1a8a265..ad0194b 100644
+--- a/src/compositor/meta-window-actor-x11.c
++++ b/src/compositor/meta-window-actor-x11.c
+@@ -1231,6 +1231,105 @@ meta_window_actor_x11_pre_paint (MetaWindowActor *actor)
+   assign_frame_counter_to_frames (actor_x11);
+ }
+
++static CoglTexture2D *
++create_watermark_texture (CoglContext         *context,
++                          MetaWindowWatermark *watermark,
++                          int                  width,
++                          int                  height)
++{
++  cairo_surface_t *surface = cairo_image_surface_create (CAIRO_FORMAT_ARGB32,
++                                                         width, height);
++  cairo_t *cr = cairo_create (surface);
++  cairo_font_options_t *font = cairo_font_options_create ();
++  CoglTexture2D *texture = NULL;
++
++  cairo_set_source_rgba (cr, 1, 1, 1, 0);
++  cairo_paint (cr);
++  cairo_set_source_rgba (cr, 0.5, 0.5, 0.5, 0.5);
++  cairo_font_options_set_antialias (font, CAIRO_ANTIALIAS_GRAY);
++  cairo_set_font_options (cr, font);
++  cairo_set_font_size (cr, watermark->size);
++  cairo_select_font_face (cr, "Sans", CAIRO_FONT_SLANT_NORMAL, CAIRO_FONT_WEIGHT_NORMAL);
++  cairo_rotate (cr, watermark->rotation);
++  cairo_move_to (cr, watermark->size, watermark->size);
++  cairo_show_text (cr, watermark->text);
++  cairo_surface_flush (surface);
++
++  if (cairo_surface_status (surface) == CAIRO_STATUS_SUCCESS &&
++      cairo_status (cr) == CAIRO_STATUS_SUCCESS)
++    texture = cogl_texture_2d_new_from_data (context, width, height,
++                                            COGL_PIXEL_FORMAT_ARGB_8888,
++                                            cairo_image_surface_get_stride (surface),
++                                            cairo_image_surface_get_data (surface),
++                                            NULL);
++
++  cairo_font_options_destroy (font);
++  cairo_destroy (cr);
++  cairo_surface_destroy (surface);
++  return texture;
++}
++
++static void
++paint_watermark (MetaWindowActorX11   *actor_x11,
++                 MetaWindow          *window,
++                 ClutterPaintContext *paint_context)
++{
++  MetaWindowWatermark *watermark = window->watermark;
++  if (watermark == NULL || watermark->text == NULL)
++    return;
++
++  cairo_rectangle_int_t bounds;
++  if (window->has_custom_frame_extents && window->frame_bounds)
++    cairo_region_get_extents (window->frame_bounds, &bounds);
++  else if (actor_x11->shape_region)
++    get_shape_bounds (actor_x11, &bounds);
++  else
++    return;
++
++  CoglFramebuffer *framebuffer = clutter_paint_context_get_framebuffer (paint_context);
++  CoglContext *context = cogl_framebuffer_get_context (framebuffer);
++  CoglPipeline *pipeline = cogl_pipeline_new (context);
++  CoglColor color;
++  cogl_color_init_from_4ub (&color, watermark->color[0], watermark->color[1],
++                           watermark->color[2], watermark->color[3]);
++  cogl_pipeline_set_color (pipeline, &color);
++
++  const float left = bounds.x;
++  const float top = bounds.y;
++  const float right = bounds.x + bounds.width;
++  const float bottom = bounds.y + bounds.height;
++  const float border = watermark->border;
++  const float rectangles[] = {
++    left, top, right, top + border,
++    left, top, left + border, bottom,
++    left, bottom - border, right, bottom,
++    right - border, top, right, bottom,
++  };
++  cogl_framebuffer_draw_rectangles (framebuffer, pipeline, rectangles, 4);
++
++  int tile_width = bounds.width / watermark->density;
++  int tile_height = bounds.height / watermark->density;
++  if (tile_width > 0 && tile_height > 0 && *watermark->text != '\0')
++    {
++      CoglTexture2D *texture = create_watermark_texture (context, watermark,
++                                                       tile_width, tile_height);
++      if (texture != NULL)
++        {
++          cogl_pipeline_set_layer_texture (pipeline, 0, COGL_TEXTURE (texture));
++          cogl_pipeline_set_layer_filters (pipeline, 0,
++                                           COGL_PIPELINE_FILTER_LINEAR,
++                                           COGL_PIPELINE_FILTER_LINEAR);
++          cogl_pipeline_set_layer_wrap_mode (pipeline, 0, COGL_PIPELINE_WRAP_MODE_REPEAT);
++          cogl_framebuffer_draw_textured_rectangle (framebuffer, pipeline,
++                                                    left, top, right, bottom, 0, 0,
++                                                    watermark->density, watermark->density);
++          cogl_object_unref (texture);
++        }
++    }
++
++  cogl_object_unref (pipeline);
++}
++
+ static void
+ meta_window_actor_x11_paint (ClutterActor        *actor,
+                              ClutterPaintContext *paint_context)
+@@ -1297,6 +1396,7 @@ meta_window_actor_x11_paint (ClutterActor        *actor,
+
+   CLUTTER_ACTOR_CLASS (meta_window_actor_x11_parent_class)->paint (actor,
+                                                                    paint_context);
++  paint_watermark (actor_x11, window, paint_context);
+ }
+
+ static void
+diff --git a/src/core/window-private.h b/src/core/window-private.h
+index 6af408f..8ad9277 100644
+--- a/src/core/window-private.h
++++ b/src/core/window-private.h
+@@ -164,6 +164,19 @@ typedef enum
+   META_EDGE_CONSTRAINT_MONITOR = 2,
+ } MetaEdgeConstraint;
+
++typedef struct _MetaWindowWatermark
++{
++  int type;
++  int size;
++  int density;
++  int border;
++  float rotation;
++  guint8 color[4];
++  char *text;
++} MetaWindowWatermark;
++
++void meta_window_free_watermark (MetaWindowWatermark *watermark);
++
+ struct _MetaWindow
+ {
+   GObject parent_instance;
+@@ -209,7 +222,7 @@ struct _MetaWindow
+   char *gtk_menubar_object_path;
+
+   int net_wm_pid;
+-  struct _MetaWindowWatermark *watermark;
++  MetaWindowWatermark *watermark;
+
+   Window xtransient_for;
+   Window xgroup_leader;
+diff --git a/src/core/window.c b/src/core/window.c
+index b23acf9..6abea6f 100644
+--- a/src/core/window.c
++++ b/src/core/window.c
+@@ -304,6 +304,13 @@ meta_window_real_get_client_pid (MetaWindow *window)
+   return 0;
+ }
+
++void
++meta_window_free_watermark (MetaWindowWatermark *watermark)
++{
++  g_free (watermark->text);
++  g_free (watermark);
++}
++
+ static void
+ meta_window_finalize (GObject *object)
+ {
+@@ -338,6 +345,7 @@ meta_window_finalize (GObject *object)
+   g_free (window->res_name);
+   g_free (window->title);
+   g_free (window->desc);
++  g_clear_pointer (&window->watermark, meta_window_free_watermark);
+   g_free (window->sandboxed_app_id);
+   g_free (window->gtk_theme_variant);
+   g_free (window->gtk_application_id);
+diff --git a/src/x11/window-x11.c b/src/x11/window-x11.c
+index 11a588d..e71ef34 100644
+--- a/src/x11/window-x11.c
++++ b/src/x11/window-x11.c
+@@ -26,6 +26,7 @@
+ #include "x11/window-x11-private.h"
+
+ #include <string.h>
++#include <json-glib/json-glib.h>
+ #include <X11/Xatom.h>
+ #include <X11/Xlibint.h>
+ #include <X11/Xlib-xcb.h>
+@@ -43,6 +44,7 @@
+ #include "meta/common.h"
+ #include "meta/meta-cursor-tracker.h"
+ #include "meta/meta-x11-errors.h"
++#include "meta/meta-window-actor.h"
+ #include "meta/prefs.h"
+ #include "x11/meta-x11-display-private.h"
+ #include "x11/session.h"
+@@ -2742,6 +2744,101 @@ meta_window_x11_configure_request (MetaWindow *window,
+   return TRUE;
+ }
+
++static char *
++read_watermark_property (MetaWindow *window)
++{
++  MetaX11Display *x11_display = window->display->x11_display;
++  Atom type;
++  int format;
++  unsigned long length;
++  unsigned long remaining;
++  unsigned char *property = NULL;
++  char *json = NULL;
++
++  if (x11_display->atom__NET_WM_WATERMARK == None)
++    return NULL;
++
++  meta_x11_error_trap_push (x11_display);
++  int status = XGetWindowProperty (x11_display->xdisplay, window->xwindow,
++                                   x11_display->atom__NET_WM_WATERMARK,
++                                   0, 262144, False, AnyPropertyType,
++                                   &type, &format, &length, &remaining, &property);
++  meta_x11_error_trap_pop (x11_display);
++
++  if (status == Success && format == 8 && length != 0 && remaining == 0 &&
++      (type == XA_STRING || type == x11_display->atom_UTF8_STRING))
++    json = g_strndup ((char *) property, length);
++
++  if (property != NULL)
++    XFree (property);
++
++  return json;
++}
++
++static int
++get_watermark_int (JsonObject *object,
++                   const char *name,
++                   int         default_value,
++                   int         minimum,
++                   int         maximum)
++{
++  if (!json_object_has_member (object, name))
++    return default_value;
++
++  gint64 value = json_object_get_int_member (object, name);
++  return CLAMP (value, minimum, maximum);
++}
++
++static void
++update_watermark (MetaWindow *window)
++{
++  g_autofree char *json = read_watermark_property (window);
++
++  if (json == NULL || *json == '\0')
++    {
++      g_clear_pointer (&window->watermark, meta_window_free_watermark);
++      return;
++    }
++
++  g_autoptr (JsonNode) node = json_from_string (json, NULL);
++  if (node == NULL || !JSON_NODE_HOLDS_OBJECT (node))
++    return;
++
++  JsonObject *object = json_node_get_object (node);
++  MetaWindowWatermark *watermark = g_new0 (MetaWindowWatermark, 1);
++  watermark->type = get_watermark_int (object, "type", 2, 1, 7);
++  watermark->size = get_watermark_int (object, "size", 16, 1, 100);
++  watermark->density = get_watermark_int (object, "density", 3, 2, 4);
++  watermark->border = get_watermark_int (object, "border", 2, 0, 20);
++  watermark->rotation = 0.5236f;
++  watermark->color[0] = 36;
++  watermark->color[1] = 109;
++  watermark->color[2] = 255;
++  watermark->color[3] = 204;
++
++  if (json_object_has_member (object, "rotate"))
++    {
++      int degrees = json_object_get_int_member (object, "rotate");
++      watermark->rotation = ((degrees % 90) / 360.0f) * (2 * G_PI);
++    }
++  if (json_object_has_member (object, "text"))
++    watermark->text = g_strdup (json_object_get_string_member (object, "text"));
++  if (json_object_has_member (object, "color"))
++    {
++      const char *color = json_object_get_string_member (object, "color");
++      if (color != NULL)
++        {
++          g_auto (GStrv) channels = g_strsplit (color, ",", 4);
++          if (g_strv_length (channels) == G_N_ELEMENTS (watermark->color))
++            for (guint i = 0; i < G_N_ELEMENTS (watermark->color); i++)
++              watermark->color[i] = g_ascii_strtoll (channels[i], NULL, 10);
++        }
++    }
++
++  g_clear_pointer (&window->watermark, meta_window_free_watermark);
++  window->watermark = watermark;
++}
++
+ static gboolean
+ process_property_notify (MetaWindow     *window,
+                          XPropertyEvent *event)
+@@ -2764,6 +2861,14 @@ process_property_notify (MetaWindow     *window,
+         xid = window->user_time_window;
+     }
+
++  if (event->atom == window->display->x11_display->atom__NET_WM_WATERMARK)
++    {
++      update_watermark (window);
++      MetaWindowActor *actor = meta_window_get_compositor_private (window);
++      if (actor != NULL)
++        clutter_actor_queue_redraw (CLUTTER_ACTOR (actor));
++    }
++
+   meta_window_reload_property_from_xwindow (window, xid, event->atom, FALSE);
+
+   return TRUE;
+@@ -3664,5 +3769,6 @@ meta_window_x11_new (MetaDisplay       *display,
+       meta_display_grab_focus_window_button (window->display, window);
+     }
+
++  update_watermark (window);
+   meta_x11_error_trap_pop (x11_display); /* pop the XSync()-reducing trap */
+   return window;
