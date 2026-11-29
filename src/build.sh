@@ -213,17 +213,7 @@ build_pkg_from_src() {
       fi
       ;;
     libfound-desktop-4)
-      local libdir="$stage/usr/lib/x86_64-linux-gnu"
-      local library="libfound-desktop-4.so.0.0.0"
-      local legacy="libfound-desktop-4-legacy.so.0"
-      # Keep unresolved API calls available through the original implementation.
-      mv "$libdir/$library" "$libdir/$legacy"
-      patchelf --set-soname "$legacy" "$libdir/$legacy"
-      gcc -O2 -fPIC -shared -Wl,-z,defs -Wl,-soname,libfound-desktop-4.so.0 \
-        -Wl,-rpath,'$ORIGIN' $(pkg-config --cflags gio-2.0) \
-        "$src_dir/src/found-desktop-environment.c" $(pkg-config --libs glib-2.0) \
-        -L"$libdir" -Wl,--no-as-needed -l:"$legacy" -Wl,--as-needed -o "$libdir/$library"
-      chmod 0644 "$libdir/$library" "$libdir/$legacy"
+      bash "$src_dir/src/build.sh" "$stage/usr/lib/x86_64-linux-gnu/libfound-desktop-4.so.0.0.0" || return 1
       ;;
   esac
   if [ -f "$stage/case_collisions.list" ]; then
