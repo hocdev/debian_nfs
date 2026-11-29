@@ -11,3 +11,39 @@ terminal-height: "100%"' boot/grub/live-theme/theme.txt
 
 sed -i -e '\|^background_image -m stretch /isolinux/splash800x600\.png$|d' -e '/^terminal_output gfxterm$/a\
 background_image -m stretch /isolinux/splash800x600.png' boot/grub/config.cfg
+
+# Use the BIOS highlight color and transparency in the GRUB theme.
+python3 - <<'PYTHON'
+from pathlib import Path
+import re
+import struct
+import zlib
+
+bios_menu = Path("isolinux/stdmenu.cfg").read_text()
+selected = re.search(
+    r"^\s*menu\s+color\s+sel\s+\S+\s+\S+\s+#([0-9a-f]{8})(?:\s|$)",
+    bios_menu, re.IGNORECASE | re.MULTILINE,
+)
+if selected is None:
+    raise SystemExit("Could not find the BIOS menu highlight color")
+alpha, red, green, blue = bytes.fromhex(selected.group(1))
+
+def png_chunk(kind, data):
+    return (struct.pack(">I", len(data)) + kind + data
+            + struct.pack(">I", zlib.crc32(kind + data)))
+
+# GRUB stretches the center slice across the selected row.
+header = struct.pack(">IIBBBBB", 1, 1, 8, 6, 0, 0, 0)
+pixel = bytes((0, red, green, blue, alpha))
+Path("boot/grub/live-theme/selection_c.png").write_bytes(
+    bytes.fromhex("89504e470d0a1a0a") + png_chunk(b"IHDR", header)
+    + png_chunk(b"IDAT", zlib.compress(pixel)) + png_chunk(b"IEND", b""))
+PYTHON
+
+sed -i \
+    -e '/^[[:space:]]*selected_item_pixmap_style[[:space:]]*=/d' \
+    -e '/^[[:space:]]*selected_item_color[[:space:]]*=/a\        selected_item_pixmap_style = "selection_*.png"' \
+    -e 's/^\([[:space:]]*item_height[[:space:]]*=[[:space:]]*\)16$/\120/' \
+    -e 's/^\([[:space:]]*item_padding[[:space:]]*=[[:space:]]*\)0$/\14/' \
+    -e 's/^\([[:space:]]*\)icon_heigh[[:space:]]*=/\1icon_height =/' \
+    boot/grub/live-theme/theme.txt

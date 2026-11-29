@@ -145,6 +145,15 @@ build_pkg_from_src() {
       bash "$src_dir/src/build.sh" "$stage" || return 1
       ;;
     nemo)
+      local hover_lib="libvos-nemo-desktop-style.so.0"
+      gcc -O2 -Wall -Wextra -fPIC -shared -Wl,-z,defs -Wl,-soname,"$hover_lib" \
+        $(pkg-config --cflags gtk+-3.0) "$src_dir/src/nemo-desktop-hover.c" \
+        $(pkg-config --libs gtk+-3.0) -ldl -o "$stage/usr/lib/x86_64-linux-gnu/$hover_lib" || return 1
+      patchelf --add-needed "$hover_lib" "$stage/usr/bin/nemo-desktop" || return 1
+      if [ "$(patchelf --print-needed "$stage/usr/bin/nemo-desktop" | head -n 1)" != "$hover_lib" ]; then
+        echo "ERROR: $hover_lib must be loaded before GTK" >&2
+        return 1
+      fi
       bash "$src_dir/src/autorun/build.sh" "$stage/usr/bin/nemo-autorun-software" || return 1
       bash "$src_dir/src/extensions-list/build.sh" \
         "$stage/usr/lib/x86_64-linux-gnu/nemo/nemo-extensions-list" "$SRC_ROOT/libnemo-extension1/src" || return 1

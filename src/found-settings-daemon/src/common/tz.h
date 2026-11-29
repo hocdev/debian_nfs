@@ -70,6 +70,10 @@ struct _TzInfo
 };
 
 
+/* Shared implementations used by the plugin ABI entry points. */
+TzDB      *cdos_settings_tz_load_db            (void);
+TzInfo    *cdos_settings_tz_info_from_location (TzLocation *loc);
+
 TzDB      *tz_load_db                 (void);
 void       tz_location_free           (TzLocation *loc);
 void       tz_db_free                 (TzDB *db);

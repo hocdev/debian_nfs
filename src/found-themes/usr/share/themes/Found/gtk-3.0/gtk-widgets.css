@@ -26,3 +26,11 @@ label.success{
     background-color: @theme_selected_bg_color;
 }
 
+
+/* Nemo's Computer view reads these boxed colors for the disk indicators. */
+.view {
+    -NemoIconViewContainer-disk-size-bg-color: #dce4eb;
+    -NemoIconViewContainer-disk-size-fg-color: #5c94c0;
+    -NemoIconViewContainer-disk-size-full-color: #d66454;
+    -NemoIconViewContainer-disk-size-bar-border-color: #788b9b;
+}

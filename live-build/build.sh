@@ -186,3 +186,6 @@ OUT_ISO="${OUT_DIR}/vos-desktop-amd64.iso"
 mv -f "${ISO_FILE}" "${OUT_ISO}"
 (cd "${OUT_DIR}" && sha256sum "$(basename "${OUT_ISO}")" > "$(basename "${OUT_ISO}").sha256")
 ls -lh "${OUT_DIR}"
+
+# The ISO and checksum are already exported. Keep the reusable build cache.
+lb clean --chroot --binary

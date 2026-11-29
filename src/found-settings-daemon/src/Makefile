@@ -1,5 +1,5 @@
 CC ?= cc
-CFLAGS ?= -O2 -Wall -Wextra -fstack-protector-strong
+CFLAGS ?= -Os -Wall -Wextra -fstack-protector-strong
 CPPFLAGS ?= -D_FORTIFY_SOURCE=2
 CUPS_CONFIG ?= cups-config
 CUPS_CFLAGS ?= $(shell $(CUPS_CONFIG) --cflags)
@@ -18,7 +18,7 @@ CSD_LIBRARY = $(PLUGINDIR)/libcsd.so
 DAEMON = $(LIBEXEC)/cdos-settings-daemon
 GTK = gtk+-3.0 x11
 INPUT = $(GTK) xi
-CORE_SOURCES = core/csd-desktop.c core/cdos-settings-plugin.c core/cdos-settings-profile.c core/cdos-settings-session.c
+CORE_SOURCES = core/csd-desktop.c core/cdos-settings-plugin.c core/cdos-settings-profile.c core/cdos-settings-session.c common/tz-backend.c common/csd-power-backend.c
 DAEMON_SOURCES = daemon/main.c daemon/cdos-settings-manager.c daemon/cdos-settings-module.c daemon/cdos-settings-plugin-info.c
 PLUGINS = $(PLUGINDIR)/liba11y-keyboard.so $(PLUGINDIR)/liba11y-settings.so $(PLUGINDIR)/libautomount.so $(PLUGINDIR)/libclipboard.so $(PLUGINDIR)/libcolor.so $(PLUGINDIR)/libcursor.so \
           $(PLUGINDIR)/libdevice-control.so $(PLUGINDIR)/libhousekeeping.so $(PLUGINDIR)/libkeyboard.so $(PLUGINDIR)/libmouse.so $(PLUGINDIR)/liborientation.so \
@@ -34,7 +34,7 @@ DEVICE_MANAGER = device-control/csd-device-control-manager.c device-control/csd-
 PRINT_MANAGER = print-notifications/csd-print-notifications-manager.c print-notifications/csd-print-notifications-manager.h
 SCREENSAVER_MANAGER = screensaver-proxy/csd-screensaver-proxy-manager.c screensaver-proxy/csd-screensaver-proxy-manager.h
 INPUT_PLUGIN_COMMON = input-helper/csd-input-helper.c input-helper/csd-input-helper.h \
-                      common/csd-keygrab.c common/csd-keygrab.h common/csd-power-helper.c common/tz.c common/tz.h
+                      common/csd-keygrab.c common/csd-keygrab.h common/csd-power-helper.c common/csd-power-backend.h common/tz.c common/tz.h
 SOUND_MANAGER = sound/csd-sound-manager.c sound/csd-sound-manager.h
 
 TOOLS = $(LIBEXEC)/csd-backlight-helper $(LIBEXEC)/csd-camera-helper $(LIBEXEC)/csd-cpu-handler-helper \
@@ -57,9 +57,9 @@ $(COMPAT_BUILD_DIR)/libgeocode-glib.so.0.0.0: $(wildcard $(COMPAT_SRC)/geocode/*
 $(LIBEXEC) $(PLUGINDIR):
 	mkdir -p "$@"
 
-$(CSD_LIBRARY): $(CORE_SOURCES) $(wildcard core/*.h) common/config.h common/cdos-settings-plugin.h | $(PLUGINDIR)
+$(CSD_LIBRARY): $(CORE_SOURCES) $(wildcard core/*.h) common/tz.h common/csd-power-backend.h common/config.h common/cdos-settings-plugin.h | $(PLUGINDIR)
 	$(CC) $(CPPFLAGS) $(CFLAGS) -Wno-deprecated-declarations -Wno-unused-parameter -Icommon $(shell pkg-config --cflags gio-2.0 libsystemd) \
-	  $(CORE_SOURCES) $(LDFLAGS) -shared -fPIC -Wl,-z,defs -Wl,-soname,libcsd.so $(shell pkg-config --libs gio-2.0 libsystemd) -o "$@"
+	  $(CORE_SOURCES) $(LDFLAGS) -shared -fPIC -Wl,-z,defs -Wl,-soname,libcsd.so $(shell pkg-config --libs gio-2.0 libsystemd) -lm -o "$@"
 
 $(DAEMON): $(DAEMON_SOURCES) $(wildcard daemon/*.h) common/config.h common/cdos-settings-plugin.h $(CSD_LIBRARY) $(GNOME_DESKTOP_LIBRARY) | $(LIBEXEC)
 	$(CC) $(CPPFLAGS) $(CFLAGS) -Wno-deprecated-declarations -Wno-unused-parameter -Icommon $(shell pkg-config --cflags gtk+-3.0 libnotify gmodule-2.0) \

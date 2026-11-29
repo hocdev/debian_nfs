@@ -18,6 +18,7 @@ mkdir -p "$work/source" "$work/pc" "$work/lib"
 tar -xzf "$archive" -C "$work/source" --strip-components=1
 git -C "$work/source" apply --whitespace=error "$sources/found-desktop-4.0.5.patch"
 git -C "$work/source" apply --whitespace=error "$sources/desktop-api-declarations.patch"
+git -C "$work/source" apply --whitespace=error "$sources/desktop-theme-and-taskbar.patch"
 
 ln -s "$mutter_libdir/libmutter-6.so.0.0.0" "$work/lib/"
 ln -s "$mutter_libdir/mutter-6/libmutter-clutter-6.so.0.0.0" "$work/lib/"
