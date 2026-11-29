@@ -6,6 +6,168 @@ SHA256 933735c127f960ddd725fd12366d0a097bff0ef2368c88c02c4137d6bac86908
 
 Includes the OpenAnolis packaging patches and the Meson fixes used to build this prototype on WSL.
 
+diff --git a/src/applets/applet-feedback.c b/src/applets/applet-feedback.c
+new file mode 100644
+index 0000000..e51708f
+--- /dev/null
++++ b/src/applets/applet-feedback.c
+@@ -0,0 +1,140 @@
++#include "config.h"
++
++#include <gio/gio.h>
++#include <glib/gi18n.h>
++
++#include "applet-feedback.h"
++#include "cdos-popup-menu.h"
++#include "st.h"
++
++typedef struct _CdosFeedback CdosFeedback;
++typedef struct _CdosFeedbackClass CdosFeedbackClass;
++
++struct _CdosFeedback
++{
++    CdosIconApplet parent_instance;
++    gpointer priv;
++};
++
++struct _CdosFeedbackClass
++{
++    CdosIconAppletClass parent_class;
++};
++
++G_DEFINE_TYPE (CdosFeedback, cdos_feedback, CDOS_TYPE_ICONAPPLET)
++
++static void
++cdos_feedback_class_init (CdosFeedbackClass *klass)
++{
++}
++
++static void
++cdos_feedback_init (CdosFeedback *self)
++{
++}
++
++static void
++add_contact_line (ClutterActor *parent, const gchar *text,
++                  const gchar *icon_name, gboolean markup)
++{
++    if (!text || !*text)
++        return;
++
++    StWidget *row = st_box_layout_new ();
++    st_widget_set_style_class_name (row, "feedback-context-box");
++    clutter_actor_add_child (parent, CLUTTER_ACTOR (row));
++    if (icon_name)
++    {
++        StIcon *icon = ST_ICON (st_icon_new ());
++        st_icon_set_icon_name (icon, icon_name);
++        st_icon_set_icon_size (icon, 16);
++        clutter_actor_add_child (CLUTTER_ACTOR (row), CLUTTER_ACTOR (icon));
++    }
++    StLabel *label = ST_LABEL (st_label_new (text));
++    st_widget_set_style_class_name (ST_WIDGET (label), "feedback-context-label");
++    if (markup)
++    {
++        ClutterText *clutter_text = CLUTTER_TEXT (st_label_get_clutter_text (label));
++        clutter_text_set_line_wrap (clutter_text, TRUE);
++        clutter_text_set_use_markup (clutter_text, TRUE);
++        clutter_text_set_ellipsize (clutter_text, PANGO_ELLIPSIZE_NONE);
++    }
++    clutter_actor_add_child (CLUTTER_ACTOR (row), CLUTTER_ACTOR (label));
++}
++
++CdosApplet *
++applet_feedback_main (MetaData *metadata, StSide orientation)
++{
++    GSettingsSchemaSource *source = g_settings_schema_source_get_default ();
++    g_autoptr(GSettingsSchema) schema = source ?
++        g_settings_schema_source_lookup (source, "org.cdos", TRUE) : NULL;
++    if (!schema || !g_settings_schema_has_key (schema, "enable-feedback"))
++        return NULL;
++
++    g_autoptr(GSettings) settings = g_settings_new_full (schema, NULL, NULL);
++    if (!g_settings_get_boolean (settings, "enable-feedback"))
++        return NULL;
++
++    CdosApplet *applet = g_object_new (cdos_feedback_get_type (), "orientation", orientation, NULL);
++    cdos_applet_set_popup_menu_active (applet, TRUE);
++    cdos_iconapplet_set_icon_name (CDOS_ICONAPPLET (applet), "found-feedback");
++    cdos_iconapplet_set_icon_size (CDOS_ICONAPPLET (applet), 16);
++    cdos_applet_set_applet_tooltip (applet, _("Contact Us"));
++
++    CdosPopupMenu *menu = cdos_applet_get_popup_menu (applet);
++    ClutterActor *box = CLUTTER_ACTOR (cdos_popup_menu_base_get_box (CDOS_POPUP_MENU_BASE (menu)));
++    st_box_layout_set_vertical (ST_BOX_LAYOUT (box), TRUE);
++    StWidget *title_box = st_box_layout_new ();
++    st_widget_set_style_class_name (title_box, "feedback-title-box");
++    StWidget *title = st_label_new (_("Contact Us"));
++    st_widget_set_style_class_name (title, "feedback-title-font");
++    clutter_actor_add_child (CLUTTER_ACTOR (title_box), CLUTTER_ACTOR (title));
++    clutter_actor_add_child (box, CLUTTER_ACTOR (title_box));
++
++    gboolean use_local_config = g_file_test ("/etc/desktop/feedback", G_FILE_TEST_IS_REGULAR);
++    const gchar *config = use_local_config ? "/etc/desktop/feedback"
++        : "/usr/share/found-desktop/data/feedback";
++    g_autoptr(GKeyFile) contacts = g_key_file_new ();
++    if (!g_key_file_load_from_file (contacts, config, G_KEY_FILE_KEEP_TRANSLATIONS, NULL))
++        return applet;
++
++    g_auto(GStrv) groups = g_key_file_get_groups (contacts, NULL);
++    StWidget *columns = st_box_layout_new ();
++    clutter_actor_add_child (box, CLUTTER_ACTOR (columns));
++    for (guint i = 0; groups[i]; ++i)
++    {
++        const gchar *group = groups[i];
++        g_autofree gchar *comment = g_key_file_get_locale_string (contacts, group, "Comment", NULL, NULL);
++        g_autofree gchar *company = g_key_file_get_locale_string (contacts, group, "CompanyName", NULL, NULL);
++        g_autofree gchar *telephone = g_key_file_get_string (contacts, group, "Telephone", NULL);
++        g_autofree gchar *mail = g_key_file_get_string (contacts, group, "Mail", NULL);
++        g_autofree gchar *qr = g_key_file_get_string (contacts, group, "QRCode", NULL);
++        g_autofree gchar *qr_text = g_key_file_get_locale_string (contacts, group, "QRCodeText", NULL, NULL);
++        g_autofree gchar *tel_line = telephone ? g_strconcat (_("Tel:"), telephone, NULL) : NULL;
++        g_autofree gchar *mail_line = mail ? g_strconcat (_("E-Mail:"), mail, NULL) : NULL;
++
++        StWidget *column = st_box_layout_new ();
++        st_box_layout_set_vertical (ST_BOX_LAYOUT (column), TRUE);
++        ClutterActor *contact = CLUTTER_ACTOR (column);
++        clutter_actor_add_child (CLUTTER_ACTOR (columns), contact);
++        add_contact_line (contact, comment, NULL, TRUE);
++        add_contact_line (contact, company, NULL, FALSE);
++        add_contact_line (contact, tel_line, "found-feedback-tel", FALSE);
++        add_contact_line (contact, mail_line, "found-feedback-mail", FALSE);
++        if (qr && *qr)
++        {
++            StWidget *image_box = st_box_layout_new ();
++            st_widget_set_style_class_name (image_box, "feedback-pic-box");
++            g_autoptr(GFile) file = g_file_new_for_path (qr);
++            g_autoptr(GIcon) icon = g_file_icon_new (file);
++            StIcon *image = ST_ICON (st_icon_new ());
++            st_icon_set_gicon (image, icon);
++            st_icon_set_icon_size (image, use_local_config ? 192 : 128);
++            clutter_actor_add_child (CLUTTER_ACTOR (image_box), CLUTTER_ACTOR (image));
++            clutter_actor_add_child (contact, CLUTTER_ACTOR (image_box));
++            add_contact_line (contact, qr_text, NULL, FALSE);
++        }
++    }
++
++    return applet;
++}
+diff --git a/src/applets/applet-feedback.h b/src/applets/applet-feedback.h
+new file mode 100644
+index 0000000..019b2f9
+--- /dev/null
++++ b/src/applets/applet-feedback.h
+@@ -0,0 +1,10 @@
++#pragma once
++
++#include "cdos-icon-applet.h"
++
++G_BEGIN_DECLS
++
++GType cdos_feedback_get_type (void);
++CdosApplet *applet_feedback_main (MetaData *metadata, StSide orientation);
++
++G_END_DECLS
 diff --git a/src/applets/calendar/applet-calendar-item.c b/src/applets/calendar/applet-calendar-item.c
 index 2bd59d0..dbe4f0c 100644
 --- a/src/applets/calendar/applet-calendar-item.c
@@ -731,7 +893,7 @@ index 3c21bac..12f38c9 100644
      {
          if (focused == (ClutterActor *)global_stage || focused == (ClutterActor *)priv->main_box)
 diff --git a/src/applets/meson.build b/src/applets/meson.build
-index ade1c46..9091c27 100644
+index ade1c46..0437c18 100644
 --- a/src/applets/meson.build
 +++ b/src/applets/meson.build
 @@ -1,6 +1,6 @@
@@ -750,7 +912,15 @@ index ade1c46..9091c27 100644
      'applets/calendar/applet-calendar-clock.c',
  ]
  
-@@ -187,7 +188,7 @@ applets_headers = [
+@@ -175,6 +176,7 @@ applets_headers = [
+     applets_notification2_h,
+     applets_network_h,
+     applets_power_h,
++    ['applets/applet-feedback.h'],
+     applets_removable_drives_h,
+     applets_scale_h,
+     applets_sound_h,
+@@ -187,11 +189,12 @@ applets_headers = [
  applets_sources = [
      applets_calendar_c,
      applets_group_c,
@@ -759,6 +929,11 @@ index ade1c46..9091c27 100644
      applets_network_c,
      applets_notification_c,
      applets_notification2_c,
+     applets_power_c,
++    ['applets/applet-feedback.c'],
+     applets_removable_drives_c,
+     applets_scale_c,
+     applets_sound_c,
 diff --git a/src/applets/network/applet-nm.c b/src/applets/network/applet-nm.c
 index 47ab62d..c23a333 100755
 --- a/src/applets/network/applet-nm.c
@@ -791,6 +966,84 @@ index 1b2a567..0860cba 100644
 +gboolean applet_nm_device_connection_is_hotspot (NMConnection *connection);
 +
  #endif
+diff --git a/src/applets/power/applet-power.c b/src/applets/power/applet-power.c
+index 577750a..a9aa564 100755
+--- a/src/applets/power/applet-power.c
++++ b/src/applets/power/applet-power.c
+@@ -9,6 +9,7 @@
+ #include "cdos-debug.h"
+ #include "cdos-popup-separator-menu-item.h"
+ #include "cdos-util.h"
++#include "cdos-power-dialog.h"
+ 
+ #include "applet-power-private.h"
+ 
+@@ -982,3 +983,52 @@ applets_power_main (MetaData *meta, guint orientation, guint panel_height, gchar
+     }
+     return power;
+ }
++
++typedef struct _AppletPowerMenu
++{
++    CdosIconApplet parent_instance;
++    gpointer priv;
++} AppletPowerMenu;
++
++typedef struct _AppletPowerMenuClass
++{
++    CdosIconAppletClass parent_class;
++} AppletPowerMenuClass;
++
++G_DEFINE_TYPE (AppletPowerMenu, applet_power_menu, CDOS_TYPE_ICONAPPLET)
++
++static void
++applet_power_menu_class_init (AppletPowerMenuClass *klass)
++{
++}
++
++static void
++applet_power_menu_init (AppletPowerMenu *self)
++{
++}
++
++static gboolean
++show_power_dialog (gpointer data)
++{
++    cdos_power_dialog_run (0);
++    return G_SOURCE_REMOVE;
++}
++
++static gboolean
++power_menu_released (ClutterActor *actor, ClutterEvent *event, gpointer data)
++{
++    if (clutter_event_get_button (event) == 1)
++        g_idle_add (show_power_dialog, NULL);
++    return CLUTTER_EVENT_STOP;
++}
++
++CdosApplet *
++applet_power_menu_new (MetaData *meta, StSide orientation)
++{
++    CdosApplet *applet = g_object_new (applet_power_menu_get_type (), "orientation", orientation, NULL);
++    cdos_iconapplet_set_icon_name (CDOS_ICONAPPLET (applet), "found-menu-power");
++    cdos_iconapplet_set_icon_size (CDOS_ICONAPPLET (applet), 16);
++    cdos_applet_set_applet_tooltip (applet, _("Power"));
++    g_signal_connect (applet, "button-release-event", G_CALLBACK (power_menu_released), NULL);
++    return applet;
++}
+diff --git a/src/applets/power/applet-power.h b/src/applets/power/applet-power.h
+index 281b23b..e3394de 100644
+--- a/src/applets/power/applet-power.h
++++ b/src/applets/power/applet-power.h
+@@ -30,6 +30,8 @@ struct _AppletPowerClass
+ };
+ 
+ GType applet_power_get_type (void);
++GType applet_power_menu_get_type (void);
++CdosApplet *applet_power_menu_new (MetaData *meta, StSide orientation);
+ 
+ AppletPower *applets_power_main (MetaData *meta, guint orientation, guint panel_height, gchar *instance_id);
+ 
 diff --git a/src/applets/removable-drives/applet-drive-menu-item.c b/src/applets/removable-drives/applet-drive-menu-item.c
 index 07764ef..9f8e595 100755
 --- a/src/applets/removable-drives/applet-drive-menu-item.c
@@ -964,6 +1217,105 @@ index 2a9afe4..0fe7e6c 100755
      cdos_scale_set_direction (self->output_slider, CLUTTER_TEXT_DIRECTION_LTR);
      st_widget_add_style_class_name ((StWidget *)self->output_slider, "sound-scale");
      //track-hover指针是否悬浮在部件上，只在为TRUE时跟踪
+diff --git a/src/applets/systray/applets-systray.c b/src/applets/systray/applets-systray.c
+index c1d2b30..5a6a824 100644
+--- a/src/applets/systray/applets-systray.c
++++ b/src/applets/systray/applets-systray.c
+@@ -1,5 +1,8 @@
++#include <stddef.h>
++
+ #include "applets-systray.h"
+ #include "cdos-start.h"
++#include <meta/meta-monitor-manager.h>
+ #include "cdos-tooltip.h"
+ #include "cdos-debug.h"
+ 
+@@ -34,6 +37,9 @@ struct _AppletsSystray
+     gulong signals_registered;
+ 
+     GHashTable *role_position_table;
++    MetaMonitorManager *monitor_manager;
++    gulong monitors_changed_id;
++    guint redisplay_timeout_id;
+ };
+ 
+ struct _AppletsSystrayClass
+@@ -42,6 +48,9 @@ struct _AppletsSystrayClass
+ };
+ 
+ G_DEFINE_TYPE (AppletsSystray, applets_systray, CDOS_TYPE_APPLET);
++G_STATIC_ASSERT (offsetof (AppletsSystray, monitor_manager) == 0x68);
++G_STATIC_ASSERT (offsetof (AppletsSystray, redisplay_timeout_id) == 0x78);
++G_STATIC_ASSERT (sizeof (AppletsSystray) == 128);
+ 
+ 
+ static void
+@@ -152,6 +161,13 @@ on_enter (ClutterActor *actor, ClutterEvent *event, CdosTrayIcon *icon)
+     return FALSE;
+ }
+ 
++static gboolean
++on_motion (ClutterActor *actor, ClutterEvent *event, CdosTrayIcon *icon)
++{
++    cdos_tray_icon_motion (icon, event);
++    return FALSE;
++}
++
+ static gboolean
+ on_button_release (ClutterActor *actor, ClutterEvent *event, CdosTrayIcon *icon)
+ {
+@@ -234,6 +250,7 @@ applets_systray_on_tray_icon_added (CdosIconDispatcher *manager,
+ 
+     g_signal_connect (item, "button-release-event", G_CALLBACK (on_button_release), icon);
+     g_signal_connect (item, "enter-event", G_CALLBACK (on_enter), icon);
++    g_signal_connect (item, "motion-event", G_CALLBACK (on_motion), icon);
+     g_signal_connect (item, "leave-event", G_CALLBACK (on_leave), icon);
+ 
+     st_bin_set_fill ((StBin *)item, TRUE, TRUE);
+@@ -364,12 +381,32 @@ applets_systray_on_panel_height_changed (void)
+     return 0;
+ }
+ 
++static gboolean
++redisplay_tray_after_monitor_change (gpointer data)
++{
++    AppletsSystray *self = data;
++    self->redisplay_timeout_id = 0;
++    cdos_icon_dispatcher_redisplay (cdos_icon_dispatcher_get ());
++    return G_SOURCE_REMOVE;
++}
++
++static void
++tray_monitors_changed (AppletsSystray *self)
++{
++    g_clear_handle_id (&self->redisplay_timeout_id, g_source_remove);
++    self->redisplay_timeout_id = g_timeout_add (500, redisplay_tray_after_monitor_change, self);
++}
++
+ static void
+ applets_systray_dispose (GObject *object)
+ {
+     CdosIconDispatcher *status_icon_dispatcher = cdos_icon_dispatcher_get ();
+     g_signal_handlers_disconnect_by_data (status_icon_dispatcher, object);
+ 
++    AppletsSystray *self = APPLETS_SYSTRAY (object);
++    g_clear_handle_id (&self->redisplay_timeout_id, g_source_remove);
++    if (self->monitor_manager)
++        g_clear_signal_handler (&self->monitors_changed_id, self->monitor_manager);
+     G_OBJECT_CLASS (applets_systray_parent_class)->dispose (object);
+ }
+ 
+@@ -407,6 +444,10 @@ applets_systray_init (AppletsSystray *self)
+ 
+     cdos_applet_set_popup_menu_active (CDOS_APPLET (self), FALSE);
+     create_placeholders (self);
++
++    self->monitor_manager = meta_monitor_manager_get ();
++    self->monitors_changed_id = g_signal_connect_swapped (
++        self->monitor_manager, "monitors-changed", G_CALLBACK (tray_monitors_changed), self);
+ }
+ 
+ static void
 diff --git a/src/applets/window-list/applet-app-button.c b/src/applets/window-list/applet-app-button.c
 index 08fd495..7890967 100644
 --- a/src/applets/window-list/applet-app-button.c
@@ -1262,10 +1614,19 @@ index da06382..71f4090 100644
      StBoxLayout *box = cdos_popup_menu_base_get_box (CDOS_POPUP_MENU_BASE (self));
      clutter_actor_show (actor);
 diff --git a/src/cdos-global.c b/src/cdos-global.c
-index 6ba389b..ce98852 100644
+index 6ba389b..21f0acc 100644
 --- a/src/cdos-global.c
 +++ b/src/cdos-global.c
-@@ -46,6 +46,7 @@
+@@ -9,6 +9,8 @@
+ #include <stdarg.h>
+ #include <stdlib.h>
+ #include <string.h>
++#include <stddef.h>
++#include <glib/gi18n.h>
+ #include <unistd.h>
+ #ifdef HAVE_SYS_RESOURCE_H
+ #include <sys/resource.h>
+@@ -46,10 +48,12 @@
  #endif
  
  #include "cdos-enum-types.h"
@@ -1273,7 +1634,89 @@ index 6ba389b..ce98852 100644
  #include "cdos-global-private.h"
  #include "cdos-window-tracker.h"
  #include "cdos-wm.h"
-@@ -2001,3 +2002,26 @@ cdos_global_get_im_window (CdosGlobal *global)
+ #include "cdos-debug.h"
++#include "cdos-message-tray.h"
+ #include "st.h"
+ 
+ static CdosGlobal *the_object = NULL;
+@@ -95,8 +99,12 @@ struct _CdosGlobal
+   gboolean has_modal;
+   gboolean frame_timestamps;
+   gboolean frame_finish_timestamp;
++  guint scale_notification_id;
+ };
+ 
++G_STATIC_ASSERT (offsetof (CdosGlobal, scale_notification_id) == 0xd8);
++G_STATIC_ASSERT (sizeof (CdosGlobal) == 224);
++
+ enum {
+   PROP_0,
+ 
+@@ -284,6 +292,7 @@ cdos_global_finalize (GObject *object)
+ {
+   CdosGlobal *global = CDOS_GLOBAL (object);
+ 
++  g_clear_handle_id (&global->scale_notification_id, g_source_remove);
+   g_object_unref (global->settings);
+ 
+   the_object = NULL;
+@@ -854,7 +863,7 @@ update_scale_factor (MetaSettings *settings,
+   ClutterStage *stage = CLUTTER_STAGE (global->stage);
+   StThemeContext *context = st_theme_context_get_for_stage (stage);
+   int scaling_factor;
+-  char *s;
++  g_autofree char *s = NULL;
+ 
+   scaling_factor = meta_settings_get_ui_scaling_factor (settings);
+   g_object_set (context, "scale-factor", scaling_factor, NULL);
+@@ -867,6 +876,37 @@ update_scale_factor (MetaSettings *settings,
+   g_debug ("%s scale_factor: %d", __func__, scaling_factor);
+ }
+ 
++static gboolean
++notify_scale_change (gpointer data)
++{
++  CdosGlobal *global = data;
++  global->scale_notification_id = 0;
++
++  CdosSource *source = cdos_source_new (_("Desktop"));
++  StIcon *icon = ST_ICON (st_icon_new ());
++  st_icon_set_icon_name (icon, "preferences-desktop-display");
++  st_icon_set_icon_size (icon, 32);
++  CdosNotificationParams params = { .icon = CLUTTER_ACTOR (icon), .timeout_seconds = 12 };
++
++  cdos_message_tray_add (cdos_message_tray_get_default (), source);
++  CdosNotification *notification = cdos_notification_new (source,
++      _("Display settings have been updated"),
++      _("To ensure the best display effect, please log out and log in again"), &params);
++  cdos_notification_set_transient (notification, FALSE);
++  cdos_notification_set_urgency (notification, CDOS_NOTIFICATION_NORMAL);
++  cdos_source_notify (source, notification);
++
++  return G_SOURCE_REMOVE;
++}
++
++static void
++ui_scale_changed (MetaSettings *settings, CdosGlobal *global)
++{
++  update_scale_factor (settings, global);
++  g_clear_handle_id (&global->scale_notification_id, g_source_remove);
++  global->scale_notification_id = g_timeout_add (3000, notify_scale_change, global);
++}
++
+ /* This is an IBus workaround. The flow of events with IBus is that every time
+  * it gets gets a key event, it:
+  *
+@@ -1032,7 +1072,7 @@ _cdos_global_set_plugin (CdosGlobal *global,
+   backend = meta_get_backend ();
+   settings = meta_backend_get_settings (backend);
+   g_signal_connect (settings, "ui-scaling-factor-changed",
+-                    G_CALLBACK (update_scale_factor), global);
++                    G_CALLBACK (ui_scale_changed), global);
+ 
+   //gdk_event_handler_set (gnome_cdos_gdk_event_handler, global, NULL);
+ 
+@@ -2001,3 +2041,26 @@ cdos_global_get_im_window (CdosGlobal *global)
    return global->im_window;
  }
  
@@ -1355,6 +1798,444 @@ index 83014e2..939187c 100644
 +void cdos_gtk_embed_set_name (CdosGtkEmbed *embed, const gchar *name);
 +
  #endif /* __CDOS_GTK_EMBED_H__ */
+diff --git a/src/cdos-input-method-fcitx.c b/src/cdos-input-method-fcitx.c
+new file mode 100644
+index 0000000..12d67b6
+--- /dev/null
++++ b/src/cdos-input-method-fcitx.c
+@@ -0,0 +1,344 @@
++#include "config.h"
++
++#include <gio/gio.h>
++#include <meta/util.h>
++#include <unistd.h>
++
++#include "cdos-input-method.h"
++
++#define FCITX_METHOD "org.fcitx.Fcitx.InputMethod"
++#define FCITX_CONTEXT "org.fcitx.Fcitx.InputContext"
++
++typedef struct _CdosInputMethodFcitx
++{
++    ClutterInputMethod parent_instance;
++    ClutterInputContentHintFlags hints;
++    ClutterInputContentPurpose purpose;
++    ClutterInputFocus *focus;
++    gchar *preedit;
++    GDBusConnection *connection;
++    gchar *path;
++    gchar *owner;
++    gchar *service;
++    GCancellable *context_request;
++    guint watch_id;
++    guint signal_id;
++} CdosInputMethodFcitx;
++
++typedef struct _CdosInputMethodFcitxClass
++{
++    ClutterInputMethodClass parent_class;
++} CdosInputMethodFcitxClass;
++
++typedef struct
++{
++    CdosInputMethodFcitx *self;
++    GCancellable *cancellable;
++} ContextRequest;
++
++typedef struct
++{
++    CdosInputMethodFcitx *self;
++    ClutterInputFocus *focus;
++    ClutterEvent *event;
++} PendingKey;
++
++G_DEFINE_TYPE (CdosInputMethodFcitx, cdos_input_method_fcitx, CLUTTER_TYPE_INPUT_METHOD)
++G_STATIC_ASSERT (sizeof (CdosInputMethodFcitx) == 96);
++
++enum { FOCUS_IN, FOCUS_OUT, RESET, N_SIGNALS };
++static guint signals[N_SIGNALS];
++
++static gboolean
++private_input (CdosInputMethodFcitx *self)
++{
++    return self->purpose == CLUTTER_INPUT_CONTENT_PURPOSE_PASSWORD ||
++           (self->hints & CLUTTER_INPUT_CONTENT_HINT_SENSITIVE_DATA) != 0;
++}
++
++static void
++context_call (CdosInputMethodFcitx *self, const gchar *method, GVariant *parameters)
++{
++    if (self->path)
++        g_dbus_connection_call (self->connection, self->owner, self->path, FCITX_CONTEXT,
++                                method, parameters, NULL, G_DBUS_CALL_FLAGS_NONE, -1, NULL, NULL, NULL);
++    else if (parameters)
++        g_variant_unref (g_variant_ref_sink (parameters));
++}
++
++static void
++context_signal (GDBusConnection *connection, const gchar *sender, const gchar *path,
++                const gchar *interface, const gchar *signal, GVariant *data, gpointer user_data)
++{
++    CdosInputMethodFcitx *self = user_data;
++    ClutterInputMethod *im = CLUTTER_INPUT_METHOD (self);
++
++    if (!self->focus || private_input (self))
++        return;
++
++    if (g_str_equal (signal, "CommitString") && g_variant_is_of_type (data, G_VARIANT_TYPE ("(s)")))
++    {
++        const gchar *text;
++        g_variant_get (data, "(&s)", &text);
++        clutter_input_method_commit (im, text);
++    }
++    else if (g_str_equal (signal, "ForwardKey") && g_variant_is_of_type (data, G_VARIANT_TYPE ("(uui)")))
++    {
++        guint keyval, state;
++        gint release;
++        g_variant_get (data, "(uui)", &keyval, &state, &release);
++        clutter_input_method_forward_key (im, keyval, 0, state, CLUTTER_CURRENT_TIME, !release);
++    }
++    else if (g_str_equal (signal, "DeleteSurroundingText") && g_variant_is_of_type (data, G_VARIANT_TYPE ("(iu)")))
++    {
++        gint offset;
++        guint length;
++        g_variant_get (data, "(iu)", &offset, &length);
++        clutter_input_method_delete_surrounding (im, offset, length);
++    }
++    else if (g_str_equal (signal, "UpdateFormattedPreedit") && g_variant_is_of_type (data, G_VARIANT_TYPE ("(a(si)i)")))
++    {
++        GVariantIter *parts;
++        gint cursor, style;
++        const gchar *text;
++        GString *preedit = g_string_new (NULL);
++        g_variant_get (data, "(a(si)i)", &parts, &cursor);
++        while (g_variant_iter_next (parts, "(&si)", &text, &style))
++            g_string_append (preedit, text);
++        g_variant_iter_free (parts);
++        guint position = g_utf8_strlen (preedit->str, CLAMP (cursor, 0, (gint) preedit->len));
++
++        g_free (self->preedit);
++        self->preedit = g_string_free (preedit, FALSE);
++        clutter_input_method_set_preedit_text (im, self->preedit, position);
++    }
++}
++
++static void
++clear_context (CdosInputMethodFcitx *self)
++{
++    if (self->context_request)
++        g_cancellable_cancel (self->context_request);
++    g_clear_object (&self->context_request);
++    if (self->signal_id)
++    {
++        g_dbus_connection_signal_unsubscribe (self->connection, self->signal_id);
++        self->signal_id = 0;
++    }
++    context_call (self, "DestroyIC", NULL);
++    g_clear_pointer (&self->path, g_free);
++    g_clear_pointer (&self->owner, g_free);
++    g_clear_object (&self->connection);
++}
++
++static void
++context_created (GObject *source, GAsyncResult *result, gpointer data)
++{
++    ContextRequest *request = data;
++    CdosInputMethodFcitx *self = request->self;
++    g_autoptr(GVariant) reply = g_dbus_connection_call_finish (G_DBUS_CONNECTION (source), result, NULL);
++
++    if (reply && request->cancellable == self->context_request)
++    {
++        gint id;
++        g_autoptr(GVariant) identifier = g_variant_get_child_value (reply, 0);
++        id = g_variant_get_int32 (identifier);
++        if (id >= 0)
++        {
++            self->path = g_strdup_printf ("/inputcontext_%d", id);
++            self->signal_id = g_dbus_connection_signal_subscribe (self->connection, self->owner,
++                FCITX_CONTEXT, NULL, self->path, NULL, G_DBUS_SIGNAL_FLAGS_NONE, context_signal, self, NULL);
++            context_call (self, "SetCapacity", g_variant_new ("(u)", 8u));
++            if (self->focus && !private_input (self))
++                context_call (self, "FocusIn", NULL);
++        }
++    }
++    g_object_unref (self);
++    g_object_unref (request->cancellable);
++    g_free (request);
++}
++
++static void
++fcitx_appeared (GDBusConnection *connection, const gchar *service, const gchar *owner, gpointer data)
++{
++    CdosInputMethodFcitx *self = data;
++    clear_context (self);
++    self->connection = g_object_ref (connection);
++    self->owner = g_strdup (owner);
++    self->context_request = g_cancellable_new ();
++    ContextRequest *request = g_new (ContextRequest, 1);
++    request->self = g_object_ref (self);
++    request->cancellable = g_object_ref (self->context_request);
++    g_dbus_connection_call (connection, owner, "/inputmethod", FCITX_METHOD, "CreateICv3",
++                            g_variant_new ("(si)", "found-desktop", (gint) getpid ()),
++                            G_VARIANT_TYPE ("(ibuuuu)"), G_DBUS_CALL_FLAGS_NONE, -1, self->context_request,
++                            context_created, request);
++}
++
++static void
++fcitx_vanished (GDBusConnection *connection, const gchar *service, gpointer data)
++{
++    clear_context (data);
++}
++
++static void
++focus_in (ClutterInputMethod *im, ClutterInputFocus *focus)
++{
++    CdosInputMethodFcitx *self = (CdosInputMethodFcitx *) im;
++    self->focus = focus;
++    if (!private_input (self))
++        context_call (self, "FocusIn", NULL);
++    g_signal_emit (im, signals[FOCUS_IN], 0);
++}
++
++static void
++focus_out (ClutterInputMethod *im)
++{
++    CdosInputMethodFcitx *self = (CdosInputMethodFcitx *) im;
++    self->focus = NULL;
++    context_call (self, "FocusOut", NULL);
++    if (self->preedit)
++    {
++        g_clear_pointer (&self->preedit, g_free);
++        clutter_input_method_set_preedit_text (im, NULL, 0);
++    }
++    g_signal_emit (im, signals[FOCUS_OUT], 0);
++}
++
++static void
++reset (ClutterInputMethod *im)
++{
++    context_call ((CdosInputMethodFcitx *) im, "Reset", NULL);
++    g_signal_emit (im, signals[RESET], 0);
++}
++
++static void
++set_cursor_location (ClutterInputMethod *im, const graphene_rect_t *rect)
++{
++    context_call ((CdosInputMethodFcitx *) im, "SetCursorRect",
++                  g_variant_new ("(iiii)", (gint) graphene_rect_get_x (rect),
++                    (gint) graphene_rect_get_y (rect), (gint) graphene_rect_get_width (rect),
++                    (gint) graphene_rect_get_height (rect)));
++    g_signal_emit_by_name (im, "cursor-location-changed", rect);
++}
++
++static void
++set_surrounding (ClutterInputMethod *im, const gchar *text, guint cursor, guint anchor)
++{
++    CdosInputMethodFcitx *self = (CdosInputMethodFcitx *) im;
++    if (private_input (self))
++        return;
++
++    if (text)
++        context_call (self, "SetSurroundingText", g_variant_new ("(suu)", text, cursor, anchor));
++    else
++        context_call (self, "SetSurroundingTextPosition", g_variant_new ("(uu)", cursor, anchor));
++}
++
++static void
++update_hints (ClutterInputMethod *im, ClutterInputContentHintFlags hints)
++{
++    ((CdosInputMethodFcitx *) im)->hints = hints;
++}
++
++static void
++update_purpose (ClutterInputMethod *im, ClutterInputContentPurpose purpose)
++{
++    CdosInputMethodFcitx *self = (CdosInputMethodFcitx *) im;
++    self->purpose = purpose;
++    context_call (self, "SetCapacity", g_variant_new ("(u)", 8u));
++}
++
++static void
++key_processed (GObject *source, GAsyncResult *result, gpointer data)
++{
++    PendingKey *key = data;
++    gint filtered = 0;
++    g_autoptr(GVariant) reply = g_dbus_connection_call_finish (G_DBUS_CONNECTION (source), result, NULL);
++    if (reply)
++        g_variant_get (reply, "(i)", &filtered);
++    if (key->focus == key->self->focus)
++        clutter_input_method_notify_key_event (CLUTTER_INPUT_METHOD (key->self), key->event, filtered > 0);
++
++    clutter_event_free (key->event);
++    g_object_unref (key->self);
++    g_free (key);
++}
++
++static gboolean
++filter_key (ClutterInputMethod *im, const ClutterEvent *event)
++{
++    CdosInputMethodFcitx *self = (CdosInputMethodFcitx *) im;
++    ClutterEventType type = clutter_event_type (event);
++    if (!self->path || !self->focus || private_input (self) ||
++        (type != CLUTTER_KEY_PRESS && type != CLUTTER_KEY_RELEASE))
++        return FALSE;
++
++    ClutterModifierType state = clutter_event_get_state (event);
++    guint modifiers = state & (CLUTTER_SHIFT_MASK | CLUTTER_LOCK_MASK | CLUTTER_CONTROL_MASK);
++    if (state & CLUTTER_SUPER_MASK)
++        modifiers |= 1u << 6;
++    if (state & CLUTTER_META_MASK)
++        modifiers |= CLUTTER_META_MASK;
++
++    PendingKey *key = g_new (PendingKey, 1);
++    key->self = g_object_ref (self);
++    key->focus = self->focus;
++    key->event = clutter_event_copy (event);
++    g_dbus_connection_call (self->connection, self->owner, self->path, FCITX_CONTEXT, "ProcessKeyEvent",
++        g_variant_new ("(uuuiu)", clutter_event_get_key_symbol (event),
++                       (guint) clutter_event_get_key_code (event), modifiers,
++                       type == CLUTTER_KEY_RELEASE, clutter_event_get_time (event)),
++        G_VARIANT_TYPE ("(i)"), G_DBUS_CALL_FLAGS_NONE, -1, NULL, key_processed, key);
++    return TRUE;
++}
++
++static void
++cdos_input_method_fcitx_dispose (GObject *object)
++{
++    CdosInputMethodFcitx *self = (CdosInputMethodFcitx *) object;
++    g_clear_handle_id (&self->watch_id, g_bus_unwatch_name);
++    clear_context (self);
++    g_clear_pointer (&self->preedit, g_free);
++    g_clear_pointer (&self->service, g_free);
++    G_OBJECT_CLASS (cdos_input_method_fcitx_parent_class)->dispose (object);
++}
++
++static void
++cdos_input_method_fcitx_class_init (CdosInputMethodFcitxClass *klass)
++{
++    G_OBJECT_CLASS (klass)->dispose = cdos_input_method_fcitx_dispose;
++    ClutterInputMethodClass *im = CLUTTER_INPUT_METHOD_CLASS (klass);
++    im->focus_in = focus_in;
++    im->focus_out = focus_out;
++    im->reset = reset;
++    im->set_cursor_location = set_cursor_location;
++    im->set_surrounding = set_surrounding;
++    im->update_content_hints = update_hints;
++    im->update_content_purpose = update_purpose;
++    im->filter_key_event = filter_key;
++
++    const gchar *names[] = { "focus-in", "focus-out", "reset" };
++    for (guint i = 0; i < G_N_ELEMENTS (names); i++)
++        signals[i] = g_signal_new (names[i], G_TYPE_FROM_CLASS (klass), G_SIGNAL_RUN_LAST,
++                                   0, NULL, NULL, NULL, G_TYPE_NONE, 0);
++}
++
++static void
++cdos_input_method_fcitx_init (CdosInputMethodFcitx *self)
++{
++    const gchar *display = g_getenv ("DISPLAY");
++    const gchar *separator = display ? strrchr (display, ':') : NULL;
++    if (meta_is_wayland_compositor () || !separator || !g_ascii_isdigit (separator[1]))
++        return;
++
++    self->service = g_strdup_printf ("org.fcitx.Fcitx-%d", (gint) g_ascii_strtoll (separator + 1, NULL, 10));
++    self->watch_id = g_bus_watch_name (G_BUS_TYPE_SESSION, self->service, G_BUS_NAME_WATCHER_FLAGS_NONE,
++                                     fcitx_appeared, fcitx_vanished, self, NULL);
++}
++
++ClutterInputMethod *
++cdos_input_method_fcitx_new (void)
++{
++    return g_object_new (cdos_input_method_fcitx_get_type (), NULL);
++}
+diff --git a/src/cdos-input-method.c b/src/cdos-input-method.c
+index 6e04be0..d2db87b 100644
+--- a/src/cdos-input-method.c
++++ b/src/cdos-input-method.c
+@@ -158,7 +158,8 @@ cdos_input_method_new (void)
+         g_warning ("CLUTTER_IM_MODULE or GTK_IM_MODULE is empty. Fallback to fcitx");
+         im_module = "fcitx";
+     }
+-    im = g_object_new (CDOS_TYPE_INPUT_METHOD, NULL);
++    im = g_str_equal (im_module, "fcitx") ? cdos_input_method_fcitx_new ()
++                                        : g_object_new (CDOS_TYPE_INPUT_METHOD, NULL);
+     g_object_add_weak_pointer ((GObject *)im, (gpointer *)&im);
+     return im;
+ }
+diff --git a/src/cdos-input-method.h b/src/cdos-input-method.h
+index fc6f795..d20ebb7 100644
+--- a/src/cdos-input-method.h
++++ b/src/cdos-input-method.h
+@@ -8,6 +8,8 @@
+ G_DECLARE_FINAL_TYPE (CdosInputMethod, cdos_input_method, CDOS, INPUT_METHOD, ClutterInputMethod)
+ 
+ ClutterInputMethod *cdos_input_method_new (void);
++GType cdos_input_method_fcitx_get_type (void);
++ClutterInputMethod *cdos_input_method_fcitx_new (void);
+ 
+ ClutterInputMethod *cdos_input_method_get (void);
+ 
+diff --git a/src/cdos-tray-icon.c b/src/cdos-tray-icon.c
+index 928714f..456fbac 100644
+--- a/src/cdos-tray-icon.c
++++ b/src/cdos-tray-icon.c
+@@ -399,3 +399,44 @@ cdos_tray_icon_leave (CdosTrayIcon *icon,
+   gdk_error_trap_pop_ignored ();
+   G_GNUC_END_IGNORE_DEPRECATIONS
+ }
++
++
++void
++cdos_tray_icon_motion (CdosTrayIcon *icon, ClutterEvent *event)
++{
++  static guint offset;
++  GdkWindow *plug;
++  GdkDisplay *display;
++  GdkScreen *screen;
++  gint root_x, root_y;
++  XEvent motion = { 0 };
++
++  g_return_if_fail (CDOS_IS_TRAY_ICON (icon));
++  g_return_if_fail (clutter_event_type (event) == CLUTTER_MOTION);
++
++  display = gtk_widget_get_display (GTK_WIDGET (icon->priv->socket));
++  gdk_x11_display_error_trap_push (display);
++  plug = gtk_socket_get_plug_window (GTK_SOCKET (icon->priv->socket));
++  if (plug)
++    {
++      screen = gdk_window_get_screen (plug);
++      gdk_window_get_origin (plug, &root_x, &root_y);
++      offset ^= 1;
++
++      motion.xmotion.type = MotionNotify;
++      motion.xmotion.display = gdk_x11_display_get_xdisplay (display);
++      motion.xmotion.window = GDK_WINDOW_XID (plug);
++      motion.xmotion.root = GDK_WINDOW_XID (gdk_screen_get_root_window (screen));
++      motion.xmotion.time = clutter_event_get_time (event);
++      motion.xmotion.x = offset;
++      motion.xmotion.y = offset;
++      motion.xmotion.x_root = root_x + offset;
++      motion.xmotion.y_root = root_y + offset;
++      motion.xmotion.same_screen = True;
++      XSendEvent (motion.xmotion.display, motion.xmotion.window, False, 0, &motion);
++    }
++  else
++    g_warning ("cdos tray: plug window is gone");
++
++  gdk_x11_display_error_trap_pop_ignored (display);
++}
+diff --git a/src/cdos-tray-icon.h b/src/cdos-tray-icon.h
+index 3de4f33..065f235 100644
+--- a/src/cdos-tray-icon.h
++++ b/src/cdos-tray-icon.h
+@@ -38,6 +38,7 @@ struct _CdosTrayIconClass
+ ClutterActor *cdos_tray_icon_new (CdosEmbeddedWindow *window);
+ 
+ void cdos_tray_icon_click (CdosTrayIcon *icon, ClutterEvent *event);
++void cdos_tray_icon_motion (CdosTrayIcon *icon, ClutterEvent *event);
+ void cdos_tray_icon_enter (CdosTrayIcon *icon, ClutterEvent *event);
+ void cdos_tray_icon_leave (CdosTrayIcon *icon, ClutterEvent *event);
+ 
 diff --git a/src/cdos-window-tracker.c b/src/cdos-window-tracker.c
 index ac257bb..569bb89 100644
 --- a/src/cdos-window-tracker.c
@@ -1394,7 +2275,7 @@ index 00657dd..de72668 100644
 +
  #endif /* __CDOS_WINDOW_TRACKER_H__ */
 diff --git a/src/meson.build b/src/meson.build
-index c3197cd..4b9279a 100644
+index c3197cd..4f84aca 100644
 --- a/src/meson.build
 +++ b/src/meson.build
 @@ -26,6 +26,8 @@ cdos_desktop_deps = [
@@ -1406,7 +2287,15 @@ index c3197cd..4b9279a 100644
    startup_dep,
    polkit_dep,
    libsystemd_dep,
-@@ -137,7 +139,7 @@ libcdos_no_gir_sources = [
+@@ -80,6 +82,7 @@ libcdos_sources = [
+   'cdos-global.c',
+   'cdos-gtk-embed.c',
+   'cdos-input-method.c',
++  'cdos-input-method-fcitx.c',
+   'cdos-plugin.c',
+   'cdos-screenshot.c',
+   'cdos-stack.c',
+@@ -137,7 +140,7 @@ libcdos_no_gir_sources = [
  
  libcdos = library('cdos-desktop',
    sources: libcdos_gir_sources + libcdos_no_gir_sources,
@@ -1461,7 +2350,7 @@ index 175ac8a..82bf8da 100644
  
    if (!result) /* Window already gone */
 diff --git a/src/ui/cdos-appswitcher.c b/src/ui/cdos-appswitcher.c
-index ccd6f46..c7d7e7b 100644
+index ccd6f46..f30d40b 100644
 --- a/src/ui/cdos-appswitcher.c
 +++ b/src/ui/cdos-appswitcher.c
 @@ -3,6 +3,9 @@
@@ -1474,7 +2363,55 @@ index ccd6f46..c7d7e7b 100644
  #define INITIAL_DELAY_TIMEOUT 150
  #define CHECK_DESTROYED_TIMEOUT 150
  #define DISABLE_HOVER_TIMEOUT 150
-@@ -306,10 +309,10 @@ pop_modal (AppSwitcher *switcher)
+@@ -157,7 +160,8 @@ cdos_get_windows_for_binding (MetaKeyBinding *binding)
+         if (cdos_is_interesting (window))
+             all_windows = g_list_prepend (all_windows, window);
+     }
+-    const char *name = meta_key_binding_get_name (binding);
++    g_list_free (window_actors);
++    const char *name = binding ? meta_key_binding_get_name (binding) : "switch-windows";
+     if (strcmp (name, "switch-panels") == 0)
+     {
+         windows = g_list_filter (all_windows, (FilterFunc)match_skip_taskbar);
+@@ -201,7 +205,7 @@ appswitcher_init (AppSwitcher *switcher, MetaKeyBinding *binding)
+     switcher->current_index = g_list_find (switcher->windows, focused);
+     if (switcher->current_index == 0)
+         switcher->current_index = switcher->windows;
+-    switcher->modifier_mask = primary_modifier (meta_key_binding_get_mask (binding));
++    switcher->modifier_mask = binding ? primary_modifier (meta_key_binding_get_mask (binding)) : 0;
+ 
+     switcher->tracker = cdos_window_tracker_get_default ();
+     switcher->window_manager = cdos_global_get_window_manager (global);
+@@ -254,12 +258,19 @@ static void remove_destroyed_window (AppSwitcher *switcher, MetaWindow *window);
+ gboolean
+ appswitcher_setup_modal (AppSwitcher *switcher)
+ {
++    if (!switcher->current_index)
++    {
++        appswitcher_destroy (NULL, NULL, switcher);
++        return FALSE;
++    }
++
+     switcher->have_modal = cdos_push_modal (switcher->actor, 0, 0, 0);
+     if (switcher->have_modal == 0)
+         switcher->have_modal = cdos_push_modal (switcher->actor, 0, META_MODAL_POINTER_ALREADY_GRABBED, 0);
+     if (switcher->have_modal == 0)
+     {
+         appswitcher_activate_selected (NULL, NULL, switcher);
++        return FALSE;
+     }
+     else
+     {
+@@ -277,7 +288,7 @@ appswitcher_setup_modal (AppSwitcher *switcher)
+         int x, y;
+         ClutterModifierType mod;
+         cdos_global_get_pointer (global, &x, &y, &mod);
+-        if (!(mod & switcher->modifier_mask))
++        if (switcher->binding && !(mod & switcher->modifier_mask))
+         {
+             appswitcher_activate_selected (NULL, NULL, switcher);
+             return false;
+@@ -306,10 +317,10 @@ pop_modal (AppSwitcher *switcher)
  static gboolean
  appswitcher_show (AppSwitcher *switcher)
  {
@@ -1489,7 +2426,7 @@ index ccd6f46..c7d7e7b 100644
  }
  
  /*
-@@ -705,6 +708,7 @@ gboolean
+@@ -705,6 +716,7 @@ gboolean
  appswitcher_destroy (ClutterActor *actor, ClutterEvent *event, AppSwitcher *switcher)
  {
      pop_modal (switcher);
@@ -1497,7 +2434,7 @@ index ccd6f46..c7d7e7b 100644
      /* FIXME initial_delay_timeout_id 不懂 */
      // if (switcher->initial_delay_timeout_id != 0)
  
-@@ -733,3 +737,21 @@ appswitcher_destroy (ClutterActor *actor, ClutterEvent *event, AppSwitcher *swit
+@@ -733,3 +745,21 @@ appswitcher_destroy (ClutterActor *actor, ClutterEvent *event, AppSwitcher *swit
      g_free (switcher);
      return 0;
  }
@@ -1544,6 +2481,323 @@ index 62163be..819ecde 100755
                  if (!basename)
                  {
                      use_color = TRUE;
+diff --git a/src/ui/cdos-coverflow-switcher.c b/src/ui/cdos-coverflow-switcher.c
+index d77d61d..380b6b6 100644
+--- a/src/ui/cdos-coverflow-switcher.c
++++ b/src/ui/cdos-coverflow-switcher.c
+@@ -108,8 +108,7 @@ cdos_coverflow_switcher_new (MetaKeyBinding *binding)
+     /* setup_modal() 由 cdos_appswitcher3d_init() 移到这里，
+      * offset 设置完成后再显示动画
+      */
+-    appswitcher_setup_modal (switcher);
+-    return switcher;
++    return appswitcher_setup_modal (switcher) ? switcher : NULL;
+ }
+ 
+ static void
+diff --git a/src/ui/cdos-dbus.c b/src/ui/cdos-dbus.c
+new file mode 100644
+index 0000000..7234fa7
+--- /dev/null
++++ b/src/ui/cdos-dbus.c
+@@ -0,0 +1,279 @@
++#include "config.h"
++
++#include <gio/gio.h>
++#include <meta/meta-workspace-manager.h>
++
++#include "cdos-app-system.h"
++#include "cdos-appswitcher-private.h"
++#include "cdos-coverflow-switcher.h"
++#include "cdos-dbus.h"
++#include "cdos-monitor-switcher.h"
++#include "cdos-window-manager.h"
++
++/* Exported by the installed Mutter 6 library. */
++void meta_workspace_manager_show_desktop (MetaWorkspaceManager *manager, guint32 timestamp);
++void meta_workspace_manager_unshow_desktop (MetaWorkspaceManager *manager);
++
++#define DESKTOP_PATH "/org/freedesktop/Desktop"
++#define DESKTOP_INTERFACE "org.freedesktop.Desktop"
++
++static const gchar desktop_xml[] =
++    "<node><interface name='" DESKTOP_INTERFACE "'>"
++    "<method name='OverviewToggleSetEnable'><arg name='enable' direction='in' type='b'/></method>"
++    "<method name='OverviewToggleGetEnable'><arg name='enable' direction='out' type='b'/></method>"
++    "<method name='OverviewToggle'/>"
++    "<method name='AppSwitcherSetEnable'><arg name='enable' direction='in' type='b'/></method>"
++    "<method name='AppSwitcherGetEnable'><arg name='enable' direction='out' type='b'/></method>"
++    "<method name='AppSwitcher'><arg name='action' direction='in' type='i'/>"
++    "<arg name='reverse' direction='in' type='b'/></method>"
++    "<method name='RunMonitorSwitchDialog'/>"
++    "<method name='ShowDesktop'><arg name='mode' direction='in' type='b'/></method>"
++    "<method name='Notifications'><arg name='action' direction='in' type='i'/></method>"
++    "<method name='SwitchWorkspace'><arg name='action' direction='in' type='i'/></method>"
++    "<method name='PanelToggle'><arg name='visible' direction='out' type='b'/></method>"
++    "<method name='SetPanelVisible'><arg name='visible' direction='in' type='b'/></method>"
++    "<method name='GetPanelVisible'><arg name='visible' direction='out' type='b'/></method>"
++    "<signal name='AppAdded'><arg name='app' type='s'/></signal>"
++    "<signal name='AppRemoved'><arg name='app' type='s'/></signal>"
++    "</interface></node>";
++
++typedef struct _CdosDbusClass
++{
++    GObjectClass parent_class;
++} CdosDbusClass;
++
++typedef struct
++{
++    GDBusNodeInfo *node;
++    GDBusConnection *connection;
++    AppSwitcher *switcher;
++    guint registration;
++} CdosDbusPrivate;
++
++struct _CdosDbus
++{
++    GObject parent_instance;
++    CdosDbusPrivate *priv;
++};
++
++G_DEFINE_TYPE_WITH_PRIVATE (CdosDbus, cdos_dbus, G_TYPE_OBJECT)
++
++static guint activate_signal;
++
++static void
++switcher_destroyed (ClutterActor *actor, CdosDbus *self)
++{
++    self->priv->switcher = NULL;
++}
++
++static void
++run_app_switcher (CdosDbus *self, gint action, gboolean reverse)
++{
++    if (!cdos_appswitcher_get_enable ())
++        return;
++
++    AppSwitcher *switcher = self->priv->switcher;
++    if (!switcher && action >= 0)
++    {
++        switcher = cdos_coverflow_switcher_new (NULL);
++        if (!switcher)
++            return;
++        self->priv->switcher = switcher;
++        g_signal_connect_object (switcher->actor, "destroy", G_CALLBACK (switcher_destroyed), self, 0);
++    }
++
++    if (switcher && action == 1)
++    {
++        if (reverse)
++            appswitcher_previous (switcher);
++        else
++            appswitcher_next (switcher);
++    }
++    else if (switcher && action == -1)
++        appswitcher_activate_selected (NULL, NULL, switcher);
++}
++
++static void
++switch_workspace (gint action)
++{
++    CdosGlobal *shell = cdos_global_get ();
++    if (cdos_global_has_modal (shell))
++        return;
++
++    MetaWorkspaceManager *manager = cdos_global_get_workspace_manager (shell);
++    gint previous = meta_workspace_manager_get_active_workspace_index (manager);
++    if (action == 1)
++        cdos_wm_action_move_workspace_right ();
++    else if (action == -1)
++        cdos_wm_action_move_workspace_left ();
++
++    if (previous != meta_workspace_manager_get_active_workspace_index (manager))
++        show_workspace_OSD (cdos_global_get_display (shell));
++}
++
++static void
++handle_desktop_method (GDBusConnection *connection, const gchar *sender, const gchar *path,
++                       const gchar *interface, const gchar *method, GVariant *parameters,
++                       GDBusMethodInvocation *invocation, gpointer data)
++{
++    CdosDbus *self = data;
++    GVariant *reply = NULL;
++    gboolean enabled;
++    gint action;
++
++    if (g_str_equal (method, "OverviewToggle"))
++        cdos_overview_toggle (cdos_overview_get ());
++    else if (g_str_equal (method, "OverviewToggleSetEnable"))
++    {
++        g_variant_get (parameters, "(b)", &enabled);
++        cdos_overview_set_enable (cdos_overview_get (), enabled);
++    }
++    else if (g_str_equal (method, "OverviewToggleGetEnable"))
++        reply = g_variant_new ("(b)", cdos_overview_get_enable (cdos_overview_get ()));
++    else if (g_str_equal (method, "AppSwitcherSetEnable"))
++    {
++        g_variant_get (parameters, "(b)", &enabled);
++        cdos_appswitcher_set_enable (enabled);
++    }
++    else if (g_str_equal (method, "AppSwitcherGetEnable"))
++        reply = g_variant_new ("(b)", cdos_appswitcher_get_enable ());
++    else if (g_str_equal (method, "AppSwitcher"))
++    {
++        gboolean reverse;
++        g_variant_get (parameters, "(ib)", &action, &reverse);
++        run_app_switcher (self, action, reverse);
++    }
++    else if (g_str_equal (method, "RunMonitorSwitchDialog"))
++    {
++        CdosMonitorSwitcher *switcher = cdos_monitor_switcher_get_default ();
++        cdos_monitor_switcher_close (switcher);
++        cdos_monitor_switcher_show (switcher);
++    }
++    else if (g_str_equal (method, "ShowDesktop"))
++    {
++        CdosGlobal *shell = cdos_global_get ();
++        MetaWorkspaceManager *manager = cdos_global_get_workspace_manager (shell);
++        g_variant_get (parameters, "(b)", &enabled);
++        if (enabled)
++            meta_workspace_manager_show_desktop (manager, cdos_global_get_current_time (shell));
++        else
++            meta_workspace_manager_unshow_desktop (manager);
++    }
++    else if (g_str_equal (method, "Notifications"))
++    {
++        g_variant_get (parameters, "(i)", &action);
++        g_signal_emit (self, activate_signal, 0, "notifications", action == 1 ? "open" : "close");
++    }
++    else if (g_str_equal (method, "SwitchWorkspace"))
++    {
++        g_variant_get (parameters, "(i)", &action);
++        switch_workspace (action);
++    }
++    else if (g_str_equal (method, "PanelToggle") || g_str_equal (method, "SetPanelVisible") ||
++             g_str_equal (method, "GetPanelVisible"))
++    {
++        CdosPanel *panel = cdos_ui_plugin_get_panel ();
++        gboolean hidden = cdos_panel_get_hidden (panel);
++        if (g_str_equal (method, "SetPanelVisible"))
++            g_variant_get (parameters, "(b)", &enabled);
++        else
++        {
++            enabled = hidden;
++            reply = g_variant_new ("(b)", hidden);
++        }
++
++        if (!g_str_equal (method, "GetPanelVisible"))
++        {
++            if (enabled)
++                cdos_panel_enable (panel);
++            else
++                cdos_panel_disable (panel, 500);
++        }
++    }
++    else
++    {
++        g_dbus_method_invocation_return_error (invocation, G_DBUS_ERROR, G_DBUS_ERROR_UNKNOWN_METHOD,
++                                               "Unknown desktop method %s", method);
++        return;
++    }
++    g_dbus_method_invocation_return_value (invocation, reply);
++}
++
++static const GDBusInterfaceVTable desktop_vtable = { .method_call = handle_desktop_method };
++
++static void
++application_removed (CdosAppSystem *system, const gchar *app_id, CdosDbus *self)
++{
++    if (self->priv->connection && app_id)
++        g_dbus_connection_emit_signal (self->priv->connection, NULL, DESKTOP_PATH, DESKTOP_INTERFACE,
++                                       "AppRemoved", g_variant_new ("(s)", app_id), NULL);
++}
++
++static void
++application_installed (CdosAppSystem *system, CdosApp *app, CdosDbus *self)
++{
++    const gchar *app_id = app ? cdos_app_get_id (app) : NULL;
++    if (self->priv->connection && app_id)
++        g_dbus_connection_emit_signal (self->priv->connection, NULL, DESKTOP_PATH, DESKTOP_INTERFACE,
++                                       "AppAdded", g_variant_new ("(s)", app_id), NULL);
++}
++
++static void
++desktop_bus_ready (GObject *source, GAsyncResult *result, gpointer data)
++{
++    CdosDbus *self = data;
++    CdosDbusPrivate *priv = self->priv;
++    g_autoptr(GError) error = NULL;
++    priv->connection = g_bus_get_finish (result, &error);
++
++    if (priv->connection)
++        priv->registration = g_dbus_connection_register_object (priv->connection, DESKTOP_PATH,
++            priv->node->interfaces[0], &desktop_vtable, self, NULL, &error);
++    if (error)
++        g_warning ("Desktop D-Bus object: %s", error->message);
++    g_object_unref (self);
++}
++
++static void
++cdos_dbus_dispose (GObject *object)
++{
++    CdosDbus *self = (CdosDbus *) object;
++    CdosDbusPrivate *priv = self->priv;
++    if (priv->registration)
++    {
++        g_dbus_connection_unregister_object (priv->connection, priv->registration);
++        priv->registration = 0;
++    }
++    g_clear_object (&priv->connection);
++    g_clear_pointer (&priv->node, g_dbus_node_info_unref);
++    G_OBJECT_CLASS (cdos_dbus_parent_class)->dispose (object);
++}
++
++static void
++cdos_dbus_class_init (CdosDbusClass *klass)
++{
++    G_OBJECT_CLASS (klass)->dispose = cdos_dbus_dispose;
++    activate_signal = g_signal_new ("activate", G_TYPE_FROM_CLASS (klass), G_SIGNAL_RUN_LAST,
++                                    0, NULL, NULL, NULL, G_TYPE_NONE, 2, G_TYPE_STRING, G_TYPE_STRING);
++}
++
++static void
++cdos_dbus_init (CdosDbus *self)
++{
++    self->priv = cdos_dbus_get_instance_private (self);
++    self->priv->node = g_dbus_node_info_new_for_xml (desktop_xml, NULL);
++    g_bus_get (G_BUS_TYPE_SESSION, NULL, desktop_bus_ready, g_object_ref (self));
++
++    CdosAppSystem *apps = cdos_app_system_get_default ();
++    g_signal_connect_object (apps, "installed-changed", G_CALLBACK (application_installed), self, 0);
++    g_signal_connect_object (apps, "removed-changed", G_CALLBACK (application_removed), self, 0);
++}
++
++CdosDbus *
++cdos_dbus_get_default (void)
++{
++    static CdosDbus *instance;
++    if (!instance)
++        instance = g_object_new (cdos_dbus_get_type (), NULL);
++    return instance;
++}
+diff --git a/src/ui/cdos-dbus.h b/src/ui/cdos-dbus.h
+new file mode 100644
+index 0000000..da868c4
+--- /dev/null
++++ b/src/ui/cdos-dbus.h
+@@ -0,0 +1,12 @@
++#pragma once
++
++#include <glib-object.h>
++
++G_BEGIN_DECLS
++
++typedef struct _CdosDbus CdosDbus;
++
++GType cdos_dbus_get_type (void);
++CdosDbus *cdos_dbus_get_default (void);
++
++G_END_DECLS
 diff --git a/src/ui/cdos-extension.c b/src/ui/cdos-extension.c
 index 4f73cfd..7ac72a9 100644
 --- a/src/ui/cdos-extension.c
@@ -1642,6 +2896,328 @@ index 6c743c6..bdb9889 100644
 +void cdos_start_center_pointer_on_screen (CdosLayoutManager *layout);
 +
  #endif
+diff --git a/src/ui/cdos-license.c b/src/ui/cdos-license.c
+new file mode 100644
+index 0000000..a1e9365
+--- /dev/null
++++ b/src/ui/cdos-license.c
+@@ -0,0 +1,202 @@
++#include "config.h"
++#include "cdos-license.h"
++
++#include <gio/gio.h>
++#include <json-glib/json-glib.h>
++
++#define LICENSE_NAME "com.vos.license"
++#define LICENSE_PATH "/com/vos/license/Info"
++#define LICENSE_INTERFACE "com.vos.license.Info"
++
++typedef struct _CdosLicenseClass
++{
++    GObjectClass parent_class;
++} CdosLicenseClass;
++
++typedef struct
++{
++    gchar *name;
++    GDBusConnection *connection;
++    gchar *owner;
++    guint watch_id;
++    guint subscription;
++    guint serial;
++    gint status;
++} CdosLicensePrivate;
++
++struct _CdosLicense
++{
++    GObject parent_instance;
++    CdosLicensePrivate *priv;
++};
++
++typedef struct
++{
++    CdosLicense *license;
++    guint serial;
++} LicenseQuery;
++
++G_DEFINE_TYPE_WITH_PRIVATE (CdosLicense, cdos_license, G_TYPE_OBJECT)
++
++static guint changed_signal;
++
++static void
++license_status_received (GObject *source, GAsyncResult *result, gpointer data)
++{
++    LicenseQuery *query = data;
++    CdosLicense *self = query->license;
++    CdosLicensePrivate *priv = self->priv;
++    g_autoptr(GVariant) reply = g_dbus_connection_call_finish (G_DBUS_CONNECTION (source), result, NULL);
++
++    if (reply && query->serial == priv->serial)
++    {
++        const gchar *json;
++        g_variant_get (reply, "(&s)", &json);
++        g_autoptr(JsonParser) parser = json_parser_new ();
++        if (json_parser_load_from_data (parser, json, -1, NULL))
++        {
++            JsonNode *root = json_parser_get_root (parser);
++            if (root && JSON_NODE_HOLDS_OBJECT (root))
++            {
++                JsonNode *state = json_object_get_member (json_node_get_object (root), "state");
++                if (state && json_node_get_value_type (state) == G_TYPE_INT64)
++                {
++                    gint64 status = json_node_get_int (state);
++                    if (status >= G_MININT && status <= G_MAXINT && status != priv->status)
++                    {
++                        priv->status = status;
++                        g_signal_emit (self, changed_signal, 0, priv->status);
++                    }
++                }
++            }
++        }
++    }
++
++    g_object_unref (self);
++    g_free (query);
++}
++
++static void
++request_status (CdosLicense *self)
++{
++    CdosLicensePrivate *priv = self->priv;
++    LicenseQuery *query = g_new (LicenseQuery, 1);
++    query->license = g_object_ref (self);
++    query->serial = ++priv->serial;
++    g_dbus_connection_call (priv->connection, priv->owner, LICENSE_PATH, LICENSE_INTERFACE,
++                            "GetLicenseStatus", g_variant_new ("(s)", priv->name),
++                            G_VARIANT_TYPE ("(s)"), G_DBUS_CALL_FLAGS_NONE, -1, NULL,
++                            license_status_received, query);
++}
++
++static void
++license_changed (GDBusConnection *connection, const gchar *sender,
++                 const gchar *path, const gchar *interface, const gchar *signal,
++                 GVariant *parameters, gpointer data)
++{
++    CdosLicense *self = data;
++    const gchar *name;
++    if (g_variant_is_of_type (parameters, G_VARIANT_TYPE ("(s)")))
++    {
++        g_variant_get (parameters, "(&s)", &name);
++        if (self->priv->connection == connection && g_strcmp0 (name, self->priv->name) == 0)
++            request_status (self);
++    }
++}
++
++static void
++clear_owner (CdosLicense *self)
++{
++    CdosLicensePrivate *priv = self->priv;
++    priv->serial++;
++    if (priv->subscription)
++    {
++        g_dbus_connection_signal_unsubscribe (priv->connection, priv->subscription);
++        priv->subscription = 0;
++    }
++    g_clear_object (&priv->connection);
++    g_clear_pointer (&priv->owner, g_free);
++}
++
++static void
++license_appeared (GDBusConnection *connection, const gchar *name,
++                  const gchar *owner, gpointer data)
++{
++    CdosLicense *self = data;
++    CdosLicensePrivate *priv = self->priv;
++    clear_owner (self);
++    priv->connection = g_object_ref (connection);
++    priv->owner = g_strdup (owner);
++    priv->subscription = g_dbus_connection_signal_subscribe (connection, owner, LICENSE_INTERFACE,
++        "licenseSuccess", LICENSE_PATH, NULL, G_DBUS_SIGNAL_FLAGS_NONE, license_changed, self, NULL);
++    request_status (self);
++}
++
++static void
++license_vanished (GDBusConnection *connection, const gchar *name, gpointer data)
++{
++    clear_owner (data);
++}
++
++static void
++cdos_license_dispose (GObject *object)
++{
++    CdosLicense *self = (CdosLicense *) object;
++    g_clear_handle_id (&self->priv->watch_id, g_bus_unwatch_name);
++    clear_owner (self);
++    G_OBJECT_CLASS (cdos_license_parent_class)->dispose (object);
++}
++
++static void
++cdos_license_finalize (GObject *object)
++{
++    CdosLicense *self = (CdosLicense *) object;
++    g_free (self->priv->name);
++    G_OBJECT_CLASS (cdos_license_parent_class)->finalize (object);
++}
++
++static void
++cdos_license_class_init (CdosLicenseClass *klass)
++{
++    GObjectClass *object_class = G_OBJECT_CLASS (klass);
++    object_class->dispose = cdos_license_dispose;
++    object_class->finalize = cdos_license_finalize;
++    changed_signal = g_signal_new ("changed", G_TYPE_FROM_CLASS (klass), G_SIGNAL_RUN_LAST,
++                                  0, NULL, NULL, NULL, G_TYPE_NONE, 1, G_TYPE_INT);
++}
++
++static void
++cdos_license_init (CdosLicense *self)
++{
++    CdosLicensePrivate *priv = self->priv = cdos_license_get_instance_private (self);
++    g_autofree gchar *contents = NULL;
++
++    priv->status = 1;
++    if (g_file_get_contents ("/etc/licenses.d/os", &contents, NULL, NULL))
++    {
++        gchar *newline = strchr (contents, '\n');
++        if (newline)
++            *newline = '\0';
++    }
++    priv->name = g_strdup (contents && *contents ? contents : "os");
++    priv->watch_id = g_bus_watch_name (G_BUS_TYPE_SYSTEM, LICENSE_NAME, G_BUS_NAME_WATCHER_FLAGS_NONE,
++                                     license_appeared, license_vanished, self, NULL);
++}
++
++CdosLicense *
++cdos_license_get_default (void)
++{
++    static CdosLicense *default_license;
++
++    if (!default_license)
++        default_license = g_object_new (cdos_license_get_type (), NULL);
++
++    return default_license;
++}
++
++gint
++cdos_license_get_status (CdosLicense *license)
++{
++    g_return_val_if_fail (G_TYPE_CHECK_INSTANCE_TYPE (license, cdos_license_get_type ()), 1);
++    return license->priv->status;
++}
+diff --git a/src/ui/cdos-license.h b/src/ui/cdos-license.h
+new file mode 100644
+index 0000000..81a6fcc
+--- /dev/null
++++ b/src/ui/cdos-license.h
+@@ -0,0 +1,13 @@
++#pragma once
++
++#include <glib-object.h>
++
++G_BEGIN_DECLS
++
++typedef struct _CdosLicense CdosLicense;
++
++GType cdos_license_get_type (void);
++CdosLicense *cdos_license_get_default (void);
++gint cdos_license_get_status (CdosLicense *license);
++
++G_END_DECLS
+diff --git a/src/ui/cdos-message-tray.c b/src/ui/cdos-message-tray.c
+index 6f51a06..a64ff8f 100644
+--- a/src/ui/cdos-message-tray.c
++++ b/src/ui/cdos-message-tray.c
+@@ -192,10 +192,12 @@ cdos_message_tray_show_notification_completed_cb (ClutterTimeline *tml,
+         return;
+     }
+ 
+-    if (self->notification->urgency != CDOS_NOTIFICATION_CRITICAL)
+-        cdos_message_tray_update_notification_timeout (self, NOTIFICATION_TIMEOUT);
+-    else
+-        cdos_message_tray_update_notification_timeout (self, NOTIFICATION_CRITICAL_TIMEOUT);
++    guint seconds = self->notification->timeout_seconds;
++    guint timeout = self->notification->urgency == CDOS_NOTIFICATION_CRITICAL ?
++        NOTIFICATION_CRITICAL_TIMEOUT : NOTIFICATION_TIMEOUT;
++    if (seconds > 0)
++        timeout = MIN (seconds, G_MAXUINT / 1000) * 1000;
++    cdos_message_tray_update_notification_timeout (self, timeout);
+ }
+ 
+ static void
+diff --git a/src/ui/cdos-modal-dialog.c b/src/ui/cdos-modal-dialog.c
+index ecb0091..876e0fb 100644
+--- a/src/ui/cdos-modal-dialog.c
++++ b/src/ui/cdos-modal-dialog.c
+@@ -1,3 +1,4 @@
++#include <stddef.h>
+ #include <meta/boxes.h>
+ #include <meta/display.h>
+ 
+@@ -92,7 +93,10 @@ on_fade_open_completed (ClutterTimeline *tml, ModalDialog *modal)
+     close_width = clutter_actor_get_width ((ClutterActor *)modal->close_button);
+     clutter_actor_get_transformed_position ((ClutterActor *)modal->dialog_layout, &x, &y);
+     clutter_actor_set_x ((ClutterActor *)modal->close_button, x + width - close_width / 2);
+-    clutter_actor_show ((ClutterActor *)modal->close_button);
++    if (modal->hide_close_button)
++        clutter_actor_hide (CLUTTER_ACTOR (modal->close_button));
++    else
++        clutter_actor_show (CLUTTER_ACTOR (modal->close_button));
+     /* TODO */
+ }
+ 
+@@ -433,8 +437,8 @@ cdos_modal_dialog_init (ModalDialog *modal,
+                             (ClutterActor *)button_layout);
+ 
+     modal->close_button = st_button_new();
+-    ClutterConstraint *y_align = clutter_bind_constraint_new ((ClutterActor *)dialog_layout, CLUTTER_BIND_Y, -15);
+-    clutter_actor_add_constraint ((ClutterActor *)modal->close_button, y_align);
++    modal->close_constraint = clutter_bind_constraint_new ((ClutterActor *)dialog_layout, CLUTTER_BIND_Y, -15);
++    clutter_actor_add_constraint ((ClutterActor *)modal->close_button, modal->close_constraint);
+     st_widget_set_style_class_name (modal->close_button, "window-close");
+     close_icon = g_object_new (ST_TYPE_ICON,
+                                "icon-name", "close-window",
+@@ -451,3 +455,19 @@ cdos_modal_dialog_init (ModalDialog *modal,
+     modal->saved_key_focus = NULL;
+     return modal;
+ }
++
++
++G_STATIC_ASSERT (offsetof (ModalDialog, hide_close_button) == 0x60);
++G_STATIC_ASSERT (offsetof (ModalDialog, stack) == 0x80);
++G_STATIC_ASSERT (sizeof (ModalDialog) == 0x1088);
++
++ModalDialog *
++cdos_modal_dialog_new (gboolean cdos_reactive, gboolean hide_close_button)
++{
++    ModalDialog *modal = g_new0 (ModalDialog, 1);
++
++    cdos_modal_dialog_init (modal, cdos_reactive, NULL);
++    modal->hide_close_button = hide_close_button;
++
++    return modal;
++}
+diff --git a/src/ui/cdos-modal-dialog.h b/src/ui/cdos-modal-dialog.h
+index 23fa7b3..4e478ff 100644
+--- a/src/ui/cdos-modal-dialog.h
++++ b/src/ui/cdos-modal-dialog.h
+@@ -66,6 +66,8 @@ struct _ModalDialog{
+     StWidget *button_layout;
+     GList *buttons;
+     StWidget *close_button;
++    gboolean hide_close_button;
++    ClutterConstraint *close_constraint;
+ 
+     /* <private> */
+     StWidget *initial_key_focus;
+@@ -76,6 +78,8 @@ struct _ModalDialog{
+     void     *action_data[MAX_KEY_SYM];
+ };
+ 
++ModalDialog *cdos_modal_dialog_new (gboolean cdos_reactive,
++                                    gboolean hide_close_button);
+ ModalDialog *cdos_modal_dialog_init (ModalDialog *modal,
+                                      gboolean cdos_reactive,
+                                      const gchar    *style_class);
 diff --git a/src/ui/cdos-monitor-switcher.c b/src/ui/cdos-monitor-switcher.c
 index f7f8a80..df5504a 100644
 --- a/src/ui/cdos-monitor-switcher.c
@@ -1793,10 +3369,138 @@ index fd586cb..8552b89 100644
 +
  #endif // __CDOS_MONITOR_SWITCHER_H__
 diff --git a/src/ui/cdos-notification.c b/src/ui/cdos-notification.c
-index 8a40fd8..e2be999 100644
+index 8a40fd8..8c3c6a3 100644
 --- a/src/ui/cdos-notification.c
 +++ b/src/ui/cdos-notification.c
-@@ -674,6 +674,7 @@ cdos_notification_invoke_action (ClutterActor *actor, guint button, CdosNotifica
+@@ -1,3 +1,4 @@
++#include <stddef.h>
+ /**
+  * Copyright (c) 2016-2018 CPU and Fundamental Software Research Center, CAS
+  *
+@@ -116,8 +117,16 @@ expand_notification (ClutterActor *button,
+     return TRUE;
+ }
+ 
++G_STATIC_ASSERT (offsetof (CdosNotification, timeout_seconds) == 0x40);
++G_STATIC_ASSERT (offsetof (CdosNotification, app_name_label) == 0x90);
++G_STATIC_ASSERT (offsetof (CdosNotification, priv) == 0xb8);
++G_STATIC_ASSERT (sizeof (CdosNotification) == 192);
++G_STATIC_ASSERT (offsetof (CdosNotificationParams, timeout_seconds) == 0x28);
++G_STATIC_ASSERT (sizeof (CdosNotificationParams) == 56);
++
+ #define compute_child_size(SIZE) gfloat image_min_##SIZE = 0, image_nat_##SIZE = 0; \
+     gfloat title_min_##SIZE, title_nat_##SIZE; \
++    gfloat app_min_##SIZE = 0, app_nat_##SIZE = 0; \
+     gfloat body_min_##SIZE = 0, body_nat_##SIZE = 0; \
+     gfloat time_min_##SIZE = 0, time_nat_##SIZE = 0; \
+     gfloat close_min_##SIZE, close_nat_##SIZE; \
+@@ -126,6 +135,8 @@ expand_notification (ClutterActor *button,
+     if (self->image) \
+       clutter_actor_get_preferred_##SIZE (self->image, -1, &image_min_##SIZE, &image_nat_##SIZE); \
+     clutter_actor_get_preferred_##SIZE ((ClutterActor *)self->title_label, -1, &title_min_##SIZE, &title_nat_##SIZE); \
++    if (clutter_actor_is_visible (CLUTTER_ACTOR (self->app_name_label))) \
++      clutter_actor_get_preferred_##SIZE (CLUTTER_ACTOR (self->app_name_label), -1, &app_min_##SIZE, &app_nat_##SIZE); \
+     if (self->body_label) \
+       clutter_actor_get_preferred_##SIZE ((ClutterActor *)self->body_label, -1, &body_min_##SIZE, &body_nat_##SIZE); \
+     if (clutter_actor_is_visible ((ClutterActor *)self->time_label)) \
+@@ -157,14 +168,14 @@ cdos_notification_get_preferred_width (ClutterActor *actor,
+     else
+         center_min_width = MAX (MAX (title_min_width, body_min_width), time_min_width);
+     right_min_width = MAX (close_min_width, expand_min_width);
+-    top_min_width = image_min_width + center_min_width + right_min_width;
++    top_min_width = image_min_width + MAX (center_min_width, app_min_width) + right_min_width;
+ 
+     if (priv->compact)
+         center_nat_width = MAX (title_nat_width + time_nat_width, body_nat_width);
+     else
+         center_nat_width = MAX (MAX (title_nat_width, body_nat_width), time_nat_width);
+     right_nat_width = MAX (close_nat_width, expand_nat_width);
+-    top_nat_width = image_nat_width + center_nat_width + right_nat_width + priv->spacing;
++    top_nat_width = image_nat_width + MAX (center_nat_width, app_nat_width) + right_nat_width + priv->spacing;
+ 
+     *min_width_p = MAX (top_min_width, action_min_width);
+     *natural_width_p = MAX (top_nat_width, action_nat_width);
+@@ -194,14 +205,14 @@ cdos_notification_get_preferred_height (ClutterActor *actor,
+     else
+         center_min_height = title_min_height + body_min_height + time_min_height;
+     right_min_height = close_min_height + expand_min_height;
+-    top_min_height = MAX (MAX (image_min_height, center_min_height), right_min_height);
++    top_min_height = MAX (MAX (image_min_height, center_min_height + app_min_height), right_min_height);
+ 
+     if (priv->compact)
+         center_nat_height = title_nat_height + body_nat_height;
+     else
+         center_nat_height = title_nat_height + body_nat_height + time_nat_height;
+     right_nat_height = close_nat_height + expand_nat_height;
+-    top_nat_height = MAX (MAX (image_nat_height, center_nat_height), right_nat_height);
++    top_nat_height = MAX (MAX (image_nat_height, center_nat_height + app_nat_height), right_nat_height);
+ 
+     *min_height_p = top_min_height + action_min_height;
+     *natural_height_p = top_nat_height + action_nat_height;
+@@ -265,12 +276,22 @@ cdos_notification_allocate (ClutterActor *actor,
+ 
+     priv->avail_width = avail_width;
+ 
++    if (clutter_actor_is_visible (CLUTTER_ACTOR (self->app_name_label)))
++    {
++        child_box.x1 = x;
++        child_box.x2 = x + MAX (0, MIN (avail_width, app_nat_width));
++        child_box.y1 = y;
++        child_box.y2 = y + app_nat_height;
++        clutter_actor_allocate (CLUTTER_ACTOR (self->app_name_label), &child_box, flags);
++        y = child_box.y2;
++    }
++
+     {
+         child_box.x1 = x;
+         gfloat tnw = priv->compact ? time_nat_width : 0;
+         gfloat w = MIN (avail_width - tnw, title_nat_width);
+         child_box.x2 = child_box.x1 +w;
+-        child_box.y1 = content_box.y1;
++        child_box.y1 = y;
+         child_box.y2 = child_box.y1 + title_nat_height;
+         clutter_actor_allocate ((ClutterActor *)self->title_label, &child_box, flags);
+         y = child_box.y2;
+@@ -279,7 +300,7 @@ cdos_notification_allocate (ClutterActor *actor,
+     {
+         child_box.x1 = child_box.x2;
+         child_box.x2 = child_box.x1 + time_nat_width;
+-        child_box.y1 = (int)(0.5 + content_box.y1 + (title_nat_height - time_nat_height) / 2);
++        child_box.y1 = (int)(0.5 + y - (title_nat_height + time_nat_height) / 2);
+         child_box.y2 = child_box.y1 + time_nat_height;
+         clutter_actor_allocate ((ClutterActor *)self->time_label, &child_box, flags);
+     }
+@@ -518,6 +539,11 @@ cdos_notification_init (CdosNotification *self)
+     st_widget_set_style_class_name ((StWidget *)self, "notification");
+     clutter_actor_set_name (actor, "notification");
+ 
++    self->app_name_label = ST_LABEL (st_label_new (NULL));
++    st_widget_add_style_class_name (ST_WIDGET (self->app_name_label), "notification-app-name");
++    clutter_actor_hide (CLUTTER_ACTOR (self->app_name_label));
++    clutter_actor_add_child (actor, CLUTTER_ACTOR (self->app_name_label));
++
+     self->title_label = (StLabel *)st_label_new (NULL);
+     st_widget_add_style_class_name ((StWidget *)self->title_label, "notification-title");
+     clutter_actor_add_child (actor, (ClutterActor *)self->title_label);
+@@ -588,6 +614,17 @@ cdos_notification_update (CdosNotification *self, const gchar *title, const gcha
+     self->category = g_strdup (params->category);
+     self->sound_file = g_strdup (params->sound_file);
+     self->sound_name = g_strdup (params->sound_name);
++    self->timeout_seconds = params->timeout_seconds;
++
++    const gchar *app_name = self->source ? cdos_source_get_app_name (self->source) : NULL;
++    if (app_name && !g_str_equal (app_name, "notify-send"))
++    {
++        g_autofree gchar *markup = g_markup_printf_escaped ("<b>%s</b>", app_name);
++        clutter_text_set_markup (CLUTTER_TEXT (st_label_get_clutter_text (self->app_name_label)), markup);
++        clutter_actor_show (CLUTTER_ACTOR (self->app_name_label));
++    }
++    else
++        clutter_actor_hide (CLUTTER_ACTOR (self->app_name_label));
+ 
+     self->timestamp = g_date_time_new_now_local ();
+     if (self->image && (params->icon || params->clear))
+@@ -674,6 +711,7 @@ cdos_notification_invoke_action (ClutterActor *actor, guint button, CdosNotifica
  {
      const gchar *action = clutter_actor_get_name (actor);
      g_signal_emit (self, cdos_notification_signals[ACTION_INVOKED], 0, self->replaces_id, action);
@@ -1804,11 +3508,62 @@ index 8a40fd8..e2be999 100644
  }
  
  static void
+diff --git a/src/ui/cdos-notification.h b/src/ui/cdos-notification.h
+index 5253c3a..afd2e34 100644
+--- a/src/ui/cdos-notification.h
++++ b/src/ui/cdos-notification.h
+@@ -68,6 +68,7 @@ struct _CdosNotification
+     gchar *category;
+     gchar *sound_file;
+     gchar *sound_name;
++    guint timeout_seconds;
+     gchar *title;
+     gchar *body;
+     CdosNotificationUrgency urgency;
+@@ -78,6 +79,7 @@ struct _CdosNotification
+     StLabel *time_label;
+     StLabel *title_label;
+     StLabel *body_label;
++    StLabel *app_name_label;
+     ClutterActor *image;
+     ClutterActor *action_area;
+     gboolean unshown;
+@@ -114,6 +116,7 @@ struct _CdosNotificationParams
+     const char *category;
+     const char *sound_file;
+     const char *sound_name;
++    guint timeout_seconds;
+     GDateTime *timestamp;
+ };
+ 
 diff --git a/src/ui/cdos-overview.c b/src/ui/cdos-overview.c
-index 2823c18..3724eb5 100644
+index 2823c18..ebf0ef3 100644
 --- a/src/ui/cdos-overview.c
 +++ b/src/ui/cdos-overview.c
-@@ -74,6 +74,7 @@ struct _CdosOverviewPrivate
+@@ -35,22 +35,10 @@
+ #include "cdos-global.h"
+ #include "cdos-start.h"
+ #include "cdos-background.h"
+-#include "cdos-monitor-switcher.h"
+ 
+ #define ANIMATION_TIME 200
+ #define BACKGROUND_SCHEMA "org.cdos.desktop.background"
+ 
+-static const gchar cdos_overview_xml[] =
+-"<node>"
+-"  <interface name='org.freedesktop.Desktop'>"
+-"    <method name='OverviewToggle'>"
+-"    </method>"
+-"    <method name='RunMonitorSwitchDialog'>"
+-"    </method>"
+-"  </interface>"
+-"</node>";
+-#define CDOS_DBUS_PATH "/org/freedesktop/Desktop"
+-
+ enum
+ {
+     OVERVIEW_DESTROY,
+@@ -74,6 +62,7 @@ struct _CdosOverviewPrivate
      gboolean show_temporarily;
      gboolean modal;
      gboolean hide_in_progress;
@@ -1816,7 +3571,95 @@ index 2823c18..3724eb5 100644
  
      gfloat drag_start_x;
      gfloat drag_start_y;
-@@ -192,6 +193,7 @@ cdos_overview_init (CdosOverview *self)
+@@ -95,16 +84,11 @@ struct _CdosOverviewPrivate
+     guint last_active_workspace_index;
+     MetaWindow *last_hovered_window;
+ 
+-    GDBusNodeInfo   *introspection_data;
+-    GDBusConnection *connection;
+-    GCancellable    *bus_cancellable;
+-
+     gint result; // 为了传递动画complete 回调参数
+ };
+ 
+ G_DEFINE_TYPE_WITH_PRIVATE (CdosOverview, cdos_overview, ST_TYPE_WIDGET);
+ 
+-static void cdos_overview_dispose (GObject *object);
+ static void cdos_overview_finalize (GObject *object);
+ 
+ static gint cdos_overview_signals[LAST_SIGNAL] = {0};
+@@ -121,70 +105,6 @@ static void cdos_overview_hide_done (ClutterTimeline *tml, CdosOverview *self);
+ 
+ static gboolean cdos_overview_cover_pane_event_callback (ClutterActor *actor, ClutterEvent *event, CdosOverview *self);
+ 
+-static void
+-handle_method_call (GDBusConnection       *connection,
+-                    const gchar           *sender,
+-                    const gchar           *object_path,
+-                    const gchar           *interface_name,
+-                    const gchar           *method_name,
+-                    GVariant              *parameters,
+-                    GDBusMethodInvocation *invocation,
+-                    gpointer               user_data)
+-{
+-    CdosOverview *self = CDOS_OVERVIEW (user_data);
+-    CdosOverviewPrivate *priv = self->priv;
+-
+-    if (g_strcmp0 (method_name, "OverviewToggle") == 0) 
+-    {
+-        cdos_overview_toggle (self);
+-        g_dbus_method_invocation_return_value (invocation, NULL);
+-    }
+-    if (g_strcmp0 (method_name, "RunMonitorSwitchDialog") == 0) 
+-    {
+-        cdos_monitor_switcher_get_default ();
+-        g_dbus_method_invocation_return_value (invocation, NULL);
+-    }
+-}
+-
+-static const GDBusInterfaceVTable interface_vtable =
+-{
+-        handle_method_call,
+-        NULL, /* Get Property */
+-        NULL, /* Set Property */
+-};
+-
+-static void
+-on_bus_gotten (GObject          *source_object,
+-               GAsyncResult     *res,
+-               gpointer         *user_data)
+-{
+-    CdosOverview *self = CDOS_OVERVIEW (user_data);
+-    CdosOverviewPrivate *priv = self->priv;
+-    GDBusConnection *connection;
+-    GError *error = NULL;
+-
+-    if (priv->bus_cancellable == NULL ||
+-        g_cancellable_is_cancelled (priv->bus_cancellable)) {
+-            g_warning ("Operation has been cancelled, so not retrieving session bus");
+-            return;
+-    }
+-
+-    connection = g_bus_get_finish (res, &error);
+-    if (connection == NULL) {
+-            g_warning ("Could not get session bus: %s", error->message);
+-            g_error_free (error);
+-            return;
+-    }
+-    priv->connection = connection;
+-    g_dbus_connection_register_object (connection,
+-                                      CDOS_DBUS_PATH,
+-                                      priv->introspection_data->interfaces[0],
+-                                      &interface_vtable,
+-                                      self,
+-                                      NULL,
+-                                      NULL);
+-}
+-
+ static void
+ cdos_overview_init (CdosOverview *self)
+ {
+@@ -192,6 +112,7 @@ cdos_overview_init (CdosOverview *self)
      priv = self->priv = cdos_overview_get_instance_private (self);
  
      priv->spacing = 0;
@@ -1824,7 +3667,20 @@ index 2823c18..3724eb5 100644
      priv->button_press_id = 0;
      priv->button_release_id = 0;
  
-@@ -565,6 +567,10 @@ cdos_overview_toggle (CdosOverview *self)
+@@ -205,12 +126,6 @@ cdos_overview_init (CdosOverview *self)
+     priv->window_switch_timestamp = 0;
+     priv->last_hovered_window = NULL;
+ 
+-    priv->introspection_data = g_dbus_node_info_new_for_xml (cdos_overview_xml, NULL);
+-    priv->bus_cancellable = g_cancellable_new ();
+-    g_bus_get (G_BUS_TYPE_SESSION,
+-               priv->bus_cancellable,
+-               (GAsyncReadyCallback) on_bus_gotten,
+-               self);
+ }
+ 
+ static void
+@@ -565,6 +480,10 @@ cdos_overview_toggle (CdosOverview *self)
      g_return_if_fail (CDOS_IS_OVERVIEW (self));
      CdosOverviewPrivate *priv;
      priv = self->priv;
@@ -1835,7 +3691,7 @@ index 2823c18..3724eb5 100644
  
      if (priv->shown)
      {
-@@ -582,7 +588,7 @@ cdos_overview_show (ClutterActor *actor)
+@@ -582,7 +501,7 @@ cdos_overview_show (ClutterActor *actor)
      CdosOverview *self = (CdosOverview *)actor;
      CdosOverviewPrivate *priv;
      priv = self->priv;
@@ -1844,7 +3700,46 @@ index 2823c18..3724eb5 100644
      {
          return;
      }
-@@ -766,3 +772,17 @@ cdos_overview_class_init (CdosOverviewClass *klass)
+@@ -614,30 +533,6 @@ cdos_overview_hide (ClutterActor *actor)
+     cdos_overview_sync_input_mode (self);
+ }
+ 
+-static void
+-cdos_overview_dispose (GObject *object)
+-{
+-    CdosOverview *self = CDOS_OVERVIEW(object);
+-    CdosOverviewPrivate *priv = self->priv;
+-    if (priv->bus_cancellable != NULL)
+-    {
+-        g_cancellable_cancel (priv->bus_cancellable);
+-        g_object_unref (priv->bus_cancellable);
+-        priv->bus_cancellable = NULL;
+-    }
+-    if (priv->introspection_data) 
+-    {
+-        g_dbus_node_info_unref (priv->introspection_data);
+-        priv->introspection_data = NULL;
+-    }
+-    if (priv->connection != NULL) 
+-    {
+-        g_object_unref (priv->connection);
+-        priv->connection = NULL;
+-    }
+-    G_OBJECT_CLASS (cdos_overview_parent_class)->dispose (object);
+-}
+-
+ static void
+ cdos_overview_finalize (GObject *object)
+ {
+@@ -688,7 +583,6 @@ static void
+ cdos_overview_class_init (CdosOverviewClass *klass)
+ {
+     GObjectClass *gobject_class = G_OBJECT_CLASS (klass);
+-    gobject_class->dispose = cdos_overview_dispose;
+     gobject_class->finalize = cdos_overview_finalize;
+ 
+     ClutterActorClass *actor_class = CLUTTER_ACTOR_CLASS (klass);
+@@ -766,3 +660,17 @@ cdos_overview_class_init (CdosOverviewClass *klass)
                                                            G_TYPE_NONE,
                                                            0);
  }
@@ -1899,10 +3794,24 @@ index f52ad40..21e89e7 100644
 +
  #endif //__CDOS_PANEL_ITEM_TOOLTIP_TOOLTIP_H__
 diff --git a/src/ui/cdos-panel.c b/src/ui/cdos-panel.c
-index 5c48cfc..9c01b60 100644
+index 5c48cfc..8e2dcfe 100644
 --- a/src/ui/cdos-panel.c
 +++ b/src/ui/cdos-panel.c
-@@ -83,7 +83,6 @@ struct _CdosPanel
+@@ -1,4 +1,5 @@
+ #include "config.h"
++#include <stddef.h>
+ #include <meta/display.h>
+ #include "cdos-panel.h"
+ #include "cdos-window-manager.h"
+@@ -74,6 +75,7 @@ struct _CdosPanel
+     gint         show_delay;
+     guint        hide_timer;
+     guint        show_timer;
++    guint        autohide_timer;
+     guint        loop_timer;
+     gboolean     hidden;
+     gboolean     disabled;
+@@ -83,10 +85,12 @@ struct _CdosPanel
      GList *settings_launchers;
      GSettings *settings;
      gint         monitor;
@@ -1910,7 +3819,13 @@ index 5c48cfc..9c01b60 100644
  };
  
  G_DEFINE_TYPE (CdosPanel, cdos_panel, ST_TYPE_WIDGET);
-@@ -574,15 +573,16 @@ show_desktop (CdosPanel *self)
++G_STATIC_ASSERT (offsetof (CdosPanel, autohide_timer) == 0x58);
++G_STATIC_ASSERT (offsetof (CdosPanel, monitor) == 0x90);
++G_STATIC_ASSERT (sizeof (CdosPanel) == 152);
+ 
+ enum {
+   PROP_NUM = 0,
+@@ -574,15 +578,16 @@ show_desktop (CdosPanel *self)
  {
      CdosGlobal *global = cdos_global_get ();
      MetaWorkspaceManager *wsm = cdos_global_get_workspace_manager (global);
@@ -1930,7 +3845,16 @@ index 5c48cfc..9c01b60 100644
      }
  }
  #endif
-@@ -1243,3 +1243,9 @@ cdos_panel_set_monitor (CdosPanel *self, gint monitor)
+@@ -867,6 +872,8 @@ cdos_panel_init (CdosPanel *self)
+ static void
+ cdos_panel_clear_timers (CdosPanel *self)
+ {
++    g_clear_handle_id (&self->autohide_timer, g_source_remove);
++
+     if(self->show_timer)
+     {
+         g_source_remove (self->show_timer);
+@@ -1243,3 +1250,9 @@ cdos_panel_set_monitor (CdosPanel *self, gint monitor)
      self->monitor = monitor;
      clutter_actor_queue_relayout (CLUTTER_ACTOR (self));
  }
@@ -1941,7 +3865,7 @@ index 5c48cfc..9c01b60 100644
 +    return self->hidden;
 +}
 diff --git a/src/ui/cdos-panel.h b/src/ui/cdos-panel.h
-index a241c97..e3053fa 100644
+index a241c97..985bd8a 100644
 --- a/src/ui/cdos-panel.h
 +++ b/src/ui/cdos-panel.h
 @@ -1,48 +1,50 @@
@@ -2009,7 +3933,7 @@ index a241c97..e3053fa 100644
 +
 +void cdos_panel_enable (CdosPanel  *self);
 +void cdos_panel_disable (CdosPanel *self, gint delay);
-+gboolean cdos_panel_get_disabled (CdosPanel  *self);
++G_GNUC_INTERNAL gboolean cdos_panel_get_disabled (CdosPanel *self);
 +
 +gboolean cdos_panel_get_bottom_position (CdosPanel *self);
 +
@@ -2043,8 +3967,510 @@ index a241c97..e3053fa 100644
 +gboolean cdos_panel_get_hidden (CdosPanel *self);
 +
 +#endif /* __CDOS_PANEL_H__ */
+diff --git a/src/ui/cdos-power-dialog.c b/src/ui/cdos-power-dialog.c
+new file mode 100644
+index 0000000..331c1d5
+--- /dev/null
++++ b/src/ui/cdos-power-dialog.c
+@@ -0,0 +1,475 @@
++#include "config.h"
++
++#include <gio/gio.h>
++#include <glib/gi18n.h>
++#include <stddef.h>
++
++#include "cdos-layout-manager.h"
++#include "cdos-power-dialog.h"
++#include "cdos-screen-saver.h"
++#include "cdos-session.h"
++#include "cdos-start.h"
++#include "cdos-util.h"
++
++#define POWER_PATH "/org/freedesktop/Desktop"
++#define POWER_INTERFACE "org.freedesktop.Desktop.PowerDialog"
++
++typedef enum
++{
++    ACTION_NONE, ACTION_LOGOUT, ACTION_SWITCH_USER, ACTION_SUSPEND,
++    ACTION_HIBERNATE, ACTION_REBOOT, ACTION_POWER_OFF, ACTION_LOCK
++} PowerAction;
++
++static const struct
++{
++    PowerAction id;
++    const gchar *name;
++    const gchar *icon;
++    const gchar *label;
++} actions[] = {
++    { ACTION_LOCK, "ScreensaverLock", "found-system-screenlock", N_("Lock Screen") },
++    { ACTION_SWITCH_USER, "SwitchUser", "found-system-switch-user", N_("Switch User") },
++    { ACTION_SUSPEND, "Suspend", "found-system-suspend", N_("Suspend") },
++    { ACTION_HIBERNATE, "Hibernate", "found-system-hibernate", N_("Hibernate") },
++    { ACTION_LOGOUT, "Logout", "found-system-logout", N_("Logout") },
++    { ACTION_REBOOT, "Reboot", "found-system-reboot", N_("Reboot") },
++    { ACTION_POWER_OFF, "PowerOff", "found-system-power", N_("Power Off") },
++};
++
++typedef struct _CdosPowerDialogClass
++{
++    StWidgetClass parent_class;
++} CdosPowerDialogClass;
++
++struct _CdosPowerDialog
++{
++    StWidget parent_instance;
++    gboolean active;
++    gboolean modal;
++    guint registration;
++    GDBusNodeInfo *node;
++    GDBusConnection *connection;
++    ClutterActor *buttons;
++    StLabel *message;
++    ClutterActor *confirmation;
++    ClutterActor *stage;
++    ClutterActor *action_buttons[G_N_ELEMENTS (actions)];
++    gboolean bus_request;
++    /* Additional 4.0.5 actor and animation storage still under reconstruction. */
++    guint8 reserved[164];
++    PowerAction action;
++    gboolean confirming;
++};
++
++G_DEFINE_TYPE (CdosPowerDialog, cdos_power_dialog, ST_TYPE_WIDGET)
++G_STATIC_ASSERT (offsetof (CdosPowerDialog, active) == 0x28);
++G_STATIC_ASSERT (offsetof (CdosPowerDialog, action) == 0x148);
++G_STATIC_ASSERT (sizeof (CdosPowerDialog) == 336);
++
++static CdosPowerDialog *dialog;
++
++static const gchar power_xml[] =
++    "<node name='" POWER_PATH "'><interface name='" POWER_INTERFACE "'>"
++    "<method name='GetActionList'><arg name='actions' direction='out' type='as'/></method>"
++    "<method name='Run'><arg name='timeout' direction='in' type='i'/>"
++    "<arg name='action' direction='in' type='s'/><arg name='result' direction='out' type='b'/></method>"
++    "<method name='ShowInhibitorDialog'><arg name='action' direction='in' type='s'/>"
++    "<arg name='result' direction='out' type='b'/></method>"
++    "<method name='ShowMessage'><arg name='message' direction='in' type='s'/></method>"
++    "<method name='Cancel'><arg name='result' direction='out' type='b'/></method>"
++    "<method name='IsActive'><arg name='result' direction='out' type='b'/></method>"
++    "<signal name='Cancel'><arg name='action_name' type='s'/></signal>"
++    "<signal name='Response'><arg name='action_name' type='s'/><arg name='enforce' type='b'/></signal>"
++    "</interface></node>";
++
++static const gchar *
++action_name (PowerAction id)
++{
++    for (guint i = 0; i < G_N_ELEMENTS (actions); i++)
++        if (actions[i].id == id)
++            return actions[i].name;
++    return NULL;
++}
++
++static PowerAction
++parse_action (const gchar *name)
++{
++    for (guint i = 0; i < G_N_ELEMENTS (actions); i++)
++        if (g_str_equal (actions[i].name, name) && cdos_is_valid_action (actions[i].id))
++            return actions[i].id;
++    return ACTION_NONE;
++}
++
++static void
++close_dialog (CdosPowerDialog *self, gboolean notify)
++{
++    if (!self->active)
++        return;
++
++    const gchar *name = action_name (self->action);
++    if (notify && name && self->connection)
++        g_dbus_connection_emit_signal (self->connection, NULL, POWER_PATH, POWER_INTERFACE,
++                                       "Cancel", g_variant_new ("(s)", name), NULL);
++
++    self->active = FALSE;
++    self->confirming = FALSE;
++    if (self->modal)
++    {
++        self->modal = FALSE;
++        cdos_pop_modal (CLUTTER_ACTOR (self), 0);
++        cdos_layout_manager_remove_chrome (cdos_layout_manager_get_default (), CLUTTER_ACTOR (self));
++    }
++    clutter_actor_hide (CLUTTER_ACTOR (self));
++}
++
++static gboolean
++show_dialog (CdosPowerDialog *self, PowerAction action)
++{
++    if (self->confirming)
++        return FALSE;
++
++    if (!self->active)
++    {
++        ClutterActor *actor = CLUTTER_ACTOR (self);
++        if (!cdos_push_modal (actor, 0, META_MODAL_POINTER_ALREADY_GRABBED, CDOS_ACTION_MODE_SYSTEM_MODAL) &&
++            !cdos_push_modal (actor, 0, 0, CDOS_ACTION_MODE_SYSTEM_MODAL))
++            return FALSE;
++
++        self->modal = TRUE;
++        self->active = TRUE;
++        cdos_layout_manager_add_chrome (cdos_layout_manager_get_default (), actor,
++                                        AFFECT_INPUT_REGION | ABOVE_TOP_WINDOW_GROUP);
++        clutter_actor_show (actor);
++    }
++
++    self->action = action;
++    clutter_actor_hide (self->confirmation);
++    clutter_actor_hide (CLUTTER_ACTOR (self->message));
++    clutter_actor_show (self->buttons);
++    clutter_actor_grab_key_focus (self->buttons);
++    for (guint i = 0; i < G_N_ELEMENTS (actions); i++)
++    {
++        ClutterActor *button = self->action_buttons[i];
++        if (cdos_is_valid_action (actions[i].id))
++        {
++            clutter_actor_show (button);
++            if (actions[i].id == action)
++                clutter_actor_grab_key_focus (button);
++        }
++        else
++            clutter_actor_hide (button);
++    }
++    return TRUE;
++}
++
++static void
++perform_action (CdosPowerDialog *self, gboolean force)
++{
++    PowerAction action = self->action;
++    gboolean bus_request = self->bus_request;
++    const gchar *name = action_name (action);
++    if (!name || !cdos_is_valid_action (action))
++        return;
++
++    if (bus_request && self->connection)
++        g_dbus_connection_emit_signal (self->connection, NULL, POWER_PATH, POWER_INTERFACE,
++                                       "Response", g_variant_new ("(sb)", name, force), NULL);
++    close_dialog (self, FALSE);
++    if (bus_request)
++        return;
++
++    switch (action)
++    {
++    case ACTION_LOGOUT: cdos_session_logout (force ? 2 : 0); break;
++    case ACTION_SWITCH_USER: cdos_util_spawn_command_line ("dm-tool switch-to-greeter"); break;
++    case ACTION_SUSPEND: cdos_session_suspend (); break;
++    case ACTION_HIBERNATE: cdos_session_hibernate (); break;
++    case ACTION_REBOOT: cdos_session_reboot (); break;
++    case ACTION_POWER_OFF: cdos_session_shutdown (); break;
++    case ACTION_LOCK: cdos_screen_saver_lock (); break;
++    default: break;
++    }
++}
++
++static gboolean
++show_inhibitors (CdosPowerDialog *self)
++{
++    g_auto(GStrv) inhibitors = cdos_session_get_inhibitors ();
++    if (!inhibitors || !inhibitors[0])
++        return FALSE;
++
++    g_autoptr(GString) reasons = g_string_new (_("Some applications are preventing this action."));
++    for (guint i = 0; inhibitors[i]; i++)
++    {
++        g_autoptr(CdosSessionInhibitor) inhibitor = cdos_session_inhibitor_new (inhibitors[i]);
++        if (!inhibitor)
++            continue;
++        g_autofree gchar *app_id = cdos_session_inhibitor_get_app_id (inhibitor);
++        g_autofree gchar *reason = cdos_session_inhibitor_get_reason (inhibitor);
++        if (app_id || reason)
++            g_string_append_printf (reasons, "\n%s%s%s", app_id ? app_id : "",
++                                    app_id && reason ? ": " : "", reason ? reason : "");
++    }
++
++    self->confirming = TRUE;
++    st_label_set_text (self->message, reasons->str);
++    clutter_actor_show (CLUTTER_ACTOR (self->message));
++    clutter_actor_hide (self->buttons);
++    clutter_actor_show (self->confirmation);
++    clutter_actor_grab_key_focus (clutter_actor_get_first_child (self->confirmation));
++    return TRUE;
++}
++
++static void
++action_clicked (StButton *button, gint mouse_button, CdosPowerDialog *self)
++{
++    if (!self->active || self->confirming)
++        return;
++
++    self->action = GPOINTER_TO_INT (g_object_get_data (G_OBJECT (button), "cdos-power-action"));
++    if ((self->action == ACTION_REBOOT || self->action == ACTION_POWER_OFF) &&
++        (cdos_session_get_inhibited_actions () & GSM_INHIBITOR_FLAG_LOGOUT) &&
++        show_inhibitors (self))
++        return;
++
++    perform_action (self, FALSE);
++}
++
++static void
++cancel_clicked (StButton *button, gint mouse_button, CdosPowerDialog *self)
++{
++    close_dialog (self, TRUE);
++}
++
++static void
++force_clicked (StButton *button, gint mouse_button, CdosPowerDialog *self)
++{
++    perform_action (self, TRUE);
++}
++
++static gboolean
++on_key_press (ClutterActor *actor, ClutterKeyEvent *event)
++{
++    CdosPowerDialog *self = (CdosPowerDialog *) actor;
++    guint key = clutter_event_get_key_symbol ((ClutterEvent *) event);
++    if (key == CLUTTER_KEY_Escape)
++    {
++        close_dialog (self, TRUE);
++        return CLUTTER_EVENT_STOP;
++    }
++
++    if (!self->confirming &&
++        (key == CLUTTER_KEY_Left || key == CLUTTER_KEY_Right || key == CLUTTER_KEY_Tab))
++    {
++        ClutterActor *focus = clutter_stage_get_key_focus (CLUTTER_STAGE (self->stage));
++        gboolean backward = key == CLUTTER_KEY_Left;
++        gint start = backward ? 0 : G_N_ELEMENTS (actions) - 1;
++        for (guint i = 0; i < G_N_ELEMENTS (actions); i++)
++            if (self->action_buttons[i] == focus)
++                start = i;
++        for (guint i = 1; i <= G_N_ELEMENTS (actions); i++)
++        {
++            guint delta = backward ? G_N_ELEMENTS (actions) - i : i;
++            ClutterActor *button = self->action_buttons[(start + delta) % G_N_ELEMENTS (actions)];
++            if (clutter_actor_is_visible (button))
++            {
++                clutter_actor_grab_key_focus (button);
++                break;
++            }
++        }
++        return CLUTTER_EVENT_STOP;
++    }
++
++    return CLUTTER_EVENT_PROPAGATE;
++}
++
++static void
++handle_power_method (GDBusConnection *connection, const gchar *sender, const gchar *path,
++                     const gchar *interface, const gchar *method, GVariant *parameters,
++                     GDBusMethodInvocation *invocation, gpointer data)
++{
++    CdosPowerDialog *self = data;
++    GVariant *reply = NULL;
++    if (g_str_equal (method, "GetActionList"))
++    {
++        const gchar *names[G_N_ELEMENTS (actions) + 1] = { NULL };
++        for (guint i = 0; i < G_N_ELEMENTS (actions); i++)
++            names[i] = actions[i].name;
++        reply = g_variant_new ("(^as)", names);
++    }
++    else if (g_str_equal (method, "IsActive"))
++        reply = g_variant_new ("(b)", self->active);
++    else if (g_str_equal (method, "Cancel"))
++    {
++        if (!self->confirming)
++            close_dialog (self, FALSE);
++        reply = g_variant_new ("(b)", !self->confirming);
++    }
++    else if (g_str_equal (method, "Run") || g_str_equal (method, "ShowInhibitorDialog"))
++    {
++        const gchar *name;
++        gboolean show_inhibitor = g_str_equal (method, "ShowInhibitorDialog");
++        if (show_inhibitor)
++            g_variant_get (parameters, "(&s)", &name);
++        else
++        {
++            gint timeout;
++            g_variant_get (parameters, "(i&s)", &timeout, &name);
++        }
++
++        PowerAction action = parse_action (name);
++        gboolean shown = (!show_inhibitor || action != ACTION_NONE) && show_dialog (self, action);
++        if (shown)
++        {
++            self->bus_request = action != ACTION_NONE;
++            if (show_inhibitor)
++                show_inhibitors (self);
++        }
++        reply = g_variant_new ("(b)", shown);
++    }
++    else if (g_str_equal (method, "ShowMessage"))
++    {
++        const gchar *message;
++        g_variant_get (parameters, "(&s)", &message);
++        st_label_set_text (self->message, message);
++        clutter_actor_show (CLUTTER_ACTOR (self->message));
++        if (self->confirming)
++        {
++            self->confirming = FALSE;
++            clutter_actor_hide (self->confirmation);
++            clutter_actor_show (self->buttons);
++        }
++    }
++    else
++    {
++        g_dbus_method_invocation_return_error (invocation, G_DBUS_ERROR, G_DBUS_ERROR_UNKNOWN_METHOD,
++                                               "Unknown power dialog method %s", method);
++        return;
++    }
++    g_dbus_method_invocation_return_value (invocation, reply);
++}
++
++static void
++power_bus_ready (GObject *source, GAsyncResult *result, gpointer data)
++{
++    static const GDBusInterfaceVTable vtable = { .method_call = handle_power_method };
++    CdosPowerDialog *self = data;
++    g_autoptr(GError) error = NULL;
++    self->connection = g_bus_get_finish (result, &error);
++    if (self->connection)
++        self->registration = g_dbus_connection_register_object (self->connection, POWER_PATH,
++            self->node->interfaces[0], &vtable, self, NULL, &error);
++    if (error)
++        g_warning ("Power dialog D-Bus object: %s", error->message);
++    g_object_unref (self);
++}
++
++static void
++cdos_power_dialog_dispose (GObject *object)
++{
++    CdosPowerDialog *self = (CdosPowerDialog *) object;
++    close_dialog (self, FALSE);
++    if (self->registration)
++    {
++        g_dbus_connection_unregister_object (self->connection, self->registration);
++        self->registration = 0;
++    }
++    g_clear_object (&self->connection);
++    g_clear_pointer (&self->node, g_dbus_node_info_unref);
++    G_OBJECT_CLASS (cdos_power_dialog_parent_class)->dispose (object);
++}
++
++static void
++cdos_power_dialog_class_init (CdosPowerDialogClass *klass)
++{
++    G_OBJECT_CLASS (klass)->dispose = cdos_power_dialog_dispose;
++    CLUTTER_ACTOR_CLASS (klass)->key_press_event = on_key_press;
++}
++
++static void
++cdos_power_dialog_init (CdosPowerDialog *self)
++{
++    ClutterActor *actor = CLUTTER_ACTOR (self);
++    self->stage = CLUTTER_ACTOR (cdos_global_get_stage (cdos_global_get ()));
++    clutter_actor_add_constraint (actor, clutter_bind_constraint_new (self->stage, CLUTTER_BIND_ALL, 0));
++    clutter_actor_set_layout_manager (actor, clutter_bin_layout_new (CLUTTER_BIN_ALIGNMENT_CENTER,
++                                                                      CLUTTER_BIN_ALIGNMENT_CENTER));
++    clutter_actor_set_background_color (actor, &(ClutterColor) { 0, 0, 0, 200 });
++    clutter_actor_set_reactive (actor, TRUE);
++
++    StWidget *content = st_box_layout_new ();
++    st_box_layout_set_vertical (ST_BOX_LAYOUT (content), TRUE);
++    st_widget_set_style_class_name (content, "pd-contents");
++    clutter_actor_add_child (actor, CLUTTER_ACTOR (content));
++
++    self->message = ST_LABEL (st_label_new (NULL));
++    clutter_actor_add_child (CLUTTER_ACTOR (content), CLUTTER_ACTOR (self->message));
++    self->buttons = CLUTTER_ACTOR (st_box_layout_new ());
++    clutter_actor_add_child (CLUTTER_ACTOR (content), self->buttons);
++    for (guint i = 0; i < G_N_ELEMENTS (actions); i++)
++    {
++        StWidget *button = st_button_new_with_label (_(actions[i].label));
++        st_widget_set_can_focus (button, TRUE);
++        clutter_actor_set_name (CLUTTER_ACTOR (button), actions[i].name);
++        StWidget *parts = st_box_layout_new ();
++        st_box_layout_set_vertical (ST_BOX_LAYOUT (parts), TRUE);
++        StIcon *icon = ST_ICON (st_icon_new ());
++        st_icon_set_icon_name (icon, actions[i].icon);
++        st_icon_set_icon_size (icon, 48);
++        clutter_actor_add_child (CLUTTER_ACTOR (parts), CLUTTER_ACTOR (icon));
++        clutter_actor_add_child (CLUTTER_ACTOR (parts), CLUTTER_ACTOR (st_label_new (_(actions[i].label))));
++        st_bin_set_child (ST_BIN (button), CLUTTER_ACTOR (parts));
++        g_object_set_data (G_OBJECT (button), "cdos-power-action", GINT_TO_POINTER (actions[i].id));
++        g_signal_connect (button, "clicked", G_CALLBACK (action_clicked), self);
++        self->action_buttons[i] = CLUTTER_ACTOR (button);
++        clutter_actor_add_child (self->buttons, self->action_buttons[i]);
++    }
++
++    self->confirmation = CLUTTER_ACTOR (st_box_layout_new ());
++    clutter_actor_add_child (CLUTTER_ACTOR (content), self->confirmation);
++    StWidget *cancel = st_button_new_with_label (_("Cancel"));
++    StWidget *force = st_button_new_with_label (_("Continue"));
++    st_widget_set_can_focus (cancel, TRUE);
++    st_widget_set_can_focus (force, TRUE);
++    g_signal_connect (cancel, "clicked", G_CALLBACK (cancel_clicked), self);
++    g_signal_connect (force, "clicked", G_CALLBACK (force_clicked), self);
++    clutter_actor_add_child (self->confirmation, CLUTTER_ACTOR (cancel));
++    clutter_actor_add_child (self->confirmation, CLUTTER_ACTOR (force));
++    clutter_actor_hide (actor);
++
++    self->node = g_dbus_node_info_new_for_xml (power_xml, NULL);
++    g_bus_get (G_BUS_TYPE_SESSION, NULL, power_bus_ready, g_object_ref (self));
++}
++
++CdosPowerDialog *
++cdos_power_dialog_new (void)
++{
++    if (!dialog)
++    {
++        dialog = g_object_ref_sink (g_object_new (cdos_power_dialog_get_type (), NULL));
++        g_object_add_weak_pointer (G_OBJECT (dialog), (gpointer *) &dialog);
++    }
++    return dialog;
++}
++
++CdosPowerDialog *
++cdos_power_dialog_get (void)
++{
++    return dialog ? dialog : cdos_power_dialog_new ();
++}
++
++gboolean
++cdos_power_dialog_run (gint action)
++{
++    CdosPowerDialog *self = cdos_power_dialog_get ();
++    if (!show_dialog (self, action_name (action) && cdos_is_valid_action (action) ? action : ACTION_NONE))
++        return FALSE;
++    self->bus_request = FALSE;
++    return TRUE;
++}
++
++gboolean
++cdos_power_dialog_get_active (void)
++{
++    return cdos_power_dialog_get ()->active;
++}
+diff --git a/src/ui/cdos-power-dialog.h b/src/ui/cdos-power-dialog.h
+new file mode 100644
+index 0000000..1cc43c2
+--- /dev/null
++++ b/src/ui/cdos-power-dialog.h
+@@ -0,0 +1,15 @@
++#pragma once
++
++#include "st.h"
++
++G_BEGIN_DECLS
++
++typedef struct _CdosPowerDialog CdosPowerDialog;
++
++GType cdos_power_dialog_get_type (void);
++CdosPowerDialog *cdos_power_dialog_new (void);
++CdosPowerDialog *cdos_power_dialog_get (void);
++gboolean cdos_power_dialog_run (gint action);
++gboolean cdos_power_dialog_get_active (void);
++
++G_END_DECLS
 diff --git a/src/ui/cdos-screen-saver.c b/src/ui/cdos-screen-saver.c
-index e666c87..e35390c 100644
+index e666c87..99af697 100644
 --- a/src/ui/cdos-screen-saver.c
 +++ b/src/ui/cdos-screen-saver.c
 @@ -17,6 +17,7 @@
@@ -2055,7 +4481,7 @@ index e666c87..e35390c 100644
  #include <langinfo.h>
  #include <fcntl.h>
  
-@@ -64,9 +65,17 @@ typedef enum
+@@ -64,12 +65,28 @@ typedef enum
      CS_SHOWN,
  }ContentsState;
  
@@ -2073,7 +4499,18 @@ index e666c87..e35390c 100644
      LAST_SIGNAL
  };
  
-@@ -158,8 +167,23 @@ struct _CdosScreenSaver
++typedef enum
++{
++    UNLOCK_ACCEPTED = 0,
++    UNLOCK_ALREADY_INACTIVE = 1,
++    UNLOCK_EMPTY_PASSWORD = 2,
++    UNLOCK_UNAVAILABLE = 3
++} UnlockResult;
++
+ static guint signals[LAST_SIGNAL] = {0};
+ 
+ struct _CdosScreenSaver
+@@ -158,9 +175,25 @@ struct _CdosScreenSaver
  
      gint fprint_status;
      gboolean auto_unlock;
@@ -2095,9 +4532,25 @@ index e666c87..e35390c 100644
 +G_STATIC_ASSERT (sizeof (CdosScreenSaver) == 760);
 +
  G_DEFINE_TYPE (CdosScreenSaver, cdos_screen_saver, ST_TYPE_WIDGET);
++G_DEFINE_AUTOPTR_CLEANUP_FUNC (CdosScreenSaver, g_object_unref)
  
  static CdosScreenSaver *global_screensaver = NULL;
-@@ -190,6 +214,13 @@ static const char *screensaver_dbus_xml =
+ 
+@@ -181,6 +214,13 @@ static const char *screensaver_dbus_xml =
+ "    <interface name=\"org.freedesktop.ScreenSaver\">"
+ "        <method name=\"Lock\">"
+ "        </method>"
++"        <method name=\"Unlock\">"
++"            <arg type=\"s\" name=\"password\" direction=\"in\" />"
++"            <arg type=\"i\" name=\"result\" direction=\"out\" />"
++"        </method>"
++"        <method name=\"UnlockReady\">"
++"            <arg type=\"b\" name=\"result\" direction=\"out\" />"
++"        </method>"
+ "        <method name=\"GetActive\">"
+ "            <arg type=\"b\" name=\"active\" direction=\"out\" />"
+ "        </method>"
+@@ -190,6 +230,13 @@ static const char *screensaver_dbus_xml =
  "        <method name=\"GetActiveTime\">"
  "            <arg type=\"u\" name=\"value\" direction=\"out\" />"
  "        </method>"
@@ -2111,7 +4564,7 @@ index e666c87..e35390c 100644
  "        <signal name=\"ActiveChanged\">"
  "            <arg type=\"b\" name=\"new_value\" />"
  "        </signal>"
-@@ -207,6 +238,8 @@ static void handle_method_call (GDBusConnection *connection G_GNUC_UNUSED,
+@@ -207,9 +254,12 @@ static void handle_method_call (GDBusConnection *connection G_GNUC_UNUSED,
                                  CdosScreenSaver *self);
  
  static void active_changed (CdosScreenSaver *self, gboolean active);
@@ -2120,7 +4573,84 @@ index e666c87..e35390c 100644
  static void verification_complete (CdosScreenSaver *self);
  static void verification_failed (CdosScreenSaver *self);
  static void answer_query (CdosScreenSaver *self);
-@@ -544,6 +577,10 @@ verification_complete (CdosScreenSaver *self)
++static void show_password_prompt (CdosScreenSaver *self);
+ 
+ static void show_calendar (CdosScreenSaver *self, gboolean animate);
+ static void hide_calendar (CdosScreenSaver *self);
+@@ -391,12 +441,17 @@ on_verify_signal (GDBusProxy      *proxy,
+                   GVariant        *variant,
+                   CdosScreenSaver *self)
+ {
++    if (proxy != self->proxy || !self->is_active || self->state == VERIFY_END)
++        return;
++
+     g_debug ("%s: sender(%s) signal(%s)", __func__, sender, signal);
+     self->verify_success = FALSE;
+     if (g_strcmp0 (signal, "Message") == 0)
+     {
+-        char *service, *message = NULL;
+-        g_variant_get (variant, "(ss)", &service, &message);
++        const char *message;
++        if (!g_variant_is_of_type (variant, G_VARIANT_TYPE ("(s)")))
++            return;
++        g_variant_get (variant, "(&s)", &message);
+         st_label_set_text ((StLabel *)self->text_info_label, _(message));
+         st_button_set_label ((StButton *)self->unlock_button, _("OK"));
+         clutter_actor_show (self->text_info_label);
+@@ -407,8 +462,10 @@ on_verify_signal (GDBusProxy      *proxy,
+     }
+     else if (g_strcmp0 (signal, "Error") == 0)
+     {
+-        char *service, *message = NULL;
+-        g_variant_get (variant, "(ss)", &service, &message);
++        const char *message;
++        if (!g_variant_is_of_type (variant, G_VARIANT_TYPE ("(s)")))
++            return;
++        g_variant_get (variant, "(&s)", &message);
+         st_label_set_text ((StLabel *)self->text_info_label, _(message));
+         st_button_set_label ((StButton *)self->unlock_button, _("OK"));
+         clutter_actor_show (self->text_info_label);
+@@ -423,8 +480,10 @@ on_verify_signal (GDBusProxy      *proxy,
+         self->skip_unlock = FALSE;
+         clutter_actor_hide (self->text_info_label);
+         clutter_actor_show (self->prompt_entry);
+-        gchar *service, *query = NULL;
+-        g_variant_get (variant, "(ss)", &service, &query);
++        const char *query;
++        if (!g_variant_is_of_type (variant, G_VARIANT_TYPE ("(s)")))
++            return;
++        g_variant_get (variant, "(&s)", &query);
+         if (g_str_has_prefix (query, "Password:"))
+             st_entry_set_hint_text ((StEntry *)self->prompt_entry, _("Password"));
+         else
+@@ -438,8 +497,10 @@ on_verify_signal (GDBusProxy      *proxy,
+     }
+     else if (g_strcmp0 (signal, "VerificationFailed") == 0)
+     {
+-        char *service, *message = NULL;
+-        g_variant_get (variant, "(ss)", &service, &message);
++        const char *message;
++        if (!g_variant_is_of_type (variant, G_VARIANT_TYPE ("(s)")))
++            return;
++        g_variant_get (variant, "(&s)", &message);
+         g_debug ("%s", message);
+         gboolean is_message = (g_strcmp0 (message, "Timeout") == 0 ||
+                                g_strcmp0 (message, "Canceled") == 0);
+@@ -492,7 +553,12 @@ on_verify_signal (GDBusProxy      *proxy,
+ 
+         verification_failed (self);
+     }
+-    else if (g_strcmp0 (signal, "VerificationComplete") == 0)
++    else if (g_strcmp0 (signal, "VerificationAbort") == 0)
++    {
++        verification_failed (self);
++    }
++    else if (g_strcmp0 (signal, "VerificationComplete") == 0 &&
++             g_variant_is_of_type (variant, G_VARIANT_TYPE_UNIT))
+     {
+         if (self->skip_unlock)
+         {
+@@ -544,6 +610,10 @@ verification_complete (CdosScreenSaver *self)
          self->source_added_id = 0;
      }
      active_changed (self, FALSE);
@@ -2131,7 +4661,122 @@ index e666c87..e35390c 100644
  
      //meta_cursor_tracker_set_pointer_visible (meta_cursor_tracker_get_for_display (NULL), TRUE);
  
-@@ -770,11 +807,72 @@ send_escape_event (CdosScreenSaver *self)
+@@ -618,65 +688,73 @@ cancel_done (GDBusProxy *proxy,
+     if (v)
+         g_variant_unref (v);
+ 
+-    g_clear_object (&self->proxy);
+-    self->state = VERIFY_END;
++    if (proxy == self->proxy)
++        verification_failed (self);
++    g_object_unref (self);
++}
++
++static gboolean
++verifier_reply_succeeded (GDBusProxy *proxy, GAsyncResult *result)
++{
++    g_autoptr(GError) error = NULL;
++    g_autoptr(GVariant) reply = g_dbus_proxy_call_finish (proxy, result, &error);
++    gboolean accepted = FALSE;
++
++    if (reply && g_variant_is_of_type (reply, G_VARIANT_TYPE ("(b)")))
++        g_variant_get (reply, "(b)", &accepted);
++    else if (error)
++        g_debug ("Screen verifier: %s", error->message);
++
++    return accepted;
+ }
+ 
+ static void
+ begin_verification_done (GDBusProxy *proxy,
+-                         GAsyncResult *res,
+-                         CdosScreenSaver *self)
++                         GAsyncResult *result,
++                         gpointer user_data)
+ {
+-    GVariant *v;
+-    GError *error = NULL;
++    g_autoptr(CdosScreenSaver) self = user_data;
++    gboolean accepted = verifier_reply_succeeded (proxy, result);
+ 
+-    v = g_dbus_proxy_call_finish (proxy, res, &error);
+-    if (error)
+-    {
+-        g_warning ("%s %s", __func__, error->message);
+-        st_label_set_text ((StLabel *)self->text_info_label, error->message);
+-        clutter_actor_show (self->text_info_label);
+-        g_clear_error (&error);
+-    }
+-    if (v)
+-        g_variant_unref (v);
++    if (proxy == self->proxy && !accepted)
++        verification_failed (self);
+ }
+ 
+ static void
+-answer_query_done (GDBusProxy *proxy,
+-                   GAsyncResult *res,
+-                   CdosScreenSaver *self)
++register_verification_done (GDBusProxy *proxy,
++                            GAsyncResult *result,
++                            gpointer user_data)
+ {
+-    GVariant *v;
+-    GError *error = NULL;
++    g_autoptr(CdosScreenSaver) self = user_data;
++    gboolean accepted = verifier_reply_succeeded (proxy, result);
+ 
+-    v = g_dbus_proxy_call_finish (proxy, res, &error);
+-    if (error)
++    if (proxy != self->proxy || self->state != VERIFY_BEGIN)
++        return;
++
++    if (!accepted)
+     {
+-        g_warning ("%s %s", __func__, error->message);
+-        g_clear_error (&error);
+-        g_clear_object (&self->proxy);
+-        self->state = VERIFY_END;
++        verification_failed (self);
++        return;
+     }
+-    else
+-        self->state = VERIFYING;
+-    if (v)
+-        g_variant_unref (v);
++
++    g_dbus_proxy_call (proxy, "BeginVerification", NULL, G_DBUS_CALL_FLAGS_NONE,
++                       -1, NULL, (GAsyncReadyCallback) begin_verification_done,
++                       g_object_ref (self));
+ }
+ 
+ static void
+ answer_query (CdosScreenSaver *self)
+ {
+-    g_dbus_proxy_call (self->proxy,
+-                       "AnswerQuery",
+-                       g_variant_new ("(ss)",
+-                                      self->service,
+-                                      self->cached_password),
+-                       G_DBUS_CALL_FLAGS_NONE,
+-                       -1,
+-                       NULL,
+-                       (GAsyncReadyCallback) answer_query_done,
+-                       self);
++    if (!self->proxy || self->state != ANSWER_QUERY || !self->cached_password)
++        return;
++
++    self->state = VERIFYING;
++    g_dbus_proxy_call (self->proxy, "AnswerQuery",
++                       g_variant_new ("(s)", self->cached_password),
++                       G_DBUS_CALL_FLAGS_NONE, -1, NULL,
++                       (GAsyncReadyCallback) begin_verification_done,
++                       g_object_ref (self));
++    g_clear_pointer (&self->cached_password, g_free);
+ }
+ 
+ /*
+@@ -770,11 +848,72 @@ send_escape_event (CdosScreenSaver *self)
  }
  
  static void
@@ -2206,7 +4851,7 @@ index e666c87..e35390c 100644
      ClutterActor *actor = CLUTTER_ACTOR (self);
      CdosLayoutManager *layout;
  
-@@ -799,19 +897,23 @@ cs_lock_screen (CdosScreenSaver *self)
+@@ -799,19 +938,23 @@ cs_lock_screen (CdosScreenSaver *self)
                             _("Lock was blocked by another application."));
          */
          if (!self->is_modal)
@@ -2234,7 +4879,7 @@ index e666c87..e35390c 100644
      StClipboard *clipboard;
      clipboard = st_clipboard_get_default ();
      st_clipboard_get_text (clipboard, ST_CLIPBOARD_TYPE_CLIPBOARD, (StClipboardCallbackFunc) cache_clipboard_text, self);
-@@ -822,6 +924,13 @@ cs_lock_screen (CdosScreenSaver *self)
+@@ -822,6 +965,13 @@ cs_lock_screen (CdosScreenSaver *self)
                                                "source-added",
                                                G_CALLBACK (on_source_added),
                                                self);
@@ -2248,13 +4893,116 @@ index e666c87..e35390c 100644
  }
  
  static gboolean
-@@ -923,19 +1032,34 @@ handle_method_call (GDBusConnection *connection G_GNUC_UNUSED,
+@@ -835,39 +985,33 @@ cs_unlock_screen (CdosScreenSaver *self)
+     if (self->prompt_lock_id)
+         return FALSE;
+ 
+-    if (!self->proxy)
+-    {
+-        self->proxy = g_dbus_proxy_new_for_bus_sync (G_BUS_TYPE_SESSION,
+-                                                     0,
+-                                                     NULL,
+-                                                     "org.cdos.ScreenSaver.UserVerifier",
+-                                                     "/org/cdos/ScreenSaver/UserVerifier",
+-                                                     "org.cdos.ScreenSaver.UserVerifier",
+-                                                     NULL,
+-                                                     &error);
+-    }
++    if (self->proxy)
++        return TRUE;
++
++    self->proxy = g_dbus_proxy_new_for_bus_sync (G_BUS_TYPE_SESSION,
++                                                 G_DBUS_PROXY_FLAGS_NONE,
++                                                 NULL,
++                                                 "org.cdos.ScreenSaver.UserVerifier",
++                                                 "/org/cdos/ScreenSaver/UserVerifier",
++                                                 "org.cdos.ScreenSaver.UserVerifier",
++                                                 NULL,
++                                                 &error);
+ 
+     if (self->proxy == NULL)
+     {
+         g_warning ("Couldn't create org.cdos.ScreenSaver.UserVerifier proxy: %s", error->message);
+         g_error_free (error);
+-
+-        return TRUE;
++        return FALSE;
+     }
+     g_signal_connect (self->proxy, "g-signal", G_CALLBACK(on_verify_signal), self);
+ 
+     self->state = VERIFY_BEGIN;
+     st_label_set_text ((StLabel *)self->message_label, "");
+-    g_dbus_proxy_call (self->proxy,
+-                       "BeginVerification",
+-                       g_variant_new ("(ss)",
+-                                      self->service,
+-                                      self->username),
+-                       G_DBUS_CALL_FLAGS_NONE,
+-                       -1,
+-                       NULL,
+-                       (GAsyncReadyCallback) begin_verification_done,
+-                       self);
++    g_dbus_proxy_call (self->proxy, "RegistVerifyInfo",
++                       g_variant_new ("(s)", self->service),
++                       G_DBUS_CALL_FLAGS_NONE, -1, NULL,
++                       (GAsyncReadyCallback) register_verification_done,
++                       g_object_ref (self));
+     if (self->cached_password)
+         return TRUE;
+ 
+@@ -909,6 +1053,32 @@ cs_unlock_screen (CdosScreenSaver *self)
+     return TRUE;
+ }
+ 
++static UnlockResult
++request_password_unlock (CdosScreenSaver *self, const char *password)
++{
++    if (!self->is_active)
++        return UNLOCK_ALREADY_INACTIVE;
++    if (self->prompt_lock_id || !self->is_modal)
++        return UNLOCK_UNAVAILABLE;
++    if (password[0] == '\0')
++        return UNLOCK_EMPTY_PASSWORD;
++    if (self->state == VERIFYING || self->cached_password ||
++        (self->proxy && self->state == VERIFY_END))
++        return UNLOCK_UNAVAILABLE;
++
++    self->cached_password = g_strdup (password);
++
++    if (self->state == ANSWER_QUERY)
++        answer_query (self);
++    else if (!cs_unlock_screen (self))
++    {
++        g_clear_pointer (&self->cached_password, g_free);
++        return UNLOCK_UNAVAILABLE;
++    }
++
++    return UNLOCK_ACCEPTED;
++}
++
+ static void
+ handle_method_call (GDBusConnection *connection G_GNUC_UNUSED,
+                     const gchar *sender,
+@@ -923,19 +1093,47 @@ handle_method_call (GDBusConnection *connection G_GNUC_UNUSED,
  
      if (g_strcmp0 (method, "Lock") == 0)
      {
 -        g_dbus_method_invocation_return_value (invocation, NULL);
          cs_lock_screen (self);
 +        g_dbus_method_invocation_return_value (invocation, NULL);
++    }
++    else if (g_strcmp0 (method, "Unlock") == 0)
++    {
++        const char *password;
++        g_variant_get (parameters, "(&s)", &password);
++        g_dbus_method_invocation_return_value (invocation,
++            g_variant_new ("(i)", request_password_unlock (self, password)));
++    }
++    else if (g_strcmp0 (method, "UnlockReady") == 0)
++    {
++        if (self->is_active && self->contents_state == CS_HIDE)
++            show_password_prompt (self);
++        g_dbus_method_invocation_return_value (invocation, g_variant_new ("(b)", self->is_active));
      }
      else if (g_strcmp0 (method, "GetActive") == 0)
      {
@@ -2287,7 +5035,7 @@ index e666c87..e35390c 100644
      }
  }
  
-@@ -962,19 +1086,30 @@ active_changed (CdosScreenSaver *self, gboolean active)
+@@ -962,19 +1160,30 @@ active_changed (CdosScreenSaver *self, gboolean active)
      }
  }
  
@@ -2325,7 +5073,26 @@ index e666c87..e35390c 100644
      {
          g_warning ("%s: %s", __func__, error->message);
          g_error_free (error);
-@@ -1555,6 +1690,12 @@ entry_on_secondary_icon_clicked (StEntry *entry, CdosScreenSaver *self)
+@@ -1359,14 +1568,16 @@ on_cancel_clicked (StButton *btn,
+ {
+     if (self->proxy)
+     {
++        self->state = VERIFY_END;
++        g_clear_pointer (&self->cached_password, g_free);
+         g_dbus_proxy_call (self->proxy,
+                            "Cancel",
+-                           NULL,
++                           g_variant_new ("(b)", FALSE),
+                            G_DBUS_CALL_FLAGS_NONE,
+                            -1,
+                            NULL,
+                            (GAsyncReadyCallback) cancel_done,
+-                           self);
++                           g_object_ref (self));
+     }
+     g_clear_object (&self->fp_proxy);
+ 
+@@ -1555,6 +1766,12 @@ entry_on_secondary_icon_clicked (StEntry *entry, CdosScreenSaver *self)
      on_unlock_clicked (NULL, 0, self);
  }
  
@@ -2338,7 +5105,7 @@ index e666c87..e35390c 100644
  static gboolean 
  should_show_switch_user (void)
  {
-@@ -1749,6 +1890,7 @@ init_ui (CdosScreenSaver *self)
+@@ -1749,6 +1966,7 @@ init_ui (CdosScreenSaver *self)
      g_signal_connect (self->unlock_button, "clicked", G_CALLBACK (on_unlock_clicked), self);
      g_signal_connect (prompt_clutter_text, "key-release-event", G_CALLBACK (on_prompt_key_released), self);
      g_signal_connect (prompt_clutter_text, "text-changed", G_CALLBACK (on_prompt_text_changed), self);
@@ -2346,7 +5113,7 @@ index e666c87..e35390c 100644
      g_signal_connect (self->prompt_entry, 
                       "primary-icon-clicked", 
                       G_CALLBACK (entry_on_primary_icon_clicked), 
-@@ -1804,6 +1946,12 @@ init_ui (CdosScreenSaver *self)
+@@ -1804,6 +2022,12 @@ init_ui (CdosScreenSaver *self)
  
      clutter_actor_add_child (actor, self->calendar);
      clutter_actor_set_child_above_sibling (actor, self->calendar, self->mask_actor);
@@ -2359,7 +5126,7 @@ index e666c87..e35390c 100644
  }
  
  static void
-@@ -1811,7 +1959,7 @@ user_loaded (ActUser *user,
+@@ -1811,7 +2035,7 @@ user_loaded (ActUser *user,
               GParamSpec *spec,
               CdosScreenSaver *self)
  {
@@ -2368,7 +5135,60 @@ index e666c87..e35390c 100644
          init_ui (self);
  }
  
-@@ -1995,6 +2143,13 @@ cdos_screen_saver_allocate (ClutterActor *actor,
+@@ -1841,6 +2065,24 @@ on_contents_shown (ClutterTimeline *tml,
+     }
+ }
+ 
++static void
++show_password_prompt (CdosScreenSaver *self)
++{
++    if (!self->contents || self->contents_state != CS_HIDE)
++        return;
++
++    self->contents_state = CS_SHOWING;
++    hide_calendar (self);
++    clutter_actor_set_opacity (self->contents, 0);
++    clutter_actor_show (self->contents);
++    ClutterTransition *transition = cdos_transition_simple (self->contents,
++                                                            CLUTTER_EASE_IN,
++                                                            250,
++                                                            "opacity", 255,
++                                                            NULL);
++    g_signal_connect (transition, "completed", G_CALLBACK (on_contents_shown), self);
++}
++
+ static gboolean
+ cdos_screen_saver_key_press_event (ClutterActor *actor,
+                                    ClutterKeyEvent *event)
+@@ -1875,26 +2117,7 @@ emulate_key_release_event (ClutterActor *actor,
+                 cs_unlock_screen(self);
+             }
+             else 
+-            {
+-                self->contents_state = CS_SHOWING;
+-
+-                /* ClutterColor color = {0, 0, 0, 100};
+-                cdos_transition_simple (self->mask_actor,
+-                                        CLUTTER_EASE_OUT,
+-                                        250,
+-                                        "background-color", &color,
+-                                        NULL); */
+-                hide_calendar (self);
+-
+-                clutter_actor_set_opacity (self->contents, 0);
+-                clutter_actor_show (self->contents);
+-                ClutterTransition *transition = cdos_transition_simple (self->contents,
+-                                                                        CLUTTER_EASE_IN,
+-                                                                        250,
+-                                                                        "opacity", 255,
+-                                                                        NULL);
+-                g_signal_connect (transition, "completed", G_CALLBACK (on_contents_shown), self);
+-            }
++                show_password_prompt (self);
+         }
+         else if (is_enter)
+         {
+@@ -1995,6 +2218,13 @@ cdos_screen_saver_allocate (ClutterActor *actor,
                                         &geometry);
      ClutterActorBox child_box;
  
@@ -2382,7 +5202,7 @@ index e666c87..e35390c 100644
      if (self->mask_actor)
      {
          ClutterActorBox stage_box;
-@@ -2042,6 +2197,17 @@ cdos_screen_saver_dispose (GObject *gobject)
+@@ -2042,6 +2272,17 @@ cdos_screen_saver_dispose (GObject *gobject)
      ActUserManager *act_manager = act_user_manager_get_default ();
      g_signal_handlers_disconnect_by_data (act_manager, self);
  
@@ -2400,7 +5220,7 @@ index e666c87..e35390c 100644
      g_clear_object (&self->proxy);
      g_clear_object (&self->session_proxy);
      g_clear_object (&self->user);
-@@ -2089,6 +2255,10 @@ cdos_screen_saver_class_init (CdosScreenSaverClass *klass)
+@@ -2089,6 +2330,10 @@ cdos_screen_saver_class_init (CdosScreenSaverClass *klass)
                                              G_TYPE_NONE,
                                              1,
                                              G_TYPE_BOOLEAN);
@@ -2411,7 +5231,7 @@ index e666c87..e35390c 100644
  }
  
  /*
-@@ -2136,6 +2306,7 @@ cdos_screen_saver_init (CdosScreenSaver *self)
+@@ -2136,6 +2381,7 @@ cdos_screen_saver_init (CdosScreenSaver *self)
  {
      GError *error = NULL;
      self->is_active = FALSE;
@@ -2419,7 +5239,16 @@ index e666c87..e35390c 100644
      self->proxy = NULL;
      self->watch_id = 0;
  
-@@ -2184,22 +2355,19 @@ cdos_screen_saver_init (CdosScreenSaver *self)
+@@ -2162,7 +2408,7 @@ cdos_screen_saver_init (CdosScreenSaver *self)
+     }
+     else
+     {
+-        self->service = g_strdup ("cdos-screensaver");
++        self->service = g_strdup ("cdos-screensaver-mix");
+         self->retry_count = error_time;
+     }
+     self->over_retry = 0;
+@@ -2184,22 +2430,19 @@ cdos_screen_saver_init (CdosScreenSaver *self)
      {
          g_warning ("%s", error->message);
          g_error_free (error);
@@ -2450,7 +5279,7 @@ index e666c87..e35390c 100644
          return;
      }
  
-@@ -2223,7 +2391,7 @@ cdos_screen_saver_init (CdosScreenSaver *self)
+@@ -2223,7 +2466,7 @@ cdos_screen_saver_init (CdosScreenSaver *self)
      g_signal_connect (self->presence, "status-changed", G_CALLBACK (on_presence_status_changed), self);
  
      ActUserManager *act_manager = act_user_manager_get_default ();
@@ -2459,7 +5288,7 @@ index e666c87..e35390c 100644
  
      self->global = cdos_global_get ();
      self->stage = (ClutterActor *)cdos_global_get_stage (self->global);
-@@ -2236,6 +2404,7 @@ cdos_screen_saver_init (CdosScreenSaver *self)
+@@ -2236,6 +2479,7 @@ cdos_screen_saver_init (CdosScreenSaver *self)
  
      clutter_actor_hide ((ClutterActor *)self);
      clutter_actor_set_reactive ((ClutterActor *)self, TRUE);
@@ -2467,7 +5296,7 @@ index e666c87..e35390c 100644
  }
  
  CdosScreenSaver *
-@@ -2256,6 +2425,13 @@ cdos_screen_saver_get (void)
+@@ -2256,6 +2500,13 @@ cdos_screen_saver_get (void)
      return global_screensaver;
  }
  
@@ -2728,10 +5557,238 @@ index 0000000..2bf9440
 +
 +G_END_DECLS
 diff --git a/src/ui/cdos-start.c b/src/ui/cdos-start.c
-index 475225a..8cfa05d 100644
+index 475225a..4f5288f 100644
 --- a/src/ui/cdos-start.c
 +++ b/src/ui/cdos-start.c
-@@ -1198,3 +1198,23 @@ cdos_get_desktop_settings (void)
+@@ -4,6 +4,8 @@
+ #include <meta/main.h>
+ 
+ #include "cdos-debug.h"
++#include "cdos-dbus.h"
++#include "cdos-power-dialog.h"
+ #include "cdos-start.h"
+ #include "cdos-window-manager.h"
+ #include "cdos-layout-manager.h"
+@@ -910,6 +912,103 @@ cdos_start_init_user_session (void)
+     cdos_ui_plugin_set_systray_manager (systray_manager);
+ }
+ 
++static gboolean
++window_can_cover_panel (MetaWindow *window, gint primary_height)
++{
++    static const gchar *const excluded_classes[] = {
++        "weixunclientApp", "HDPClient", "QRDClient",
++        "vos-vdviewer", "Vos-vdviewer", "CloudDesktopClient", NULL
++    };
++    const gchar *wm_class = meta_window_get_wm_class (window);
++    MetaRectangle frame;
++
++    if (meta_window_get_window_type (window) != META_WINDOW_NORMAL ||
++        (wm_class && g_strv_contains (excluded_classes, wm_class)))
++        return FALSE;
++
++    meta_window_get_frame_rect (window, &frame);
++    return meta_window_is_fullscreen (window) || frame.height >= primary_height - 1;
++}
++
++gboolean
++check_is_remote_viewer_in_fullscreen_windows (void)
++{
++    CdosGlobal *shell = cdos_global_get ();
++    if (!shell)
++        return FALSE;
++
++    MetaDisplay *display = cdos_global_get_display (shell);
++    gint primary = meta_display_get_primary_monitor (display);
++    if (primary < 0)
++        return FALSE;
++
++    MetaRectangle geometry;
++    meta_display_get_monitor_geometry (display, primary, &geometry);
++    g_autoptr(GList) actors = cdos_global_get_window_actors (shell);
++    for (GList *link = actors; link; link = link->next)
++    {
++        MetaWindow *window = meta_window_actor_get_meta_window (link->data);
++        if (window && g_strcmp0 (meta_window_get_wm_class (window), "Remote-viewer") == 0 &&
++            window_can_cover_panel (window, geometry.height))
++            return TRUE;
++    }
++
++    return FALSE;
++}
++
++gboolean
++cdos_display_is_in_fullscreen (gint monitor)
++{
++    CdosGlobal *shell = cdos_global_get ();
++    if (!shell)
++        return FALSE;
++
++    MetaDisplay *display = cdos_global_get_display (shell);
++    gint primary = meta_display_get_primary_monitor (display);
++    if (monitor < 0)
++        monitor = primary;
++    if (monitor >= 0 && monitor < meta_display_get_n_monitors (display) &&
++        meta_display_get_monitor_in_fullscreen (display, monitor))
++        return TRUE;
++    if (primary < 0)
++        return FALSE;
++
++    MetaRectangle primary_geometry;
++    meta_display_get_monitor_geometry (display, primary, &primary_geometry);
++    MetaWorkspaceManager *manager = meta_display_get_workspace_manager (display);
++    MetaWorkspace *active = meta_workspace_manager_get_active_workspace (manager);
++    g_autoptr(GList) actors = cdos_global_get_window_actors (shell);
++    for (GList *link = actors; link; link = link->next)
++    {
++        MetaWindow *window = meta_window_actor_get_meta_window (link->data);
++        if (!window || !window_can_cover_panel (window, primary_geometry.height))
++            continue;
++
++        if (!meta_window_is_on_primary_monitor (window))
++        {
++            gint window_monitor = meta_window_get_monitor (window);
++            MetaRectangle frame, monitor_geometry;
++            if (window_monitor < 0)
++                continue;
++            meta_window_get_frame_rect (window, &frame);
++            meta_display_get_monitor_geometry (display, window_monitor, &monitor_geometry);
++            if (frame.width > monitor_geometry.width)
++                return TRUE;
++            continue;
++        }
++
++        gboolean minimized;
++        g_object_get (window, "minimized", &minimized, NULL);
++        if ((meta_window_is_on_all_workspaces (window) || meta_window_get_workspace (window) == active) &&
++            !minimized && !meta_window_is_hidden (window) &&
++            (!(meta_window_get_maximized (window) & META_MAXIMIZE_VERTICAL) ||
++             meta_window_is_fullscreen (window)))
++            return TRUE;
++    }
++
++    return FALSE;
++}
++
+ static void
+ hide_panel_in_fullscreen (MetaDisplay *display, gpointer data)
+ {
+@@ -975,6 +1074,48 @@ center_pointer_on_screen (CdosLayoutManager *layout)
+         clutter_seat_warp_pointer (seat, primary->x + primary->width / 2, primary->y + primary->height / 2);
+ }
+ 
++void
++cdos_plugin_start_ui_group (void)
++{
++    display_current_time ("UI group start");
++
++    global = cdos_global_get ();
++    stage = cdos_global_get_stage (global);
++    MetaDisplay *display = cdos_global_get_display (global);
++
++    ClutterActor *ui_group = g_object_new (CDOS_TYPE_UI_GROUP, NULL);
++    clutter_actor_set_flags (ui_group, CLUTTER_ACTOR_NO_LAYOUT);
++    st_set_ui_root ((ClutterStage *)stage, ui_group);
++    cdos_ui_plugin_set_ui_group (ui_group);
++    clutter_actor_add_child ((ClutterActor *)stage, (ClutterActor *)ui_group);
++    clutter_actor_set_child_above_sibling ((ClutterActor *)stage, ui_group, NULL);
++
++    ClutterActor *window_group = cdos_global_get_window_group (global);
++    g_object_ref (window_group);
++    clutter_actor_remove_child (CLUTTER_ACTOR (stage), window_group);
++    clutter_actor_add_child (ui_group, window_group);
++    g_object_unref (window_group);
++
++    ClutterActor *background_group = meta_background_group_new ();
++    clutter_actor_add_child (window_group, background_group);
++    clutter_actor_set_child_below_sibling (window_group, background_group, NULL);
++    cdos_background_manager_new (background_group, 0, 0, BACKGROUND_SCHEMA);
++
++    ClutterActor *feedback_group = meta_get_feedback_group_for_display (display);
++    g_object_ref (feedback_group);
++    clutter_actor_remove_child (CLUTTER_ACTOR (stage), feedback_group);
++    clutter_actor_add_child (ui_group, feedback_group);
++    g_object_unref (feedback_group);
++
++    ClutterActor *top_window_group = cdos_global_get_top_window_group (global);
++    g_object_ref (top_window_group);
++    clutter_actor_remove_child (CLUTTER_ACTOR (stage), top_window_group);
++    clutter_actor_add_child (ui_group, top_window_group);
++    g_object_unref (top_window_group);
++
++    clutter_actor_show (CLUTTER_ACTOR (stage));
++}
++
+ int
+ cdos_plugin_start (CdosGlobal *main_plugin_global)
+ {
+@@ -990,9 +1131,6 @@ cdos_plugin_start (CdosGlobal *main_plugin_global)
+ 
+     global = cdos_global_get ();
+ 
+-    stage = cdos_global_get_stage (global);
+-    clutter_actor_show ((ClutterActor *)stage);
+-
+     g_setenv ("XDG_CURRENT_DESKTOP", "CDOS", TRUE);
+ 
+     MetaDisplay *display = cdos_global_get_display (global);
+@@ -1005,24 +1143,8 @@ cdos_plugin_start (CdosGlobal *main_plugin_global)
+ 
+     cdos_sound_manager_new ();
+ 
+-    //stage 各层
+-    ClutterActor *ui_group = g_object_new (CDOS_TYPE_UI_GROUP, NULL);
+-    clutter_actor_set_flags (ui_group, CLUTTER_ACTOR_NO_LAYOUT);
+-    st_set_ui_root ((ClutterStage *)stage, ui_group);
+-    cdos_ui_plugin_set_ui_group (ui_group);
+-    clutter_actor_add_child ((ClutterActor *)stage, (ClutterActor *)ui_group);
+-    clutter_actor_set_child_above_sibling ((ClutterActor *)stage, ui_group, NULL);
+-
+-    ClutterActor *window_group = NULL;
+-    window_group = cdos_global_get_window_group (global);
+-    g_object_ref (window_group);
+-    clutter_actor_remove_child ((ClutterActor *)stage, window_group);
+-    clutter_actor_add_child (ui_group, window_group);
+-
+-    ClutterActor *background_group = meta_background_group_new ();
+-    clutter_actor_add_child (window_group, background_group);
+-    clutter_actor_set_child_below_sibling (window_group, background_group, NULL);
+-    cdos_background_manager_new (background_group, 0, 0, BACKGROUND_SCHEMA);
++    cdos_plugin_start_ui_group ();
++    ClutterActor *ui_group = cdos_ui_plugin_get_ui_group ();
+ 
+     CdosLayoutManager *layout_manager = cdos_layout_manager_get_default ();
+ 
+@@ -1049,19 +1171,6 @@ cdos_plugin_start (CdosGlobal *main_plugin_global)
+     g_signal_connect (gtk_settings_get_default (), "notify::gtk-xft-dpi",
+                       G_CALLBACK (update_scale_factor), global);
+ 
+-    ClutterActor *feedback_group = NULL;
+-    feedback_group = meta_get_feedback_group_for_display (display);
+-    g_object_ref (feedback_group);
+-    clutter_actor_remove_child ((ClutterActor *)stage, feedback_group);
+-    clutter_actor_add_child (ui_group, feedback_group);
+-
+-    //右键菜单，包括输入法菜单等位于 top window group
+-    ClutterActor *top_window_group = NULL;
+-    top_window_group = cdos_global_get_top_window_group (global);
+-    g_object_ref (top_window_group);
+-    clutter_actor_remove_child ((ClutterActor *)stage, top_window_group);
+-    clutter_actor_add_child (ui_group, top_window_group);
+-
+     cdos_message_tray_get_default ();
+ 
+     //cdos_indicator_manager_get_default ();
+@@ -1070,6 +1179,8 @@ cdos_plugin_start (CdosGlobal *main_plugin_global)
+     cdos_icon_dispatcher_get ();
+ 
+     cdos_overview_new ();
++    cdos_dbus_get_default ();
++    cdos_power_dialog_new ();
+ 
+     g_object_new (CDOS_TYPE_NOTIFICATION_DAEMON, NULL);
+ 
+@@ -1198,3 +1309,23 @@ cdos_get_desktop_settings (void)
      }
      return desktop_settings;
  }
@@ -2756,10 +5813,27 @@ index 475225a..8cfa05d 100644
 +    return settings && g_settings_get_boolean (settings, "desktop-effects-blur");
 +}
 diff --git a/src/ui/cdos-start.h b/src/ui/cdos-start.h
-index eaf9e76..59a125f 100644
+index eaf9e76..10ea008 100644
 --- a/src/ui/cdos-start.h
 +++ b/src/ui/cdos-start.h
-@@ -73,4 +73,8 @@ CdosNotification *cdos_notify_error (const char *msg, const char *details);
+@@ -31,6 +31,7 @@ extern guint menu_stack_depth;
+ #define LAYOUT_CLASSIC "classic"
+ 
+ int cdos_plugin_start (CdosGlobal *cdos_plugin_global);
++void cdos_plugin_start_ui_group (void);
+ 
+ void cdos_load_theme (void);
+ const gchar *cdos_get_theme_style_sheet (void);
+@@ -64,6 +65,8 @@ void cdos_set_workspace_name (guint index, const gchar *name);
+ 
+ gboolean cdos_start_add_workspace (void);
+ 
++gboolean cdos_display_is_in_fullscreen (gint monitor);
++gboolean check_is_remote_viewer_in_fullscreen_windows (void);
+ void cdos_start_enable_panels (void);
+ void cdos_start_disable_panels (void);
+ 
+@@ -73,4 +76,8 @@ CdosNotification *cdos_notify_error (const char *msg, const char *details);
  GSettings *cdos_get_cdos_settings (void);
  GSettings *cdos_get_desktop_settings (void);
  
@@ -2952,6 +6026,36 @@ index 3f99602..0cf9155 100644
 +ClutterActor *cdos_get_user_face_icon (ActUser *user, gint size);
  
  #endif //__CDOS_UTIL_H__
+diff --git a/src/ui/cdos-window-clone.c b/src/ui/cdos-window-clone.c
+index 8b57925..400ffc3 100644
+--- a/src/ui/cdos-window-clone.c
++++ b/src/ui/cdos-window-clone.c
+@@ -63,10 +63,10 @@ on_meta_window_size_changed (MetaWindow *window, CdosWindowClone *self)
+ }
+ 
+ static void
+-on_workspace_changed (MetaWindow *w, gint oldws, gpointer user_data)
++on_workspace_changed (MetaWindow *w, gpointer user_data)
+ {
+     CdosWindowClone *self = CDOS_WINDOW_CLONE (user_data);
+-    g_signal_emit (self, cdos_window_clone_signals[WORKSPACE_CHANGED], 0, oldws);
++    g_signal_emit (self, cdos_window_clone_signals[WORKSPACE_CHANGED], 0);
+ }
+ 
+ static void
+@@ -408,10 +408,9 @@ cdos_window_clone_class_init (CdosWindowCloneClass *klass)
+                                                                  0,
+                                                                  NULL,
+                                                                  NULL,
+-                                                                 g_cclosure_marshal_VOID__POINTER,
++                                                                 g_cclosure_marshal_VOID__VOID,
+                                                                  G_TYPE_NONE,
+-                                                                 1,
+-                                                                 G_TYPE_INT);
++                                                                 0);
+ 
+     cdos_window_clone_signals[SELECTED] = g_signal_new ("selected",
+                                                         G_TYPE_FROM_CLASS (klass),
 diff --git a/src/ui/cdos-window-manager.c b/src/ui/cdos-window-manager.c
 index fe295b2..5965261 100644
 --- a/src/ui/cdos-window-manager.c
@@ -2965,11 +6069,34 @@ index fe295b2..5965261 100644
          return;
      cdos_coverflow_switcher_new (binding);
  }
+diff --git a/src/ui/cdos-workspace.c b/src/ui/cdos-workspace.c
+index 7682475..6162266 100644
+--- a/src/ui/cdos-workspace.c
++++ b/src/ui/cdos-workspace.c
+@@ -270,7 +270,7 @@ cdos_workspace_monitor_do_window_added (CdosWorkspaceMonitor *obj, MetaWindow *w
+ }
+ 
+ static void
+-clone_on_workspace_changed (CdosWindowClone *clone, guint oldws, gpointer data)
++clone_on_workspace_changed (CdosWindowClone *clone, gpointer data)
+ {
+     CdosWorkspaceMonitor *cwm = (CdosWorkspaceMonitor *)data;
+ 
 diff --git a/src/ui/meson.build b/src/ui/meson.build
-index 800be7a..78b3fb2 100644
+index 800be7a..af633a5 100644
 --- a/src/ui/meson.build
 +++ b/src/ui/meson.build
-@@ -128,6 +128,7 @@ ui_sources = [
+@@ -36,6 +36,9 @@ ui_headers = [
+   'ui/cdos-message-dialog.h',
+   'ui/cdos-message-tray.h',
+   'ui/cdos-modal-dialog.h',
++  'ui/cdos-license.h',
++  'ui/cdos-dbus.h',
++  'ui/cdos-power-dialog.h',
+   'ui/cdos-monitor-constraint.h',
+   'ui/cdos-monitor-switcher.h',
+   'ui/cdos-ui-plugin.h',
+@@ -128,6 +131,7 @@ ui_sources = [
    'ui/cdos-keyboard-manager.c',
  #  'ui/cdos-keyboard-source.c',
    'ui/cdos-keybindings.c',
@@ -2977,6 +6104,16 @@ index 800be7a..78b3fb2 100644
    'ui/cdos-layout-manager.c',
    'ui/cdos-lightbox.c',
    'ui/cdos-login-manager.c',
+@@ -137,6 +141,9 @@ ui_sources = [
+   'ui/cdos-message-dialog.c',
+   'ui/cdos-message-tray.c',
+   'ui/cdos-modal-dialog.c',
++  'ui/cdos-license.c',
++  'ui/cdos-dbus.c',
++  'ui/cdos-power-dialog.c',
+   'ui/cdos-monitor-constraint.c',
+   'ui/cdos-monitor-switcher.c',
+   'ui/cdos-ui-plugin.c',
 diff --git a/tools/found-screensaver/main.c b/tools/found-screensaver/main.c
 new file mode 100644
 index 0000000..a3c6b23
