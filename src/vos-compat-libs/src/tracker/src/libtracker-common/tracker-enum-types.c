@@ -5,7 +5,7 @@
 
 #include "tracker-enum-types.h"
 /* enumerations from "tracker-enums.h" */
-#include "/tmp/vos-found-next.Ngd5hV/tracker67-build/../tracker/src/libtracker-common/tracker-enums.h"
+#include "tracker-enums.h"
 GType
 tracker_verbosity_get_type (void)
 {

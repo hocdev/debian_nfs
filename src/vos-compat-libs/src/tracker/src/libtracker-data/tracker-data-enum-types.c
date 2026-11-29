@@ -5,7 +5,7 @@
 
 #include "tracker-data-enum-types.h"
 /* enumerations from "tracker-db-interface-sqlite.h" */
-#include "/tmp/vos-found-next.Ngd5hV/tracker67-build/../tracker/src/libtracker-data/tracker-db-interface-sqlite.h"
+#include "tracker-db-interface-sqlite.h"
 GType
 tracker_db_interface_flags_get_type (void)
 {

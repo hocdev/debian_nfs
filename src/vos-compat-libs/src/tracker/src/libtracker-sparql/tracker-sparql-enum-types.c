@@ -5,7 +5,7 @@
 
 #include "tracker-sparql-enum-types.h"
 /* enumerations from "tracker-notifier.h" */
-#include "/tmp/vos-found-next.Ngd5hV/tracker67-build/../tracker/src/libtracker-sparql/tracker-notifier.h"
+#include "tracker-notifier.h"
 GType
 tracker_notifier_flags_get_type (void)
 {
