@@ -1,0 +1,3 @@
+#define HAVE_COGL_GL 1
+#define HAVE_COGL_GLES2 1
+#define COGL_CONFIG_H_INCLUDED 1

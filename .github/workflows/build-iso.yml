@@ -71,7 +71,7 @@ jobs:
             set -euo pipefail
             export DEBIAN_FRONTEND=noninteractive
             apt-get update
-            apt-get install -y --no-install-recommends gcc git make libcups2-dev libglib2.0-dev libgnomekbd-dev libgtk-3-dev libgudev-1.0-dev libnotify-dev libpulse-dev libsystemd-dev libxkbregistry0 libxklavier-dev pkg-config dpkg-dev binutils patchelf python3
+            apt-get install -y --no-install-recommends gcc git make libcanberra-gtk3-dev libcolord-dev libcups2-dev libdbus-glib-1-dev libgeoclue-2-dev libgeocode-glib-dev libglib2.0-dev libgnomekbd-dev libgtk-3-dev libgudev-1.0-dev liblcms2-dev libnotify-dev libpolkit-gobject-1-dev libpulse-dev libsystemd-dev libupower-glib-dev libwacom-dev libxcb-randr0-dev libxkbregistry0 libxklavier-dev pkg-config dpkg-dev binutils patchelf python3 libdbusmenu-gtk3-dev libegl-dev libgirepository1.0-dev libgl-dev libgles-dev libnm-dev libnma-dev libxml2-dev libxcomposite-dev meson ninja-build valac libgraphene-1.0-dev libjson-glib-dev libsoup2.4-dev gsettings-desktop-schemas-dev libseccomp-dev libudev-dev libxkbregistry-dev iso-codes zlib1g-dev libpam0g-dev libsqlite3-dev libstemmer-dev uuid-dev
             chmod +x src/build.sh
             ./src/build.sh
             count=0
@@ -118,14 +118,49 @@ jobs:
                 libglib2.0-dev \
                 libgnomekbd-dev \
                 libcups2-dev \
+                libdbus-glib-1-dev \
+                libcanberra-gtk3-dev \
+                libcolord-dev \
+                libgeoclue-2-dev \
+                libgeocode-glib-dev \
                 libgtk-3-dev \
                 libgudev-1.0-dev \
+                liblcms2-dev \
                 libnotify-dev \
+                libpolkit-gobject-1-dev \
                 libpulse-dev \
                 libsystemd-dev \
+                libupower-glib-dev \
+                libwacom-dev \
+                libxcb-randr0-dev \
                 libxkbregistry0 \
                 libxklavier-dev \
                 libfcitx5core-dev \
+                libdbusmenu-gtk3-dev \
+                libegl-dev \
+                libgirepository1.0-dev \
+                libgl-dev \
+                libgles-dev \
+                libnm-dev \
+                libnma-dev \
+                libxml2-dev \
+                libxcomposite-dev \
+                meson \
+                ninja-build \
+                valac \
+                libgraphene-1.0-dev \
+                libjson-glib-dev \
+                libsoup2.4-dev \
+                libseccomp-dev \
+                libudev-dev \
+                libxkbregistry-dev \
+                iso-codes \
+                zlib1g-dev \
+                libpam0g-dev \
+                libsqlite3-dev \
+                libstemmer-dev \
+                uuid-dev \
+                gsettings-desktop-schemas-dev \
                 patchelf \
                 pkg-config \
                 python3 \

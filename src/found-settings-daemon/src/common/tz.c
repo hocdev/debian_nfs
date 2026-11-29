@@ -256,7 +256,10 @@ tz_info_free (TzInfo *tzinfo)
 	g_free (tzinfo);
 }
 
-static const struct {
+#ifndef CSD_EXPORT_TIMEZONE_ALIASES
+static
+#endif
+const struct {
 	const char *orig;
 	const char *dest;
 } aliases[] = {

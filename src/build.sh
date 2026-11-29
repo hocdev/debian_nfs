@@ -10,22 +10,6 @@ OUT_DIR="$REPO_ROOT/build/debs"
 source "$SCRIPT_DIR/branding.env"
 mkdir -p "$OUT_DIR"
 
-echo "=== 1. Compiling reconstructed C sources ==="
-make -C "$SRC_ROOT/libfound-gtk3/src" clean all
-strip --strip-unneeded "$SRC_ROOT/libfound-gtk3/src/libfound-gtk3.so.0.0.0"
-mkdir -p "$SRC_ROOT/libfound-gtk3/usr/lib/x86_64-linux-gnu"
-cp "$SRC_ROOT/libfound-gtk3/src/libfound-gtk3.so.0.0.0" "$SRC_ROOT/libfound-gtk3/usr/lib/x86_64-linux-gnu/libfound-gtk3.so.0.0.0"
-
-make -C "$SRC_ROOT/nemo-share/src" clean all
-strip --strip-unneeded "$SRC_ROOT/nemo-share/src/libnemo-share.so"
-mkdir -p "$SRC_ROOT/nemo-share/usr/lib/x86_64-linux-gnu/nemo/extensions-3.0"
-cp "$SRC_ROOT/nemo-share/src/libnemo-share.so" "$SRC_ROOT/nemo-share/usr/lib/x86_64-linux-gnu/nemo/extensions-3.0/libnemo-share.so"
-
-make -C "$SRC_ROOT/vos-installer/src" clean all
-strip --strip-unneeded "$SRC_ROOT/vos-installer/src/vos-installer"
-mkdir -p "$SRC_ROOT/vos-installer/usr/bin"
-cp "$SRC_ROOT/vos-installer/src/vos-installer" "$SRC_ROOT/vos-installer/usr/bin/vos-installer"
-
 build_found_control_center() (
   local source_dir="$1/src"
   local stage="$2"
@@ -81,6 +65,16 @@ build_pkg_from_src() {
 
   rm -rf "$stage"
   cp -a "$src_dir" "$stage"
+  local built_path=""
+  case "$name" in
+    libfound-gtk3) built_path=usr/lib/x86_64-linux-gnu/libfound-gtk3.so.0.0.0 ;;
+    nemo-share) built_path=usr/lib/x86_64-linux-gnu/nemo/extensions-3.0/libnemo-share.so ;;
+    vos-installer) built_path=usr/bin/vos-installer ;;
+  esac
+  if [[ -n "$built_path" ]]; then
+    make -C "$stage/src" clean all || return 1
+    install -D -s -m 755 "$stage/src/${built_path##*/}" "$stage/$built_path" || return 1
+  fi
   rm -rf "$stage/src" "$stage/taskbar"
   # Preserve upstream catalogs in src, while installed UI uses the VOS locale.
   rm -f "$stage"/usr/share/locale/zh{,_*}/LC_MESSAGES/*.mo
@@ -93,22 +87,97 @@ build_pkg_from_src() {
         "$stage/usr/libexec/gnome-control-center-print-renderer" gtk+-3.0 epoxy
       ;;
     found-session)
+      local properties="$src_dir/src/properties"
+      gcc -std=gnu11 -O2 -fstack-protector-strong -D_FORTIFY_SOURCE=2 -Wno-deprecated-declarations \
+        -I"$src_dir/src" -I"$properties" -DHAVE_CONFIG_H -DVERSION=PACKAGE_VERSION \
+        -DGTKBUILDER_DIR='"/usr/share/cdos-session"' \
+        $(pkg-config --cflags gtk+-3.0) "$properties"/*.c $(pkg-config --libs gtk+-3.0) \
+        -o "$stage/usr/bin/cdos-session-properties" || return 1
       build_c_executable "$src_dir/src/cdos-session-inhibit.c" \
         "$stage/usr/bin/cdos-session-inhibit" gio-2.0
       build_c_executable "$src_dir/src/cdos-session-quit.c" \
         "$stage/usr/bin/cdos-session-quit" gio-2.0
+      local acceleration="$src_dir/src/acceleration"
+      local session_libexec="$stage/usr/lib/cdos-session"
+      gcc -std=gnu11 -O2 -fstack-protector-strong -D_FORTIFY_SOURCE=2 -Wno-deprecated-declarations \
+        -I"$src_dir/src" $(pkg-config --cflags gtk+-3.0 gdk-x11-3.0) \
+        "$src_dir/src/fail-dialog/gsm-fail-whale-dialog.c" $(pkg-config --libs gtk+-3.0 gdk-x11-3.0) \
+        -o "$session_libexec/cdos-session-failed" || return 1
+      local helper
+      for helper in check-accelerated check-accelerated-gl-helper check-accelerated-gles-helper; do
+        local -a acceleration_deps
+        case "$helper" in
+          check-accelerated) acceleration_deps=(gtk+-3.0 x11 epoxy) ;;
+          check-accelerated-gl-helper) acceleration_deps=(glib-2.0 x11 xcomposite gl) ;;
+          check-accelerated-gles-helper) acceleration_deps=(gtk+-3.0 x11 egl glesv2) ;;
+        esac
+        gcc -std=gnu11 -O2 -fstack-protector-strong -D_FORTIFY_SOURCE=2 -I"$src_dir/src" \
+          -DLIBEXECDIR='"/usr/lib/cdos-session"' -DPKGDATADIR='"/usr/share/cdos-session"' \
+          $(pkg-config --cflags "${acceleration_deps[@]}") "$acceleration/cdos-session-$helper.c" \
+          $(pkg-config --libs "${acceleration_deps[@]}") -o "$session_libexec/cdos-session-$helper" || return 1
+      done
+      ;;
+    vos-compat-libs)
+      local compat_libdir="$stage/usr/lib/x86_64-linux-gnu"
+      bash "$src_dir/src/openssl-afalg/build.sh" "$compat_libdir/engines-1.1/afalg.so" \
+        "$compat_libdir/libcrypto.so.1.1" || return 1
+      bash "$src_dir/src/tracker/build.sh" "$compat_libdir" || return 1
+      bash "$src_dir/src/libbfd/build.sh" "$stage/usr/lib/x86_64-linux-gnu/libbfd-2.35.2-system.so" || return 1
+      bash "$src_dir/src/libcroco/build.sh" "$stage/usr/lib/x86_64-linux-gnu/libcroco-0.6.so.3.0.1" || return 1
+      bash "$src_dir/src/libwacom/build.sh" "$stage/usr/lib/x86_64-linux-gnu/libwacom.so.2.6.1" || return 1
+      bash "$src_dir/src/geocode/build.sh" "$stage/usr/lib/x86_64-linux-gnu/libgeocode-glib.so.0.0.0" || return 1
+      bash "$src_dir/src/gnome-desktop/build.sh" "$stage/usr/lib/x86_64-linux-gnu/libgnome-desktop-3.so.19.0.10" || return 1
       ;;
     found-settings-daemon)
       build_c_executable "$src_dir/src/mem-usage.c" "$stage/usr/bin/mem-usage" || return 1
       make -B -C "$src_dir/src" DESTDIR="$stage" || return 1
       ;;
+    libnemo-extension1)
+      bash "$src_dir/src/build.sh" "$stage/usr/lib/x86_64-linux-gnu/libnemo-extension.so.1.4.0" || return 1
+      ;;
+    libxapp1)
+      bash "$src_dir/src/build.sh" "$stage" || return 1
+      ;;
+    nemo)
+      bash "$src_dir/src/autorun/build.sh" "$stage/usr/bin/nemo-autorun-software" || return 1
+      bash "$src_dir/src/extensions-list/build.sh" \
+        "$stage/usr/lib/x86_64-linux-gnu/nemo/nemo-extensions-list" "$SRC_ROOT/libnemo-extension1/src" || return 1
+      build_c_executable "$src_dir/src/mount-smb.c" "$stage/usr/bin/mount-smb" gio-2.0 || return 1
+      build_c_executable "$src_dir/src/nemo-convert-metadata.c" \
+        "$stage/usr/lib/x86_64-linux-gnu/nemo/nemo-convert-metadata" gio-2.0 libxml-2.0 || return 1
+      ;;
+    libmutter-6-0)
+      bash "$src_dir/src/cogl-addons/build.sh" "$stage/usr/lib/x86_64-linux-gnu/mutter-6" || return 1
+      ;;
     mutter)
       build_c_executable "$src_dir/src/mutter-restart-helper.c" \
-        "$stage/usr/libexec/mutter-restart-helper" x11 xcomposite
+        "$stage/usr/libexec/mutter-restart-helper" x11 xcomposite || return 1
+      bash "$src_dir/src/wm/build.sh" "$stage" "$SRC_ROOT/libmutter-6-0/usr/lib/x86_64-linux-gnu" || return 1
       ;;
     found-desktop)
+      build_c_executable "$src_dir/src/apt-tools-clear.c" "$stage/usr/bin/apt-tools-clear" glib-2.0 || return 1
+      build_c_executable "$src_dir/src/apt-tools-remove.c" "$stage/usr/bin/apt-tools-remove" gio-unix-2.0 gtk+-3.0 || return 1
+      build_c_executable "$src_dir/src/found-desktop-settings.c" "$stage/usr/bin/found-desktop-settings" gio-2.0 || return 1
+      build_c_executable "$src_dir/src/found-screensaver.c" "$stage/usr/bin/found-screensaver" gio-2.0 || return 1
+      build_c_executable "$src_dir/src/found-nm-dialogs.c" "$stage/usr/bin/found-nm-dialogs" libnm libnma gtk+-3.0 || return 1
+      mkdir -p "$stage/usr/libexec"
+      gcc -std=gnu11 -O2 -Wall -Wextra -Wno-unused-parameter -fstack-protector-strong \
+        -D_FORTIFY_SOURCE=2 -Wl,--allow-shlib-undefined \
+        -Wl,-rpath,/usr/lib/x86_64-linux-gnu/mutter-6:/usr/lib/x86_64-linux-gnu/found-desktop \
+        $(pkg-config --cflags gio-2.0) "$src_dir/src/cdos-user-verify.c" \
+        "$SRC_ROOT/libfound-desktop-4/usr/lib/x86_64-linux-gnu/libfound-desktop-4.so.0.0.0" \
+        $(pkg-config --libs gio-2.0) -lpam -o "$stage/usr/libexec/cdos-user-verify" || return 1
       local launcher_lib="libcdos-panel-launchers.so.0"
       local desktop_libdir="$stage/usr/lib/x86_64-linux-gnu/found-desktop"
+      bash "$src_dir/src/gvc/build.sh" "$desktop_libdir/libgvc.so" || return 1
+      local mutter_libdir="$SRC_ROOT/libmutter-6-0/usr/lib/x86_64-linux-gnu"
+      gcc -std=gnu11 -O2 -Wall -Wextra -Wno-unused-parameter -fstack-protector-strong \
+        -D_FORTIFY_SOURCE=2 -rdynamic -Wl,--allow-shlib-undefined \
+        -Wl,-rpath,/usr/lib/x86_64-linux-gnu/mutter-6:/usr/lib/x86_64-linux-gnu/found-desktop \
+        $(pkg-config --cflags gio-2.0 atk-bridge-2.0) "$src_dir/src/cdos-desktop.c" \
+        "$desktop_libdir/libcdos-desktop.so" "$mutter_libdir/libmutter-6.so.0.0.0" \
+        "$mutter_libdir/mutter-6/libmutter-clutter-6.so.0.0.0" \
+        $(pkg-config --libs gio-2.0 atk-bridge-2.0) -o "$stage/usr/bin/cdos-desktop" || return 1
       # Put the source implementation first in the shell's ELF lookup order.
       gcc -O2 -fPIC -shared -Wl,-z,defs -Wl,-soname,"$launcher_lib" \
         $(pkg-config --cflags gio-unix-2.0 gtk+-3.0) \
