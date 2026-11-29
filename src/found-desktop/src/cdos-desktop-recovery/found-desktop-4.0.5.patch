@@ -935,10 +935,190 @@ index ade1c46..0437c18 100644
      applets_scale_c,
      applets_sound_c,
 diff --git a/src/applets/network/applet-nm.c b/src/applets/network/applet-nm.c
-index 47ab62d..c23a333 100755
+index 47ab62d..638ba2d 100755
 --- a/src/applets/network/applet-nm.c
 +++ b/src/applets/network/applet-nm.c
-@@ -1144,3 +1144,16 @@ applet_nm_activation_failed (AppletNMDevice *device, guint reason) //...
+@@ -1,3 +1,4 @@
++#include <stddef.h>
+ #include <string.h>
+ #include "applet-nm.h"
+ #include "cdos-popup.h"
+@@ -82,6 +83,42 @@ get_ctype_category (const gchar *type)
+ }
+ 
+ G_DEFINE_TYPE (AppletNM, applet_nm, CDOS_TYPE_ICONAPPLET)
++G_STATIC_ASSERT (offsetof (AppletNM, network_settings_item) == 0xf0);
++G_STATIC_ASSERT (offsetof (AppletNM, hidden_network_item) == 0x108);
++G_STATIC_ASSERT (offsetof (AppletNM, wireless_active_ap_changed) == 0x110);
++G_STATIC_ASSERT (sizeof (AppletNM) == 280);
++
++static gboolean
++has_connecting_device (GList *devices)
++{
++    for (GList *link = devices; link; link = link->next)
++    {
++        AppletNMDevice *device = link->data;
++        NMDeviceState state = nm_device_get_state (device->device);
++        if (state > NM_DEVICE_STATE_DISCONNECTED && state < NM_DEVICE_STATE_DEACTIVATING)
++            return TRUE;
++    }
++    return FALSE;
++}
++
++static void
++sync_network_actions (AppletNM *self)
++{
++    if (!self->network_settings_item)
++        return;
++
++    AppletNMDeviceObj *wired = &self->devices[DeviceWired];
++    AppletNMDeviceObj *wireless = &self->devices[DeviceWireless];
++    gboolean wireless_active = !has_connecting_device (wired->devices) &&
++                               has_connecting_device (wireless->devices);
++    gboolean wireless_enabled = wireless->devices && wireless->item &&
++        cdos_popup_switch_menu_item_get_status (wireless->item);
++
++    g_object_set (self->network_settings_item, "visible", !wireless_active, NULL);
++    g_object_set (self->wireless_settings_item, "visible", wireless_active, NULL);
++    g_object_set (self->forget_wireless_item, "visible", wireless_enabled, NULL);
++    g_object_set (self->hidden_network_item, "visible", wireless_enabled, NULL);
++}
+ 
+ static void
+ menu_item_enabled_changed (AppletNMWirelessSectionMenuItem *item,
+@@ -95,6 +132,7 @@ menu_item_enabled_changed (AppletNMWirelessSectionMenuItem *item,
+         applet_nm_device_set_enabled (iter->data, enabled);
+     }
+     applet_nm_sync_section_title (self, item->device_type);
++    sync_network_actions (self);
+ }
+ static AppletNMWirelessSectionMenuItem *
+ make_toggle_item (AppletNM *self, AppletNMDeviceType type, const char *title)
+@@ -166,9 +204,43 @@ applet_nm_add_action_callback (CdosPopupBaseMenuItem *item,
+ }
+ 
+ static void
+-cdos_add_action_util_callback (void)
++open_hidden_network (void)
+ {
+-    cdos_util_spawn_command_line ("nm-connection-editor");
++    cdos_util_spawn_command_line ("found-nm-dialogs -H");
++}
++
++static void
++wireless_profile_deleted (GObject *source, GAsyncResult *result, gpointer data)
++{
++    g_autoptr(GError) error = NULL;
++    if (!nm_remote_connection_delete_finish (NM_REMOTE_CONNECTION (source), result, &error) &&
++        !g_error_matches (error, G_IO_ERROR, G_IO_ERROR_CANCELLED))
++        g_warning ("Could not forget the wireless connection: %s", error->message);
++}
++
++static void
++forget_wireless_profiles (CdosPopupBaseMenuItem *item, ClutterEvent *event,
++                          gboolean keep, AppletNM *self)
++{
++    const GPtrArray *devices = nm_client_get_devices (self->client);
++    if (!devices)
++        return;
++
++    g_autoptr(GHashTable) queued = g_hash_table_new (g_direct_hash, g_direct_equal);
++    for (guint i = 0; i < devices->len; i++)
++    {
++        NMDevice *device = devices->pdata[i];
++        if (nm_device_get_device_type (device) != NM_DEVICE_TYPE_WIFI)
++            continue;
++        const GPtrArray *profiles = nm_device_get_available_connections (device);
++        for (guint j = 0; profiles && j < profiles->len; j++)
++        {
++            NMRemoteConnection *profile = profiles->pdata[j];
++            if (nm_connection_is_type (NM_CONNECTION (profile), NM_SETTING_WIRELESS_SETTING_NAME) &&
++                g_hash_table_add (queued, profile))
++                nm_remote_connection_delete_async (profile, NULL, wireless_profile_deleted, NULL);
++        }
++    }
+ }
+ 
+ static void
+@@ -266,6 +338,7 @@ applet_nm_state_changed (AppletNM *applet, AppletNMDevice *wrapper)
+ {
+     g_return_if_fail (APPLET_IS_NM (applet));
+     applet_nm_sync_section_title (applet, wrapper->category);
++    sync_network_actions (applet);
+ }
+ 
+ static void
+@@ -305,6 +378,7 @@ applet_nm_device_added (NMClient *client, NMDevice *device, AppletNM *self)
+     self->devices[type].devices = g_list_append (self->devices[type].devices, wrapper);
+ 
+     applet_nm_sync_section_title (self, type);
++    sync_network_actions (self);
+ }
+ 
+ static void
+@@ -317,11 +391,11 @@ applet_nm_device_removed (NMClient *client, NMDevice *device, AppletNM *self)
+         g_warning ("Removing a network device that was not added");
+         return;
+     }
++    AppletNMDeviceType type = delegate->category;
++    self->devices[type].devices = g_list_remove (self->devices[type].devices, delegate);
+     applet_nm_device_destroy (delegate);
+-    GList *devices = self->devices[delegate->category].devices;
+-    devices = g_list_remove (devices, delegate);
+-    self->devices[delegate->category].devices = devices;
+-    applet_nm_sync_section_title (self, delegate->category);
++    applet_nm_sync_section_title (self, type);
++    sync_network_actions (self);
+ }
+ 
+ /*
+@@ -984,8 +1058,7 @@ applet_nm_init (AppletNM *self)
+ static void
+ applet_nm_try_init (AppletNM *self)
+ {
+-    CdosPopupMenuItem *network_settings;
+-    CdosPopupMenu *context_menu;
++    CdosPopupMenuBase *context_menu;
+     if (!self->client)
+         return;
+ 
+@@ -1021,20 +1094,21 @@ applet_nm_try_init (AppletNM *self)
+     /* cdos_popup_menu_base_add_menu_item (
+         CDOS_POPUP_MENU_BASE (self->menu), CDOS_POPUP_BASE_MENU_ITEM (cdos_popup_separator_menu_item_new ()), -1); */
+ 
+-    context_menu = cdos_applet_get_context_menu (CDOS_APPLET (self));
+-    // open the network settings in the panel
+-    network_settings = cdos_popup_menu_base_add_commandline_action (CDOS_POPUP_MENU_BASE (context_menu),
+-                                                                    _("Network Settings"),
+-                                                                    "found-control-center network");
+-    cdos_popup_menu_item_set_label_align (network_settings, ST_ALIGN_MIDDLE, 0);
+-    StLabel *network_settings_label = cdos_popup_menu_item_get_label (network_settings);
+-    st_widget_add_style_class_name (ST_WIDGET (network_settings_label), "popup-menu-item-label-link");
+-
+-    CdosPopupMenuItem *network_connections = cdos_popup_menu_base_add_action (
+-        CDOS_POPUP_MENU_BASE (context_menu), _("Network Connections"), cdos_add_action_util_callback, NULL);
+-    cdos_popup_menu_item_set_label_align (network_connections, ST_ALIGN_MIDDLE, 0);
+-    StLabel *network_connections_label = cdos_popup_menu_item_get_label (network_connections);
+-    st_widget_add_style_class_name (ST_WIDGET (network_connections_label), "popup-menu-item-label-link");
++    context_menu = CDOS_POPUP_MENU_BASE (cdos_applet_get_context_menu (CDOS_APPLET (self)));
++    self->network_settings_item = cdos_popup_menu_base_add_commandline_action (
++        context_menu, _("Network Settings"), "found-control-center network");
++    self->wireless_settings_item = cdos_popup_menu_base_add_commandline_action (
++        context_menu, _("Network Settings"), "found-control-center wifi");
++    self->forget_wireless_item = cdos_popup_menu_base_add_action (
++        context_menu, _("Forget All Wireless Connections"), G_CALLBACK (forget_wireless_profiles), self);
++    self->hidden_network_item = cdos_popup_menu_base_add_action (
++        context_menu, _("Connect to Hidden Network"), G_CALLBACK (open_hidden_network), NULL);
++
++    CdosPopupMenuItem *actions[] = { self->network_settings_item, self->wireless_settings_item,
++                                    self->forget_wireless_item, self->hidden_network_item };
++    for (guint i = 0; i < G_N_ELEMENTS (actions); i++)
++        cdos_popup_menu_item_set_label_align (actions[i], ST_ALIGN_START, 0);
++    sync_network_actions (self);
+     applet_nm_on_connections_read (self);
+ }
+ 
+@@ -1144,3 +1218,16 @@ applet_nm_activation_failed (AppletNMDevice *device, guint reason) //...
                                   _("Activation of network connection failed"),2);
  
  }
@@ -956,10 +1136,23 @@ index 47ab62d..c23a333 100755
 +                             NM_SETTING_IP4_CONFIG_METHOD_SHARED) == 0;
 +}
 diff --git a/src/applets/network/applet-nm.h b/src/applets/network/applet-nm.h
-index 1b2a567..0860cba 100644
+index 1b2a567..9136429 100644
 --- a/src/applets/network/applet-nm.h
 +++ b/src/applets/network/applet-nm.h
-@@ -165,4 +165,6 @@ gint nm_g_ptr_array_find (const GPtrArray *array, gpointer element);
+@@ -150,7 +150,11 @@ struct _AppletNM
+     gboolean                     inited;
+     gboolean                     devices_hidden;
+ 
+-    gulong                      wireless_active_ap_changed;
++    CdosPopupMenuItem            *network_settings_item;
++    CdosPopupMenuItem            *wireless_settings_item;
++    CdosPopupMenuItem            *forget_wireless_item;
++    CdosPopupMenuItem            *hidden_network_item;
++    gulong                       wireless_active_ap_changed;
+ };
+ 
+ struct _AppletNMClass
+@@ -165,4 +169,6 @@ gint nm_g_ptr_array_find (const GPtrArray *array, gpointer element);
  GSList *applet_nm_get_all_connections (AppletNM *applet);
  
  void applet_nm_state_changed (AppletNM *applet, AppletNMDevice *device);
@@ -1079,10 +1272,10 @@ index c91fada..ec58488 100755
  #endif /* __CDOS_DRIVE_MENU_ITEM_H__ */
 diff --git a/src/applets/sound/applet-sound-radio-item.c b/src/applets/sound/applet-sound-radio-item.c
 new file mode 100644
-index 0000000..c4b7fc7
+index 0000000..8fdc937
 --- /dev/null
 +++ b/src/applets/sound/applet-sound-radio-item.c
-@@ -0,0 +1,69 @@
+@@ -0,0 +1,85 @@
 +/* SPDX-License-Identifier: GPL-2.0-or-later */
 +#include "applet-sound-radio-item.h"
 +
@@ -1152,12 +1345,28 @@ index 0000000..c4b7fc7
 +
 +    return NULL;
 +}
++
++void
++applet_sound_radio_item_set_selected (AppletSoundRadioItem *self, gboolean selected)
++{
++    StWidget *radio = ST_WIDGET (self->radio);
++    if (selected)
++    {
++        st_widget_remove_style_class_name (radio, "sound-radio-us");
++        st_widget_add_style_class_name (radio, "sound-radio-s");
++    }
++    else
++    {
++        st_widget_remove_style_class_name (radio, "sound-radio-s");
++        st_widget_add_style_class_name (radio, "sound-radio-us");
++    }
++}
 diff --git a/src/applets/sound/applet-sound-radio-item.h b/src/applets/sound/applet-sound-radio-item.h
 new file mode 100644
-index 0000000..87d737b
+index 0000000..8c82d76
 --- /dev/null
 +++ b/src/applets/sound/applet-sound-radio-item.h
-@@ -0,0 +1,10 @@
+@@ -0,0 +1,12 @@
 +/* SPDX-License-Identifier: GPL-2.0-or-later */
 +#pragma once
 +
@@ -1168,12 +1377,33 @@ index 0000000..87d737b
 +
 +AppletSoundRadioItem *applet_sound_radio_item_new (const gchar *label, const gchar *icon_name, guint id);
 +AppletSoundRadioItem *find_item_from_id (ClutterActor *container, guint id);
++
++G_GNUC_INTERNAL void applet_sound_radio_item_set_selected (AppletSoundRadioItem *item, gboolean selected);
 diff --git a/src/applets/sound/applet-sound.c b/src/applets/sound/applet-sound.c
-index 2a9afe4..0fe7e6c 100755
+index 2a9afe4..581b840 100755
 --- a/src/applets/sound/applet-sound.c
 +++ b/src/applets/sound/applet-sound.c
-@@ -19,6 +19,8 @@
+@@ -7,18 +7,27 @@
+  */
+ #include "common.h"
+ #include <sys/fcntl.h>
++#include <stddef.h>
+ #include <glib.h>
+ #include <glib/gstdio.h>
+ #include <pulse/volume.h>
+ #include "applet-sound.h"
++#include "applet-sound-radio-item.h"
+ #include <math.h>
+ #include "ui/cdos-util.h"
+ #include "ui/cdos-systray.h"
+ #include "ui/cdos-sound-manager.h"
+ 
  G_DEFINE_TYPE (AppletSound, applet_sound, CDOS_TYPE_ICONAPPLET);
++G_STATIC_ASSERT (offsetof (AppletSound, sync_settings) == 0x158);
++G_STATIC_ASSERT (offsetof (AppletSound, output_devices) == 0x168);
++G_STATIC_ASSERT (offsetof (AppletSound, input_devices) == 0x188);
++G_STATIC_ASSERT (offsetof (AppletSound, input_sync_icon) == 0x198);
++G_STATIC_ASSERT (sizeof (AppletSound) == 416);
  
  #define ANALOG_STEREO_NOT_MUTED (g_strconcat ("", g_get_home_dir (), "/.cdos/configs/analog_stereo_not_muted", NULL))
 +#define KEY_SOUNDS_SCHEMA "org.gnome.desktop.sound"
@@ -1181,7 +1411,42 @@ index 2a9afe4..0fe7e6c 100755
  
  /* 全局变量 */
  // static PopupBaseMenuItemInit *params_for_new_item;
-@@ -748,6 +750,20 @@ applet_sound_on_click_sound_settings_cb (GObject *obj, ClutterEvent *event, gpoi
+@@ -492,11 +501,34 @@ applet_sound_muted_changed_cb (GObject *obj, GParamSpec *param_spec, paramsInCha
+     }
+ }
+ 
++static void
++sync_device_volumes (AppletSound *self, gboolean output)
++{
++    const gchar *key = output ? "output-sync-control" : "input-sync-control";
++    GvcMixerStream *active = output ? self->p_output : self->p_input;
++    if (!active || !self->sync_settings || !g_settings_get_boolean (self->sync_settings, key) ||
++        gvc_mixer_control_get_state (self->p_control) != GVC_STATE_READY)
++        return;
++
++    g_autoptr(GSList) streams = output ? gvc_mixer_control_get_sinks (self->p_control)
++                                     : gvc_mixer_control_get_sources (self->p_control);
++    guint volume = gvc_mixer_stream_get_volume (active);
++    for (GSList *link = streams; link; link = link->next)
++    {
++        GvcMixerStream *stream = link->data;
++        if (stream != active && !gvc_mixer_stream_get_is_muted (stream) &&
++            gvc_mixer_stream_set_volume (stream, volume))
++            gvc_mixer_stream_push_volume (stream);
++    }
++}
++
+ static void
+ applet_sound_volume_changed_cb (GObject *obj, GParamSpec *param_spec, paramsInChanged *params)
+ {
+     gboolean is_output = params->is_output;
+     AppletSound *self = params->self;
++    if (obj)
++        sync_device_volumes (self, is_output);
+     gfloat tmp;
+     if (is_output)
+     {
+@@ -748,11 +780,200 @@ applet_sound_on_click_sound_settings_cb (GObject *obj, ClutterEvent *event, gpoi
      return TRUE;
  }
  
@@ -1199,10 +1464,223 @@ index 2a9afe4..0fe7e6c 100755
 +    }
 +}
 +
++static void
++activate_device (AppletSoundRadioItem *item, ClutterEvent *event, gboolean keep, AppletSound *self)
++{
++    guint id = GPOINTER_TO_UINT (g_object_get_data (G_OBJECT (item), "device-id"));
++    if (clutter_actor_get_parent (CLUTTER_ACTOR (item)) == self->output_devices)
++    {
++        GvcMixerUIDevice *device = gvc_mixer_control_lookup_output_id (self->p_control, id);
++        if (device)
++            gvc_mixer_control_change_output (self->p_control, device);
++    }
++    else
++    {
++        GvcMixerUIDevice *device = gvc_mixer_control_lookup_input_id (self->p_control, id);
++        if (device)
++            gvc_mixer_control_change_input (self->p_control, device);
++    }
++}
++
++static void
++update_device_selection (ClutterActor *list, StLabel *label, guint id)
++{
++    AppletSoundRadioItem *selected = find_item_from_id (list, id);
++    ClutterActorIter iter;
++    ClutterActor *child;
++    clutter_actor_iter_init (&iter, list);
++    while (clutter_actor_iter_next (&iter, &child))
++        applet_sound_radio_item_set_selected (APPLET_SOUND_RADIO_ITEM (child),
++                                             child == CLUTTER_ACTOR (selected));
++    const gchar *name = selected ? g_object_get_data (G_OBJECT (selected), "device-label") : NULL;
++    st_label_set_text (label, name ? name : "");
++}
++
++static void
++add_device (AppletSound *self, guint id, gboolean output)
++{
++    GvcMixerUIDevice *device = output ? gvc_mixer_control_lookup_output_id (self->p_control, id)
++                                     : gvc_mixer_control_lookup_input_id (self->p_control, id);
++    ClutterActor *list = output ? self->output_devices : self->input_devices;
++    if (!device || find_item_from_id (list, id))
++        return;
++
++    const gchar *description = gvc_mixer_ui_device_get_description (device);
++    const gchar *origin = gvc_mixer_ui_device_get_origin (device);
++    const gchar *icon_name = gvc_mixer_ui_device_get_icon_name (device);
++    g_autofree gchar *label = origin && *origin ? g_strdup_printf ("%s (%s)", description, origin)
++                                               : g_strdup (description);
++    g_autofree gchar *icon = g_strdup_printf ("found-%s-symbolic", icon_name ? icon_name : "audio-card-pci");
++    AppletSoundRadioItem *item = applet_sound_radio_item_new (label, icon, id);
++    g_object_set_data (G_OBJECT (item), "device-id", GUINT_TO_POINTER (id));
++    g_object_set_data_full (G_OBJECT (item), "device-label", g_steal_pointer (&label), g_free);
++    g_signal_connect_object (item, "activate", G_CALLBACK (activate_device), self, 0);
++    clutter_actor_add_child (list, CLUTTER_ACTOR (item));
++}
++
++static void
++output_device_added (GvcMixerControl *control, guint id, AppletSound *self)
++{
++    add_device (self, id, TRUE);
++}
++
++static void
++input_device_added (GvcMixerControl *control, guint id, AppletSound *self)
++{
++    add_device (self, id, FALSE);
++}
++
++static void
++remove_device (ClutterActor *list, guint id)
++{
++    AppletSoundRadioItem *item = find_item_from_id (list, id);
++    if (item)
++        clutter_actor_destroy (CLUTTER_ACTOR (item));
++}
++
++static void
++output_device_removed (GvcMixerControl *control, guint id, AppletSound *self)
++{
++    remove_device (self->output_devices, id);
++}
++
++static void
++input_device_removed (GvcMixerControl *control, guint id, AppletSound *self)
++{
++    remove_device (self->input_devices, id);
++}
++
++static void
++output_device_selected (GvcMixerControl *control, guint id, AppletSound *self)
++{
++    update_device_selection (self->output_devices, self->output_device_label, id);
++}
++
++static void
++input_device_selected (GvcMixerControl *control, guint id, AppletSound *self)
++{
++    update_device_selection (self->input_devices, self->input_device_label, id);
++}
++
++static void
++sync_setting_changed (GSettings *settings, gchar *key, AppletSound *self)
++{
++    for (guint i = 0; i < 2; i++)
++    {
++        gboolean output = i == 0;
++        const gchar *setting = output ? "output-sync-control" : "input-sync-control";
++        StIcon *icon = output ? self->output_sync_icon : self->input_sync_icon;
++        if (!key || g_str_equal (key, setting))
++        {
++            gboolean enabled = g_settings_get_boolean (settings, setting);
++            st_icon_set_icon_name (icon, enabled ? "sync-control-button-on" : "sync-control-button-off");
++            if (key && enabled)
++                sync_device_volumes (self, output);
++        }
++    }
++}
++
++static void
++add_device_controls (AppletSound *self, gboolean output)
++{
++    StWidget *container = output ? self->output_box : self->input_box;
++    StLabel *label = ST_LABEL (st_label_new (""));
++    st_widget_set_style_class_name (ST_WIDGET (label), "sound-subtitle");
++    clutter_actor_set_x_expand (CLUTTER_ACTOR (label), TRUE);
++    clutter_actor_add_child (CLUTTER_ACTOR (container), CLUTTER_ACTOR (label));
++
++    StScrollView *scroll = ST_SCROLL_VIEW (st_scroll_view_new ());
++    st_scroll_view_set_policy (scroll, GTK_POLICY_NEVER, GTK_POLICY_AUTOMATIC);
++    StBoxLayout *list = ST_BOX_LAYOUT (st_box_layout_new ());
++    st_box_layout_set_vertical (list, TRUE);
++    st_scroll_view_add_child (scroll, CLUTTER_ACTOR (list));
++    clutter_actor_add_child (CLUTTER_ACTOR (container), CLUTTER_ACTOR (scroll));
++
++    StButton *button = ST_BUTTON (st_button_new ());
++    StIcon *icon = ST_ICON (st_icon_new ());
++    st_widget_set_style_class_name (ST_WIDGET (button), "sound-switch-button");
++    st_button_set_toggle_mode (button, TRUE);
++    st_bin_set_child (ST_BIN (button), CLUTTER_ACTOR (icon));
++    clutter_actor_set_x_align (CLUTTER_ACTOR (button), CLUTTER_ACTOR_ALIGN_END);
++    clutter_actor_add_child (CLUTTER_ACTOR (container), CLUTTER_ACTOR (button));
++
++    if (output)
++    {
++        self->output_device_label = label;
++        self->output_devices = CLUTTER_ACTOR (list);
++        self->output_sync_button = button;
++        self->output_sync_icon = icon;
++    }
++    else
++    {
++        self->input_device_label = label;
++        self->input_devices = CLUTTER_ACTOR (list);
++        self->input_sync_button = button;
++        self->input_sync_icon = icon;
++    }
++    if (self->sync_settings)
++        g_settings_bind (self->sync_settings, output ? "output-sync-control" : "input-sync-control",
++                         button, "checked", G_SETTINGS_BIND_DEFAULT);
++    else
++        clutter_actor_hide (CLUTTER_ACTOR (button));
++}
++
  static void
  applet_sound_dispose (GObject *obj)
  {
-@@ -975,7 +991,13 @@ applet_sound_show_fixed_elements (AppletSound *self)
+     AppletSound *self = APPLET_SOUND (obj);
+ 
++    if (self->p_output)
++    {
++        g_clear_signal_handler (&self->p_output_muted_id, self->p_output);
++        g_clear_signal_handler (&self->p_output_volume_id, self->p_output);
++        g_clear_signal_handler (&self->p_output_notify_id, self->p_output);
++        self->p_output = NULL;
++    }
++    if (self->p_input)
++    {
++        g_clear_signal_handler (&self->p_input_muted_id, self->p_input);
++        g_clear_signal_handler (&self->p_input_volume_id, self->p_input);
++        self->p_input = NULL;
++    }
++    g_clear_object (&self->sync_settings);
+     g_clear_object (&self->p_control);
+ 
+     G_OBJECT_CLASS (applet_sound_parent_class)->dispose (obj);
+@@ -861,10 +1082,30 @@ applet_sound_main (MetaData *metadata, StSide orientation, guint panel_height, g
+     applet_sound_create_output_ui_frame (self, menu_box);
+     applet_sound_create_input_ui_frame (self, menu_box);
+ 
++    GSettingsSchemaSource *source = g_settings_schema_source_get_default ();
++    g_autoptr(GSettingsSchema) schema = source ? g_settings_schema_source_lookup (source, "org.cdos.sounds", TRUE) : NULL;
++    if (schema && g_settings_schema_has_key (schema, "output-sync-control") &&
++        g_settings_schema_has_key (schema, "input-sync-control"))
++        self->sync_settings = g_settings_new_full (schema, NULL, NULL);
++
++    add_device_controls (self, TRUE);
++    add_device_controls (self, FALSE);
++    if (self->sync_settings)
++    {
++        g_signal_connect_object (self->sync_settings, "changed", G_CALLBACK (sync_setting_changed), self, 0);
++        sync_setting_changed (self->sync_settings, NULL, self);
++    }
++
++    g_signal_connect_object (self->p_control, "output-added", G_CALLBACK (output_device_added), self, 0);
++    g_signal_connect_object (self->p_control, "input-added", G_CALLBACK (input_device_added), self, 0);
++    g_signal_connect_object (self->p_control, "output-removed", G_CALLBACK (output_device_removed), self, 0);
++    g_signal_connect_object (self->p_control, "input-removed", G_CALLBACK (input_device_removed), self, 0);
++    g_signal_connect_object (self->p_control, "active-output-update", G_CALLBACK (output_device_selected), self, 0);
++    g_signal_connect_object (self->p_control, "active-input-update", G_CALLBACK (input_device_selected), self, 0);
++
+     applet_sound_show_fixed_elements (self);
+ 
+-    gboolean result = gvc_mixer_control_open (self->p_control);
+-    if (result)
++    if (!gvc_mixer_control_open (self->p_control))
+     {
+         g_warning ("gvc_mixer_control_open error!");
+     }
+@@ -975,7 +1216,13 @@ applet_sound_show_fixed_elements (AppletSound *self)
                        G_CALLBACK (applet_sound_out_button_on_state), 
                        self);
  
@@ -1217,6 +1695,26 @@ index 2a9afe4..0fe7e6c 100755
      cdos_scale_set_direction (self->output_slider, CLUTTER_TEXT_DIRECTION_LTR);
      st_widget_add_style_class_name ((StWidget *)self->output_slider, "sound-scale");
      //track-hover指针是否悬浮在部件上，只在为TRUE时跟踪
+diff --git a/src/applets/sound/applet-sound.h b/src/applets/sound/applet-sound.h
+index 140e1f0..7f522e2 100755
+--- a/src/applets/sound/applet-sound.h
++++ b/src/applets/sound/applet-sound.h
+@@ -82,6 +82,15 @@ struct _AppletSound
+     CdosPopupSubmenuMenuItem *p_select_device_item;
+     gboolean p_show_input;
+     CdosPopupMenu *applet_context_menu_p;
++    GSettings *sync_settings;
++    StLabel *output_device_label;
++    ClutterActor *output_devices;
++    StButton *output_sync_button;
++    StIcon *output_sync_icon;
++    StLabel *input_device_label;
++    ClutterActor *input_devices;
++    StButton *input_sync_button;
++    StIcon *input_sync_icon;
+ };
+ 
+ /* class structure */
 diff --git a/src/applets/systray/applets-systray.c b/src/applets/systray/applets-systray.c
 index c1d2b30..5a6a824 100644
 --- a/src/applets/systray/applets-systray.c
@@ -3536,6 +4034,401 @@ index 5253c3a..afd2e34 100644
      GDateTime *timestamp;
  };
  
+diff --git a/src/ui/cdos-overview-thumbnails-box.c b/src/ui/cdos-overview-thumbnails-box.c
+index 1b646c1..202726d 100644
+--- a/src/ui/cdos-overview-thumbnails-box.c
++++ b/src/ui/cdos-overview-thumbnails-box.c
+@@ -1,6 +1,8 @@
+ #define CLUTTER_DISABLE_DEPRECATION_WARNINGS
+ 
+ #include <math.h>
++#include <stddef.h>
++#include <glib/gi18n.h>
+ #include <meta/window.h>
+ #include <meta/workspace.h>
+ 
+@@ -41,6 +43,7 @@ enum
+ 
+ // The maximum size of a thumbnail is 1/8 the width and height of the screen
+ #define MAX_THUMBNAIL_SCALE 0.9
++#define MAX_WORKSPACE_THUMBNAILS 4
+ 
+ #define POINTER_LEAVE_MILLISECONDS_GRACE 500
+ #define POINTER_ENTER_MILLISECONDS_GRACE 150
+@@ -54,6 +57,10 @@ struct _CdosOverviewThumbnailsBox
+     GPtrArray *thumbnails;        //类型為CdosOverviewWorkspaceThumbnail
+     ClutterActorBox box;
+     MetaRectangle porthole;
++    ClutterActor *add_workspace_box;
++    StButton *add_workspace_button;
++    ClutterActor *add_caption_box;
++    StLabel *add_caption;
+     CdosOverviewWorkspaceThumbnail *lastActiveWorkspace;
+ 
+     CdosOverviewWorkspaceThumbnail *lastHovered;
+@@ -72,6 +79,58 @@ struct _CdosOverviewThumbnailsBoxClass
+ };
+ 
+ G_DEFINE_TYPE  (CdosOverviewThumbnailsBox, cdos_overview_thumbnails_box, ST_TYPE_WIDGET);
++G_STATIC_ASSERT (offsetof (CdosOverviewThumbnailsBox, add_workspace_box) == 0x50);
++G_STATIC_ASSERT (offsetof (CdosOverviewThumbnailsBox, add_caption) == 0x68);
++G_STATIC_ASSERT (offsetof (CdosOverviewThumbnailsBox, kb_thumbnail_index) == 0x80);
++G_STATIC_ASSERT (offsetof (CdosOverviewThumbnailsBox, switchWorkspaceNotifyId) == 0x88);
++G_STATIC_ASSERT (sizeof (CdosOverviewThumbnailsBox) == 160);
++
++static void
++request_new_workspace (StButton *button, gint mouse_button, CdosOverviewThumbnailsBox *self)
++{
++    CdosGlobal *shell = cdos_global_get ();
++    MetaWorkspaceManager *manager = cdos_global_get_workspace_manager (shell);
++    if (meta_workspace_manager_get_n_workspaces (manager) < MAX_WORKSPACE_THUMBNAILS)
++        meta_workspace_manager_append_new_workspace (manager, FALSE, cdos_global_get_current_time (shell));
++}
++
++static void
++allocate_caption (ClutterActor *caption, gfloat x, gfloat y, gfloat width, ClutterAllocationFlags flags)
++{
++    gfloat height = 0;
++    clutter_actor_get_preferred_height (caption, width, NULL, &height);
++    ClutterActorBox bounds = { x, y - height, x + width, y };
++    clutter_actor_allocate (caption, &bounds, flags);
++}
++
++static void
++refresh_workspace_controls (CdosOverviewThumbnailsBox *self)
++{
++    guint count = self->thumbnails->len;
++    for (guint i = 0; i < count; i++)
++    {
++        CdosOverviewWorkspaceThumbnail *thumbnail = self->thumbnails->pdata[i];
++        g_autofree gchar *name = g_strdup_printf ("%s%u", _("Workspace"), i + 1);
++        st_label_set_text (thumbnail->caption, name);
++        if (count > 1)
++            clutter_actor_show (CLUTTER_ACTOR (thumbnail->close_button));
++        else
++            clutter_actor_hide (CLUTTER_ACTOR (thumbnail->close_button));
++    }
++
++    if (count < MAX_WORKSPACE_THUMBNAILS)
++    {
++        clutter_actor_show (self->add_workspace_box);
++        clutter_actor_show (self->add_caption_box);
++    }
++    else
++    {
++        clutter_actor_hide (self->add_workspace_box);
++        clutter_actor_hide (self->add_caption_box);
++    }
++
++    clutter_actor_queue_relayout (CLUTTER_ACTOR (self));
++}
+ 
+ static void
+ getPreferredWidth (CdosOverviewThumbnailsBox *self,
+@@ -88,7 +147,9 @@ getPreferredWidth (CdosOverviewThumbnailsBox *self,
+     guint nWorkspaces;
+     MetaDisplay *display = cdos_global_get_display (cdos_global_get());
+     MetaWorkspaceManager *wsm = meta_display_get_workspace_manager (display);
+-    nWorkspaces = meta_workspace_manager_get_n_workspaces (wsm);
++    nWorkspaces = MAX (1, meta_workspace_manager_get_n_workspaces (wsm));
++    if (nWorkspaces < MAX_WORKSPACE_THUMBNAILS)
++        nWorkspaces++;
+     gfloat totalSpacing;
+     totalSpacing = (nWorkspaces - 1) * spacing;
+ 
+@@ -117,7 +178,9 @@ getPreferredHeight (CdosOverviewThumbnailsBox *self,
+     guint nWorkspaces;
+     MetaDisplay *display = cdos_global_get_display (cdos_global_get());
+     MetaWorkspaceManager *wsm = meta_display_get_workspace_manager (display);
+-    nWorkspaces = meta_workspace_manager_get_n_workspaces (wsm);
++    nWorkspaces = MAX (1, meta_workspace_manager_get_n_workspaces (wsm));
++    if (nWorkspaces < MAX_WORKSPACE_THUMBNAILS)
++        nWorkspaces++;
+     gfloat totalSpacing;
+     totalSpacing = (nWorkspaces - 1) * spacing;
+ 
+@@ -131,7 +194,9 @@ getPreferredHeight (CdosOverviewThumbnailsBox *self,
+     scale = (avail / nWorkspaces) / rect->width;
+     scale = min (scale, thumbnail_box_scale);
+ 
+-    gfloat height = rect->height * scale;
++    gfloat caption_height = 0;
++    clutter_actor_get_preferred_height (self->add_caption_box, -1, NULL, &caption_height);
++    gfloat height = rect->height * scale + caption_height;
+ 
+     *min_size = height;
+     *natural_size = height;
+@@ -152,41 +217,41 @@ allocate (CdosOverviewThumbnailsBox *self, ClutterActorBox *box, ClutterAllocati
+     spacing = max (spacing, 5.0);
+ 
+     guint nWorkspaces = self->thumbnails->len;
+-
+-    guint nColumns = nWorkspaces;
+-
+-    gfloat totalSpacingX = (nColumns - 1) * spacing;
+-    gfloat availX = (self->box.x2 - self->box.x1) - totalSpacingX - spacing * 2 ;
+-    gfloat availY = (self->box.y2 - self->box.y1) - 2 * spacing;
+-    //gfloat scaleY = availY / (box->y2 - box->y1);
+-    //gfloat thumbnailHeight = box->y2 - box->y1 - 2 * spacing; //availY * thumbnail_box_scale;
+-
+-    gfloat scale = 1.0 / nWorkspaces;
+-    if (thumbnail_box_scale > scale)
+-        thumbnail_box_scale = scale;
+-
+-    gfloat thumbnailWidth  = availX * thumbnail_box_scale;
+-
+-    gfloat x = 0.f;//spacing + (availX - nColumns * thumbnailHeight) / 2.0;
+-    gfloat y = (box->y2 - box->y1 - availY) / 2.0;
+-    gfloat neededX = (thumbnailWidth * nColumns) + totalSpacingX + (spacing * 2);
+-    gfloat extraSpaceX = (self->box.x2 - self->box.x1) - neededX;
+-    x = spacing + extraSpaceX / 2.0;
+-    for (int i = 0; i < nWorkspaces; i++)
++    guint columns = nWorkspaces + (nWorkspaces < MAX_WORKSPACE_THUMBNAILS);
++    gfloat total_spacing = (columns + 1) * spacing;
++    gfloat available_width = MAX (0, clutter_actor_box_get_width (box) - total_spacing);
++    gfloat scale = MIN (thumbnail_box_scale, available_width / (columns * primary->width));
++    gfloat width = primary->width * scale;
++    gfloat height = primary->height * scale;
++    gfloat caption_height = 0;
++    clutter_actor_get_preferred_height (self->add_caption_box, width, NULL, &caption_height);
++    gfloat x = (clutter_actor_box_get_width (box) - (columns * width + (columns - 1) * spacing)) / 2;
++    gfloat y = MAX (caption_height, (clutter_actor_box_get_height (box) - height + caption_height) / 2);
++
++    for (guint i = 0; i < nWorkspaces; i++)
+     {
+         CdosOverviewWorkspaceThumbnail *thumbnail = self->thumbnails->pdata[i];
++        ClutterActorBox thumbnail_box = { x, y, x + primary->width, y + primary->height };
++        clutter_actor_set_scale (CLUTTER_ACTOR (thumbnail), scale, scale);
++        clutter_actor_allocate (CLUTTER_ACTOR (thumbnail), &thumbnail_box, flags);
++        allocate_caption (thumbnail->caption_box, x, y, width, flags);
+ 
+-        ClutterActorBox childBox;
+-        childBox.x1 = x;
+-        childBox.x2 = x + primary->width;
+-        childBox.y1 = y;
+-        childBox.y2 = y + primary->height;
+-
+-        clutter_actor_set_scale (CLUTTER_ACTOR (thumbnail), thumbnail_box_scale, thumbnail_box_scale);
+-
+-        clutter_actor_allocate (CLUTTER_ACTOR (thumbnail), &childBox, flags);
+-        //y = y + spacing + thumbnailHeight;
+-        x = x + spacing + thumbnailWidth;
++        if (nWorkspaces > 1)
++        {
++            gfloat size = 0;
++            ClutterActor *button = CLUTTER_ACTOR (thumbnail->close_button);
++            clutter_actor_get_preferred_width (button, -1, NULL, &size);
++            ClutterActorBox close_box = { x + width - size / 2, y - size / 2,
++                                          x + width + size / 2, y + size / 2 };
++            clutter_actor_allocate (button, &close_box, flags);
++        }
++        x += spacing + width;
++    }
++    if (nWorkspaces < MAX_WORKSPACE_THUMBNAILS)
++    {
++        ClutterActorBox add_box = { x, y, x + width, y + height };
++        clutter_actor_allocate (self->add_workspace_box, &add_box, flags);
++        allocate_caption (self->add_caption_box, x, y, width, flags);
+     }
+ }
+ 
+@@ -422,6 +487,8 @@ addThumbnails (CdosOverviewThumbnailsBox *self, gint start, gint count)
+         }
+ 
+         _add_actor (self, thumbnail);
++        clutter_actor_add_child (CLUTTER_ACTOR (self), thumbnail->caption_box);
++        clutter_actor_add_child (CLUTTER_ACTOR (self), CLUTTER_ACTOR (thumbnail->close_button));
+ 
+         //        g_signal_connect (thumbnail, "drag-over", G_CALLBACK (onThumbnailDragOver), self);
+ 
+@@ -434,19 +501,29 @@ addThumbnails (CdosOverviewThumbnailsBox *self, gint start, gint count)
+         g_signal_connect (thumbnail, "key-focus-in", G_CALLBACK (on_thumbnail_key_focus_in), self);
+         g_signal_connect (thumbnail, "key-focus-out", G_CALLBACK (on_thumbnail_key_focus_out), self);
+     }
++    refresh_workspace_controls (self);
+ }
+ 
+ static void
+-onWorkspaceAdded (CdosBaseWM *cdos_base_wm, gint screen, gint index, CdosOverviewThumbnailsBox *self)
++onWorkspaceAdded (MetaWorkspaceManager *manager, gint index, CdosOverviewThumbnailsBox *self)
+ {
+     addThumbnails (self, index, 1);
+ }
+ 
+ static void
+-onWorkspaceRemoved (CdosBaseWM *wm, gint index, CdosOverviewThumbnailsBox *self)
++onWorkspaceRemoved (MetaWorkspaceManager *manager, gint index, CdosOverviewThumbnailsBox *self)
+ {
+-    clutter_actor_destroy (self->thumbnails->pdata[index]);
++    if (index < 0 || (guint) index >= self->thumbnails->len)
++        return;
++    CdosOverviewWorkspaceThumbnail *thumbnail = self->thumbnails->pdata[index];
++    if (self->lastActiveWorkspace == thumbnail)
++        self->lastActiveWorkspace = NULL;
++    if (self->lastHovered == thumbnail)
++        self->lastHovered = NULL;
+     g_ptr_array_remove_index (self->thumbnails, index);
++    clutter_actor_destroy (CLUTTER_ACTOR (thumbnail));
++    self->kb_thumbnail_index = meta_workspace_manager_get_active_workspace_index (manager);
++    refresh_workspace_controls (self);
+ }
+ 
+ static void
+@@ -536,6 +613,11 @@ cdos_overview_thumbnails_box_show (ClutterActor *actor)
+     CdosBaseWM *cdos_base_wm = cdos_global_get_window_manager (cdos_global_get ());
+     MetaDisplay *display = cdos_global_get_display (cdos_global_get());
+     MetaWorkspaceManager *wsm = meta_display_get_workspace_manager (display);
++    if (self->switchWorkspaceNotifyId)
++    {
++        CLUTTER_ACTOR_CLASS (cdos_overview_thumbnails_box_parent_class)->show (actor);
++        return;
++    }
+     self->switchWorkspaceNotifyId = g_signal_connect (cdos_base_wm, "switch-workspace", G_CALLBACK (activeWorkspaceChanged), self);
+     self->workspaceAddedId = g_signal_connect (wsm, "workspace-added", G_CALLBACK (onWorkspaceAdded), self);
+     self->workspaceRemovedId = g_signal_connect (wsm, "workspace-removed", G_CALLBACK (onWorkspaceRemoved), self);
+@@ -627,6 +709,23 @@ cdos_overview_thumbnails_box_post_init (CdosOverviewThumbnailsBox *self)
+     clutter_actor_set_request_mode ((ClutterActor *)self, CLUTTER_REQUEST_HEIGHT_FOR_WIDTH /* 横向排列工作区缩略图 */);
+ 
+     g_signal_connect (self, "scroll-event", G_CALLBACK (onScrollEvent), self);
++
++    self->add_workspace_box = CLUTTER_ACTOR (st_box_layout_new ());
++    self->add_workspace_button = g_object_new (ST_TYPE_BUTTON,
++        "style-class", "workspace-thumbnail-background", "can-focus", TRUE,
++        "x-expand", TRUE, "y-expand", TRUE, NULL);
++    ClutterActor *icon = g_object_new (ST_TYPE_ICON, "icon-name", "workspace-add-button", NULL);
++    st_bin_set_child (ST_BIN (self->add_workspace_button), icon);
++    clutter_actor_add_child (self->add_workspace_box, CLUTTER_ACTOR (self->add_workspace_button));
++    clutter_actor_add_child (CLUTTER_ACTOR (self), self->add_workspace_box);
++    g_signal_connect_object (self->add_workspace_button, "clicked", G_CALLBACK (request_new_workspace), self, 0);
++
++    self->add_caption_box = CLUTTER_ACTOR (st_box_layout_new ());
++    self->add_caption = g_object_new (ST_TYPE_LABEL, "text", _("New Workspace"),
++        "x-expand", TRUE, "x-align", CLUTTER_ACTOR_ALIGN_CENTER, NULL);
++    st_widget_add_style_class_name (ST_WIDGET (self->add_caption), "window-caption");
++    clutter_actor_add_child (self->add_caption_box, CLUTTER_ACTOR (self->add_caption));
++    clutter_actor_add_child (CLUTTER_ACTOR (self), self->add_caption_box);
+ }
+ 
+ CdosOverviewThumbnailsBox *
+@@ -638,4 +737,3 @@ cdos_overview_thumbnails_box_new (void)
+ 
+     return instance;
+ }
+-
+diff --git a/src/ui/cdos-overview-workspace-thumbnail.c b/src/ui/cdos-overview-workspace-thumbnail.c
+index 3d302b0..04927b5 100644
+--- a/src/ui/cdos-overview-workspace-thumbnail.c
++++ b/src/ui/cdos-overview-workspace-thumbnail.c
+@@ -9,6 +9,8 @@
+ #include "cdos-base-util.h"
+ 
+ #include <math.h>
++#include <stddef.h>
++#include <glib/gi18n.h>
+ 
+ /**
+  * SECTION:cdos-overview-workspace-thumbnail
+@@ -35,6 +37,11 @@ static gboolean isMyWindow (CdosOverviewWorkspaceThumbnail *self, MetaWindowActo
+ static gboolean isOverviewWindow (CdosOverviewWorkspaceThumbnail *self, MetaWindow *win);
+ 
+ G_DEFINE_TYPE (CdosOverviewWorkspaceThumbnail, cdos_overview_workspace_thumbnail, CLUTTER_TYPE_ACTOR);
++G_STATIC_ASSERT (offsetof (CdosOverviewWorkspaceThumbnail, caption_box) == 0x60);
++G_STATIC_ASSERT (offsetof (CdosOverviewWorkspaceThumbnail, close_button) == 0x70);
++G_STATIC_ASSERT (offsetof (CdosOverviewWorkspaceThumbnail, windows) == 0x80);
++G_STATIC_ASSERT (offsetof (CdosOverviewWorkspaceThumbnail, windowAddedId) == 0x90);
++G_STATIC_ASSERT (sizeof (CdosOverviewWorkspaceThumbnail) == 216);
+ 
+ static void do_add_window (CdosOverviewWorkspaceThumbnail *self, MetaWindow *metaWin);
+ static void doRemoveWindow (CdosOverviewWorkspaceThumbnail *self, MetaWindow *metaWin);
+@@ -403,6 +410,20 @@ static void
+ cdos_overview_workspace_thumbnail_dispose (GObject *object)
+ {
+     CdosOverviewWorkspaceThumbnail *self = CDOS_OVERVIEW_WORKSPACE_THUMBNAIL (object);
++    on_overview_hidding (NULL, self);
++    g_clear_object (&self->metaWorkspace);
++
++    if (self->caption_box)
++    {
++        clutter_actor_destroy (self->caption_box);
++        g_clear_object (&self->caption_box);
++        self->caption = NULL;
++    }
++    if (self->close_button)
++    {
++        clutter_actor_destroy (CLUTTER_ACTOR (self->close_button));
++        g_clear_object (&self->close_button);
++    }
+     if (self->background)
+     {
+         cdos_background_destroy (self->background);
+@@ -415,8 +436,6 @@ static void
+ cdos_overview_workspace_thumbnail_finalize (GObject *object)
+ {
+     CdosOverviewWorkspaceThumbnail *self = CDOS_OVERVIEW_WORKSPACE_THUMBNAIL (object);
+-    on_overview_hidding (NULL, self);
+-
+     if (self->windows)
+     {
+         g_list_free (self->windows);
+@@ -505,13 +524,23 @@ cdos_overview_workspace_thumbnail_show (CdosOverviewWorkspaceThumbnail *self, gb
+     }
+ }
+ 
++static void
++close_workspace (StButton *button, gint mouse_button, CdosOverviewWorkspaceThumbnail *self)
++{
++    CdosGlobal *shell = cdos_global_get ();
++    MetaWorkspaceManager *manager = cdos_global_get_workspace_manager (shell);
++    if (meta_workspace_manager_get_n_workspaces (manager) > 1)
++        meta_workspace_manager_remove_workspace (manager, self->metaWorkspace,
++                                                 cdos_global_get_current_time (shell));
++}
++
+ static void
+ cdos_overview_workspace_thumbnail_post_init (CdosOverviewWorkspaceThumbnail *self, MetaWorkspace *metaWorkspace)
+ {
+     MetaDisplay *display = cdos_global_get_display (global);
+     MetaWorkspaceManager *wsm = meta_display_get_workspace_manager (display);
+ 
+-    self->metaWorkspace = metaWorkspace;
++    self->metaWorkspace = g_object_ref (metaWorkspace);
+ 
+     clutter_actor_set_reactive ((ClutterActor *)self, TRUE);
+     clutter_actor_set_clip_to_allocation ((ClutterActor *)self, TRUE);
+@@ -543,6 +572,19 @@ cdos_overview_workspace_thumbnail_post_init (CdosOverviewWorkspaceThumbnail *sel
+     if (metaWorkspace == meta_workspace_manager_get_active_workspace (wsm))
+         clutter_actor_set_opacity ((ClutterActor *)self->shader, 0);
+ 
++    self->caption_box = CLUTTER_ACTOR (g_object_ref_sink (st_box_layout_new ()));
++    self->caption = g_object_new (ST_TYPE_LABEL, "text", _("Workspace"),
++                                  "x-expand", TRUE, "y-expand", TRUE,
++                                  "x-align", CLUTTER_ACTOR_ALIGN_CENTER,
++                                  "y-align", CLUTTER_ACTOR_ALIGN_CENTER, NULL);
++    st_widget_add_style_class_name (ST_WIDGET (self->caption), "window-caption");
++    clutter_actor_add_child (self->caption_box, CLUTTER_ACTOR (self->caption));
++    self->close_button = g_object_ref_sink (g_object_new (ST_TYPE_BUTTON,
++        "style-class", "workspace-close-button", "can-focus", TRUE, NULL));
++    ClutterActor *close_icon = g_object_new (ST_TYPE_ICON, "icon-name", "close-window", NULL);
++    st_bin_set_child (ST_BIN (self->close_button), close_icon);
++    g_signal_connect_object (self->close_button, "clicked", G_CALLBACK (close_workspace), self, 0);
++
+     GList *windows = cdos_global_get_window_actors (cdos_global_get ()); // filter(self->isMyWindow, self);
+     GList *window_filters = NULL;
+ 
+diff --git a/src/ui/cdos-overview-workspace-thumbnail.h b/src/ui/cdos-overview-workspace-thumbnail.h
+index 2333479..7dfd2b1 100644
+--- a/src/ui/cdos-overview-workspace-thumbnail.h
++++ b/src/ui/cdos-overview-workspace-thumbnail.h
+@@ -36,6 +36,9 @@ struct _CdosOverviewWorkspaceThumbnail
+     CdosBackground *background;
+     ClutterActor *contents;
+     StWidget *shader; /* StBin */
++    ClutterActor *caption_box;
++    StLabel *caption;
++    StButton *close_button;
+ 
+     gint count;
+     GList *windows;
 diff --git a/src/ui/cdos-overview.c b/src/ui/cdos-overview.c
 index 2823c18..ebf0ef3 100644
 --- a/src/ui/cdos-overview.c
@@ -6070,7 +6963,7 @@ index fe295b2..5965261 100644
      cdos_coverflow_switcher_new (binding);
  }
 diff --git a/src/ui/cdos-workspace.c b/src/ui/cdos-workspace.c
-index 7682475..6162266 100644
+index 7682475..a1cadcb 100644
 --- a/src/ui/cdos-workspace.c
 +++ b/src/ui/cdos-workspace.c
 @@ -270,7 +270,7 @@ cdos_workspace_monitor_do_window_added (CdosWorkspaceMonitor *obj, MetaWindow *w
@@ -6082,6 +6975,49 @@ index 7682475..6162266 100644
  {
      CdosWorkspaceMonitor *cwm = (CdosWorkspaceMonitor *)data;
  
+@@ -908,6 +908,7 @@ cdos_workspace_dispose (GObject *gobject)
+     }
+ 
+     G_OBJECT_CLASS (cdos_workspace_parent_class)->dispose (gobject);
++    g_clear_object (&self->meta_workspace);
+ }
+ 
+ static void
+@@ -1095,7 +1096,7 @@ cdos_workspace_new (MetaWorkspace *meta_workspace, CdosWorkspacesView *view)
+ {
+     CdosWorkspace *self = g_object_new (CDOS_TYPE_WORKSPACE, NULL);
+     CdosWorkspacePrivate *priv = self->priv;
+-    self->meta_workspace = meta_workspace;
++    self->meta_workspace = g_object_ref (meta_workspace);
+ 
+     CdosLayoutManager *layout = cdos_layout_manager_get_default ();
+     priv->currentMonitorIndex = cdos_layout_manager_get_index ();
+diff --git a/src/ui/cdos-workspaces-view.c b/src/ui/cdos-workspaces-view.c
+index e4ba4f2..b3cd090 100644
+--- a/src/ui/cdos-workspaces-view.c
++++ b/src/ui/cdos-workspaces-view.c
+@@ -72,10 +72,8 @@ cdos_workspaces_view_update_visibility (CdosWorkspacesView *self)
+ }
+ 
+ static void
+-on_workspaces_changed (MetaDisplay *display, GParamSpec *spec, gpointer data)
++on_workspaces_changed (MetaWorkspaceManager *manager, GParamSpec *spec, CdosWorkspacesView *self)
+ {
+-    CdosWorkspacesView *self = (CdosWorkspacesView *)data;
+-
+     GList *workspaces = self->workspaces;
+ 
+     while (workspaces != NULL)
+@@ -88,8 +86,7 @@ on_workspaces_changed (MetaDisplay *display, GParamSpec *spec, gpointer data)
+     g_list_free (self->workspaces);
+     self->workspaces = NULL;
+ 
+-    MetaWorkspaceManager *wsm = meta_display_get_workspace_manager (display);
+-    GList *wks = meta_workspace_manager_get_workspaces (wsm);
++    GList *wks = meta_workspace_manager_get_workspaces (manager);
+     GList *iter;
+ 
+     for (iter = wks; iter; iter = iter->next)
 diff --git a/src/ui/meson.build b/src/ui/meson.build
 index 800be7a..af633a5 100644
 --- a/src/ui/meson.build
