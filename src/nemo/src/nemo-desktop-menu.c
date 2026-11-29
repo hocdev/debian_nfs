@@ -7,6 +7,7 @@
 static void
 reorder_desktop_background_menu(GtkMenu *menu)
 {
+    GtkWidget *arrange = NULL;
     GtkWidget *reload = NULL;
     GtkWidget *paste = NULL;
     GtkWidget *background = NULL;
@@ -27,6 +28,8 @@ reorder_desktop_background_menu(GtkMenu *menu)
         const gchar *name = gtk_action_get_name(action);
         if (g_str_equal(name, "View"))
             view_position = position;
+        else if (g_str_equal(name, "Desktop Arrange Items"))
+            arrange = item;
         else if (g_str_equal(name, "Reload"))
             reload = item;
         else if (g_str_equal(name, "Paste"))
@@ -42,8 +45,11 @@ reorder_desktop_background_menu(GtkMenu *menu)
         return;
 
     /* Leave the GtkUIManager paths intact for Nemo's action updates. */
-    gtk_menu_reorder_child(menu, reload, view_position + 1);
-    gtk_menu_reorder_child(menu, paste, view_position + 2);
+    position = view_position + 1;
+    if (arrange != NULL)
+        gtk_menu_reorder_child(menu, arrange, position++);
+    gtk_menu_reorder_child(menu, reload, position++);
+    gtk_menu_reorder_child(menu, paste, position);
     if (background != NULL)
         gtk_menu_reorder_child(menu, background, -1);
     if (resolution != NULL)
