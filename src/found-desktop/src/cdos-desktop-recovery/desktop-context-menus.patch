@@ -1,0 +1,207 @@
+diff --git a/src/applets/window-list/applet-app-context-menu.c b/src/applets/window-list/applet-app-context-menu.c
+--- a/src/applets/window-list/applet-app-context-menu.c
++++ b/src/applets/window-list/applet-app-context-menu.c
+@@ -34,6 +34,7 @@
+     CdosPopupMenuItem *close_window;
+     CdosPopupMenuItem *close_all_windows;
+     CdosPopupMenuItem *make_above;
++    CdosPopupMenuItem *make_below;
+     CdosPopupMenuItem *minimize_window;
+     CdosPopupMenuItem *maximize_window;
+     CdosPopupMenuItem *move_to_left_workspace;
+@@ -57,6 +58,7 @@
+     gulong close_window_activate_id;
+     gulong close_all_windows_activate_id;
+     gulong make_above_activate_id;
++    gulong make_below_activate_id;
+     gulong minimize_window_activate_id;
+     gulong maximize_window_activate_id;
+     gulong move_to_left_workspace_activate_id;
+@@ -266,13 +268,15 @@
+     cdos_popup_menu_base_add_menu_item (menu, CDOS_POPUP_BASE_MENU_ITEM (items->separator1), -1);
+
+     cdos_popup_menu_base_add_menu_item (menu, CDOS_POPUP_BASE_MENU_ITEM (items->make_above), -1);
+-    // cdos_popup_menu_base_add_menu_item (menu, CDOS_POPUP_BASE_MENU_ITEM (items->minimize_window), -1);
+-    // cdos_popup_menu_base_add_menu_item (menu, CDOS_POPUP_BASE_MENU_ITEM (items->maximize_window), -1);
++    cdos_popup_menu_base_add_menu_item (menu, CDOS_POPUP_BASE_MENU_ITEM (items->make_below), -1);
++    cdos_popup_menu_base_add_menu_item (menu, CDOS_POPUP_BASE_MENU_ITEM (items->minimize_window), -1);
++    cdos_popup_menu_base_add_menu_item (menu, CDOS_POPUP_BASE_MENU_ITEM (items->maximize_window), -1);
+     // cdos_popup_menu_base_add_menu_item (menu, CDOS_POPUP_BASE_MENU_ITEM (items->move_window), -1);
++    cdos_popup_menu_base_add_menu_item (menu, CDOS_POPUP_BASE_MENU_ITEM (items->nemo_property), -1);
+     cdos_popup_menu_base_add_menu_item (menu, CDOS_POPUP_BASE_MENU_ITEM (items->force_quit), -1);
+     cdos_popup_menu_base_add_menu_item (menu, CDOS_POPUP_BASE_MENU_ITEM (items->close_window), -1);
+     cdos_popup_menu_base_add_menu_item (menu, CDOS_POPUP_BASE_MENU_ITEM (items->close_all_windows), -1);
+-    // cdos_popup_menu_base_add_menu_item (menu, CDOS_POPUP_BASE_MENU_ITEM (items->nemo_property), -1);
++
+ }
+
+ static void
+@@ -371,7 +375,10 @@
+         if (is_above)
+             cdos_popup_menu_item_set_label (items->make_above, _("Unmake above"));
+         else
+-            cdos_popup_menu_item_set_label (items->make_above, _("Make above"));
++            cdos_popup_menu_item_set_label (items->make_above, _("Set top"));
++        cdos_popup_menu_item_set_label (items->make_below,
++                                        meta_window_is_below (priv->meta_window) ?
++                                        _("Unmake below") : _("Set bottom"));
+     }
+ }
+
+@@ -471,13 +478,37 @@
+     if (meta_window_is_above (priv->meta_window))
+         meta_window_unmake_above (priv->meta_window);
+     else
++    {
++        if (meta_window_is_below (priv->meta_window))
++            meta_window_unmake_below (priv->meta_window);
+         meta_window_make_above (priv->meta_window);
++    }
+
+     display = cdos_global_get_display (cdos_global_get ());
+     focus_window = meta_display_get_focus_window (display);
+     if (focus_window)
+     {
+        meta_window_raise (focus_window);
++    }
++}
++
++static void
++applet_app_context_menu_item_on_make_below (CdosPopupBaseMenuItem *item,
++                                            ClutterEvent *event,
++                                            gboolean keep_menu,
++                                            AppletAppContextMenu *self)
++{
++    MetaWindow *window = self->priv->meta_window;
++    if (window == NULL)
++        return;
++
++    if (meta_window_is_below (window))
++        meta_window_unmake_below (window);
++    else
++    {
++        if (meta_window_is_above (window))
++            meta_window_unmake_above (window);
++        meta_window_make_below (window);
+     }
+ }
+
+@@ -728,8 +759,9 @@
+
+         clutter_actor_show (CLUTTER_ACTOR (items->separator1));
+         clutter_actor_show (CLUTTER_ACTOR (items->make_above));
+-        // clutter_actor_show (CLUTTER_ACTOR (items->minimize_window));
+-        // clutter_actor_show (CLUTTER_ACTOR (items->maximize_window));
++        clutter_actor_show (CLUTTER_ACTOR (items->make_below));
++        clutter_actor_show (CLUTTER_ACTOR (items->minimize_window));
++        clutter_actor_show (CLUTTER_ACTOR (items->maximize_window));
+         clutter_actor_show (CLUTTER_ACTOR (items->force_quit));
+         clutter_actor_show (CLUTTER_ACTOR (items->close_window));
+         clutter_actor_show (CLUTTER_ACTOR (items->close_all_windows));
+@@ -743,14 +775,15 @@
+
+         clutter_actor_hide (CLUTTER_ACTOR (items->separator1));
+         clutter_actor_hide (CLUTTER_ACTOR (items->make_above));
+-        // clutter_actor_hide (CLUTTER_ACTOR (items->minimize_window));
+-        // clutter_actor_hide (CLUTTER_ACTOR (items->maximize_window));
++        clutter_actor_hide (CLUTTER_ACTOR (items->make_below));
++        clutter_actor_hide (CLUTTER_ACTOR (items->minimize_window));
++        clutter_actor_hide (CLUTTER_ACTOR (items->maximize_window));
+         clutter_actor_hide (CLUTTER_ACTOR (items->force_quit));
+         clutter_actor_hide (CLUTTER_ACTOR (items->close_window));
+         clutter_actor_hide (CLUTTER_ACTOR (items->close_all_windows));
+     }
+
+-    if (priv->is_favorite_app)
++    if (priv->is_favorite_app && priv->app_id != NULL)
+     {
+         clutter_actor_show (CLUTTER_ACTOR (items->nemo_property));
+     } else {
+@@ -842,6 +875,7 @@
+     ADD_NEW_ITEM (close_all_windows, "Close all");
+     ADD_NEW_ITEM (force_quit, "Force quit");
+     ADD_NEW_ITEM (make_above, "Set top");
++    ADD_NEW_ITEM (make_below, "Set bottom");
+     ADD_NEW_ITEM (minimize_window, "Minimize");
+     ADD_NEW_ITEM (maximize_window, "Maximize");
+     ADD_NEW_ITEM (move_to_left_workspace, "Move to left workspace");
+diff --git a/src/applets/window-list/applet-panel-launchers-manager.c b/src/applets/window-list/applet-panel-launchers-manager.c
+--- a/src/applets/window-list/applet-panel-launchers-manager.c
++++ b/src/applets/window-list/applet-panel-launchers-manager.c
+@@ -260,55 +260,24 @@
+ void
+ applet_panel_launchers_edit_properties (const gchar *app_id)
+ {
+-    GDBusProxy *nemo_proxy = NULL;
+-    gchar    *uri;
+-    GVariant *var, *param;
+-    GError   *error = NULL;
+-    gchar **uris = NULL;
+-
+-    nemo_proxy = g_dbus_proxy_new_for_bus_sync (G_BUS_TYPE_SESSION, 
+-                                                G_DBUS_PROXY_FLAGS_NONE,
+-                                                NULL,
+-                                                FILE_MANAGER_NAME,
+-                                                FILE_MANAGER_PATH,
+-                                                FILE_MANAGER_INTERFACE,
+-                                                NULL, &error);
+-    if (!nemo_proxy)
+-    {
+-        g_message ("Connect nemo dbus failed: %s.", error->message);
+-        g_error_free (error);
+-        goto out;
+-    }
+-
+-    uri = applet_panel_launchers_get_uri (app_id);
+-    if (!uri)
+-    {
+-        goto out;
+-    }
+-
+-    uris = (gchar *)malloc (2 * sizeof (gchar *));
+-    uris[0] = uri;
+-    uris[1] = NULL;
+-
+-    param = g_variant_new ("(^ass)", uris, "panel-launchers");
+-    var = g_dbus_proxy_call_sync (nemo_proxy, 
+-                                  "ShowItemProperties", 
+-                                  param, 
+-                                  G_DBUS_CALL_FLAGS_NONE, 
+-                                  -1, 
+-                                  NULL, 
+-                                  &error);
+-    if (error)
+-    {
+-        g_warning ("call nemo dbus method ShowItemProperties failed:%s.", error->message);
+-        g_error_free (error);
+-    }
+-
+-out:
+-    if (uris)
+-        g_strfreev (uris);
+-    if (nemo_proxy)
+-        g_object_unref (nemo_proxy);
+-    if (var)
+-        g_variant_unref(var);
+-}
++    g_autofree gchar *uri = applet_panel_launchers_get_uri (app_id);
++    if (uri == NULL)
++        return;
++
++    const gchar *uris[] = { uri, NULL };
++    g_autoptr(GError) error = NULL;
++    g_autoptr(GDBusConnection) connection = g_bus_get_sync (G_BUS_TYPE_SESSION, NULL, &error);
++    if (connection == NULL)
++    {
++        g_warning ("Could not connect to the file manager: %s", error->message);
++        return;
++    }
++
++    g_autoptr(GVariant) reply =
++        g_dbus_connection_call_sync (connection, FILE_MANAGER_NAME, FILE_MANAGER_PATH,
++                                     FILE_MANAGER_INTERFACE, "ShowItemProperties",
++                                     g_variant_new ("(^ass)", uris, "panel-launchers"),
++                                     NULL, G_DBUS_CALL_FLAGS_NONE, 5000, NULL, &error);
++    if (reply == NULL)
++        g_warning ("Could not show launcher properties: %s", error->message);
++}

@@ -432,6 +432,15 @@ META_EXPORT
 gboolean meta_window_is_above (MetaWindow *window);
 
 META_EXPORT
+gboolean meta_window_is_below (MetaWindow *window);
+
+META_EXPORT
+void meta_window_make_below (MetaWindow *window);
+
+META_EXPORT
+void meta_window_unmake_below (MetaWindow *window);
+
+META_EXPORT
 gboolean meta_window_allows_move (MetaWindow *window);
 
 META_EXPORT

@@ -19,3 +19,11 @@
 
 .places-treeview:selected:hover {
 }
+
+.nemo-index .view,
+.nemo-index.view {
+    -NemoIconViewContainer-disk-size-bar-width: 13;
+    -NemoIconViewContainer-disk-size-bar-length: 196;
+    -NemoIconViewContainer-disk-size-bar-padding: 2;
+    -NemoIconViewContainer-disk-size-bar-radius: 4;
+}

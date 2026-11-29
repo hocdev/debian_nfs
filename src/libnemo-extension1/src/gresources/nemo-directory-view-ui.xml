@@ -113,14 +113,18 @@
 <popup name="background">
 	<placeholder name="Before Zoom Items">
 		<placeholder name="New Object Items">
-			<menuitem name="New Folder" action="New Folder"/>
-			<menu action="New Documents">
-		         	<menuitem name="No Templates" action="No Templates"/>
-			 	<placeholder name="New Documents Placeholder"/>
-			 	<separator name="After New Documents"/>
-			 	<menuitem name="New Empty Document" action="New Empty Document"/>
+			<menu action="New">
+				<menuitem name="New Folder" action="New Folder"/>
+				<menuitem name="New Text Document" action="New Text Document"/>
+				<separator name="After New Text Document"/>
+				<placeholder name="New Documents Placeholder"/>
+				<menuitem name="No Templates" action="No Templates"/>
 			</menu>
-                	<menu action="Scripts">
+			<separator name="View Menu Separator"/>
+			<menu action="View">
+				<placeholder name="View Placeholder"/>
+			</menu>
+			<menu action="Scripts">
 			 	<placeholder name="Scripts Placeholder"/>
 			</menu>
             <separator name="Before Actions"/>
@@ -132,6 +136,8 @@
 		<separator name="View items separator"/>
 		<placeholder name="View Items"/>
 			<menuitem name="Show Hidden Files" action="Show Hidden Files"/>
+		<placeholder name="Reload Placeholder"/>
+		<menuitem name="Reload" action="Reload"/>
 		<separator name="Clipboard separator"/>
 		<placeholder name="File Clipboard Actions">
 			<menuitem name="Paste" action="Paste"/>
@@ -179,6 +185,7 @@
 		<menuitem name="Paste Files Into" action="Paste Files Into"/>
         <menuitem name="Duplicate" action="Duplicate"/>
 	</placeholder>
+	<menuitem name="Invert Selection" action="Invert Selection"/>
 	<separator name="File actions separator"/>
 	<placeholder name="File Actions">
         <menuitem name="Favorite File" action="Favorite File"/>

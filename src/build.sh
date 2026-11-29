@@ -147,7 +147,7 @@ build_pkg_from_src() {
     nemo)
       local hover_lib="libvos-nemo-desktop-style.so.0"
       gcc -O2 -Wall -Wextra -fPIC -shared -Wl,-z,defs -Wl,-soname,"$hover_lib" \
-        $(pkg-config --cflags gtk+-3.0) "$src_dir/src/nemo-desktop-hover.c" \
+        $(pkg-config --cflags gtk+-3.0) "$src_dir/src/nemo-desktop-hover.c" "$src_dir/src/nemo-desktop-menu.c" \
         $(pkg-config --libs gtk+-3.0) -ldl -o "$stage/usr/lib/x86_64-linux-gnu/$hover_lib" || return 1
       patchelf --add-needed "$hover_lib" "$stage/usr/bin/nemo-desktop" || return 1
       if [ "$(patchelf --print-needed "$stage/usr/bin/nemo-desktop" | head -n 1)" != "$hover_lib" ]; then
