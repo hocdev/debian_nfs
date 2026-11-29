@@ -24,3 +24,10 @@ make -j4 build_generated
 make -j4 libcrypto.so.1.1
 make -j4 libssl.so.1.1
 install -D -s -m 755 -t "$output_dir" libcrypto.so.1.1 libssl.so.1.1
+
+gcc -std=gnu11 -O2 -Wall -Wextra -Werror -Wno-deprecated-declarations \
+    -fPIC -fstack-protector-strong -D_FORTIFY_SOURCE=2 -shared \
+    -Wl,-z,defs,-z,relro,-z,now -I"$work/include" \
+    "$source_dir/gmi/gmi.c" "$source_dir/gmi/gmi-hw.S" \
+    "$output_dir/libcrypto.so.1.1" -o "$work/gmi.so"
+install -D -s -m 755 "$work/gmi.so" "$output_dir/engines-1.1/gmi.so"

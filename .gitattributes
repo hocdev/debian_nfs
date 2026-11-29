@@ -11,3 +11,4 @@
 *.rs text eol=lf
 *.py text eol=lf
 *.yml text eol=lf
+/src/found-desktop/src/cdos-desktop-recovery/found-desktop-4.0.5.patch -text !eol whitespace=cr-at-eol
