@@ -100,3 +100,17 @@ index 41a1fdb..f7cc34f 100644
 
  #include "cdos-icon-applet.h"
  #include "cdos-showdesktop.h"
+diff --git a/src/ui/cdos-util.c b/src/ui/cdos-util.c
+--- a/src/ui/cdos-util.c
++++ b/src/ui/cdos-util.c
+@@ -673,8 +673,9 @@
+     cairo_t *cr = st_drawing_area_get_context (area);
++    cairo_save (cr);
+     cairo_arc (cr, diameter / 2, diameter / 2, diameter / 2, 0, 2 * M_PI);
+     cairo_clip (cr);
+     cairo_scale (cr, diameter / image_width, diameter / image_height);
+     cairo_set_source_surface (cr, image, 0, 0);
+     cairo_paint (cr);
+-    cairo_destroy (cr);
++    cairo_restore (cr);
+ }
