@@ -2,7 +2,7 @@
 CC ?= cc
 AR ?= ar
 BUILD_DIR ?= $(abspath ../../../../build/tracker2)
-CFLAGS ?= -O2 -fPIC -fstack-protector-strong
+CFLAGS ?= -O2 -fPIC -fstack-protector-strong -Wno-incompatible-pointer-types -Wno-deprecated-declarations -Wno-discarded-qualifiers
 PACKAGES = gio-unix-2.0 gmodule-2.0 json-glib-1.0 libsoup-2.4 libxml-2.0 sqlite3 uuid
 CPPFLAGS += -DTRACKER_COMPILATION -DG_LOG_DOMAIN='"Tracker"' -D_FILE_OFFSET_BITS=64 \
             -D_GNU_SOURCE -D_LARGEFILE64_SOURCE -D_FORTIFY_SOURCE=2 \

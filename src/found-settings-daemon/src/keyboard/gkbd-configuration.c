@@ -56,9 +56,9 @@ enum {
 static guint signals[LAST_SIGNAL] = { 0, };
 
 #define GKBD_CONFIGURATION_GET_PRIVATE(o) \
-	(G_TYPE_INSTANCE_GET_PRIVATE ((o), GKBD_TYPE_CONFIGURATION, GkbdConfigurationPrivate))
+	(gkbd_configuration_get_instance_private ((o)))
 
-G_DEFINE_TYPE (GkbdConfiguration, gkbd_configuration, G_TYPE_OBJECT)
+G_DEFINE_TYPE_WITH_PRIVATE (GkbdConfiguration, gkbd_configuration, G_TYPE_OBJECT)
 
 /* Should be called once for all widgets */
 static void
@@ -313,7 +313,6 @@ gkbd_configuration_class_init (GkbdConfigurationClass * klass)
 						      1,
 						      G_TYPE_INT);
 
-	g_type_class_add_private (klass, sizeof (GkbdConfigurationPrivate));
 }
 
 GkbdConfiguration *

@@ -32,7 +32,7 @@
 #include "csd-automount-manager.h"
 #include "csd-autorun.h"
 
-#define CSD_AUTOMOUNT_MANAGER_GET_PRIVATE(o) (G_TYPE_INSTANCE_GET_PRIVATE ((o), CSD_TYPE_AUTOMOUNT_MANAGER, CsdAutomountManagerPrivate))
+#define CSD_AUTOMOUNT_MANAGER_GET_PRIVATE(o) (csd_automount_manager_get_instance_private ((o)))
 
 struct CsdAutomountManagerPrivate
 {
@@ -53,7 +53,7 @@ struct CsdAutomountManagerPrivate
 static void     csd_automount_manager_class_init  (CsdAutomountManagerClass *klass);
 static void     csd_automount_manager_init        (CsdAutomountManager      *csd_automount_manager);
 
-G_DEFINE_TYPE (CsdAutomountManager, csd_automount_manager, G_TYPE_OBJECT)
+G_DEFINE_TYPE_WITH_PRIVATE (CsdAutomountManager, csd_automount_manager, G_TYPE_OBJECT)
 
 static GtkDialog *
 show_error_dialog (const char *primary_text,
@@ -531,7 +531,6 @@ csd_automount_manager_stop (CsdAutomountManager *manager)
 static void
 csd_automount_manager_class_init (CsdAutomountManagerClass *klass)
 {
-        g_type_class_add_private (klass, sizeof (CsdAutomountManagerPrivate));
 }
 
 static void

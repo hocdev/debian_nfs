@@ -31,9 +31,9 @@ struct CsdRfkillPluginPrivate {
         CsdRfkillManager *manager;
 };
 
-#define CSD_RFKILL_PLUGIN_GET_PRIVATE(object) (G_TYPE_INSTANCE_GET_PRIVATE ((object), CSD_TYPE_RFKILL_PLUGIN, CsdRfkillPluginPrivate))
+#define CSD_RFKILL_PLUGIN_GET_PRIVATE(object) (csd_rfkill_plugin_get_instance_private ((object)))
 
-CDOS_SETTINGS_PLUGIN_REGISTER (CsdRfkillPlugin, csd_rfkill_plugin)
+CDOS_SETTINGS_PLUGIN_REGISTER_WITH_PRIVATE (CsdRfkillPlugin, csd_rfkill_plugin)
 
 static void
 csd_rfkill_plugin_init (CsdRfkillPlugin *plugin)
@@ -100,5 +100,4 @@ csd_rfkill_plugin_class_init (CsdRfkillPluginClass *klass)
         plugin_class->activate = impl_activate;
         plugin_class->deactivate = impl_deactivate;
 
-        g_type_class_add_private (klass, sizeof (CsdRfkillPluginPrivate));
 }

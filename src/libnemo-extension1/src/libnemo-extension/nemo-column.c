@@ -194,7 +194,7 @@ nemo_column_finalize (GObject *object)
 static void
 nemo_column_init (NemoColumn *column)
 {
-    column->details = G_TYPE_INSTANCE_GET_PRIVATE (column, NEMO_TYPE_COLUMN, NemoColumnPrivate);
+    column->details = nemo_column_get_instance_private (column);
 
     column->details->xalign = 0.0;
 }

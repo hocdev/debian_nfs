@@ -662,8 +662,10 @@ csd_ldsm_show_empty_trash (void)
 
 static void
 empty_trash_callback (NotifyNotification *n,
-                      const char         *action)
+                      char               *action,
+                      gpointer            user_data)
 {
+        (void) user_data;
         g_assert (action != NULL);
         g_assert (strcmp (action, "empty-trash") == 0);
 
@@ -760,7 +762,7 @@ ldsm_notify_for_mount (LdsmMountInfo *mount,
                         notify_notification_add_action (notification,
                                                         "empty-trash",
                                                         _("Empty Trash"),
-                                                        (NotifyActionCallback) empty_trash_callback,
+                                                        empty_trash_callback,
                                                         NULL,
                                                         NULL);
                 }
@@ -1110,14 +1112,13 @@ csd_ldsm_get_config (void)
         min_notify_period = g_settings_get_int (settings, SETTINGS_MIN_NOTIFY_PERIOD);
 
         if (ignore_paths != NULL) {
-                g_slist_foreach (ignore_paths, (GFunc) g_free, NULL);
-                g_slist_free (ignore_paths);
+                g_slist_free_full (ignore_paths, g_free);
                 ignore_paths = NULL;
         }
 
         settings_list = g_settings_get_strv (settings, SETTINGS_IGNORE_PATHS);
         if (settings_list != NULL) {
-                gint i;
+                guint i;
 
                 for (i = 0; i < g_strv_length (settings_list); i++) {
                         if (settings_list[i] != NULL)

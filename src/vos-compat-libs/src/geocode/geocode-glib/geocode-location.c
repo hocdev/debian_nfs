@@ -60,7 +60,7 @@ enum {
         PROP_CRS,
 };
 
-G_DEFINE_TYPE (GeocodeLocation, geocode_location, G_TYPE_OBJECT)
+G_DEFINE_TYPE_WITH_PRIVATE (GeocodeLocation, geocode_location, G_TYPE_OBJECT)
 
 static void
 geocode_location_get_property (GObject    *object,
@@ -543,7 +543,6 @@ geocode_location_class_init (GeocodeLocationClass *klass)
         glocation_class->set_property = geocode_location_set_property;
         glocation_class->constructed = geocode_location_constructed;
 
-        g_type_class_add_private (klass, sizeof (GeocodeLocationPrivate));
 
         /**
          * GeocodeLocation:description:
@@ -660,9 +659,7 @@ geocode_location_class_init (GeocodeLocationClass *klass)
 static void
 geocode_location_init (GeocodeLocation *location)
 {
-        location->priv = G_TYPE_INSTANCE_GET_PRIVATE ((location),
-                                                      GEOCODE_TYPE_LOCATION,
-                                                      GeocodeLocationPrivate);
+        location->priv = geocode_location_get_instance_private ((location));
 
         location->priv->altitude = GEOCODE_LOCATION_ALTITUDE_UNKNOWN;
         location->priv->accuracy = GEOCODE_LOCATION_ACCURACY_UNKNOWN;

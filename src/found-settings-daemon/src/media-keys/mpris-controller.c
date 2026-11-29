@@ -20,10 +20,10 @@
 #include "bus-watch-namespace.h"
 #include <gio/gio.h>
 
-G_DEFINE_TYPE (MprisController, mpris_controller, G_TYPE_OBJECT)
+G_DEFINE_TYPE_WITH_PRIVATE (MprisController, mpris_controller, G_TYPE_OBJECT)
 
 #define CONTROLLER_PRIVATE(o) \
-  (G_TYPE_INSTANCE_GET_PRIVATE ((o), MPRIS_TYPE_CONTROLLER, MprisControllerPrivate))
+  (mpris_controller_get_instance_private ((o)))
 
 struct _MprisControllerPrivate
 {
@@ -195,7 +195,6 @@ mpris_controller_class_init (MprisControllerClass *klass)
 {
   GObjectClass *object_class = G_OBJECT_CLASS (klass);
 
-  g_type_class_add_private (klass, sizeof (MprisControllerPrivate));
 
   object_class->constructed = mpris_controller_constructed;
   object_class->dispose = mpris_controller_dispose;

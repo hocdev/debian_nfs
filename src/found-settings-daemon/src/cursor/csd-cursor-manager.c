@@ -43,7 +43,7 @@
 
 #define XFIXES_CURSOR_HIDING_MAJOR 4
 
-#define CSD_CURSOR_MANAGER_GET_PRIVATE(o) (G_TYPE_INSTANCE_GET_PRIVATE ((o), CSD_TYPE_CURSOR_MANAGER, CsdCursorManagerPrivate))
+#define CSD_CURSOR_MANAGER_GET_PRIVATE(o) (csd_cursor_manager_get_instance_private ((o)))
 
 struct CsdCursorManagerPrivate
 {
@@ -61,7 +61,7 @@ static void     csd_cursor_manager_class_init  (CsdCursorManagerClass *klass);
 static void     csd_cursor_manager_init        (CsdCursorManager      *cursor_manager);
 static void     csd_cursor_manager_finalize    (GObject               *object);
 
-G_DEFINE_TYPE (CsdCursorManager, csd_cursor_manager, G_TYPE_OBJECT)
+G_DEFINE_TYPE_WITH_PRIVATE (CsdCursorManager, csd_cursor_manager, G_TYPE_OBJECT)
 
 static gpointer manager_object = NULL;
 
@@ -138,7 +138,7 @@ update_cursor_for_current (CsdCursorManager *manager)
         XDeviceInfo *device_info;
         guint num_mice;
         int n_devices;
-        guint i;
+        int i;
 
         /* List all the pointer devices
          * ignore the touchscreens
@@ -356,7 +356,6 @@ csd_cursor_manager_class_init (CsdCursorManagerClass *klass)
         object_class->constructor = csd_cursor_manager_constructor;
         object_class->finalize = csd_cursor_manager_finalize;
 
-        g_type_class_add_private (klass, sizeof (CsdCursorManagerPrivate));
 }
 
 static void

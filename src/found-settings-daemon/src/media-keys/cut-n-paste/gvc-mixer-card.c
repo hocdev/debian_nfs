@@ -33,7 +33,7 @@
 #include "gvc-mixer-card.h"
 #include "gvc-mixer-card-private.h"
 
-#define GVC_MIXER_CARD_GET_PRIVATE(o) (G_TYPE_INSTANCE_GET_PRIVATE ((o), GVC_TYPE_MIXER_CARD, GvcMixerCardPrivate))
+#define GVC_MIXER_CARD_GET_PRIVATE(o) (gvc_mixer_card_get_instance_private ((o)))
 
 static guint32 card_serial = 1;
 
@@ -67,7 +67,7 @@ static void     gvc_mixer_card_class_init (GvcMixerCardClass *klass);
 static void     gvc_mixer_card_init       (GvcMixerCard      *mixer_card);
 static void     gvc_mixer_card_finalize   (GObject            *object);
 
-G_DEFINE_TYPE (GvcMixerCard, gvc_mixer_card, G_TYPE_OBJECT)
+G_DEFINE_TYPE_WITH_PRIVATE (GvcMixerCard, gvc_mixer_card, G_TYPE_OBJECT)
 
 static guint32
 get_next_card_serial (void)
@@ -448,7 +448,6 @@ gvc_mixer_card_class_init (GvcMixerCardClass *klass)
                                                               NULL,
                                                               G_PARAM_READABLE));
 
-        g_type_class_add_private (klass, sizeof (GvcMixerCardPrivate));
 }
 
 static void
@@ -471,8 +470,9 @@ gvc_mixer_card_new (pa_context *context,
 }
 
 static void
-free_profile (GvcMixerCardProfile *p)
+free_profile (gpointer data)
 {
+        GvcMixerCardProfile *p = data;
         g_free (p->profile);
         g_free (p->human_profile);
         g_free (p->status);
@@ -506,8 +506,7 @@ gvc_mixer_card_finalize (GObject *object)
         g_free (mixer_card->priv->human_profile);
         mixer_card->priv->human_profile = NULL;
 
-        g_list_foreach (mixer_card->priv->profiles, (GFunc) free_profile, NULL);
-        g_list_free (mixer_card->priv->profiles);
+        g_list_free_full (mixer_card->priv->profiles, free_profile);
         mixer_card->priv->profiles = NULL;
 
         G_OBJECT_CLASS (gvc_mixer_card_parent_class)->finalize (object);

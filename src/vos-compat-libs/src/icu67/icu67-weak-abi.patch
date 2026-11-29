@@ -1,0 +1,51 @@
+--- a/source/common/unicode/localpointer.h
++++ b/source/common/unicode/localpointer.h
+@@ -211,7 +211,7 @@
+      *     if p==NULL and no other failure code had been set
+      * @stable ICU 55
+      */
+-    LocalPointer(T *p, UErrorCode &errorCode) : LocalPointerBase<T>(p) {
++    __attribute__((noinline)) LocalPointer(T *p, UErrorCode &errorCode) : LocalPointerBase<T>(p) {
+         if(p==NULL && U_SUCCESS(errorCode)) {
+             errorCode=U_MEMORY_ALLOCATION_ERROR;
+         }
+@@ -242,7 +242,7 @@
+      * Destructor deletes the object it owns.
+      * @stable ICU 4.4
+      */
+-    ~LocalPointer() {
++    __attribute__((noinline)) ~LocalPointer() {
+         delete LocalPointerBase<T>::ptr;
+     }
+     /**
+@@ -386,7 +386,7 @@
+      *     if p==NULL and no other failure code had been set
+      * @stable ICU 56
+      */
+-    LocalArray(T *p, UErrorCode &errorCode) : LocalPointerBase<T>(p) {
++    __attribute__((noinline)) LocalArray(T *p, UErrorCode &errorCode) : LocalPointerBase<T>(p) {
+         if(p==NULL && U_SUCCESS(errorCode)) {
+             errorCode=U_MEMORY_ALLOCATION_ERROR;
+         }
+--- a/source/common/hash.h
++++ b/source/common/hash.h
+@@ -168,7 +168,7 @@
+             status);
+ }
+ 
+-inline Hashtable::Hashtable(UErrorCode& status)
++__attribute__((used)) inline Hashtable::Hashtable(UErrorCode& status)
+  : hash(0)
+ {
+     init(uhash_hashUnicodeString, uhash_compareUnicodeString, NULL, status);
+--- a/source/i18n/number_mapper.h
++++ b/source/i18n/number_mapper.h
+@@ -169,6 +169,8 @@
+ 
+     DecimalFormatFields(const DecimalFormatProperties& propsToCopy)
+         : properties(propsToCopy) {}
++
++    __attribute__((noinline, used)) ~DecimalFormatFields() = default;
+ 
+     /** The property bag corresponding to user-specified settings and settings from the pattern string. */
+     DecimalFormatProperties properties;

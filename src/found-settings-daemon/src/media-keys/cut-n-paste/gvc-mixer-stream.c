@@ -33,7 +33,7 @@
 #include "gvc-mixer-stream-private.h"
 #include "gvc-channel-map-private.h"
 
-#define GVC_MIXER_STREAM_GET_PRIVATE(o) (G_TYPE_INSTANCE_GET_PRIVATE ((o), GVC_TYPE_MIXER_STREAM, GvcMixerStreamPrivate))
+#define GVC_MIXER_STREAM_GET_PRIVATE(o) (gvc_mixer_stream_get_instance_private ((o)))
 
 static guint32 stream_serial = 1;
 
@@ -86,7 +86,7 @@ static void     gvc_mixer_stream_class_init (GvcMixerStreamClass *klass);
 static void     gvc_mixer_stream_init       (GvcMixerStream      *mixer_stream);
 static void     gvc_mixer_stream_finalize   (GObject            *object);
 
-G_DEFINE_ABSTRACT_TYPE (GvcMixerStream, gvc_mixer_stream, G_TYPE_OBJECT)
+G_DEFINE_ABSTRACT_TYPE_WITH_PRIVATE (GvcMixerStream, gvc_mixer_stream, G_TYPE_OBJECT)
 
 static guint32
 get_next_stream_serial (void)
@@ -940,7 +940,6 @@ gvc_mixer_stream_class_init (GvcMixerStreamClass *klass)
                                                              "The index of the card for this stream",
                                                              PA_INVALID_INDEX, G_MAXLONG, PA_INVALID_INDEX,
                                                              G_PARAM_READWRITE|G_PARAM_CONSTRUCT));
-        g_type_class_add_private (klass, sizeof (GvcMixerStreamPrivate));
 }
 
 static void
@@ -950,8 +949,9 @@ gvc_mixer_stream_init (GvcMixerStream *stream)
 }
 
 static void
-free_port (GvcMixerStreamPort *p)
+free_port (gpointer data)
 {
+        GvcMixerStreamPort *p = data;
         g_free (p->port);
         g_free (p->human_port);
         g_free (p);
@@ -993,8 +993,7 @@ gvc_mixer_stream_finalize (GObject *object)
         g_free (mixer_stream->priv->human_port);
         mixer_stream->priv->human_port = NULL;
 
-        g_list_foreach (mixer_stream->priv->ports, (GFunc) free_port, NULL);
-        g_list_free (mixer_stream->priv->ports);
+        g_list_free_full (mixer_stream->priv->ports, free_port);
         mixer_stream->priv->ports = NULL;
 
        if (mixer_stream->priv->change_volume_op) {

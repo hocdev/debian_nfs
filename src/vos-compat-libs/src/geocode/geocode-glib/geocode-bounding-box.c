@@ -47,7 +47,7 @@ enum {
         PROP_RIGHT
 };
 
-G_DEFINE_TYPE (GeocodeBoundingBox, geocode_bounding_box, G_TYPE_OBJECT)
+G_DEFINE_TYPE_WITH_PRIVATE (GeocodeBoundingBox, geocode_bounding_box, G_TYPE_OBJECT)
 
 static void
 geocode_bounding_box_get_property (GObject    *object,
@@ -173,7 +173,6 @@ geocode_bounding_box_class_init (GeocodeBoundingBoxClass *klass)
         gbbox_class->get_property = geocode_bounding_box_get_property;
         gbbox_class->set_property = geocode_bounding_box_set_property;
 
-        g_type_class_add_private (klass, sizeof (GeocodeBoundingBoxPrivate));
 
         /**
          * GeocodeBoundingBox:top:
@@ -244,9 +243,7 @@ geocode_bounding_box_class_init (GeocodeBoundingBoxClass *klass)
 static void
 geocode_bounding_box_init (GeocodeBoundingBox *bbox)
 {
-        bbox->priv = G_TYPE_INSTANCE_GET_PRIVATE ((bbox),
-                                                  GEOCODE_TYPE_BOUNDING_BOX,
-                                                  GeocodeBoundingBoxPrivate);
+        bbox->priv = geocode_bounding_box_get_instance_private ((bbox));
 }
 
 /**

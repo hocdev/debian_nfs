@@ -43,7 +43,7 @@
 #define ICON_SCALE 0.50           /* size of the icon compared to the whole OSD */
 #define FG_ALPHA 1.0              /* Alpha value to be used for foreground objects drawn in an OSD window */
 
-#define CSD_OSD_WINDOW_GET_PRIVATE(o) (G_TYPE_INSTANCE_GET_PRIVATE ((o), CSD_TYPE_OSD_WINDOW, CsdOsdWindowPrivate))
+#define CSD_OSD_WINDOW_GET_PRIVATE(o) (csd_osd_window_get_instance_private ((o)))
 
 struct CsdOsdWindowPrivate
 {
@@ -65,7 +65,7 @@ struct CsdOsdWindowPrivate
         guint                    volume_muted : 1;
 };
 
-G_DEFINE_TYPE (CsdOsdWindow, csd_osd_window, GTK_TYPE_WINDOW)
+G_DEFINE_TYPE_WITH_PRIVATE (CsdOsdWindow, csd_osd_window, GTK_TYPE_WINDOW)
 
 static void csd_osd_window_update_and_hide (CsdOsdWindow *window);
 
@@ -500,7 +500,7 @@ draw_volume_boxes (CsdOsdDrawContext *ctx,
         /* bar background */
         gtk_style_context_save (ctx->style);
         gtk_style_context_add_class (ctx->style, GTK_STYLE_CLASS_TROUGH);
-        gtk_style_context_get_background_color (ctx->style, GTK_STATE_NORMAL, &acolor);
+        gtk_style_context_get_background_color (ctx->style, GTK_STATE_FLAG_NORMAL, &acolor);
 
         csd_osd_window_draw_rounded_rectangle (cr, 1.0, _x0, _y0, height / 6, width, height);
         gdk_cairo_set_source_rgba (cr, &acolor);
@@ -513,7 +513,7 @@ draw_volume_boxes (CsdOsdDrawContext *ctx,
                 return;
         gtk_style_context_save (ctx->style);
         gtk_style_context_add_class (ctx->style, GTK_STYLE_CLASS_PROGRESSBAR);
-        gtk_style_context_get_background_color (ctx->style, GTK_STATE_NORMAL, &acolor);
+        gtk_style_context_get_background_color (ctx->style, GTK_STATE_FLAG_NORMAL, &acolor);
 
         csd_osd_window_draw_rounded_rectangle (cr, 1.0, _x0, _y0, height / 6, x1, height);
         gdk_cairo_set_source_rgba (cr, &acolor);
@@ -734,7 +734,7 @@ csd_osd_window_draw (CsdOsdDrawContext *ctx,
         corner_radius = ctx->size / 10;
         csd_osd_window_draw_rounded_rectangle (cr, 1.0, 0.0, 0.0, corner_radius, ctx->size - 1, ctx->size - 1);
 
-        gtk_style_context_get_background_color (ctx->style, GTK_STATE_NORMAL, &acolor);
+        gtk_style_context_get_background_color (ctx->style, GTK_STATE_FLAG_NORMAL, &acolor);
         gdk_cairo_set_source_rgba (cr, &acolor);
         cairo_fill (cr);
 
@@ -929,7 +929,6 @@ csd_osd_window_class_init (CsdOsdWindowClass *klass)
         widget_class->realize = csd_osd_window_real_realize;
         widget_class->draw = csd_osd_window_obj_draw;
 
-        g_type_class_add_private (klass, sizeof (CsdOsdWindowPrivate));
 }
 
 /**

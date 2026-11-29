@@ -358,7 +358,7 @@ nemo_menu_item_finalize (GObject *object)
 static void
 nemo_menu_item_init (NemoMenuItem *item)
 {
-    item->details = G_TYPE_INSTANCE_GET_PRIVATE (item, NEMO_TYPE_MENU_ITEM, NemoMenuItemPrivate);
+    item->details = nemo_menu_item_get_instance_private (item);
 
     item->details->sensitive = TRUE;
     item->details->menu = NULL;

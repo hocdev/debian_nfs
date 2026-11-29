@@ -40,7 +40,7 @@
 
 #include "csd-sound-manager.h"
 
-#define CSD_SOUND_MANAGER_GET_PRIVATE(o) (G_TYPE_INSTANCE_GET_PRIVATE ((o), CSD_TYPE_SOUND_MANAGER, CsdSoundManagerPrivate))
+#define CSD_SOUND_MANAGER_GET_PRIVATE(o) (csd_sound_manager_get_instance_private ((o)))
 
 struct CsdSoundManagerPrivate
 {
@@ -53,7 +53,7 @@ static void csd_sound_manager_class_init (CsdSoundManagerClass *klass);
 static void csd_sound_manager_init (CsdSoundManager *sound_manager);
 static void csd_sound_manager_finalize (GObject *object);
 
-G_DEFINE_TYPE (CsdSoundManager, csd_sound_manager, G_TYPE_OBJECT)
+G_DEFINE_TYPE_WITH_PRIVATE (CsdSoundManager, csd_sound_manager, G_TYPE_OBJECT)
 
 static gpointer manager_object = NULL;
 
@@ -354,7 +354,6 @@ csd_sound_manager_class_init (CsdSoundManagerClass *klass)
         object_class->dispose = csd_sound_manager_dispose;
         object_class->finalize = csd_sound_manager_finalize;
 
-        g_type_class_add_private (klass, sizeof (CsdSoundManagerPrivate));
 }
 
 static void

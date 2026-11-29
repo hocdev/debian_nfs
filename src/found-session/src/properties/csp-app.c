@@ -84,7 +84,7 @@ struct _CspAppPrivate {
         gboolean      skip_next_monitor_event;
 };
 
-#define CSP_APP_GET_PRIVATE(o) (G_TYPE_INSTANCE_GET_PRIVATE ((o), CSP_TYPE_APP, CspAppPrivate))
+#define CSP_APP_GET_PRIVATE(o) (csp_app_get_instance_private ((o)))
 
 
 enum {
@@ -96,7 +96,7 @@ enum {
 static guint csp_app_signals[LAST_SIGNAL] = { 0 };
 
 
-G_DEFINE_TYPE (CspApp, csp_app, G_TYPE_OBJECT)
+G_DEFINE_TYPE_WITH_PRIVATE (CspApp, csp_app, G_TYPE_OBJECT)
 
 static void     csp_app_dispose  (GObject *object);
 static void     csp_app_finalize (GObject *object);
@@ -153,7 +153,6 @@ csp_app_class_init (CspAppClass *class)
                               g_cclosure_marshal_VOID__VOID,
                               G_TYPE_NONE, 0);
 
-        g_type_class_add_private (class, sizeof (CspAppPrivate));
 }
 
 static void

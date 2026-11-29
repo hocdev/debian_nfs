@@ -131,6 +131,7 @@ add_args (GPtrArray *argv_array, ...)
   va_end (args);
 }
 
+#ifdef HAVE_BWRAP
 static void
 add_env (GPtrArray  *array,
          const char *envvar)
@@ -140,6 +141,7 @@ add_env (GPtrArray  *array,
               "--setenv", envvar, g_getenv (envvar),
               NULL);
 }
+#endif /* HAVE_BWRAP */
 
 #ifdef ENABLE_SECCOMP
 static gboolean
@@ -750,6 +752,7 @@ script_exec_free (ScriptExec *exec)
   g_free (exec);
 }
 
+#ifdef HAVE_BWRAP
 static void
 clear_fd (gpointer data)
 {
@@ -757,6 +760,7 @@ clear_fd (gpointer data)
   if (fd_p != NULL && *fd_p != -1)
     close (*fd_p);
 }
+#endif /* HAVE_BWRAP */
 
 static ScriptExec *
 script_exec_new (const char  *uri,

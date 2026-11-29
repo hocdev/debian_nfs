@@ -35,7 +35,7 @@
 #include "gsm-icon-names.h"
 
 #define GSM_FAIL_WHALE_DIALOG_GET_PRIVATE(o)                                \
-        (G_TYPE_INSTANCE_GET_PRIVATE ((o), GSM_TYPE_FAIL_WHALE_DIALOG, GsmFailWhaleDialogPrivate))
+        (gsm_fail_whale_dialog_get_instance_private ((o)))
 
 struct _GsmFailWhaleDialogPrivate
 {
@@ -45,7 +45,7 @@ struct _GsmFailWhaleDialogPrivate
         GdkRectangle geometry;
 };
 
-G_DEFINE_TYPE (GsmFailWhaleDialog, gsm_fail_whale_dialog, GTK_TYPE_WINDOW);
+G_DEFINE_TYPE_WITH_PRIVATE (GsmFailWhaleDialog, gsm_fail_whale_dialog, GTK_TYPE_WINDOW);
 
 /* derived from tomboy */
 static void
@@ -253,7 +253,6 @@ gsm_fail_whale_dialog_class_init (GsmFailWhaleDialogClass *klass)
         widget_class->get_preferred_width_for_height = gsm_fail_whale_dialog_get_preferred_width_for_height;
         widget_class->get_preferred_height_for_width = gsm_fail_whale_dialog_get_preferred_height_for_width;
 
-        g_type_class_add_private (klass, sizeof (GsmFailWhaleDialogPrivate));
 }
 
 static void

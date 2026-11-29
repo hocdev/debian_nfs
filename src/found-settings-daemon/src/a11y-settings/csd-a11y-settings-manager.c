@@ -38,7 +38,7 @@
 
 #include "csd-a11y-settings-manager.h"
 
-#define CSD_A11Y_SETTINGS_MANAGER_GET_PRIVATE(o) (G_TYPE_INSTANCE_GET_PRIVATE ((o), CSD_TYPE_A11Y_SETTINGS_MANAGER, CsdA11ySettingsManagerPrivate))
+#define CSD_A11Y_SETTINGS_MANAGER_GET_PRIVATE(o) (csd_a11y_settings_manager_get_instance_private ((o)))
 
 struct CsdA11ySettingsManagerPrivate
 {
@@ -54,7 +54,7 @@ static void     csd_a11y_settings_manager_class_init  (CsdA11ySettingsManagerCla
 static void     csd_a11y_settings_manager_init        (CsdA11ySettingsManager      *a11y_settings_manager);
 static void     csd_a11y_settings_manager_finalize    (GObject                     *object);
 
-G_DEFINE_TYPE (CsdA11ySettingsManager, csd_a11y_settings_manager, G_TYPE_OBJECT)
+G_DEFINE_TYPE_WITH_PRIVATE (CsdA11ySettingsManager, csd_a11y_settings_manager, G_TYPE_OBJECT)
 
 static gpointer manager_object = NULL;
 
@@ -149,7 +149,6 @@ csd_a11y_settings_manager_class_init (CsdA11ySettingsManagerClass *klass)
         object_class->dispose = csd_a11y_settings_manager_dispose;
         object_class->finalize = csd_a11y_settings_manager_finalize;
 
-        g_type_class_add_private (klass, sizeof (CsdA11ySettingsManagerPrivate));
 }
 
 static void

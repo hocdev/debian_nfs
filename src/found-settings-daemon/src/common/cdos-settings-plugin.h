@@ -57,10 +57,12 @@ void             cdos_settings_plugin_deactivate         (CdosSettingsPlugin *pl
  *
  * use: CDOS_SETTINGS_PLUGIN_REGISTER (PluginName, plugin_name)
  */
-#define CDOS_SETTINGS_PLUGIN_REGISTER(PluginName, plugin_name)                \
-        G_DEFINE_DYNAMIC_TYPE (PluginName,                                     \
-                               plugin_name,                                    \
-                               CDOS_TYPE_SETTINGS_PLUGIN)                     \
+#define CDOS_SETTINGS_PLUGIN_REGISTER_WITH_CODE(PluginName, plugin_name, CODE) \
+        G_DEFINE_DYNAMIC_TYPE_EXTENDED (PluginName,                            \
+                                        plugin_name,                           \
+                                        CDOS_TYPE_SETTINGS_PLUGIN,             \
+                                        0,                                     \
+                                        CODE)                                  \
                                                                                \
 G_MODULE_EXPORT GType                                                          \
 register_cdos_settings_plugin (GTypeModule *type_module)                      \
@@ -74,6 +76,12 @@ static void                                                                    \
 plugin_name##_class_finalize (PluginName##Class *plugin_name##_class)          \
 {                                                                              \
 }                                                                              \
+
+#define CDOS_SETTINGS_PLUGIN_REGISTER(PluginName, plugin_name)                \
+        CDOS_SETTINGS_PLUGIN_REGISTER_WITH_CODE (PluginName, plugin_name, ;)
+
+#define CDOS_SETTINGS_PLUGIN_REGISTER_WITH_PRIVATE(PluginName, plugin_name)   \
+        CDOS_SETTINGS_PLUGIN_REGISTER_WITH_CODE (PluginName, plugin_name, G_ADD_PRIVATE_DYNAMIC (PluginName))
 
 
 G_END_DECLS

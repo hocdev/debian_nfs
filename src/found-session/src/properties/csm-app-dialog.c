@@ -36,7 +36,7 @@
 #define CAPPLET_BROWSE_WIDGET_NAME        "session_properties_browse_button"
 #define CAPPLET_DELAY_SPINNER_WIDGET_NAME "session_properties_spinner"
 
-#define CSM_APP_DIALOG_GET_PRIVATE(o) (G_TYPE_INSTANCE_GET_PRIVATE ((o), CSM_TYPE_APP_DIALOG, CsmAppDialogPrivate))
+#define CSM_APP_DIALOG_GET_PRIVATE(o) (csm_app_dialog_get_instance_private ((o)))
 
 struct CsmAppDialogPrivate
 {
@@ -63,7 +63,7 @@ enum {
         PROP_DELAY
 };
 
-G_DEFINE_TYPE (CsmAppDialog, csm_app_dialog, GTK_TYPE_DIALOG)
+G_DEFINE_TYPE_WITH_PRIVATE (CsmAppDialog, csm_app_dialog, GTK_TYPE_DIALOG)
 
 gint
 char_to_int (const char *in)
@@ -470,7 +470,6 @@ csm_app_dialog_class_init (CsmAppDialogClass *klass)
                                                               NULL,
                                                               G_PARAM_READWRITE | G_PARAM_CONSTRUCT));
 
-        g_type_class_add_private (klass, sizeof (CsmAppDialogPrivate));
 }
 
 static void

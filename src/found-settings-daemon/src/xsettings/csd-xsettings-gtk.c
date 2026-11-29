@@ -46,9 +46,9 @@ struct CsdXSettingsGtkPrivate {
         GList             *cond_settings;
 };
 
-#define CSD_XSETTINGS_GTK_GET_PRIVATE(object) (G_TYPE_INSTANCE_GET_PRIVATE ((object), CSD_TYPE_XSETTINGS_GTK, CsdXSettingsGtkPrivate))
+#define CSD_XSETTINGS_GTK_GET_PRIVATE(object) (csd_xsettings_gtk_get_instance_private ((object)))
 
-G_DEFINE_TYPE(CsdXSettingsGtk, csd_xsettings_gtk, G_TYPE_OBJECT)
+G_DEFINE_TYPE_WITH_PRIVATE(CsdXSettingsGtk, csd_xsettings_gtk, G_TYPE_OBJECT)
 
 static void update_gtk_modules (CsdXSettingsGtk *gtk);
 
@@ -59,8 +59,7 @@ empty_cond_settings_list (CsdXSettingsGtk *gtk)
                 return;
 
         /* Empty the list of settings */
-        g_list_foreach (gtk->priv->cond_settings, (GFunc) g_object_unref, NULL);
-        g_list_free (gtk->priv->cond_settings);
+        g_list_free_full (gtk->priv->cond_settings, g_object_unref);
         gtk->priv->cond_settings = NULL;
 }
 
@@ -367,7 +366,6 @@ csd_xsettings_gtk_class_init (CsdXSettingsGtkClass *klass)
                                          g_param_spec_string ("gtk-modules", NULL, NULL,
                                                               NULL, G_PARAM_READABLE));
 
-        g_type_class_add_private (klass, sizeof (CsdXSettingsGtkPrivate));
 }
 
 CsdXSettingsGtk *

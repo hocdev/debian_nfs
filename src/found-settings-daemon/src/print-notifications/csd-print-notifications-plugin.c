@@ -31,9 +31,9 @@ struct CsdPrintNotificationsPluginPrivate {
         CsdPrintNotificationsManager *manager;
 };
 
-#define CSD_PRINT_NOTIFICATIONS_PLUGIN_GET_PRIVATE(object) (G_TYPE_INSTANCE_GET_PRIVATE ((object), CSD_TYPE_PRINT_NOTIFICATIONS_PLUGIN, CsdPrintNotificationsPluginPrivate))
+#define CSD_PRINT_NOTIFICATIONS_PLUGIN_GET_PRIVATE(object) (csd_print_notifications_plugin_get_instance_private ((object)))
 
-CDOS_SETTINGS_PLUGIN_REGISTER (CsdPrintNotificationsPlugin, csd_print_notifications_plugin)
+CDOS_SETTINGS_PLUGIN_REGISTER_WITH_PRIVATE (CsdPrintNotificationsPlugin, csd_print_notifications_plugin)
 
 static void
 csd_print_notifications_plugin_init (CsdPrintNotificationsPlugin *plugin)
@@ -119,5 +119,4 @@ csd_print_notifications_plugin_class_init (CsdPrintNotificationsPluginClass *kla
         plugin_class->activate = impl_activate;
         plugin_class->deactivate = impl_deactivate;
 
-        g_type_class_add_private (klass, sizeof (CsdPrintNotificationsPluginPrivate));
 }

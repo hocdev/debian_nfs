@@ -18,10 +18,11 @@ cp "$sources/meson.build" "$work/source/meson.build"
 cogl=cogl/cogl/libmutter-cogl-6.so.0.0.0
 clutter=clutter/clutter/libmutter-clutter-6.so.0.0.0
 meson setup "$work/build" "$work/source" --prefix=/usr --libdir=lib/x86_64-linux-gnu \
-    --buildtype=plain '-Dc_args=-O2 -fstack-protector-strong -D_FORTIFY_SOURCE=2'
+    --buildtype=plain '-Dc_args=-O2 -fstack-protector-strong -D_FORTIFY_SOURCE=2 -Wno-incompatible-pointer-types -Wno-deprecated-declarations -Wno-array-parameter'
 ninja -C "$work/build" -j 4 "$cogl" "$clutter"
 for library in "$cogl" "$clutter"; do
     patchelf --set-rpath /usr/lib/x86_64-linux-gnu/mutter-6 "$work/build/$library"
     install -D -s -m 755 "$work/build/$library" "$libdir/${library##*/}"
 done
 bash "$sources/../cogl-addons/build.sh" "$libdir" "$work/source/cogl" "$work/build/cogl"
+bash "$sources/core-recovery/build.sh" "$libdir/../libmutter-6.so.0.0.0"

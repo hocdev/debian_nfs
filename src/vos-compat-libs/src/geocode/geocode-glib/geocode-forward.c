@@ -58,7 +58,7 @@ enum {
         PROP_BOUNDED
 };
 
-G_DEFINE_TYPE (GeocodeForward, geocode_forward, G_TYPE_OBJECT)
+G_DEFINE_TYPE_WITH_PRIVATE (GeocodeForward, geocode_forward, G_TYPE_OBJECT)
 
 static void
 geocode_forward_get_property (GObject	 *object,
@@ -144,7 +144,6 @@ geocode_forward_class_init (GeocodeForwardClass *klass)
 	gforward_class->set_property = geocode_forward_set_property;
 
 
-	g_type_class_add_private (klass, sizeof (GeocodeForwardPrivate));
 
 	/**
 	* GeocodeForward:answer-count:
@@ -203,7 +202,7 @@ free_value (GValue *value)
 static void
 geocode_forward_init (GeocodeForward *forward)
 {
-	forward->priv = G_TYPE_INSTANCE_GET_PRIVATE ((forward), GEOCODE_TYPE_FORWARD, GeocodeForwardPrivate);
+	forward->priv = geocode_forward_get_instance_private ((forward));
 	forward->priv->ht = g_hash_table_new_full (g_str_hash, g_str_equal,
 	                                           g_free,
 	                                           (GDestroyNotify) free_value);

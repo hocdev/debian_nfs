@@ -21,7 +21,7 @@ static void gs_idle_monitor_class_init (GSIdleMonitorClass *klass);
 static void gs_idle_monitor_init       (GSIdleMonitor      *idle_monitor);
 static void gs_idle_monitor_finalize   (GObject             *object);
 
-#define GS_IDLE_MONITOR_GET_PRIVATE(o) (G_TYPE_INSTANCE_GET_PRIVATE ((o), GS_TYPE_IDLE_MONITOR, GSIdleMonitorPrivate))
+#define GS_IDLE_MONITOR_GET_PRIVATE(o) (gs_idle_monitor_get_instance_private ((o)))
 
 struct GSIdleMonitorPrivate
 {
@@ -48,7 +48,7 @@ typedef struct
 
 static guint32 watch_serial = 1;
 
-G_DEFINE_TYPE (GSIdleMonitor, gs_idle_monitor, G_TYPE_OBJECT)
+G_DEFINE_TYPE_WITH_PRIVATE (GSIdleMonitor, gs_idle_monitor, G_TYPE_OBJECT)
 
 static gint64
 _xsyncvalue_to_int64 (XSyncValue value)
@@ -312,7 +312,6 @@ gs_idle_monitor_class_init (GSIdleMonitorClass *klass)
         object_class->dispose = gs_idle_monitor_dispose;
         object_class->constructor = gs_idle_monitor_constructor;
 
-        g_type_class_add_private (klass, sizeof (GSIdleMonitorPrivate));
 }
 
 static guint32

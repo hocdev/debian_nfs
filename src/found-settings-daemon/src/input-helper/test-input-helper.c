@@ -89,7 +89,7 @@ int main (int argc, char **argv)
 
 	print_disabled_devices ();
 
-        for (i = 0; i < n_devices; i++) {
+        for (gint i = 0; i < n_devices; i++) {
                 XDevice *device;
 
 		if (device_info_is_touchscreen (&device_info[i])) {

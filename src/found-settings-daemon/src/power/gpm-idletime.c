@@ -37,7 +37,7 @@
 
 static void     gpm_idletime_finalize   (GObject       *object);
 
-#define GPM_IDLETIME_GET_PRIVATE(o) (G_TYPE_INSTANCE_GET_PRIVATE ((o), GPM_IDLETIME_TYPE, GpmIdletimePrivate))
+#define GPM_IDLETIME_GET_PRIVATE(o) (gpm_idletime_get_instance_private ((o)))
 
 struct GpmIdletimePrivate
 {
@@ -70,7 +70,7 @@ typedef enum {
 
 static guint signals [LAST_SIGNAL] = { 0 };
 
-G_DEFINE_TYPE (GpmIdletime, gpm_idletime, G_TYPE_OBJECT)
+G_DEFINE_TYPE_WITH_PRIVATE (GpmIdletime, gpm_idletime, G_TYPE_OBJECT)
 
 static gint64
 gpm_idletime_xsyncvalue_to_int64 (XSyncValue value)
@@ -373,7 +373,6 @@ gpm_idletime_class_init (GpmIdletimeClass *klass)
 {
         GObjectClass *object_class = G_OBJECT_CLASS (klass);
         object_class->finalize = gpm_idletime_finalize;
-        g_type_class_add_private (klass, sizeof (GpmIdletimePrivate));
 
         signals [SIGNAL_ALARM_EXPIRED] =
                 g_signal_new ("alarm-expired",
@@ -425,9 +424,9 @@ gpm_idletime_init (GpmIdletime *idletime)
         }
         counters = XSyncListSystemCounters (idletime->priv->dpy,
                                             &ncounters);
-        for (i = 0; i < ncounters && !idletime->priv->idle_counter; i++) {
-                if (strcmp(counters[i].name, "IDLETIME") == 0)
-                        idletime->priv->idle_counter = counters[i].counter;
+        for (gint k = 0; k < ncounters && !idletime->priv->idle_counter; k++) {
+                if (strcmp(counters[k].name, "IDLETIME") == 0)
+                        idletime->priv->idle_counter = counters[k].counter;
         }
         XSyncFreeSystemCounterList (counters);
 

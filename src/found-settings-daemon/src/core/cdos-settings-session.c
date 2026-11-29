@@ -113,7 +113,7 @@ sd_source_new (void)
 
 static void     cdos_settings_session_finalize	(GObject		*object);
 
-#define CDOS_SETTINGS_SESSION_GET_PRIVATE(o) (G_TYPE_INSTANCE_GET_PRIVATE ((o), CDOS_TYPE_SETTINGS_SESSION, CdosSettingsSessionPrivate))
+#define CDOS_SETTINGS_SESSION_GET_PRIVATE(o) (cdos_settings_session_get_instance_private ((o)))
 
 struct CdosSettingsSessionPrivate
 {
@@ -128,7 +128,7 @@ enum {
 	PROP_LAST
 };
 
-G_DEFINE_TYPE (CdosSettingsSession, cdos_settings_session, G_TYPE_OBJECT)
+G_DEFINE_TYPE_WITH_PRIVATE (CdosSettingsSession, cdos_settings_session, G_TYPE_OBJECT)
 
 CdosSettingsSessionState
 cdos_settings_session_get_state (CdosSettingsSession *session)
@@ -195,7 +195,6 @@ cdos_settings_session_class_init (CdosSettingsSessionClass *klass)
 	GObjectClass *object_class = G_OBJECT_CLASS (klass);
 	object_class->get_property = cdos_settings_session_get_property;
 	object_class->finalize = cdos_settings_session_finalize;
-	g_type_class_add_private (klass, sizeof (CdosSettingsSessionPrivate));
 
 	g_object_class_install_property (object_class,
 					 PROP_STATE,

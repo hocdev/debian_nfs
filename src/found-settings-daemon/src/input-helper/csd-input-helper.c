@@ -39,7 +39,8 @@ device_set_property (XDevice        *xdevice,
                      const char     *device_name,
                      PropertyHelper *property)
 {
-        int rc, i;
+        int rc;
+        unsigned long i;
         Atom prop;
         Atom realtype;
         int realformat;
@@ -59,9 +60,9 @@ device_set_property (XDevice        *xdevice,
                                  &bytes_after, &data);
 
         if (rc != Success ||
-            realtype != property->type ||
+            realtype != (Atom) property->type ||
             realformat != property->format ||
-            nitems < property->nitems) {
+            nitems < (unsigned long) property->nitems) {
                 gdk_error_trap_pop_ignored ();
                 g_warning ("Error reading property \"%s\" for \"%s\"", property->name, device_name);
                 return FALSE;
@@ -228,7 +229,7 @@ device_type_is_present (InfoIdentifyFunc info_func,
 {
         XDeviceInfo *device_info;
         gint n_devices;
-        guint i;
+        gint i;
         gboolean retval;
 
         if (supports_xinput_devices () == FALSE)
@@ -529,7 +530,7 @@ get_disabled_devices (GdkDeviceManager *manager)
 {
         XDeviceInfo *device_info;
         gint n_devices;
-        guint i;
+        gint i;
         GList *ret;
 
         ret = NULL;

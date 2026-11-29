@@ -31,9 +31,9 @@ struct CsdScreensaverProxyPluginPrivate {
         CsdScreensaverProxyManager *manager;
 };
 
-#define CSD_SCREENSAVER_PROXY_PLUGIN_GET_PRIVATE(object) (G_TYPE_INSTANCE_GET_PRIVATE ((object), CSD_TYPE_SCREENSAVER_PROXY_PLUGIN, CsdScreensaverProxyPluginPrivate))
+#define CSD_SCREENSAVER_PROXY_PLUGIN_GET_PRIVATE(object) (csd_screensaver_proxy_plugin_get_instance_private ((object)))
 
-CDOS_SETTINGS_PLUGIN_REGISTER (CsdScreensaverProxyPlugin, csd_screensaver_proxy_plugin)
+CDOS_SETTINGS_PLUGIN_REGISTER_WITH_PRIVATE (CsdScreensaverProxyPlugin, csd_screensaver_proxy_plugin)
 
 static void
 csd_screensaver_proxy_plugin_init (CsdScreensaverProxyPlugin *plugin)
@@ -100,5 +100,4 @@ csd_screensaver_proxy_plugin_class_init (CsdScreensaverProxyPluginClass *klass)
         plugin_class->activate = impl_activate;
         plugin_class->deactivate = impl_deactivate;
 
-        g_type_class_add_private (klass, sizeof (CsdScreensaverProxyPluginPrivate));
 }

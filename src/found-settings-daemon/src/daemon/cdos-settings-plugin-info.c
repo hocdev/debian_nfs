@@ -31,7 +31,7 @@
 #include "cdos-settings-module.h"
 #include "cdos-settings-plugin.h"
 
-#define CDOS_SETTINGS_PLUGIN_INFO_GET_PRIVATE(o) (G_TYPE_INSTANCE_GET_PRIVATE ((o), CDOS_TYPE_SETTINGS_PLUGIN_INFO, CdosSettingsPluginInfoPrivate))
+#define CDOS_SETTINGS_PLUGIN_INFO_GET_PRIVATE(o) (cdos_settings_plugin_info_get_instance_private ((o)))
 
 #define PLUGIN_GROUP "Cdos Settings Plugin"
 
@@ -76,7 +76,7 @@ enum {
 
 static guint signals [LAST_SIGNAL] = { 0, };
 
-G_DEFINE_TYPE (CdosSettingsPluginInfo, cdos_settings_plugin_info, G_TYPE_OBJECT)
+G_DEFINE_TYPE_WITH_PRIVATE (CdosSettingsPluginInfo, cdos_settings_plugin_info, G_TYPE_OBJECT)
 
 static void
 cdos_settings_plugin_info_finalize (GObject *object)
@@ -142,7 +142,6 @@ cdos_settings_plugin_info_class_init (CdosSettingsPluginInfoClass *klass)
                               G_TYPE_NONE,
                               0);
 
-        g_type_class_add_private (klass, sizeof (CdosSettingsPluginInfoPrivate));
 }
 
 static void

@@ -31,9 +31,9 @@ struct CsdMousePluginPrivate {
         CsdMouseManager *manager;
 };
 
-#define CSD_MOUSE_PLUGIN_GET_PRIVATE(object) (G_TYPE_INSTANCE_GET_PRIVATE ((object), CSD_TYPE_MOUSE_PLUGIN, CsdMousePluginPrivate))
+#define CSD_MOUSE_PLUGIN_GET_PRIVATE(object) (csd_mouse_plugin_get_instance_private ((object)))
 
-CDOS_SETTINGS_PLUGIN_REGISTER (CsdMousePlugin, csd_mouse_plugin)
+CDOS_SETTINGS_PLUGIN_REGISTER_WITH_PRIVATE (CsdMousePlugin, csd_mouse_plugin)
 
 static void
 csd_mouse_plugin_init (CsdMousePlugin *plugin)
@@ -100,5 +100,4 @@ csd_mouse_plugin_class_init (CsdMousePluginClass *klass)
         plugin_class->activate = impl_activate;
         plugin_class->deactivate = impl_deactivate;
 
-        g_type_class_add_private (klass, sizeof (CsdMousePluginPrivate));
 }

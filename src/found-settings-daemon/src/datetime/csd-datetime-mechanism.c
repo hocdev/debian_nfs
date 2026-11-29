@@ -79,9 +79,9 @@ struct CsdDatetimeMechanismPrivate
 
 static void     csd_datetime_mechanism_finalize    (GObject     *object);
 
-G_DEFINE_TYPE (CsdDatetimeMechanism, csd_datetime_mechanism, G_TYPE_OBJECT)
+G_DEFINE_TYPE_WITH_PRIVATE (CsdDatetimeMechanism, csd_datetime_mechanism, G_TYPE_OBJECT)
 
-#define CSD_DATETIME_MECHANISM_GET_PRIVATE(o) (G_TYPE_INSTANCE_GET_PRIVATE ((o), CSD_DATETIME_TYPE_MECHANISM, CsdDatetimeMechanismPrivate))
+#define CSD_DATETIME_MECHANISM_GET_PRIVATE(o) (csd_datetime_mechanism_get_instance_private ((o)))
 
 GQuark
 csd_datetime_mechanism_error_quark (void)
@@ -145,7 +145,6 @@ csd_datetime_mechanism_class_init (CsdDatetimeMechanismClass *klass)
         object_class->constructor = csd_datetime_mechanism_constructor;
         object_class->finalize = csd_datetime_mechanism_finalize;
 
-        g_type_class_add_private (klass, sizeof (CsdDatetimeMechanismPrivate));
 
         dbus_g_object_type_install_info (CSD_DATETIME_TYPE_MECHANISM, &dbus_glib_csd_datetime_mechanism_object_info);
 
@@ -327,7 +326,7 @@ _set_time (CsdDatetimeMechanism  *mechanism,
                 error = g_error_new (CSD_DATETIME_MECHANISM_ERROR,
                                      CSD_DATETIME_MECHANISM_ERROR_GENERAL,
                                      "Error calling settimeofday({%lld,%lld}): %s",
-                                     (gint64) tv->tv_sec, (gint64) tv->tv_usec,
+                                     (long long) tv->tv_sec, (long long) tv->tv_usec,
                                      strerror (errno));
                 dbus_g_method_return_error (context, error);
                 g_error_free (error);

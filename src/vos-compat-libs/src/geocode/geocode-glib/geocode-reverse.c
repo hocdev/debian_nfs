@@ -47,7 +47,7 @@ struct _GeocodeReversePrivate {
 	GeocodeBackend  *backend;
 };
 
-G_DEFINE_TYPE (GeocodeReverse, geocode_reverse, G_TYPE_OBJECT)
+G_DEFINE_TYPE_WITH_PRIVATE (GeocodeReverse, geocode_reverse, G_TYPE_OBJECT)
 
 static void
 geocode_reverse_finalize (GObject *gobject)
@@ -70,13 +70,12 @@ geocode_reverse_class_init (GeocodeReverseClass *klass)
 
 	gobject_class->finalize = geocode_reverse_finalize;
 
-	g_type_class_add_private (klass, sizeof (GeocodeReversePrivate));
 }
 
 static void
 geocode_reverse_init (GeocodeReverse *object)
 {
-	object->priv = G_TYPE_INSTANCE_GET_PRIVATE ((object), GEOCODE_TYPE_REVERSE, GeocodeReversePrivate);
+	object->priv = geocode_reverse_get_instance_private ((object));
 }
 
 /**

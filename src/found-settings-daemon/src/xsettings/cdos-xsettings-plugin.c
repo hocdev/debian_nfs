@@ -31,9 +31,9 @@ struct CdosSettingsXSettingsPluginPrivate {
         CdosSettingsXSettingsManager *manager;
 };
 
-#define CDOS_XSETTINGS_PLUGIN_GET_PRIVATE(object) (G_TYPE_INSTANCE_GET_PRIVATE ((object), CDOS_TYPE_XSETTINGS_PLUGIN, CdosSettingsXSettingsPluginPrivate))
+#define CDOS_XSETTINGS_PLUGIN_GET_PRIVATE(object) (cdos_xsettings_plugin_get_instance_private ((object)))
 
-CDOS_SETTINGS_PLUGIN_REGISTER (CdosSettingsXSettingsPlugin, cdos_xsettings_plugin)
+CDOS_SETTINGS_PLUGIN_REGISTER_WITH_PRIVATE (CdosSettingsXSettingsPlugin, cdos_xsettings_plugin)
 
 static void
 cdos_xsettings_plugin_init (CdosSettingsXSettingsPlugin *plugin)
@@ -100,5 +100,4 @@ cdos_xsettings_plugin_class_init (CdosSettingsXSettingsPluginClass *klass)
         plugin_class->activate = impl_activate;
         plugin_class->deactivate = impl_deactivate;
 
-        g_type_class_add_private (klass, sizeof (CdosSettingsXSettingsPluginPrivate));
 }

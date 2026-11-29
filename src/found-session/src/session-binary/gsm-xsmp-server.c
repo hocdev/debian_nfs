@@ -61,7 +61,7 @@
 #define GSM_ICE_MAGIC_COOKIE_AUTH_NAME "MIT-MAGIC-COOKIE-1"
 #define GSM_ICE_MAGIC_COOKIE_LEN       16
 
-#define GSM_XSMP_SERVER_GET_PRIVATE(o) (G_TYPE_INSTANCE_GET_PRIVATE ((o), GSM_TYPE_XSMP_SERVER, GsmXsmpServerPrivate))
+#define GSM_XSMP_SERVER_GET_PRIVATE(o) (gsm_xsmp_server_get_instance_private ((o)))
 
 struct GsmXsmpServerPrivate
 {
@@ -84,7 +84,7 @@ static void     gsm_xsmp_server_finalize    (GObject         *object);
 
 static gpointer xsmp_server_object = NULL;
 
-G_DEFINE_TYPE (GsmXsmpServer, gsm_xsmp_server, G_TYPE_OBJECT)
+G_DEFINE_TYPE_WITH_PRIVATE (GsmXsmpServer, gsm_xsmp_server, G_TYPE_OBJECT)
 
 typedef struct {
         GsmXsmpServer *server;
@@ -704,7 +704,6 @@ gsm_xsmp_server_class_init (GsmXsmpServerClass *klass)
                                                               GSM_TYPE_STORE,
                                                               G_PARAM_READWRITE | G_PARAM_CONSTRUCT));
 
-        g_type_class_add_private (klass, sizeof (GsmXsmpServerPrivate));
 }
 
 static void

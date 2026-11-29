@@ -32,7 +32,7 @@
 #include "gvc-channel-map.h"
 #include "gvc-channel-map-private.h"
 
-#define GVC_CHANNEL_MAP_GET_PRIVATE(o) (G_TYPE_INSTANCE_GET_PRIVATE ((o), GVC_TYPE_CHANNEL_MAP, GvcChannelMapPrivate))
+#define GVC_CHANNEL_MAP_GET_PRIVATE(o) (gvc_channel_map_get_instance_private ((o)))
 
 struct GvcChannelMapPrivate
 {
@@ -55,7 +55,7 @@ static void     gvc_channel_map_class_init (GvcChannelMapClass *klass);
 static void     gvc_channel_map_init       (GvcChannelMap      *channel_map);
 static void     gvc_channel_map_finalize   (GObject            *object);
 
-G_DEFINE_TYPE (GvcChannelMap, gvc_channel_map, G_TYPE_OBJECT)
+G_DEFINE_TYPE_WITH_PRIVATE (GvcChannelMap, gvc_channel_map, G_TYPE_OBJECT)
 
 guint
 gvc_channel_map_get_num_channels (const GvcChannelMap *map)
@@ -175,7 +175,6 @@ gvc_channel_map_class_init (GvcChannelMapClass *klass)
                               g_cclosure_marshal_VOID__BOOLEAN,
                               G_TYPE_NONE, 1, G_TYPE_BOOLEAN);
 
-        g_type_class_add_private (klass, sizeof (GvcChannelMapPrivate));
 }
 
 void

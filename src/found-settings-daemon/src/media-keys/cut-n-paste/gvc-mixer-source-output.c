@@ -31,7 +31,7 @@
 
 #include "gvc-mixer-source-output.h"
 
-#define GVC_MIXER_SOURCE_OUTPUT_GET_PRIVATE(o) (G_TYPE_INSTANCE_GET_PRIVATE ((o), GVC_TYPE_MIXER_SOURCE_OUTPUT, GvcMixerSourceOutputPrivate))
+#define GVC_MIXER_SOURCE_OUTPUT_GET_PRIVATE(o) (gvc_mixer_source_output_get_instance_private ((o)))
 
 struct GvcMixerSourceOutputPrivate
 {
@@ -42,7 +42,7 @@ static void     gvc_mixer_source_output_class_init (GvcMixerSourceOutputClass *k
 static void     gvc_mixer_source_output_init       (GvcMixerSourceOutput      *mixer_source_output);
 static void     gvc_mixer_source_output_finalize   (GObject            *object);
 
-G_DEFINE_TYPE (GvcMixerSourceOutput, gvc_mixer_source_output, GVC_TYPE_MIXER_STREAM)
+G_DEFINE_TYPE_WITH_PRIVATE (GvcMixerSourceOutput, gvc_mixer_source_output, GVC_TYPE_MIXER_STREAM)
 
 static gboolean
 gvc_mixer_source_output_push_volume (GvcMixerStream *stream, gpointer *op)
@@ -71,7 +71,6 @@ gvc_mixer_source_output_class_init (GvcMixerSourceOutputClass *klass)
         stream_class->push_volume = gvc_mixer_source_output_push_volume;
         stream_class->change_is_muted = gvc_mixer_source_output_change_is_muted;
 
-        g_type_class_add_private (klass, sizeof (GvcMixerSourceOutputPrivate));
 }
 
 static void

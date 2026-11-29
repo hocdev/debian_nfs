@@ -22,7 +22,7 @@
 #include <math.h>
 #include "csd-timeline.h"
 
-#define CSD_TIMELINE_GET_PRIV(obj) (G_TYPE_INSTANCE_GET_PRIVATE ((obj), CSD_TYPE_TIMELINE, CsdTimelinePriv))
+#define CSD_TIMELINE_GET_PRIV(obj) (csd_timeline_get_instance_private ((obj)))
 #define MSECS_PER_SEC 1000
 #define FRAME_INTERVAL(nframes) (MSECS_PER_SEC / nframes)
 #define DEFAULT_FPS 30
@@ -77,7 +77,7 @@ static void  csd_timeline_get_property  (GObject         *object,
 static void  csd_timeline_finalize      (GObject *object);
 
 
-G_DEFINE_TYPE (CsdTimeline, csd_timeline, G_TYPE_OBJECT)
+G_DEFINE_TYPE_WITH_PRIVATE (CsdTimeline, csd_timeline, G_TYPE_OBJECT)
 
 
 GType
@@ -214,7 +214,6 @@ csd_timeline_class_init (CsdTimelineClass *class)
 		  G_TYPE_NONE, 1,
 		  G_TYPE_DOUBLE);
 
-  g_type_class_add_private (class, sizeof (CsdTimelinePriv));
 }
 
 static void
@@ -406,9 +405,9 @@ csd_timeline_run_frame (CsdTimeline *timeline,
 }
 
 static gboolean
-csd_timeline_frame_idle_func (CsdTimeline *timeline)
+csd_timeline_frame_idle_func (gpointer data)
 {
-  return csd_timeline_run_frame (timeline, TRUE);
+  return csd_timeline_run_frame ((CsdTimeline *) data, TRUE);
 }
 
 /**
@@ -610,7 +609,7 @@ csd_timeline_set_fps (CsdTimeline *timeline,
         priv->source_id = 0;
       }
       priv->source_id = gdk_threads_add_timeout (FRAME_INTERVAL (priv->fps),
-						 (GSourceFunc) csd_timeline_run_frame,
+						 csd_timeline_frame_idle_func,
 						 timeline);
     }
 

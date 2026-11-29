@@ -18,7 +18,7 @@ my %targets = (
 CONF
 ./Configure debian-amd64 shared no-idea no-mdc2 enable-ec_nistp_64_gcc_128 enable-unit-test \
     --prefix=/usr --openssldir=/usr/lib/ssl --libdir=lib/x86_64-linux-gnu \
-    -O2 -fstack-protector-strong -D_FORTIFY_SOURCE=2 -Wl,-z,relro,-z,now,-Bno-symbolic
+    -O2 -fstack-protector-strong -D_FORTIFY_SOURCE=2 -Wno-discarded-qualifiers -Wl,-z,relro,-z,now,-Bno-symbolic
 make generate_crypto_objects
 make -j4 build_generated
 make -j4 libcrypto.so.1.1

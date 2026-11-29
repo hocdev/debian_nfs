@@ -113,7 +113,7 @@ version_conf.set('GNOME_MICRO', version_array[2])
 version_conf.set('GNOME_DISTRIBUTOR', get_option('gnome_distributor'))
 
 if get_option('date_in_gnome_version')
-  date = run_command(['date', '+%Y-%m-%d'])
+  date = run_command(['date', '+%Y-%m-%d'], check: false)
   version_conf.set('GNOME_DATE', date.stdout().strip())
   version_conf.set('GNOME_DATE_COMMENT_START', '')
   version_conf.set('GNOME_DATE_COMMENT_END', '')

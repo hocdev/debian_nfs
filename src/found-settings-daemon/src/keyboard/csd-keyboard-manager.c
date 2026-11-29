@@ -56,7 +56,7 @@ typedef enum {
 
 #include "csd-keyboard-xkb.h"
 
-#define CSD_KEYBOARD_MANAGER_GET_PRIVATE(o) (G_TYPE_INSTANCE_GET_PRIVATE ((o), CSD_TYPE_KEYBOARD_MANAGER, CsdKeyboardManagerPrivate))
+#define CSD_KEYBOARD_MANAGER_GET_PRIVATE(o) (csd_keyboard_manager_get_instance_private ((o)))
 
 #ifndef HOST_NAME_MAX
 #  define HOST_NAME_MAX 255
@@ -89,7 +89,7 @@ static void     csd_keyboard_manager_class_init  (CsdKeyboardManagerClass *klass
 static void     csd_keyboard_manager_init        (CsdKeyboardManager      *keyboard_manager);
 static void     csd_keyboard_manager_finalize    (GObject                 *object);
 
-G_DEFINE_TYPE (CsdKeyboardManager, csd_keyboard_manager, G_TYPE_OBJECT)
+G_DEFINE_TYPE_WITH_PRIVATE (CsdKeyboardManager, csd_keyboard_manager, G_TYPE_OBJECT)
 
 static gpointer manager_object = NULL;
 
@@ -372,7 +372,6 @@ csd_keyboard_manager_class_init (CsdKeyboardManagerClass *klass)
         object_class->constructor = csd_keyboard_manager_constructor;
         object_class->finalize = csd_keyboard_manager_finalize;
 
-        g_type_class_add_private (klass, sizeof (CsdKeyboardManagerPrivate));
 }
 
 static void

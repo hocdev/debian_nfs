@@ -30,7 +30,7 @@
 #define SHELL_SCHEMA "org.gnome.shell"
 #define ENABLED_EXTENSIONS_KEY "enabled-extensions"
 
-#define SHELL_EXTENSIONS_PRIVATE(o) (G_TYPE_INSTANCE_GET_PRIVATE ((o), GSM_TYPE_SHELL_EXTENSIONS, GsmShellExtensionsPrivate))
+#define SHELL_EXTENSIONS_PRIVATE(o) (gsm_shell_extensions_get_instance_private ((o)))
 
 struct _GsmShellExtensionsPrivate
 {
@@ -38,7 +38,7 @@ struct _GsmShellExtensionsPrivate
   guint num_extensions;
 };
 
-G_DEFINE_TYPE (GsmShellExtensions, gsm_shell_extensions, G_TYPE_OBJECT);
+G_DEFINE_TYPE_WITH_PRIVATE (GsmShellExtensions, gsm_shell_extensions, G_TYPE_OBJECT);
 
 /**
  * gsm_shell_extensions_finalize:
@@ -71,7 +71,6 @@ gsm_shell_extensions_class_init (GsmShellExtensionsClass *klass)
 
   object_class = G_OBJECT_CLASS (klass);
   object_class->finalize = gsm_shell_extensions_finalize;
-  g_type_class_add_private (object_class, sizeof (GsmShellExtensionsPrivate));
 }
 
 static void
@@ -142,7 +141,7 @@ gsm_shell_extensions_scan (GsmShellExtensions *self)
   g_object_unref (dir);
 
   system_data_dirs = g_get_system_data_dirs ();
-  while ((*system_data_dirs) != '\0')
+  while (*system_data_dirs != NULL)
     {
       dirname = g_build_filename (*system_data_dirs, "gnome-shell", "extensions", NULL);
       dir = g_file_new_for_path (dirname);

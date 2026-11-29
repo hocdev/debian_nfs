@@ -187,7 +187,7 @@ nemo_property_page_finalize (GObject *object)
 static void
 nemo_property_page_init (NemoPropertyPage *page)
 {
-	page->details = G_TYPE_INSTANCE_GET_PRIVATE (page, NEMO_TYPE_PROPERTY_PAGE, NemoPropertyPagePrivate);
+	page->details = nemo_property_page_get_instance_private (page);
 }
 
 static void

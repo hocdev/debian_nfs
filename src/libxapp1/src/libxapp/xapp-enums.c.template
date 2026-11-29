@@ -20,7 +20,7 @@
 GType
 @enum_name@_get_type (void)
 {
-    static volatile gsize gtype_id = 0;
+    static gsize gtype_id = 0;
     static const G@Type@Value values[] = {
 /*** END value-header ***/
 

@@ -31,9 +31,9 @@ struct CsdSoundPluginPrivate {
         CsdSoundManager *manager;
 };
 
-#define CSD_SOUND_PLUGIN_GET_PRIVATE(object) (G_TYPE_INSTANCE_GET_PRIVATE ((object), CSD_TYPE_SOUND_PLUGIN, CsdSoundPluginPrivate))
+#define CSD_SOUND_PLUGIN_GET_PRIVATE(object) (csd_sound_plugin_get_instance_private ((object)))
 
-CDOS_SETTINGS_PLUGIN_REGISTER (CsdSoundPlugin, csd_sound_plugin)
+CDOS_SETTINGS_PLUGIN_REGISTER_WITH_PRIVATE (CsdSoundPlugin, csd_sound_plugin)
 
 static void
 csd_sound_plugin_init (CsdSoundPlugin *plugin)
@@ -96,5 +96,4 @@ csd_sound_plugin_class_init (CsdSoundPluginClass *klass)
         plugin_class->activate = impl_activate;
         plugin_class->deactivate = impl_deactivate;
 
-        g_type_class_add_private (klass, sizeof (CsdSoundPluginPrivate));
 }

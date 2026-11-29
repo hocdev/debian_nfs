@@ -46,7 +46,7 @@
 
 #include "csd-clipboard-manager.h"
 
-#define CSD_CLIPBOARD_MANAGER_GET_PRIVATE(o) (G_TYPE_INSTANCE_GET_PRIVATE ((o), CSD_TYPE_CLIPBOARD_MANAGER, CsdClipboardManagerPrivate))
+#define CSD_CLIPBOARD_MANAGER_GET_PRIVATE(o) (csd_clipboard_manager_get_instance_private ((o)))
 
 struct CsdClipboardManagerPrivate
 {
@@ -92,7 +92,7 @@ static void     clipboard_manager_watch_cb        (CsdClipboardManager *manager,
                                                    long                 mask,
                                                    void                *cb_data);
 
-G_DEFINE_TYPE (CsdClipboardManager, csd_clipboard_manager, G_TYPE_OBJECT)
+G_DEFINE_TYPE_WITH_PRIVATE (CsdClipboardManager, csd_clipboard_manager, G_TYPE_OBJECT)
 
 static gpointer manager_object = NULL;
 
@@ -118,12 +118,28 @@ target_data_unref (TargetData *data)
 }
 
 static void
+target_data_unref_cb (void *data,
+                      void *user_data)
+{
+        (void) user_data;
+        target_data_unref ((TargetData *) data);
+}
+
+static void
 conversion_free (IncrConversion *rdata)
 {
         if (rdata->data) {
                 target_data_unref (rdata->data);
         }
         free (rdata);
+}
+
+static void
+conversion_free_cb (void *data,
+                    void *user_data)
+{
+        (void) user_data;
+        conversion_free ((IncrConversion *) data);
 }
 
 static void
@@ -240,9 +256,11 @@ save_targets (CsdClipboardManager *manager,
 }
 
 static int
-find_content_target (TargetData *tdata,
-                     Atom        target)
+find_content_target (void *data,
+                     void *user_data)
 {
+        TargetData *tdata = data;
+        Atom target = (Atom) (uintptr_t) user_data;
         return tdata->target == target;
 }
 
@@ -314,7 +332,7 @@ receive_incrementally (CsdClipboardManager *manager,
                 return False;
 
         list = list_find (manager->priv->contents,
-                          (ListFindFunc) find_content_target, (void *) xev->xproperty.atom);
+                          find_content_target, (void *) xev->xproperty.atom);
 
         if (!list)
                 return False;
@@ -523,7 +541,7 @@ convert_clipboard_target (IncrConversion      *rdata,
         } else  {
                 /* Convert from stored CLIPBOARD data */
                 list = list_find (manager->priv->contents,
-                                  (ListFindFunc) find_content_target, (void *) rdata->target);
+                                  find_content_target, (void *) rdata->target);
 
                 /* We got a target that we don't support */
                 if (!list)
@@ -538,7 +556,7 @@ convert_clipboard_target (IncrConversion      *rdata,
 
                 rdata->data = target_data_ref (tdata);
                 items = tdata->length / clipboard_bytes_per_item (tdata->format);
-                if (tdata->length <= SELECTION_MAX_SIZE)
+                if (tdata->length <= (unsigned long) SELECTION_MAX_SIZE)
                         XChangeProperty (manager->priv->display, rdata->requestor,
                                          rdata->property,
                                          tdata->type, tdata->format, PropModeReplace,
@@ -683,7 +701,7 @@ clipboard_manager_process_event (CsdClipboardManager *manager,
         switch (xev->xany.type) {
         case DestroyNotify:
                 if (xev->xdestroywindow.window == manager->priv->requestor) {
-                        list_foreach (manager->priv->contents, (Callback)target_data_unref, NULL);
+                        list_foreach (manager->priv->contents, target_data_unref_cb, NULL);
                         list_free (manager->priv->contents);
                         manager->priv->contents = NULL;
 
@@ -709,7 +727,7 @@ clipboard_manager_process_event (CsdClipboardManager *manager,
                 if (xev->xselectionclear.selection == XA_CLIPBOARD_MANAGER) {
                         /* We lost the manager selection */
                         if (manager->priv->contents) {
-                                list_foreach (manager->priv->contents, (Callback)target_data_unref, NULL);
+                                list_foreach (manager->priv->contents, target_data_unref_cb, NULL);
                                 list_free (manager->priv->contents);
                                 manager->priv->contents = NULL;
 
@@ -722,7 +740,7 @@ clipboard_manager_process_event (CsdClipboardManager *manager,
                 }
                 if (xev->xselectionclear.selection == XA_CLIPBOARD) {
                         /* We lost the clipboard selection */
-                        list_foreach (manager->priv->contents, (Callback)target_data_unref, NULL);
+                        list_foreach (manager->priv->contents, target_data_unref_cb, NULL);
                         list_free (manager->priv->contents);
                         manager->priv->contents = NULL;
                         clipboard_manager_watch_cb (manager,
@@ -963,13 +981,13 @@ csd_clipboard_manager_stop (CsdClipboardManager *manager)
         }
 
         if (manager->priv->conversions != NULL) {
-                list_foreach (manager->priv->conversions, (Callback) conversion_free, NULL);
+                list_foreach (manager->priv->conversions, conversion_free_cb, NULL);
                 list_free (manager->priv->conversions);
                 manager->priv->conversions = NULL;
         }
 
         if (manager->priv->contents != NULL) {
-                list_foreach (manager->priv->contents, (Callback) target_data_unref, NULL);
+                list_foreach (manager->priv->contents, target_data_unref_cb, NULL);
                 list_free (manager->priv->contents);
                 manager->priv->contents = NULL;
         }
@@ -997,7 +1015,6 @@ csd_clipboard_manager_class_init (CsdClipboardManagerClass *klass)
         object_class->constructor = csd_clipboard_manager_constructor;
         object_class->finalize = csd_clipboard_manager_finalize;
 
-        g_type_class_add_private (klass, sizeof (CsdClipboardManagerPrivate));
 }
 
 static void

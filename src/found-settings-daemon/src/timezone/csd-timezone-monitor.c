@@ -103,7 +103,7 @@ set_timezone_cb (GObject      *source,
         if (monitor == NULL)
                 return;
 
-        priv = csd_timezone_monitor_get_instance_private (monitor);
+        priv = csd_timezone_monitor_get_instance_private (CSD_TIMEZONE_MONITOR (monitor));
         g_signal_emit (monitor,
                        signals[TIMEZONE_CHANGED],
                        0, priv->current_timezone);
@@ -356,7 +356,7 @@ on_geoclue_simple_ready (GObject      *source_object,
 
         g_debug ("Geoclue now available");
 
-        priv = csd_timezone_monitor_get_instance_private (monitor);
+        priv = csd_timezone_monitor_get_instance_private (CSD_TIMEZONE_MONITOR (monitor));
         priv->geoclue_simple = geoclue_simple;
         priv->geoclue_client = gclue_simple_get_client (priv->geoclue_simple);
         gclue_client_set_distance_threshold (priv->geoclue_client,

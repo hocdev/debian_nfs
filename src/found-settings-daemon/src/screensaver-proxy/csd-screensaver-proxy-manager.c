@@ -36,7 +36,7 @@
 
 #include "csd-screensaver-proxy-manager.h"
 
-#define CSD_SCREENSAVER_PROXY_MANAGER_GET_PRIVATE(o) (G_TYPE_INSTANCE_GET_PRIVATE ((o), CSD_TYPE_SCREENSAVER_PROXY_MANAGER, CsdScreensaverProxyManagerPrivate))
+#define CSD_SCREENSAVER_PROXY_MANAGER_GET_PRIVATE(o) (csd_screensaver_proxy_manager_get_instance_private ((o)))
 
 /* As available in:
  * https://projects.kde.org/projects/kde/kde-workspace/repository/revisions/master/entry/ksmserver/screenlocker/dbus/org.freedesktop.ScreenSaver.xml
@@ -147,7 +147,7 @@ static void     csd_screensaver_proxy_manager_class_init  (CsdScreensaverProxyMa
 static void     csd_screensaver_proxy_manager_init        (CsdScreensaverProxyManager      *screensaver_proxy_manager);
 static void     csd_screensaver_proxy_manager_finalize    (GObject             *object);
 
-G_DEFINE_TYPE (CsdScreensaverProxyManager, csd_screensaver_proxy_manager, G_TYPE_OBJECT)
+G_DEFINE_TYPE_WITH_PRIVATE (CsdScreensaverProxyManager, csd_screensaver_proxy_manager, G_TYPE_OBJECT)
 
 static gpointer manager_object = NULL;
 
@@ -309,6 +309,7 @@ static const GDBusInterfaceVTable interface_vtable =
         handle_method_call,
         NULL, /* GetProperty */
         NULL, /* SetProperty */
+        { 0 }
 };
 
 static void
@@ -374,6 +375,12 @@ register_manager_dbus (CsdScreensaverProxyManager *manager)
                    manager);
 }
 
+static void
+unwatch_name_destroy (gpointer data)
+{
+        g_bus_unwatch_name (GPOINTER_TO_UINT (data));
+}
+
 gboolean
 csd_screensaver_proxy_manager_start (CsdScreensaverProxyManager *manager,
                                      GError               **error)
@@ -383,12 +390,12 @@ csd_screensaver_proxy_manager_start (CsdScreensaverProxyManager *manager,
                 get_session_proxy ();
         manager->priv->watch_ht = g_hash_table_new_full (g_str_hash,
                                                          g_str_equal,
-                                                         (GDestroyNotify) g_free,
-                                                         (GDestroyNotify) g_bus_unwatch_name);
+                                                         g_free,
+                                                         unwatch_name_destroy);
         manager->priv->cookie_ht = g_hash_table_new_full (g_direct_hash,
                                                           g_direct_equal,
                                                           NULL,
-                                                          (GDestroyNotify) g_free);
+                                                          g_free);
         return TRUE;
 }
 
@@ -420,7 +427,6 @@ csd_screensaver_proxy_manager_class_init (CsdScreensaverProxyManagerClass *klass
 
         object_class->finalize = csd_screensaver_proxy_manager_finalize;
 
-        g_type_class_add_private (klass, sizeof (CsdScreensaverProxyManagerPrivate));
 }
 
 static void

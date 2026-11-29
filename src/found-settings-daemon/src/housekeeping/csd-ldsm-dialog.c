@@ -50,12 +50,12 @@ struct CsdLdsmDialogPrivate
         gchar *mount_path;
 };
 
-#define CSD_LDSM_DIALOG_GET_PRIVATE(o) (G_TYPE_INSTANCE_GET_PRIVATE ((o), CSD_TYPE_LDSM_DIALOG, CsdLdsmDialogPrivate))
+#define CSD_LDSM_DIALOG_GET_PRIVATE(o) (csd_ldsm_dialog_get_instance_private ((o)))
 
 static void     csd_ldsm_dialog_class_init  (CsdLdsmDialogClass *klass);
 static void     csd_ldsm_dialog_init        (CsdLdsmDialog      *dialog);
 
-G_DEFINE_TYPE (CsdLdsmDialog, csd_ldsm_dialog, GTK_TYPE_DIALOG);
+G_DEFINE_TYPE_WITH_PRIVATE (CsdLdsmDialog, csd_ldsm_dialog, GTK_TYPE_DIALOG);
 
 static const gchar*
 csd_ldsm_dialog_get_checkbutton_text (CsdLdsmDialog *dialog)
@@ -161,9 +161,8 @@ ignore_check_button_toggled_cb (GtkToggleButton *button,
 
         settings_list = g_settings_get_strv (settings, "ignore-paths");
 
-        for (i = 0; i < G_N_ELEMENTS (settings_list); i++) {
-                if (settings_list[i] != NULL)
-                        ignore_paths = g_slist_append (ignore_paths, g_strdup (settings_list[i]));
+        for (i = 0; settings_list != NULL && settings_list[i] != NULL; i++) {
+                ignore_paths = g_slist_append (ignore_paths, g_strdup (settings_list[i]));
         }
 
         ignore = gtk_toggle_button_get_active (button);
@@ -186,8 +185,7 @@ ignore_check_button_toggled_cb (GtkToggleButton *button,
                 g_ptr_array_free (array, FALSE);
         }
 
-        g_slist_foreach (ignore_paths, (GFunc) g_free, NULL);
-        g_slist_free (ignore_paths);
+        g_slist_free_full (ignore_paths, g_free);
         g_object_unref (settings);
 }
 
@@ -404,7 +402,6 @@ csd_ldsm_dialog_class_init (CsdLdsmDialogClass *klass)
                                                               "Unknown",
                                                               G_PARAM_WRITABLE | G_PARAM_CONSTRUCT_ONLY));
 
-        g_type_class_add_private (klass, sizeof (CsdLdsmDialogPrivate));
 }
 
 CsdLdsmDialog*

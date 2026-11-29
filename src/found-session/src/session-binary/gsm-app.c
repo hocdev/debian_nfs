@@ -27,7 +27,7 @@
 #include "gsm-app.h"
 #include "org.gnome.SessionManager.App.h"
 
-#define GSM_APP_GET_PRIVATE(o) (G_TYPE_INSTANCE_GET_PRIVATE ((o), GSM_TYPE_APP, GsmAppPrivate))
+#define GSM_APP_GET_PRIVATE(o) (gsm_app_get_instance_private ((o)))
 
 /* If a component crashes twice within a minute, we count that as a fatal error */
 #define _GSM_APP_RESPAWN_RATELIMIT_SECONDS 60
@@ -64,7 +64,7 @@ enum {
         LAST_PROP
 };
 
-G_DEFINE_TYPE (GsmApp, gsm_app, G_TYPE_OBJECT)
+G_DEFINE_TYPE_WITH_PRIVATE (GsmApp, gsm_app, G_TYPE_OBJECT)
 
 GQuark
 gsm_app_error_quark (void)
@@ -366,7 +366,6 @@ gsm_app_class_init (GsmAppClass *klass)
                               G_TYPE_NONE,
                               1, G_TYPE_INT);
 
-        g_type_class_add_private (klass, sizeof (GsmAppPrivate));
 }
 
 const char *

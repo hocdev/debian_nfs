@@ -133,7 +133,7 @@ dbus_name_has_namespace (const gchar *name,
   return len_namespace == len_name || name[len_namespace] == '.';
 }
 
-static void
+G_GNUC_UNUSED static void
 name_owner_changed (GDBusConnection *connection,
                     const gchar     *sender_name,
                     const gchar     *object_path,

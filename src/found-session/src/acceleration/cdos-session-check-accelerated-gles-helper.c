@@ -57,6 +57,7 @@ get_gles_renderer (void)
         };
 
         gboolean egl_inited = FALSE;
+        GdkDisplay *gdk_display;
         Display *display;
         Window win = None;
         EGLContext egl_ctx = NULL;
@@ -64,9 +65,10 @@ get_gles_renderer (void)
         EGLSurface egl_surf = NULL;
         char *renderer = NULL;
 
-        gdk_error_trap_push ();
+        gdk_display = gdk_display_get_default ();
+        gdk_x11_display_error_trap_push (gdk_display);
 
-        display = GDK_DISPLAY_XDISPLAY (gdk_display_get_default ());
+        display = GDK_DISPLAY_XDISPLAY (gdk_display);
         egl_dpy = eglGetDisplay (display);
         if (!egl_dpy) {
                 g_warning ("eglGetDisplay() failed");
@@ -146,7 +148,7 @@ get_gles_renderer (void)
         if (win != None)
                 XDestroyWindow (display, win);
 
-        gdk_error_trap_pop_ignored ();
+        gdk_x11_display_error_trap_pop_ignored (gdk_display);
         return renderer;
 }
 #endif

@@ -43,7 +43,7 @@ struct _CspAppManagerPrivate {
         GSList *dirs;
 };
 
-#define CSP_APP_MANAGER_GET_PRIVATE(o) (G_TYPE_INSTANCE_GET_PRIVATE ((o), CSP_TYPE_APP_MANAGER, CspAppManagerPrivate))
+#define CSP_APP_MANAGER_GET_PRIVATE(o) (csp_app_manager_get_instance_private ((o)))
 
 
 enum {
@@ -55,7 +55,7 @@ enum {
 static guint csp_app_manager_signals[LAST_SIGNAL] = { 0 };
 
 
-G_DEFINE_TYPE (CspAppManager, csp_app_manager, G_TYPE_OBJECT)
+G_DEFINE_TYPE_WITH_PRIVATE (CspAppManager, csp_app_manager, G_TYPE_OBJECT)
 
 static void     csp_app_manager_dispose      (GObject       *object);
 static void     csp_app_manager_finalize     (GObject       *object);
@@ -126,7 +126,6 @@ csp_app_manager_class_init (CspAppManagerClass *class)
                               g_cclosure_marshal_VOID__OBJECT,
                               G_TYPE_NONE, 1, G_TYPE_OBJECT);
 
-        g_type_class_add_private (class, sizeof (CspAppManagerPrivate));
 }
 
 static void

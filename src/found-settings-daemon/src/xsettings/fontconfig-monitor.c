@@ -100,7 +100,8 @@ monitors_free (GPtrArray *monitors)
         if (!monitors)
                 return;
 
-        g_ptr_array_foreach (monitors, (GFunc) g_object_unref, NULL);
+        for (guint i = 0; i < monitors->len; i++)
+                g_object_unref (g_ptr_array_index (monitors, i));
         g_ptr_array_free (monitors, TRUE);
 }
 

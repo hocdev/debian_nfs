@@ -60,7 +60,7 @@ enum {
         CSD_TOUCHPAD_HANDEDNESS_MOUSE
 };
 
-#define CSD_MOUSE_MANAGER_GET_PRIVATE(o) (G_TYPE_INSTANCE_GET_PRIVATE ((o), CSD_TYPE_MOUSE_MANAGER, CsdMouseManagerPrivate))
+#define CSD_MOUSE_MANAGER_GET_PRIVATE(o) (csd_mouse_manager_get_instance_private ((o)))
 
 #define SETTINGS_MOUSE_DIR         "org.cdos.settings-daemon.peripherals.mouse"
 #define SETTINGS_TOUCHPAD_DIR      "org.cdos.settings-daemon.peripherals.touchpad"
@@ -114,7 +114,7 @@ static void     set_natural_scroll            (CsdMouseManager *manager,
                                                GdkDevice       *device,
                                                gboolean         natural_scroll);
 
-G_DEFINE_TYPE (CsdMouseManager, csd_mouse_manager, G_TYPE_OBJECT)
+G_DEFINE_TYPE_WITH_PRIVATE (CsdMouseManager, csd_mouse_manager, G_TYPE_OBJECT)
 
 static gpointer manager_object = NULL;
 
@@ -176,7 +176,6 @@ csd_mouse_manager_class_init (CsdMouseManagerClass *klass)
         object_class->dispose = csd_mouse_manager_dispose;
         object_class->finalize = csd_mouse_manager_finalize;
 
-        g_type_class_add_private (klass, sizeof (CsdMouseManagerPrivate));
 }
 
 static XDevice *
@@ -310,7 +309,7 @@ xinput_device_has_buttons (GdkDevice *device)
 
         info = NULL;
         for (i = 0; i < n_devices; i++) {
-                if (device_info[i].id == id) {
+                if (device_info[i].id == (XID) id) {
                         info = &device_info[i];
                         break;
                 }
@@ -413,7 +412,7 @@ set_left_handed (CsdMouseManager *manager,
                                              buttons,
                                              buttons_capacity);
 
-        while (n_buttons > buttons_capacity) {
+        while (n_buttons > (gint) buttons_capacity) {
                 buttons_capacity = n_buttons;
                 buttons = (guchar *) g_realloc (buttons,
                                                 buttons_capacity * sizeof (guchar));

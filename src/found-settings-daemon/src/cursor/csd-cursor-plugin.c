@@ -31,9 +31,9 @@ struct CsdCursorPluginPrivate {
         CsdCursorManager *manager;
 };
 
-#define CSD_CURSOR_PLUGIN_GET_PRIVATE(object) (G_TYPE_INSTANCE_GET_PRIVATE ((object), CSD_TYPE_CURSOR_PLUGIN, CsdCursorPluginPrivate))
+#define CSD_CURSOR_PLUGIN_GET_PRIVATE(object) (csd_cursor_plugin_get_instance_private ((object)))
 
-CDOS_SETTINGS_PLUGIN_REGISTER (CsdCursorPlugin, csd_cursor_plugin)
+CDOS_SETTINGS_PLUGIN_REGISTER_WITH_PRIVATE (CsdCursorPlugin, csd_cursor_plugin)
 
 static void
 csd_cursor_plugin_init (CsdCursorPlugin *plugin)
@@ -100,5 +100,4 @@ csd_cursor_plugin_class_init (CsdCursorPluginClass *klass)
         plugin_class->activate = impl_activate;
         plugin_class->deactivate = impl_deactivate;
 
-        g_type_class_add_private (klass, sizeof (CsdCursorPluginPrivate));
 }

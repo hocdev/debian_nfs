@@ -14,6 +14,7 @@ tar -xzf "$archive" -C "$work/source" --strip-components=1
 git -C "$work/source" apply --whitespace=error "$sources/mutter-core-6.patch"
 git -C "$work/source" apply --whitespace=error "$sources/mutter-watermark.patch"
 git -C "$work/source" apply --whitespace=error "$sources/mutter-primary-monitor.patch"
+git -C "$work/source" apply --whitespace=error "$sources/mutter-monitor-config-compat.patch"
 
 # Compile against the same Cogl and Clutter internals used by the package.
 tar -xf "$sources/../mutter-3.36.9.tar.xz" -C "$work/graphics" --strip-components=1

@@ -43,7 +43,7 @@ typedef enum {
         ORIENTATION_RIGHT_UP
 } OrientationUp;
 
-#define CSD_ORIENTATION_MANAGER_GET_PRIVATE(o) (G_TYPE_INSTANCE_GET_PRIVATE ((o), CSD_TYPE_ORIENTATION_MANAGER, CsdOrientationManagerPrivate))
+#define CSD_ORIENTATION_MANAGER_GET_PRIVATE(o) (csd_orientation_manager_get_instance_private ((o)))
 
 struct CsdOrientationManagerPrivate
 {
@@ -88,7 +88,7 @@ static void     csd_orientation_manager_class_init  (CsdOrientationManagerClass 
 static void     csd_orientation_manager_init        (CsdOrientationManager      *orientation_manager);
 static void     csd_orientation_manager_finalize    (GObject                    *object);
 
-G_DEFINE_TYPE (CsdOrientationManager, csd_orientation_manager, G_TYPE_OBJECT)
+G_DEFINE_TYPE_WITH_PRIVATE (CsdOrientationManager, csd_orientation_manager, G_TYPE_OBJECT)
 
 static gpointer manager_object = NULL;
 
@@ -126,7 +126,6 @@ csd_orientation_manager_class_init (CsdOrientationManagerClass *klass)
         object_class->dispose = csd_orientation_manager_dispose;
         object_class->finalize = csd_orientation_manager_finalize;
 
-        g_type_class_add_private (klass, sizeof (CsdOrientationManagerPrivate));
 }
 
 static void

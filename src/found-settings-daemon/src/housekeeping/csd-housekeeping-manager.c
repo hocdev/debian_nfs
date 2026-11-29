@@ -267,8 +267,7 @@ purge_thumbnail_cache (CsdHousekeepingManager *manager)
                 }
         }
 
-        g_list_foreach (files, (GFunc) thumb_data_free, NULL);
-        g_list_free (files);
+        g_list_free_full (files, thumb_data_free);
 }
 
 static gboolean
@@ -371,6 +370,7 @@ static const GDBusInterfaceVTable interface_vtable =
         handle_method_call,
         NULL, /* Get Property */
         NULL, /* Set Property */
+        { 0 }
 };
 
 static void

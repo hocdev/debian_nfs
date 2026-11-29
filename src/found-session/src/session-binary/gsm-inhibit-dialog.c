@@ -45,7 +45,7 @@
 #include <X11/extensions/Xrender.h>
 #endif
 
-#define GSM_INHIBIT_DIALOG_GET_PRIVATE(o) (G_TYPE_INSTANCE_GET_PRIVATE ((o), GSM_TYPE_INHIBIT_DIALOG, GsmInhibitDialogPrivate))
+#define GSM_INHIBIT_DIALOG_GET_PRIVATE(o) (gsm_inhibit_dialog_get_instance_private ((o)))
 
 #define GTKBUILDER_FILE "gsm-inhibit-dialog.glade"
 
@@ -91,7 +91,7 @@ static void     gsm_inhibit_dialog_class_init  (GsmInhibitDialogClass *klass);
 static void     gsm_inhibit_dialog_init        (GsmInhibitDialog      *inhibit_dialog);
 static void     gsm_inhibit_dialog_finalize    (GObject               *object);
 
-G_DEFINE_TYPE (GsmInhibitDialog, gsm_inhibit_dialog, GTK_TYPE_DIALOG)
+G_DEFINE_TYPE_WITH_PRIVATE (GsmInhibitDialog, gsm_inhibit_dialog, GTK_TYPE_DIALOG)
 
 static void
 lock_screen (GsmInhibitDialog *dialog)
@@ -688,7 +688,7 @@ update_dialog_text (GsmInhibitDialog *dialog)
 
         widget = GTK_WIDGET (gtk_builder_get_object (dialog->priv->xml,
                                                      "description-label"));
-        gtk_widget_set_sensitive (GTK_LABEL (widget), FALSE);
+        gtk_widget_set_sensitive (widget, FALSE);
 
         if (widget != NULL) {
                 gtk_label_set_text (GTK_LABEL (widget), description_text);
@@ -1097,7 +1097,6 @@ gsm_inhibit_dialog_class_init (GsmInhibitDialogClass *klass)
                                                               GSM_TYPE_STORE,
                                                               G_PARAM_READWRITE | G_PARAM_CONSTRUCT));
 
-        g_type_class_add_private (klass, sizeof (GsmInhibitDialogPrivate));
 }
 
 static void

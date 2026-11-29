@@ -31,9 +31,9 @@ struct CsdXrandrPluginPrivate {
         CsdXrandrManager *manager;
 };
 
-#define CSD_XRANDR_PLUGIN_GET_PRIVATE(object) (G_TYPE_INSTANCE_GET_PRIVATE ((object), CSD_TYPE_XRANDR_PLUGIN, CsdXrandrPluginPrivate))
+#define CSD_XRANDR_PLUGIN_GET_PRIVATE(object) (csd_xrandr_plugin_get_instance_private ((object)))
 
-CDOS_SETTINGS_PLUGIN_REGISTER (CsdXrandrPlugin, csd_xrandr_plugin)
+CDOS_SETTINGS_PLUGIN_REGISTER_WITH_PRIVATE (CsdXrandrPlugin, csd_xrandr_plugin)
 
 static void
 csd_xrandr_plugin_init (CsdXrandrPlugin *plugin)
@@ -100,5 +100,4 @@ csd_xrandr_plugin_class_init (CsdXrandrPluginClass *klass)
         plugin_class->activate = impl_activate;
         plugin_class->deactivate = impl_deactivate;
 
-        g_type_class_add_private (klass, sizeof (CsdXrandrPluginPrivate));
 }

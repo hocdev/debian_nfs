@@ -96,11 +96,12 @@ enum {
 
 static guint signals[LAST_SIGNAL] = { 0 };
 
-#define GSM_AUTOSTART_APP_GET_PRIVATE(object) (G_TYPE_INSTANCE_GET_PRIVATE ((object), GSM_TYPE_AUTOSTART_APP, GsmAutostartAppPrivate))
+#define GSM_AUTOSTART_APP_GET_PRIVATE(object) (gsm_autostart_app_get_instance_private ((object)))
 
 static void gsm_autostart_app_initable_iface_init (GInitableIface  *iface);
 
 G_DEFINE_TYPE_WITH_CODE (GsmAutostartApp, gsm_autostart_app, GSM_TYPE_APP,
+                         G_ADD_PRIVATE (GsmAutostartApp)
                          G_IMPLEMENT_INTERFACE (G_TYPE_INITABLE, gsm_autostart_app_initable_iface_init))
 
 static void
@@ -1516,7 +1517,6 @@ gsm_autostart_app_class_init (GsmAutostartAppClass *klass)
                               1,
                               G_TYPE_BOOLEAN);
 
-        g_type_class_add_private (object_class, sizeof (GsmAutostartAppPrivate));
 }
 
 GsmApp *

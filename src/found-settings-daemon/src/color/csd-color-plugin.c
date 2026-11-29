@@ -32,9 +32,9 @@ struct CsdColorPluginPrivate {
         CsdColorManager *manager;
 };
 
-#define CSD_COLOR_PLUGIN_GET_PRIVATE(object) (G_TYPE_INSTANCE_GET_PRIVATE ((object), CSD_TYPE_COLOR_PLUGIN, CsdColorPluginPrivate))
+#define CSD_COLOR_PLUGIN_GET_PRIVATE(object) (csd_color_plugin_get_instance_private ((object)))
 
-CDOS_SETTINGS_PLUGIN_REGISTER (CsdColorPlugin, csd_color_plugin)
+CDOS_SETTINGS_PLUGIN_REGISTER_WITH_PRIVATE (CsdColorPlugin, csd_color_plugin)
 
 static void
 csd_color_plugin_init (CsdColorPlugin *plugin)
@@ -101,5 +101,4 @@ csd_color_plugin_class_init (CsdColorPluginClass *klass)
         plugin_class->activate = impl_activate;
         plugin_class->deactivate = impl_deactivate;
 
-        g_type_class_add_private (klass, sizeof (CsdColorPluginPrivate));
 }

@@ -33,7 +33,7 @@
 #include "gsm-manager.h"
 #include "gsm-util.h"
 
-#define GSM_DBUS_CLIENT_GET_PRIVATE(o) (G_TYPE_INSTANCE_GET_PRIVATE ((o), GSM_TYPE_DBUS_CLIENT, GsmDBusClientPrivate))
+#define GSM_DBUS_CLIENT_GET_PRIVATE(o) (gsm_dbus_client_get_instance_private ((o)))
 
 
 #define SM_DBUS_NAME                     "org.gnome.SessionManager"
@@ -55,7 +55,7 @@ enum {
         PROP_BUS_NAME
 };
 
-G_DEFINE_TYPE (GsmDBusClient, gsm_dbus_client, GSM_TYPE_CLIENT)
+G_DEFINE_TYPE_WITH_PRIVATE (GsmDBusClient, gsm_dbus_client, GSM_TYPE_CLIENT)
 
 static gboolean
 setup_connection (GsmDBusClient *client)
@@ -213,8 +213,8 @@ get_caller_info (GsmDBusClient *client,
         g_debug ("pid = %d", pid);
 
 out:
-        g_clear_pointer (&uid_variant, (GDestroyNotify) g_variant_unref);
-        g_clear_pointer (&pid_variant, (GDestroyNotify) g_variant_unref);
+        g_clear_pointer (&uid_variant, g_variant_unref);
+        g_clear_pointer (&pid_variant, g_variant_unref);
         g_clear_object (&connection);
 
         return retval;
@@ -436,7 +436,6 @@ gsm_dbus_client_class_init (GsmDBusClientClass *klass)
                                                               NULL,
                                                               G_PARAM_READWRITE | G_PARAM_CONSTRUCT));
 
-        g_type_class_add_private (klass, sizeof (GsmDBusClientPrivate));
 }
 
 GsmClient *

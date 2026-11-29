@@ -153,8 +153,8 @@ get_missing_executables (const gchar *ppd_file_name)
                 if (array) {
                         executables = g_hash_table_new_full (g_str_hash, g_str_equal,
                                                              g_free, NULL);
-                        for (i = 0; i < g_variant_n_children (array); i++) {
-                                GVariant *child_value = g_variant_get_child_value (array, i);
+                        for (gsize k = 0; k < g_variant_n_children (array); k++) {
+                                GVariant *child_value = g_variant_get_child_value (array, k);
                                 g_hash_table_insert (executables,
                                                      g_strdup (g_variant_get_string (
                                                        child_value,
@@ -351,13 +351,13 @@ get_best_ppd (gchar *device_id,
         if (output && g_variant_n_children (output) >= 1) {
                 GVariant *array = g_variant_get_child_value (output, 0);
                 if (array) {
-                        for (j = 0; j < G_N_ELEMENTS (match_levels) && ppd_name == NULL; j++) {
-                                for (i = 0; i < g_variant_n_children (array) && ppd_name == NULL; i++) {
-                                        GVariant *tuple = g_variant_get_child_value (array, i);
+                        for (gsize k = 0; k < G_N_ELEMENTS (match_levels) && ppd_name == NULL; k++) {
+                                for (gsize m = 0; m < g_variant_n_children (array) && ppd_name == NULL; m++) {
+                                        GVariant *tuple = g_variant_get_child_value (array, m);
                                         if (tuple && g_variant_n_children (tuple) == 2) {
                                                 GVariant *child_value_1 = g_variant_get_child_value (tuple, 1);
                                                 if (g_strcmp0 (g_variant_get_string (child_value_1, NULL),
-                                                        match_levels[j]) == 0) {
+                                                        match_levels[k]) == 0) {
                                                         GVariant *child_value_0 = g_variant_get_child_value (tuple, 0);
                                                         ppd_name = g_strdup (g_variant_get_string (
                                                                                  child_value_0,
@@ -400,8 +400,8 @@ get_tag_value (const gchar *tag_string,
 {
         gchar **tag_string_splitted;
         gchar  *tag_value = NULL;
-        gint    tag_name_length;
-        gint    i;
+        gsize   tag_name_length;
+        guint   i;
 
         if (!tag_string ||
             !tag_name)
@@ -1063,7 +1063,8 @@ static const GDBusInterfaceVTable interface_vtable =
 {
   handle_method_call,
   NULL,
-  NULL
+  NULL,
+  { 0 }
 };
 
 static void

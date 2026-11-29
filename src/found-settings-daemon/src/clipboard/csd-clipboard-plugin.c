@@ -31,9 +31,9 @@ struct CsdClipboardPluginPrivate {
         CsdClipboardManager *manager;
 };
 
-#define CSD_CLIPBOARD_PLUGIN_GET_PRIVATE(object) (G_TYPE_INSTANCE_GET_PRIVATE ((object), CSD_TYPE_CLIPBOARD_PLUGIN, CsdClipboardPluginPrivate))
+#define CSD_CLIPBOARD_PLUGIN_GET_PRIVATE(object) (csd_clipboard_plugin_get_instance_private ((object)))
 
-CDOS_SETTINGS_PLUGIN_REGISTER (CsdClipboardPlugin, csd_clipboard_plugin)
+CDOS_SETTINGS_PLUGIN_REGISTER_WITH_PRIVATE (CsdClipboardPlugin, csd_clipboard_plugin)
 
 static void
 csd_clipboard_plugin_init (CsdClipboardPlugin *plugin)
@@ -100,5 +100,4 @@ csd_clipboard_plugin_class_init (CsdClipboardPluginClass *klass)
         plugin_class->activate = impl_activate;
         plugin_class->deactivate = impl_deactivate;
 
-        g_type_class_add_private (klass, sizeof (CsdClipboardPluginPrivate));
 }

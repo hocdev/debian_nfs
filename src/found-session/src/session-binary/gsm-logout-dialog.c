@@ -37,7 +37,7 @@
 #include "gsm-icon-names.h"
 
 #define GSM_LOGOUT_DIALOG_GET_PRIVATE(o)                                \
-        (G_TYPE_INSTANCE_GET_PRIVATE ((o), GSM_TYPE_LOGOUT_DIALOG, GsmLogoutDialogPrivate))
+        (gsm_logout_dialog_get_instance_private ((o)))
 
 /* Shared with gsm-fail-whale-dialog.c */
 #define AUTOMATIC_ACTION_TIMEOUT 60
@@ -77,7 +77,7 @@ enum {
         PROP_MESSAGE_TYPE
 };
 
-G_DEFINE_TYPE (GsmLogoutDialog, gsm_logout_dialog, GTK_TYPE_MESSAGE_DIALOG);
+G_DEFINE_TYPE_WITH_PRIVATE (GsmLogoutDialog, gsm_logout_dialog, GTK_TYPE_MESSAGE_DIALOG);
 
 static void
 gsm_logout_dialog_set_property (GObject      *object,
@@ -129,7 +129,6 @@ gsm_logout_dialog_class_init (GsmLogoutDialogClass *klass)
                                           PROP_MESSAGE_TYPE,
                                           "message-type");
 
-        g_type_class_add_private (klass, sizeof (GsmLogoutDialogPrivate));
 }
 
 static void

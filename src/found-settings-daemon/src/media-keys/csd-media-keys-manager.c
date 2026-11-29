@@ -97,7 +97,7 @@ static const gchar introspection_xml[] =
 #define SYSTEMD_DBUS_PATH                       "/org/freedesktop/login1"
 #define SYSTEMD_DBUS_INTERFACE                  "org.freedesktop.login1.Manager"
 
-#define CSD_MEDIA_KEYS_MANAGER_GET_PRIVATE(o) (G_TYPE_INSTANCE_GET_PRIVATE ((o), CSD_TYPE_MEDIA_KEYS_MANAGER, CsdMediaKeysManagerPrivate))
+#define CSD_MEDIA_KEYS_MANAGER_GET_PRIVATE(o) (csd_media_keys_manager_get_instance_private ((o)))
 
 typedef struct {
         char   *application;
@@ -178,7 +178,7 @@ static gboolean do_action (CsdMediaKeysManager *manager,
                            GDesktopMediaKeyType type,
                            gint64               timestamp);
 
-G_DEFINE_TYPE (CsdMediaKeysManager, csd_media_keys_manager, G_TYPE_OBJECT)
+G_DEFINE_TYPE_WITH_PRIVATE (CsdMediaKeysManager, csd_media_keys_manager, G_TYPE_OBJECT)
 
 static gpointer manager_object = NULL;
 
@@ -187,7 +187,7 @@ static gpointer manager_object = NULL;
 #define NOTIFY_HINT_TRUE "true"
 
 
-static const char *volume_icons[] = {
+G_GNUC_UNUSED static const char *volume_icons[] = {
         "notification-audio-volume-muted",
         "notification-audio-volume-low",
         "notification-audio-volume-medium",
@@ -195,7 +195,7 @@ static const char *volume_icons[] = {
         NULL
 };
 
-static const char *brightness_icons[] = {
+G_GNUC_UNUSED static const char *brightness_icons[] = {
         "notification-display-brightness-off",
 	"notification-display-brightness-low",
 	"notification-display-brightness-medium",
@@ -204,7 +204,7 @@ static const char *brightness_icons[] = {
         NULL
 };
 
-static const char *kb_backlight_icons[] = {
+G_GNUC_UNUSED static const char *kb_backlight_icons[] = {
         "notification-keyboard-brightness-off",
         "notification-keyboard-brightness-low",
         "notification-keyboard-brightness-medium",
@@ -213,7 +213,7 @@ static const char *kb_backlight_icons[] = {
         NULL
 };
 
-static const char *
+G_GNUC_UNUSED static const char *
 calculate_icon_name (gint value, const char **icon_names)
 {
         value = CLAMP (value, 0, 100);
@@ -587,7 +587,7 @@ do_eject_action (CsdMediaKeysManager *manager)
         if (fav_drive != NULL)
                 fav_drive = g_object_ref (fav_drive);
 
-        g_list_foreach (drives, (GFunc) g_object_unref, NULL);
+        g_list_free_full (drives, g_object_unref);
         if (fav_drive == NULL)
                 return;
 
@@ -683,7 +683,6 @@ update_dialog (CsdMediaKeysManager *manager,
                                           CSD_OSD_WINDOW_ACTION_VOLUME);
         dialog_show (manager);
 
-done:
         if (quiet == FALSE && sound_changed != FALSE && muted == FALSE) {                            
                 GSettings *settings = g_settings_new ("org.cdos.desktop.sound");
                 gboolean enabled = g_settings_get_boolean (settings, "volume-sound-enabled");
@@ -994,7 +993,7 @@ name_vanished_handler (GDBusConnection     *connection,
  * may want to register with a lower priority (usually 1), to grab
  * events only nobody is interested.
  */
-static void
+G_GNUC_UNUSED static void
 csd_media_keys_manager_grab_media_player_keys (CsdMediaKeysManager *manager,
                                                const char          *application,
                                                const char          *name,
@@ -1045,7 +1044,7 @@ csd_media_keys_manager_grab_media_player_keys (CsdMediaKeysManager *manager,
                                                              find_by_time);
 }
 
-static void
+G_GNUC_UNUSED static void
 csd_media_keys_manager_release_media_player_keys (CsdMediaKeysManager *manager,
                                                   const char          *application,
                                                   const char          *name)
@@ -1246,6 +1245,7 @@ static const GDBusInterfaceVTable interface_vtable =
         handle_method_call,
         NULL, /* Get Property */
         NULL, /* Set Property */
+        { 0 }
 };
 
 static gboolean
@@ -2228,7 +2228,6 @@ void
 csd_media_keys_manager_stop (CsdMediaKeysManager *manager)
 {
         CsdMediaKeysManagerPrivate *priv = manager->priv;
-        GSList *ls;
         GList *l;
 
         g_debug ("Stopping media_keys manager");
@@ -2364,7 +2363,6 @@ csd_media_keys_manager_class_init (CsdMediaKeysManagerClass *klass)
         object_class->constructor = csd_media_keys_manager_constructor;
         object_class->finalize = csd_media_keys_manager_finalize;
 
-        g_type_class_add_private (klass, sizeof (CsdMediaKeysManagerPrivate));
 }
 
 static void

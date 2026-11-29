@@ -40,7 +40,7 @@
 
 #include "csd-print-notifications-manager.h"
 
-#define CSD_PRINT_NOTIFICATIONS_MANAGER_GET_PRIVATE(o) (G_TYPE_INSTANCE_GET_PRIVATE ((o), CSD_TYPE_PRINT_NOTIFICATIONS_MANAGER, CsdPrintNotificationsManagerPrivate))
+#define CSD_PRINT_NOTIFICATIONS_MANAGER_GET_PRIVATE(o) (csd_print_notifications_manager_get_instance_private ((o)))
 
 #define CUPS_DBUS_NAME      "org.cups.cupsd.Notifier"
 #define CUPS_DBUS_PATH      "/org/cups/cupsd/Notifier"
@@ -85,7 +85,7 @@ static void     csd_print_notifications_manager_init        (CsdPrintNotificatio
 static void     csd_print_notifications_manager_finalize    (GObject                           *object);
 static gboolean cups_connection_test                        (gpointer                           user_data);
 
-G_DEFINE_TYPE (CsdPrintNotificationsManager, csd_print_notifications_manager, G_TYPE_OBJECT)
+G_DEFINE_TYPE_WITH_PRIVATE (CsdPrintNotificationsManager, csd_print_notifications_manager, G_TYPE_OBJECT)
 
 static gpointer manager_object = NULL;
 
@@ -171,23 +171,23 @@ strcmp0(const void *a, const void *b)
         return g_strcmp0 (*((gchar **) a), *((gchar **) b));
 }
 
-struct
+typedef struct
 {
         gchar *printer_name;
         gchar *primary_text;
         gchar *secondary_text;
         guint  timeout_id;
         CsdPrintNotificationsManager *manager;
-} typedef TimeoutData;
+} TimeoutData;
 
-struct
+typedef struct
 {
         gchar *printer_name;
         gchar *reason;
         NotifyNotification *notification;
         gulong notification_close_id;
         CsdPrintNotificationsManager *manager;
-} typedef ReasonData;
+} ReasonData;
 
 static void
 free_timeout_data (gpointer user_data)
@@ -662,35 +662,35 @@ on_cups_notification (GDBusConnection *connection,
                                        strcmp0);
 
                                 j = 0;
-                                for (i = 0; new_state_reasons && i < g_strv_length (new_state_reasons); i++) {
+                                for (guint k = 0; new_state_reasons && k < g_strv_length (new_state_reasons); k++) {
                                         while (old_state_reasons[j] &&
-                                               g_strcmp0 (old_state_reasons[j], new_state_reasons[i]) < 0)
+                                               g_strcmp0 (old_state_reasons[j], new_state_reasons[k]) < 0)
                                                 j++;
 
                                         if (old_state_reasons[j] == NULL ||
-                                            g_strcmp0 (old_state_reasons[j], new_state_reasons[i]) != 0)
+                                            g_strcmp0 (old_state_reasons[j], new_state_reasons[k]) != 0)
                                                 added_reasons = g_slist_append (added_reasons,
-                                                                                new_state_reasons[i]);
+                                                                                new_state_reasons[k]);
                                 }
                         }
                         else {
-                                for (i = 0; new_state_reasons && i < g_strv_length (new_state_reasons); i++) {
+                                for (guint k = 0; new_state_reasons && k < g_strv_length (new_state_reasons); k++) {
                                         added_reasons = g_slist_append (added_reasons,
-                                                                        new_state_reasons[i]);
+                                                                        new_state_reasons[k]);
                                 }
                         }
 
                         for (tmp_list = added_reasons; tmp_list; tmp_list = tmp_list->next) {
                                 gchar *data = (gchar *) tmp_list->data;
                                 known_reason = FALSE;
-                                for (j = 0; j < G_N_ELEMENTS (reasons); j++) {
+                                for (gsize k = 0; k < G_N_ELEMENTS (reasons); k++) {
                                         if (strncmp (data,
-                                                     reasons[j],
-                                                     strlen (reasons[j])) == 0) {
+                                                     reasons[k],
+                                                     strlen (reasons[k])) == 0) {
                                                 NotifyNotification *notification;
                                                 known_reason = TRUE;
 
-                                                if (g_strcmp0 (reasons[j], "connecting-to-device") == 0) {
+                                                if (g_strcmp0 (reasons[k], "connecting-to-device") == 0) {
                                                         TimeoutData *data;
 
                                                         data = g_new0 (TimeoutData, 1);
@@ -1231,7 +1231,6 @@ csd_print_notifications_manager_class_init (CsdPrintNotificationsManagerClass *k
         object_class->constructor = csd_print_notifications_manager_constructor;
         object_class->finalize = csd_print_notifications_manager_finalize;
 
-        g_type_class_add_private (klass, sizeof (CsdPrintNotificationsManagerPrivate));
 }
 
 static void

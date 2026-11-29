@@ -47,7 +47,7 @@
 #include "xsettings-manager.h"
 #include "fontconfig-monitor.h"
 
-#define CDOS_XSETTINGS_MANAGER_GET_PRIVATE(o) (G_TYPE_INSTANCE_GET_PRIVATE ((o), CDOS_TYPE_XSETTINGS_MANAGER, CdosSettingsXSettingsManagerPrivate))
+#define CDOS_XSETTINGS_MANAGER_GET_PRIVATE(o) (cdos_xsettings_manager_get_instance_private ((o)))
 
 #define MOUSE_SETTINGS_SCHEMA     "org.cdos.settings-daemon.peripherals.mouse"
 #define INTERFACE_SETTINGS_SCHEMA "org.cdos.desktop.interface"
@@ -111,7 +111,7 @@ static void     cdos_xsettings_manager_class_init  (CdosSettingsXSettingsManager
 static void     cdos_xsettings_manager_init        (CdosSettingsXSettingsManager      *xsettings_manager);
 static void     cdos_xsettings_manager_finalize    (GObject                  *object);
 
-G_DEFINE_TYPE (CdosSettingsXSettingsManager, cdos_xsettings_manager, G_TYPE_OBJECT)
+G_DEFINE_TYPE_WITH_PRIVATE (CdosSettingsXSettingsManager, cdos_xsettings_manager, G_TYPE_OBJECT)
 
 static gpointer manager_object = NULL;
 
@@ -447,7 +447,7 @@ update_property (GString *props, const gchar* key, const gchar* value)
 
                 end = strchr (found, '\n');
                 value_index = (found - props->str) + needle_len + 1;
-                g_string_erase (props, value_index, end ? (end - found - needle_len) : -1);
+                g_string_erase (props, value_index, end ? (gssize) (end - found - needle_len) : (gssize) -1);
                 g_string_insert (props, value_index, "\n");
                 g_string_insert (props, value_index, value);
         } else {
@@ -914,7 +914,6 @@ cdos_xsettings_manager_class_init (CdosSettingsXSettingsManagerClass *klass)
         object_class->constructor = cdos_xsettings_manager_constructor;
         object_class->finalize = cdos_xsettings_manager_finalize;
 
-        g_type_class_add_private (klass, sizeof (CdosSettingsXSettingsManagerPrivate));
 }
 
 static void

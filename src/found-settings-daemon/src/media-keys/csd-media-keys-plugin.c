@@ -31,9 +31,9 @@ struct CsdMediaKeysPluginPrivate {
         CsdMediaKeysManager *manager;
 };
 
-#define CSD_MEDIA_KEYS_PLUGIN_GET_PRIVATE(object) (G_TYPE_INSTANCE_GET_PRIVATE ((object), CSD_TYPE_MEDIA_KEYS_PLUGIN, CsdMediaKeysPluginPrivate))
+#define CSD_MEDIA_KEYS_PLUGIN_GET_PRIVATE(object) (csd_media_keys_plugin_get_instance_private ((object)))
 
-CDOS_SETTINGS_PLUGIN_REGISTER (CsdMediaKeysPlugin, csd_media_keys_plugin)
+CDOS_SETTINGS_PLUGIN_REGISTER_WITH_PRIVATE (CsdMediaKeysPlugin, csd_media_keys_plugin)
 
 static void
 csd_media_keys_plugin_init (CsdMediaKeysPlugin *plugin)
@@ -100,5 +100,4 @@ csd_media_keys_plugin_class_init (CsdMediaKeysPluginClass *klass)
         plugin_class->activate = impl_activate;
         plugin_class->deactivate = impl_deactivate;
 
-        g_type_class_add_private (klass, sizeof (CsdMediaKeysPluginPrivate));
 }

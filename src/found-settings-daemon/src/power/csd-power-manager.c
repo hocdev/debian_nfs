@@ -120,7 +120,7 @@ abs_to_percentage (int min, int max, int value)
 #define ABS_TO_PERCENTAGE(min, max, value) abs_to_percentage(min, max, value)
 #define PERCENTAGE_TO_ABS(min, max, value) (min + (((max - min) * value) / 100))
 
-#define CSD_POWER_MANAGER_GET_PRIVATE(o) (G_TYPE_INSTANCE_GET_PRIVATE ((o), CSD_TYPE_POWER_MANAGER, CsdPowerManagerPrivate))
+#define CSD_POWER_MANAGER_GET_PRIVATE(o) (csd_power_manager_get_instance_private ((o)))
 
 typedef enum {
         CSD_POWER_IDLE_MODE_NORMAL,
@@ -228,7 +228,7 @@ static void      kill_lid_close_safety_timer (CsdPowerManager *manager);
 static void device_properties_changed_cb (UpDevice *device, GParamSpec *pspec, CsdPowerManager *manager);
 #endif
 
-G_DEFINE_TYPE (CsdPowerManager, csd_power_manager, G_TYPE_OBJECT)
+G_DEFINE_TYPE_WITH_PRIVATE (CsdPowerManager, csd_power_manager, G_TYPE_OBJECT)
 
 static gpointer manager_object = NULL;
 
@@ -1990,7 +1990,7 @@ do_power_action_type (CsdPowerManager *manager,
         }
 }
 
-static gboolean
+G_GNUC_UNUSED static gboolean
 upower_kbd_get_percentage (CsdPowerManager *manager, GError **error)
 {
         GVariant *k_now = NULL;
@@ -2039,7 +2039,7 @@ upower_kbd_set_brightness (CsdPowerManager *manager, guint value, GError **error
         GVariant *retval;
 
         /* same as before */
-        if (manager->priv->kbd_brightness_now == value)
+        if (manager->priv->kbd_brightness_now == (gint) value)
                 return TRUE;
 
         /* update h/w value */
@@ -2928,7 +2928,6 @@ csd_power_manager_class_init (CsdPowerManagerClass *klass)
 
         object_class->finalize = csd_power_manager_finalize;
 
-        g_type_class_add_private (klass, sizeof (CsdPowerManagerPrivate));
 }
 
 static void
@@ -4569,6 +4568,7 @@ static const GDBusInterfaceVTable interface_vtable =
         handle_method_call,
         handle_get_property,
         handle_set_property,
+        { 0 }
 };
 
 static void

@@ -32,9 +32,9 @@ struct CsdAutomountPluginPrivate {
         CsdAutomountManager *manager;
 };
 
-#define CSD_AUTOMOUNT_PLUGIN_GET_PRIVATE(object) (G_TYPE_INSTANCE_GET_PRIVATE ((object), CSD_TYPE_AUTOMOUNT_PLUGIN, CsdAutomountPluginPrivate))
+#define CSD_AUTOMOUNT_PLUGIN_GET_PRIVATE(object) (csd_automount_plugin_get_instance_private ((object)))
 
-CDOS_SETTINGS_PLUGIN_REGISTER (CsdAutomountPlugin, csd_automount_plugin)
+CDOS_SETTINGS_PLUGIN_REGISTER_WITH_PRIVATE (CsdAutomountPlugin, csd_automount_plugin)
 
 static void
 csd_automount_plugin_init (CsdAutomountPlugin *plugin)
@@ -101,6 +101,5 @@ csd_automount_plugin_class_init (CsdAutomountPluginClass *klass)
         plugin_class->activate = impl_activate;
         plugin_class->deactivate = impl_deactivate;
 
-        g_type_class_add_private (klass, sizeof (CsdAutomountPluginPrivate));
 }
 

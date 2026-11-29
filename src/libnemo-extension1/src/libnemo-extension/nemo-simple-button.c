@@ -71,7 +71,9 @@ nemo_simple_button_new_from_stock (const gchar *stock_id, int icon_size)
 
   w = g_object_new (NEMO_TYPE_SIMPLE_BUTTON, NULL);
 
+  G_GNUC_BEGIN_IGNORE_DEPRECATIONS
   image = gtk_image_new_from_stock (stock_id, icon_size);
+  G_GNUC_END_IGNORE_DEPRECATIONS
   gtk_button_set_image (GTK_BUTTON (w), image);
 
   return NEMO_SIMPLE_BUTTON (w);

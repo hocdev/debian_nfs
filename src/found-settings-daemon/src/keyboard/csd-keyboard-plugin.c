@@ -31,9 +31,9 @@ struct CsdKeyboardPluginPrivate {
         CsdKeyboardManager *manager;
 };
 
-#define CSD_KEYBOARD_PLUGIN_GET_PRIVATE(object) (G_TYPE_INSTANCE_GET_PRIVATE ((object), CSD_TYPE_KEYBOARD_PLUGIN, CsdKeyboardPluginPrivate))
+#define CSD_KEYBOARD_PLUGIN_GET_PRIVATE(object) (csd_keyboard_plugin_get_instance_private ((object)))
 
-CDOS_SETTINGS_PLUGIN_REGISTER (CsdKeyboardPlugin, csd_keyboard_plugin)
+CDOS_SETTINGS_PLUGIN_REGISTER_WITH_PRIVATE (CsdKeyboardPlugin, csd_keyboard_plugin)
 
 static void
 csd_keyboard_plugin_init (CsdKeyboardPlugin *plugin)
@@ -100,5 +100,4 @@ csd_keyboard_plugin_class_init (CsdKeyboardPluginClass *klass)
         plugin_class->activate = impl_activate;
         plugin_class->deactivate = impl_deactivate;
 
-        g_type_class_add_private (klass, sizeof (CsdKeyboardPluginPrivate));
 }

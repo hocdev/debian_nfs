@@ -33,7 +33,7 @@
 #include "csp-app.h"
 #include "csp-app-manager.h"
 
-#define CSM_PROPERTIES_DIALOG_GET_PRIVATE(o) (G_TYPE_INSTANCE_GET_PRIVATE ((o), CSM_TYPE_PROPERTIES_DIALOG, CsmPropertiesDialogPrivate))
+#define CSM_PROPERTIES_DIALOG_GET_PRIVATE(o) (csm_properties_dialog_get_instance_private ((o)))
 
 #define GTKBUILDER_FILE "cdos-session-properties.glade"
 
@@ -80,7 +80,7 @@ static void     csm_properties_dialog_class_init  (CsmPropertiesDialogClass *kla
 static void     csm_properties_dialog_init        (CsmPropertiesDialog      *properties_dialog);
 static void     csm_properties_dialog_finalize    (GObject                  *object);
 
-G_DEFINE_TYPE (CsmPropertiesDialog, csm_properties_dialog, GTK_TYPE_DIALOG)
+G_DEFINE_TYPE_WITH_PRIVATE (CsmPropertiesDialog, csm_properties_dialog, GTK_TYPE_DIALOG)
 
 static gboolean
 find_by_app (GtkTreeModel *model,
@@ -746,7 +746,6 @@ csm_properties_dialog_class_init (CsmPropertiesDialogClass *klass)
         object_class->dispose = csm_properties_dialog_dispose;
         object_class->finalize = csm_properties_dialog_finalize;
 
-        g_type_class_add_private (klass, sizeof (CsmPropertiesDialogPrivate));
 }
 
 static void

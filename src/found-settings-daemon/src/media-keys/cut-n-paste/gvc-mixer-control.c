@@ -44,7 +44,7 @@
 #include "gvc-channel-map-private.h"
 #include "gvc-mixer-control-private.h"
 
-#define GVC_MIXER_CONTROL_GET_PRIVATE(o) (G_TYPE_INSTANCE_GET_PRIVATE ((o), GVC_TYPE_MIXER_CONTROL, GvcMixerControlPrivate))
+#define GVC_MIXER_CONTROL_GET_PRIVATE(o) (gvc_mixer_control_get_instance_private ((o)))
 
 #define RECONNECT_DELAY 5
 
@@ -102,7 +102,7 @@ static void     gvc_mixer_control_class_init (GvcMixerControlClass *klass);
 static void     gvc_mixer_control_init       (GvcMixerControl      *mixer_control);
 static void     gvc_mixer_control_finalize   (GObject              *object);
 
-G_DEFINE_TYPE (GvcMixerControl, gvc_mixer_control, G_TYPE_OBJECT)
+G_DEFINE_TYPE_WITH_PRIVATE (GvcMixerControl, gvc_mixer_control, G_TYPE_OBJECT)
 
 pa_context *
 gvc_mixer_control_get_pa_context (GvcMixerControl *control)
@@ -2183,7 +2183,6 @@ gvc_mixer_control_class_init (GvcMixerControlClass *klass)
                               g_cclosure_marshal_VOID__UINT,
                               G_TYPE_NONE, 1, G_TYPE_UINT);
 
-        g_type_class_add_private (klass, sizeof (GvcMixerControlPrivate));
 }
 
 static void

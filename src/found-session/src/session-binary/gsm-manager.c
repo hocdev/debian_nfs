@@ -66,7 +66,7 @@
 #include <gdk/gdkx.h>
 #include <canberra.h>
 
-#define GSM_MANAGER_GET_PRIVATE(o) (G_TYPE_INSTANCE_GET_PRIVATE ((o), GSM_TYPE_MANAGER, GsmManagerPrivate))
+#define GSM_MANAGER_GET_PRIVATE(o) (gsm_manager_get_instance_private ((o)))
 
 /* UUIDs for log messages */
 #define GSM_MANAGER_STARTUP_SUCCEEDED_MSGID     "0ce153587afa4095832d233c17a88001"
@@ -221,7 +221,7 @@ show_reboot_or_shutdown_dialog (GsmManager                   *manager,
 
 static gpointer manager_object = NULL;
 
-G_DEFINE_TYPE (GsmManager, gsm_manager, G_TYPE_OBJECT)
+G_DEFINE_TYPE_WITH_PRIVATE (GsmManager, gsm_manager, G_TYPE_OBJECT)
 
 static const GDBusErrorEntry gsm_manager_error_entries[] = {
         { GSM_MANAGER_ERROR_GENERAL, GSM_MANAGER_DBUS_IFACE ".GeneralError" },
@@ -2481,7 +2481,6 @@ gsm_manager_class_init (GsmManagerClass *klass)
                                                               GSM_TYPE_STORE,
                                                               G_PARAM_READWRITE | G_PARAM_CONSTRUCT));
 
-        g_type_class_add_private (klass, sizeof (GsmManagerPrivate));
 }
 
 static void
@@ -2564,7 +2563,8 @@ request_logout (GsmManager           *manager,
 {
         g_debug ("GsmManager: requesting logout");
 
-        system("numlockx off");
+        if (system ("numlockx off") == -1)
+                g_debug ("GsmManager: failed to run numlockx off");
 
         manager->priv->logout_mode = mode;
         manager->priv->logout_type = GSM_MANAGER_LOGOUT_LOGOUT;

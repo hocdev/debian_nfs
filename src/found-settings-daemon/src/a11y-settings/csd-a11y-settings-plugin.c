@@ -31,9 +31,9 @@ struct CsdA11ySettingsPluginPrivate {
         CsdA11ySettingsManager *manager;
 };
 
-#define CSD_A11Y_SETTINGS_PLUGIN_GET_PRIVATE(object) (G_TYPE_INSTANCE_GET_PRIVATE ((object), CSD_TYPE_A11Y_SETTINGS_PLUGIN, CsdA11ySettingsPluginPrivate))
+#define CSD_A11Y_SETTINGS_PLUGIN_GET_PRIVATE(object) (csd_a11y_settings_plugin_get_instance_private ((object)))
 
-CDOS_SETTINGS_PLUGIN_REGISTER (CsdA11ySettingsPlugin, csd_a11y_settings_plugin)
+CDOS_SETTINGS_PLUGIN_REGISTER_WITH_PRIVATE (CsdA11ySettingsPlugin, csd_a11y_settings_plugin)
 
 static void
 csd_a11y_settings_plugin_init (CsdA11ySettingsPlugin *plugin)
@@ -100,5 +100,4 @@ csd_a11y_settings_plugin_class_init (CsdA11ySettingsPluginClass *klass)
         plugin_class->activate = impl_activate;
         plugin_class->deactivate = impl_deactivate;
 
-        g_type_class_add_private (klass, sizeof (CsdA11ySettingsPluginPrivate));
 }

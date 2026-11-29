@@ -31,9 +31,9 @@ struct CsdHousekeepingPluginPrivate {
         CsdHousekeepingManager *manager;
 };
 
-#define CSD_HOUSEKEEPING_PLUGIN_GET_PRIVATE(object) (G_TYPE_INSTANCE_GET_PRIVATE ((object), CSD_TYPE_HOUSEKEEPING_PLUGIN, CsdHousekeepingPluginPrivate))
+#define CSD_HOUSEKEEPING_PLUGIN_GET_PRIVATE(object) (csd_housekeeping_plugin_get_instance_private ((object)))
 
-CDOS_SETTINGS_PLUGIN_REGISTER (CsdHousekeepingPlugin, csd_housekeeping_plugin)
+CDOS_SETTINGS_PLUGIN_REGISTER_WITH_PRIVATE (CsdHousekeepingPlugin, csd_housekeeping_plugin)
 
 static void
 csd_housekeeping_plugin_init (CsdHousekeepingPlugin *plugin)
@@ -100,5 +100,4 @@ csd_housekeeping_plugin_class_init (CsdHousekeepingPluginClass *klass)
         plugin_class->activate = impl_activate;
         plugin_class->deactivate = impl_deactivate;
 
-        g_type_class_add_private (klass, sizeof (CsdHousekeepingPluginPrivate));
 }

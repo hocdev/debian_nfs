@@ -48,7 +48,7 @@
 #include <libwacom/libwacom.h>
 #include "csd-xrandr-manager.h"
 
-#define CSD_XRANDR_MANAGER_GET_PRIVATE(o) (G_TYPE_INSTANCE_GET_PRIVATE ((o), CSD_TYPE_XRANDR_MANAGER, CsdXrandrManagerPrivate))
+#define CSD_XRANDR_MANAGER_GET_PRIVATE(o) (csd_xrandr_manager_get_instance_private ((o)))
 
 #define CONF_SCHEMA "org.cdos.settings-daemon.plugins.xrandr"
 
@@ -126,7 +126,7 @@ static void handle_fn_f7 (CsdXrandrManager *mgr, gint64 timestamp);
 static void handle_rotate_windows (CsdXrandrManager *mgr, GnomeRRRotation rotation, gint64 timestamp);
 static void register_manager_dbus (CsdXrandrManager *manager);
 
-G_DEFINE_TYPE (CsdXrandrManager, csd_xrandr_manager, G_TYPE_OBJECT)
+G_DEFINE_TYPE_WITH_PRIVATE (CsdXrandrManager, csd_xrandr_manager, G_TYPE_OBJECT)
 
 static gpointer manager_object = NULL;
 
@@ -381,7 +381,7 @@ csd_xrandr_manager_2_rotate_to (CsdXrandrManager *manager,
         gboolean found;
 
         found = FALSE;
-        for (i = 0; i < G_N_ELEMENTS (possible_rotations); i++) {
+        for (i = 0; (gsize) i < G_N_ELEMENTS (possible_rotations); i++) {
                 if (rotation == possible_rotations[i]) {
                         found = TRUE;
                         break;
@@ -797,7 +797,7 @@ make_other_setup (GnomeRRScreen *screen)
 static GPtrArray *
 sanitize (CsdXrandrManager *manager, GPtrArray *array)
 {
-        int i;
+        guint i;
         GPtrArray *new;
 
         g_debug ("before sanitizing");
@@ -1018,7 +1018,7 @@ get_next_rotation (GnomeRRRotation allowed_rotations, GnomeRRRotation current_ro
 
         current_index = -1;
 
-        for (i = 0; i < G_N_ELEMENTS (possible_rotations); i++) {
+        for (i = 0; (gsize) i < G_N_ELEMENTS (possible_rotations); i++) {
                 GnomeRRRotation r;
 
                 r = possible_rotations[i];
@@ -1201,7 +1201,7 @@ get_allowed_rotations_for_output (GnomeRRConfig *config,
 
         /* Yay for brute force */
 
-        for (i = 0; i < G_N_ELEMENTS (possible_rotations); i++) {
+        for (i = 0; (gsize) i < G_N_ELEMENTS (possible_rotations); i++) {
                 GnomeRRRotation rotation_to_test;
 
                 rotation_to_test = possible_rotations[i];
@@ -1364,7 +1364,6 @@ csd_xrandr_manager_class_init (CsdXrandrManagerClass *klass)
 
         object_class->finalize = csd_xrandr_manager_finalize;
 
-        g_type_class_add_private (klass, sizeof (CsdXrandrManagerPrivate));
 }
 
 static void
@@ -1450,6 +1449,7 @@ static const GDBusInterfaceVTable interface_vtable =
         handle_method_call,
         NULL, /* Get Property */
         NULL, /* Set Property */
+        { 0 }
 };
 
 static void

@@ -1,0 +1,72 @@
+--- a/src/backends/meta-monitor-config-store.c
++++ b/src/backends/meta-monitor-config-store.c
+@@ -154,6 +154,7 @@
+   STATE_MONITOR_SPEC_VENDOR,
+   STATE_MONITOR_SPEC_PRODUCT,
+   STATE_MONITOR_SPEC_SERIAL,
++  STATE_MONITOR_SPEC_AS_PRIMARY,
+   STATE_MONITOR_MODE,
+   STATE_MONITOR_MODE_WIDTH,
+   STATE_MONITOR_MODE_HEIGHT,
+@@ -410,6 +411,10 @@
+           {
+             parser->state = STATE_MONITOR_SPEC_SERIAL;
+           }
++        else if (g_str_equal (element_name, "asprimary"))
++          {
++            parser->state = STATE_MONITOR_SPEC_AS_PRIMARY;
++          }
+         else
+           {
+             g_set_error (error, G_MARKUP_ERROR, G_MARKUP_ERROR_UNKNOWN_ELEMENT,
+@@ -424,6 +429,7 @@
+     case STATE_MONITOR_SPEC_VENDOR:
+     case STATE_MONITOR_SPEC_PRODUCT:
+     case STATE_MONITOR_SPEC_SERIAL:
++    case STATE_MONITOR_SPEC_AS_PRIMARY:
+       {
+         g_set_error (error, G_MARKUP_ERROR, G_MARKUP_ERROR_UNKNOWN_ELEMENT,
+                      "Invalid monitor spec element '%s'", element_name);
+@@ -625,6 +631,7 @@
+     case STATE_MONITOR_SPEC_VENDOR:
+     case STATE_MONITOR_SPEC_PRODUCT:
+     case STATE_MONITOR_SPEC_SERIAL:
++    case STATE_MONITOR_SPEC_AS_PRIMARY:
+       {
+         parser->state = STATE_MONITOR_SPEC;
+         return;
+@@ -950,6 +957,13 @@
+     case STATE_MONITOR_SPEC_SERIAL:
+       {
+         parser->current_monitor_spec->serial = g_strndup (text, text_len);
++        return;
++      }
++
++    case STATE_MONITOR_SPEC_AS_PRIMARY:
++      {
++        read_bool (text, text_len,
++                   &parser->current_monitor_spec->as_primary, error);
+         return;
+       }
+ 
+@@ -1151,6 +1165,9 @@
+   g_string_append_printf (buffer, "%s  <serial>%s</serial>\n",
+                           indentation,
+                           monitor_spec->serial);
++  if (monitor_spec->as_primary)
++    g_string_append_printf (buffer, "%s  <asprimary>yes</asprimary>\n",
++                            indentation);
+   g_string_append_printf (buffer, "%s</monitorspec>\n", indentation);
+ }
+ 
+--- a/src/backends/meta-monitor-config-manager.c
++++ b/src/backends/meta-monitor-config-manager.c
+@@ -1350,7 +1350,7 @@
+ void
+ meta_monitor_config_free (MetaMonitorConfig *monitor_config)
+ {
+-  meta_monitor_spec_free (monitor_config->monitor_spec);
++  g_clear_pointer (&monitor_config->monitor_spec, meta_monitor_spec_free);
+   g_free (monitor_config->mode_spec);
+   g_free (monitor_config);
+ }

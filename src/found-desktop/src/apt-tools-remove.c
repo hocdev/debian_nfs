@@ -70,6 +70,8 @@ finish_removal (Removal *removal, gboolean succeeded, const char *message)
 static void
 transaction_signal (GDBusProxy *proxy, char *sender, char *signal, GVariant *parameters, gpointer data)
 {
+        (void) proxy;
+        (void) sender;
         Removal *removal = data;
         if (g_str_equal (signal, "Finished") && g_variant_is_of_type (parameters, G_VARIANT_TYPE ("(s)"))) {
                 const char *state;

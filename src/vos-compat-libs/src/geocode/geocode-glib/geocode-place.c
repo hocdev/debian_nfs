@@ -84,7 +84,7 @@ enum {
         PROP_OSM_TYPE
 };
 
-G_DEFINE_TYPE (GeocodePlace, geocode_place, G_TYPE_OBJECT)
+G_DEFINE_TYPE_WITH_PRIVATE (GeocodePlace, geocode_place, G_TYPE_OBJECT)
 
 static void
 geocode_place_get_property (GObject    *object,
@@ -324,7 +324,6 @@ geocode_place_class_init (GeocodePlaceClass *klass)
         gplace_class->get_property = geocode_place_get_property;
         gplace_class->set_property = geocode_place_set_property;
 
-        g_type_class_add_private (klass, sizeof (GeocodePlacePrivate));
 
         /**
          * GeocodePlace:name:
@@ -580,9 +579,7 @@ geocode_place_class_init (GeocodePlaceClass *klass)
 static void
 geocode_place_init (GeocodePlace *place)
 {
-        place->priv = G_TYPE_INSTANCE_GET_PRIVATE ((place),
-                                                      GEOCODE_TYPE_PLACE,
-                                                      GeocodePlacePrivate);
+        place->priv = geocode_place_get_instance_private ((place));
         place->priv->bbox = NULL;
         place->priv->osm_type = GEOCODE_PLACE_OSM_TYPE_UNKNOWN;
 }

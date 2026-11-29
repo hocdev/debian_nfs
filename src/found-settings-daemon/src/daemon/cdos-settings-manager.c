@@ -44,7 +44,7 @@ GnomePnpIds *gnome_pnp_ids_new(void);
 
 #define PLUGIN_EXT ".cdos-settings-plugin"
 
-#define CDOS_SETTINGS_MANAGER_GET_PRIVATE(o) (G_TYPE_INSTANCE_GET_PRIVATE ((o), CDOS_TYPE_SETTINGS_MANAGER, CdosSettingsManagerPrivate))
+#define CDOS_SETTINGS_MANAGER_GET_PRIVATE(o) (cdos_settings_manager_get_instance_private ((o)))
 
 static const gchar introspection_xml[] =
 "<node name='/org/freedesktop/SettingsDaemon'>"
@@ -76,7 +76,7 @@ static void     cdos_settings_manager_class_init  (CdosSettingsManagerClass *kla
 static void     cdos_settings_manager_init        (CdosSettingsManager      *settings_manager);
 static void     cdos_settings_manager_finalize    (GObject                   *object);
 
-G_DEFINE_TYPE (CdosSettingsManager, cdos_settings_manager, G_TYPE_OBJECT)
+G_DEFINE_TYPE_WITH_PRIVATE (CdosSettingsManager, cdos_settings_manager, G_TYPE_OBJECT)
 
 static gpointer manager_object = NULL;
 
@@ -484,7 +484,6 @@ cdos_settings_manager_class_init (CdosSettingsManagerClass *klass)
         object_class->dispose = cdos_settings_manager_dispose;
         object_class->finalize = cdos_settings_manager_finalize;
 
-        g_type_class_add_private (klass, sizeof (CdosSettingsManagerPrivate));
 }
 
 static void

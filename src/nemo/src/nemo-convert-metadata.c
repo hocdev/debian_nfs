@@ -197,8 +197,7 @@ parse_xml_node (GFile *file,
 						   new_key,
 						   strv);
 		g_free (strv);
-		g_list_foreach (keys, (GFunc)xmlFree, NULL);
-		g_list_free (keys);
+		g_list_free_full (keys, (GDestroyNotify)xmlFree);
 	}
 	g_hash_table_destroy (list_keys);
 
