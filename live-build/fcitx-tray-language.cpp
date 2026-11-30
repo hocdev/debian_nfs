@@ -2,6 +2,7 @@
 #include <dlfcn.h>
 #include <libintl.h>
 #include <locale.h>
+#include <string>
 #include <string_view>
 #include <fcitx/action.h>
 #include <fcitx/instance.h>
@@ -9,6 +10,35 @@
 
 namespace {
 thread_local fcitx::Instance *activeInstance = nullptr;
+
+void stripPreloadFromEnv() {
+    const char *preload = std::getenv("LD_PRELOAD");
+    if (!preload || !*preload) {
+        return;
+    }
+    constexpr std::string_view target = "/usr/lib/vos/libfcitx-tray-language.so";
+    std::string updated;
+    std::string_view view(preload);
+    while (!view.empty()) {
+        const auto sep = view.find_first_of(": ");
+        const auto token = view.substr(0, sep);
+        if (!token.empty() && token != target) {
+            if (!updated.empty()) {
+                updated.push_back(':');
+            }
+            updated.append(token);
+        }
+        if (sep == std::string_view::npos) {
+            break;
+        }
+        view.remove_prefix(sep + 1);
+    }
+    if (updated.empty()) {
+        unsetenv("LD_PRELOAD");
+    } else {
+        setenv("LD_PRELOAD", updated.c_str(), 1);
+    }
+}
 
 struct ScopedInstance {
     explicit ScopedInstance(fcitx::Instance *instance)
@@ -67,6 +97,7 @@ int fcitx::Instance::exec() {
     if (!original) {
         return EXIT_FAILURE;
     }
+    stripPreloadFromEnv();
     const ScopedInstance scope(this);
     return original(this);
 }

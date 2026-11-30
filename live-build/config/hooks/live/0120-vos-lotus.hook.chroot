@@ -7,13 +7,42 @@ icons=/usr/lib/vos/fcitx-icons/icons/Found/status/scalable
 mkdir -p "$icons"
 ln -sfn /usr/share/icons/Found/status/scalable/fcitx-lotus-off-default.svg "$icons/input-keyboard.svg"
 
-for executable in fcitx5 fcitx5-configtool fcitx5-lotus-settings; do
+for executable in fcitx5-configtool fcitx5-lotus-settings; do
     path="/usr/bin/$executable"
     dpkg-divert --local --rename --divert "$path.vos-original" --add "$path"
     install -m 0755 "/usr/lib/vos/$executable" "$path"
 done
 
+# Keep /usr/bin/fcitx5 as the real ELF binary so fcitx5-lotus-server's /proc/<pid>/exe
+# verification passes in fcitx5-lotus 7.0.2+, while still loading the tray language
+# helper and icon path via /usr/lib/vos/fcitx5 in desktop launchers.
+
+chmod 0755 /usr/lib/vos/fcitx5
+
 # Start the input method with the desktop, including sessions where im-launch
 # defers startup until an application requests Fcitx over D-Bus.
 install -Dm 0644 /usr/share/applications/org.fcitx.Fcitx5.desktop \
     /etc/xdg/autostart/org.fcitx.Fcitx5.desktop
+sed -i -e '/^DBusActivatable=/d' -e 's|^Exec=.*|Exec=/usr/lib/vos/fcitx5 -r|' \
+    /etc/xdg/autostart/org.fcitx.Fcitx5.desktop
+sed -i -e '/^DBusActivatable=/d' -e 's|^Exec=.*|Exec=/usr/lib/vos/fcitx5|' \
+    /usr/share/applications/org.fcitx.Fcitx5.desktop
+
+# Ensure fcitx5-lotus-server starts for every regular user (both Live 'user' and installed users).
+if [ -f /usr/lib/systemd/system/fcitx5-lotus-server@.service ]; then
+    cat > /etc/systemd/system/vos-lotus-server.service <<'EOF'
+[Unit]
+Description=Start Fcitx5 Lotus Server for regular users
+After=live-config.service systemd-user-sessions.service systemd-modules-load.service systemd-udevd.service
+Before=display-manager.service
+
+[Service]
+Type=oneshot
+ExecStart=/bin/sh -c 'for u in $(awk -F: '\''$3 >= 1000 && $3 < 65000 && $7 !~ /(nologin|false)$/ {print $1}'\'' /etc/passwd); do systemctl start --no-block "fcitx5-lotus-server@${u}.service" || true; done'
+
+[Install]
+WantedBy=multi-user.target
+EOF
+    mkdir -p /etc/systemd/system/multi-user.target.wants
+    ln -sf /etc/systemd/system/vos-lotus-server.service /etc/systemd/system/multi-user.target.wants/vos-lotus-server.service
+fi

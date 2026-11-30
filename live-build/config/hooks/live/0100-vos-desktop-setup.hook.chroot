@@ -164,6 +164,8 @@ fi
 if command -v im-config >/dev/null 2>&1; then
     im-config -n fcitx5 || true
 fi
+printf 'run_im fcitx5\n' > /etc/skel/.xinputrc
+chmod 0644 /etc/skel/.xinputrc
 cat > /etc/X11/Xsession.d/95-vos-fcitx5 <<'EOF'
 export GTK_IM_MODULE=fcitx
 export QT_IM_MODULE=fcitx

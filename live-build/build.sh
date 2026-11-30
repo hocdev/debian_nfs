@@ -83,6 +83,7 @@ if [ -d "${CACHE_DIR}" ] && [ "$(ls -A "${CACHE_DIR}" 2>/dev/null || true)" ]; t
         -o -name "gir1.2-mutter-6*" -o -name "nemo*" -o -name "libnemo-*" -o -name "gir1.2-nemo-*" \
         -o -name "libxapp1*" -o -name "xapps-common*" -o -name "gir1.2-xapp-1.0*" \
         -o -name "vos-*" -o -name "cdos-*" \
+        -o -name "fcitx5-lotus*" \
         -o -name "google-chrome-stable*" \
     \) -delete || true
     mv "${CACHE_DIR}" "${WORK_DIR}/cache"
