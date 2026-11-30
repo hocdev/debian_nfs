@@ -29,7 +29,8 @@ patch -p1 --fuzz=0 <"$source_dir/icu67-weak-abi.patch"
 
 cd "$work/build"
 flags='-O2 -g0 -fstack-protector-strong -D_FORTIFY_SOURCE=2'
-CFLAGS="$flags" CXXFLAGS="$flags" CPPFLAGS='-DU_TIMEZONE_FILES_DIR=/usr/share/zoneinfo-icu/44/le/' \
+CFLAGS="$flags" CXXFLAGS="$flags -Wno-stringop-overflow -Wno-return-local-addr" \
+    CPPFLAGS='-DU_TIMEZONE_FILES_DIR=/usr/share/zoneinfo-icu/44/le/' \
     "$work/source/source/configure" --prefix=/usr --libdir=/usr/lib/x86_64-linux-gnu \
     --disable-static --disable-tests --disable-samples
 

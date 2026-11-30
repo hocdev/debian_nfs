@@ -90,9 +90,12 @@ $(LIBEXEC)/csd-cpu-handler-helper: power/csd-cpu-handler-helper.c | $(LIBEXEC)
 
 DATETIME_LIBS = dbus-glib-1 gio-2.0 polkit-gobject-1
 $(LIBEXEC)/csd-datetime-mechanism: $(wildcard datetime/*.c datetime/*.h) datetime/csd-datetime-mechanism.xml | $(LIBEXEC)
-	@set -e; glue_dir=$$(mktemp -d); trap 'rm -f "$$glue_dir/csd-datetime-mechanism-glue.h"; rmdir "$$glue_dir"' EXIT; \
-	dbus-binding-tool --prefix=csd_datetime_mechanism --mode=glib-server \
-	  --output="$$glue_dir/csd-datetime-mechanism-glue.h" datetime/csd-datetime-mechanism.xml; \
+	@set -e; glue_dir=$$(mktemp -d); trap 'rm -rf "$$glue_dir"' EXIT; \
+	if ! dbus-binding-tool --prefix=csd_datetime_mechanism --mode=glib-server \
+	  --output="$$glue_dir/csd-datetime-mechanism-glue.h" datetime/csd-datetime-mechanism.xml >"$$glue_dir/dbt.log" 2>&1; then \
+	  cat "$$glue_dir/dbt.log" >&2; exit 1; \
+	fi; \
+	grep -vE '^(WARNING: (Using --header and --body|The token "NONE" is deprecated)|INFO: Reading /tmp/dbus-binding-tool-)' "$$glue_dir/dbt.log" >&2 || true; \
 	$(CC) $(CPPFLAGS) $(CFLAGS) -Wno-deprecated-declarations -Wno-unused-parameter -I"$$glue_dir" \
 	  $(shell pkg-config --cflags $(DATETIME_LIBS)) $(filter %.c,$^) \
 	  $(LDFLAGS) $(shell pkg-config --libs $(DATETIME_LIBS)) -o "$@"
