@@ -56,7 +56,6 @@ int main (int argc, char **argv)
 	gboolean has_touchpad, has_touchscreen;
         XDeviceInfo *device_info;
         gint n_devices, opcode;
-        guint i;
 
 	gtk_init (&argc, &argv);
 

@@ -695,8 +695,8 @@ on_cups_notification (GDBusConnection *connection,
 
                                                         data = g_new0 (TimeoutData, 1);
                                                         data->printer_name = g_strdup (printer_name);
-                                                        data->primary_text = g_strdup (statuses_first[j]);
-                                                        data->secondary_text = g_strdup_printf (statuses_second[j], printer_name);
+                                                        data->primary_text = g_strdup (statuses_first[k]);
+                                                        data->secondary_text = g_strdup_printf (statuses_second[k], printer_name);
                                                         data->manager = manager;
 
                                                         data->timeout_id = g_timeout_add_seconds (CONNECTING_TIMEOUT, show_notification, data);
@@ -704,9 +704,9 @@ on_cups_notification (GDBusConnection *connection,
                                                 }
                                                 else {
                                                         ReasonData *reason_data;
-                                                        gchar *second_row = g_strdup_printf (statuses_second[j], printer_name);
+                                                        gchar *second_row = g_strdup_printf (statuses_second[k], printer_name);
 
-                                                        notification = notify_notification_new (statuses_first[j],
+                                                        notification = notify_notification_new (statuses_first[k],
                                                                                                 second_row,
                                                                                                 "printer-symbolic");
                                                         notify_notification_set_app_name (notification, _("Printers"));
@@ -717,7 +717,7 @@ on_cups_notification (GDBusConnection *connection,
 
                                                         reason_data = g_new0 (ReasonData, 1);
                                                         reason_data->printer_name = g_strdup (printer_name);
-                                                        reason_data->reason = g_strdup (reasons[j]);
+                                                        reason_data->reason = g_strdup (reasons[k]);
                                                         reason_data->notification = notification;
                                                         reason_data->manager = manager;
 
@@ -759,8 +759,8 @@ on_cups_notification (GDBusConnection *connection,
 
                                                         tmpv = g_new0 (gchar *, G_N_ELEMENTS (schemes) + 1);
                                                         i = 0;
-                                                        for (j = 0; j < G_N_ELEMENTS (schemes); j++) {
-                                                                if (ppdLocalizeIPPReason (ppd_file, data, schemes[j], buffer, sizeof (buffer))) {
+                                                        for (gsize k = 0; k < G_N_ELEMENTS (schemes); k++) {
+                                                                if (ppdLocalizeIPPReason (ppd_file, data, schemes[k], buffer, sizeof (buffer))) {
                                                                         tmpv[i++] = g_strdup (buffer);
                                                                 }
                                                         }

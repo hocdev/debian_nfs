@@ -813,9 +813,7 @@ sanitize (CsdXrandrManager *manager, GPtrArray *array)
          * configurations earlier in the cycle
          */
         for (i = 0; i < array->len; i++) {
-                int j;
-
-                for (j = i + 1; j < array->len; j++) {
+                for (guint j = i + 1; j < array->len; j++) {
                         GnomeRRConfig *this = array->pdata[j];
                         GnomeRRConfig *other = array->pdata[i];
 

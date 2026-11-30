@@ -58,7 +58,7 @@ xsettings_variant_equal0 (GVariant *a,
 GVariant *
 xsettings_setting_get (XSettingsSetting *setting)
 {
-  gsize i;
+  gint i;
 
   for (i = G_N_ELEMENTS (setting->value) - 1; 0 <= i; i--)
     if (setting->value[i])

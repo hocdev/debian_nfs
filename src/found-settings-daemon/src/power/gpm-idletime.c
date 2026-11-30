@@ -398,7 +398,6 @@ gpm_idletime_init (GpmIdletime *idletime)
         XSyncSystemCounter *counters;
         GpmIdletimeAlarm *alarm_item;
         gint major, minor;
-        guint i;
 
         idletime->priv = GPM_IDLETIME_GET_PRIVATE (idletime);
 

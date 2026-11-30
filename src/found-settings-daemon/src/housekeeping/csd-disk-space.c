@@ -199,8 +199,10 @@ server_has_actions (void)
 
 static void
 ignore_callback (NotifyNotification *n,
-                 const char         *action)
+                 char               *action,
+                 gpointer            user_data)
 {
+        (void) user_data;
         g_assert (action != NULL);
         g_assert (strcmp (action, "ignore") == 0);
 
@@ -769,7 +771,7 @@ ldsm_notify_for_mount (LdsmMountInfo *mount,
                 notify_notification_add_action (notification,
                                                 "ignore",
                                                 _("Ignore"),
-                                                (NotifyActionCallback) ignore_callback,
+                                                ignore_callback,
                                                 NULL,
                                                 NULL);
                 notify_notification_set_category (notification, "device");

@@ -265,9 +265,11 @@ find_content_target (void *data,
 }
 
 static int
-find_content_type (TargetData *tdata,
-                   Atom        type)
+find_content_type (void *data,
+                   void *user_data)
 {
+        TargetData *tdata = data;
+        Atom type = (Atom) (uintptr_t) user_data;
         return tdata->type == type;
 }
 
@@ -354,7 +356,7 @@ receive_incrementally (CsdClipboardManager *manager,
                 tdata->format = format;
 
                 if (!list_find (manager->priv->contents,
-                                (ListFindFunc) find_content_type, (void *)XA_INCR)) {
+                                find_content_type, (void *)XA_INCR)) {
                         /* all incremental transfers done */
                         send_selection_notify (manager, True);
                         manager->priv->requestor = None;
@@ -556,7 +558,7 @@ convert_clipboard_target (IncrConversion      *rdata,
 
                 rdata->data = target_data_ref (tdata);
                 items = tdata->length / clipboard_bytes_per_item (tdata->format);
-                if (tdata->length <= (unsigned long) SELECTION_MAX_SIZE)
+                if (tdata->length < 0 || (unsigned long) tdata->length <= (unsigned long) SELECTION_MAX_SIZE)
                         XChangeProperty (manager->priv->display, rdata->requestor,
                                          rdata->property,
                                          tdata->type, tdata->format, PropModeReplace,
@@ -636,11 +638,11 @@ convert_clipboard (CsdClipboardManager *manager,
                         return;
                 }
 
-                for (i = 0; i < nitems; i += 2) {
+                for (unsigned long k = 0; k < nitems; k += 2) {
                         rdata = (IncrConversion *) malloc (sizeof (IncrConversion));
                         rdata->requestor = xev->xselectionrequest.requestor;
-                        rdata->target = multiple[i];
-                        rdata->property = multiple[i+1];
+                        rdata->target = multiple[k];
+                        rdata->property = multiple[k+1];
                         rdata->data = NULL;
                         rdata->offset = -1;
                         conversions = list_prepend (conversions, rdata);
@@ -788,7 +790,7 @@ clipboard_manager_process_event (CsdClipboardManager *manager,
                                                          (unsigned char *)&XA_NULL, 1);
 
                                 if (!list_find (manager->priv->contents,
-                                                (ListFindFunc)find_content_type, (void *)XA_INCR)) {
+                                                find_content_type, (void *)XA_INCR)) {
                                         /* all transfers done */
                                         send_selection_notify (manager, True);
                                         clipboard_manager_watch_cb (manager,

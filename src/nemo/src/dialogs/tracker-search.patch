@@ -1,0 +1,806 @@
+--- a/config.h.meson.in
++++ b/config.h.meson.in
+@@ -8,6 +8,7 @@
+ #mesondefine ENABLE_DEBUG
+ 
+ // ***** Enable features
++#mesondefine ENABLE_TRACKER
+ 
+ // define to enable the empty view that is used for performance measurement
+ #mesondefine ENABLE_EMPTY_VIEW
+--- a/libnemo-private/nemo-query.c
++++ b/libnemo-private/nemo-query.c
+@@ -36,6 +36,7 @@
+     gboolean show_hidden;
+ 	GPtrArray *date_range;
+ 	GPtrArray *size_range;
++	NemoQueryMethod method;
+ };
+ 
+ G_DEFINE_TYPE (NemoQuery, nemo_query, G_TYPE_OBJECT);
+@@ -48,6 +49,7 @@
+ 	query = NEMO_QUERY (object);
+ 	g_free (query->details->text);
+ 	g_free (query->details->location_uri);
++	g_list_free_full (query->details->mime_types, g_free);
+ 	g_clear_pointer (&query->details->date_range, g_ptr_array_unref);
+ 	g_clear_pointer (&query->details->size_range, g_ptr_array_unref);
+ 
+@@ -70,6 +72,21 @@
+ {
+ 	query->details = G_TYPE_INSTANCE_GET_PRIVATE (query, NEMO_TYPE_QUERY,
+ 						      NemoQueryDetails);
++    query->details->method = NEMO_QUERY_DEFAULT;
++}
++
++NemoQueryMethod
++nemo_query_get_method_type (NemoQuery *query)
++{
++    g_return_val_if_fail (NEMO_IS_QUERY (query), NEMO_QUERY_DEFAULT);
++    return query->details->method;
++}
++
++void
++nemo_query_set_method_type (NemoQuery *query, NemoQueryMethod method)
++{
++    g_return_if_fail (NEMO_IS_QUERY (query));
++    query->details->method = method;
+ }
+ 
+ NemoQuery *
+--- a/libnemo-private/nemo-query.h
++++ b/libnemo-private/nemo-query.h
+@@ -44,7 +44,15 @@
+ 	GObjectClass parent_class;
+ } NemoQueryClass;
+ 
++typedef enum {
++    NEMO_QUERY_CONTENT = 0,
++    NEMO_QUERY_FILENAME = 1,
++    NEMO_QUERY_DEFAULT = 2
++} NemoQueryMethod;
++
+ GType          nemo_query_get_type (void);
++NemoQueryMethod nemo_query_get_method_type (NemoQuery *query);
++void           nemo_query_set_method_type (NemoQuery *query, NemoQueryMethod method);
+ gboolean       nemo_query_enabled  (void);
+ 
+ NemoQuery* nemo_query_new      (void);
+--- a/libnemo-private/nemo-search-directory.c
++++ b/libnemo-private/nemo-search-directory.c
+@@ -30,6 +30,10 @@
+ #include "nemo-file-utilities.h"
+ #include "nemo-global-preferences.h"
+ #include "nemo-search-engine.h"
++#include "nemo-search-engine-simple.h"
++#ifdef ENABLE_TRACKER
++#include "nemo-search-engine-tracker.h"
++#endif
+ #include <eel/eel-glib-extensions.h>
+ #include <gtk/gtk.h>
+ #include <gio/gio.h>
+@@ -42,6 +46,7 @@
+ 	gboolean modified;
+ 
+ 	NemoSearchEngine *engine;
++	NemoQueryMethod engine_method;
+ 
+ 	gboolean search_running;
+ 	gboolean search_finished;
+@@ -86,8 +91,24 @@
+ static void
+ ensure_search_engine (NemoSearchDirectory *search)
+ {
+-	if (!search->details->engine) {
+-		search->details->engine = nemo_search_engine_new ();
++	NemoQueryMethod method = nemo_query_get_method_type (search->details->query);
++
++	if (search->details->engine != NULL && search->details->engine_method != method) {
++		g_signal_handlers_disconnect_by_data (search->details->engine, search);
++		nemo_search_engine_stop (search->details->engine);
++		g_clear_object (&search->details->engine);
++	}
++
++	if (search->details->engine == NULL) {
++		search->details->engine_method = method;
++#ifdef ENABLE_TRACKER
++		if (method == NEMO_QUERY_CONTENT) {
++			search->details->engine = nemo_search_engine_tracker_new ();
++		}
++#endif
++		if (search->details->engine == NULL) {
++			search->details->engine = nemo_search_engine_simple_new ();
++		}
+ 		g_signal_connect (search->details->engine, "hits-added",
+ 				  G_CALLBACK (search_engine_hits_added),
+ 				  search);
+@@ -609,6 +630,7 @@
+ 	
+ 	if (search->details->search_running) {
+ 		nemo_search_engine_stop (search->details->engine);
++		ensure_search_engine (search);
+ 
+         nemo_query_set_show_hidden (search->details->query,
+                                     g_settings_get_boolean (nemo_preferences, NEMO_PREFERENCES_SHOW_HIDDEN_FILES));
+--- a/libnemo-private/nemo-search-engine-simple.c
++++ b/libnemo-private/nemo-search-engine-simple.c
+@@ -22,6 +22,7 @@
+  */
+ 
+ #include <config.h>
++#include <glib/gi18n.h>
+ #include "nemo-search-engine-simple.h"
+ #include "nemo-ui-utilities.h"
+ 
+@@ -508,6 +509,11 @@
+ 		return;
+ 	}
+ 
++	if (nemo_query_get_method_type (simple->details->query) == NEMO_QUERY_CONTENT) {
++		nemo_search_engine_error (engine, _("Content search requires Tracker"));
++		return;
++	}
++
+ 	data = search_thread_data_new (simple, simple->details->query);
+ 
+ 	thread = g_thread_new ("nemo-search-simple", search_thread_func, data);
+--- a/libnemo-private/nemo-search-engine-tracker.c
++++ b/libnemo-private/nemo-search-engine-tracker.c
+@@ -29,351 +29,305 @@
+ 
+ #include <libtracker-sparql/tracker-sparql.h>
+ 
+-/* If defined, we use fts:match, this has to be enabled in Tracker to
+- * work which it usually is. The alternative is to undefine it and
+- * use filename matching instead. This doesn't use the content of the
+- * file however.
+- */
+-#undef FTS_MATCHING
++typedef struct {
++	NemoSearchEngineTracker *engine;
++	GCancellable *cancellable;
++	TrackerSparqlCursor *cursor;
++	gboolean show_hidden;
++} TrackerSearch;
+ 
+ struct NemoSearchEngineTrackerDetails {
+ 	TrackerSparqlConnection *connection;
+ 	NemoQuery *query;
+-
+-	gboolean       query_pending;
+-	GCancellable  *cancellable;
++	TrackerSearch *active;
+ };
+ 
+-G_DEFINE_TYPE (NemoSearchEngineTracker,
+-	       nemo_search_engine_tracker,
+-	       NEMO_TYPE_SEARCH_ENGINE);
++typedef NemoSearchEngineTrackerDetails NemoSearchEngineTrackerPrivate;
+ 
+-static void
+-finalize (GObject *object)
+-{
+-	NemoSearchEngineTracker *tracker;
++NemoSearchEngineTracker *current_tracker;
+ 
+-	tracker = NEMO_SEARCH_ENGINE_TRACKER (object);
++G_DEFINE_TYPE_WITH_PRIVATE (NemoSearchEngineTracker,
++                            nemo_search_engine_tracker,
++                            NEMO_TYPE_SEARCH_ENGINE)
+ 
+-	g_clear_object (&tracker->details->query);
+-	g_clear_object (&tracker->details->cancellable);
+-	g_clear_object (&tracker->details->connection);
++static void
++append_literal (GString *sparql, const char *text)
++{
++	g_autofree char *escaped = tracker_sparql_escape_string (text);
+ 
+-	G_OBJECT_CLASS (nemo_search_engine_tracker_parent_class)->finalize (object);
++	g_string_append_printf (sparql, "\"%s\"", escaped);
+ }
+ 
+-
+-/* stolen from tracker sources, tracker.c */
+ static void
+-sparql_append_string_literal (GString     *sparql,
+-                              const gchar *str)
++append_date (GString *sparql, const char *operator, GDateTime *date)
+ {
+-	char *s;
+-
+-	s = tracker_sparql_escape_string (str);
+-
+-	g_string_append_c (sparql, '"');
+-	g_string_append (sparql, s);
+-	g_string_append_c (sparql, '"');
++	g_autoptr (GDateTime) utc = g_date_time_to_utc (date);
++	g_autofree char *formatted = g_date_time_format (utc, "%Y-%m-%dT%H:%M:%SZ");
+ 
+-	g_free (s);
++	g_string_append_printf (sparql, " && ?mtime %s ", operator);
++	append_literal (sparql, formatted);
++	g_string_append (sparql, "^^xsd:dateTime");
++}
++
++static GString *
++build_sparql (NemoQuery *query)
++{
++	g_autofree char *text = nemo_query_get_text (query);
++	g_autofree char *location = nemo_query_get_location (query);
++	g_autoptr (GPtrArray) dates = nemo_query_get_date_range (query);
++	g_autoptr (GPtrArray) sizes = nemo_query_get_size_range (query);
++	GList *types = nemo_query_get_mime_types (query);
++	gboolean content = nemo_query_get_method_type (query) == NEMO_QUERY_CONTENT;
++	gboolean has_text = text != NULL && *text != '\0';
++	gboolean has_dates = dates != NULL && dates->len >= 2;
++	gboolean has_sizes = sizes != NULL && sizes->len >= 2;
++	GString *sparql = g_string_new ("SELECT DISTINCT nie:url(?urn) WHERE { "
++	                                "?urn a nfo:FileDataObject ; tracker:available true");
++
++	if (types != NULL) {
++		g_string_append (sparql, " ; nie:mimeType ?mime");
++	}
++	if (has_dates) {
++		g_string_append (sparql, " ; nfo:fileLastModified ?mtime");
++	}
++	if (has_sizes) {
++		g_string_append (sparql, " ; nfo:fileSize ?size");
++	}
++	if (content && has_text) {
++		for (char *p = text; *p != '\0'; p++) {
++			if (*p == '"') {
++				*p = ' ';
++			}
++		}
++		g_autofree char *phrase = g_strdup_printf ("\"%s\"*", text);
++		g_string_append (sparql, " ; fts:match ");
++		append_literal (sparql, phrase);
++	}
++
++	g_string_append (sparql, " . FILTER (true");
++	if (location != NULL) {
++		g_autofree char *prefix = g_str_has_suffix (location, "/") ?
++			g_strdup (location) : g_strconcat (location, "/", NULL);
++		g_string_append (sparql, " && fn:starts-with(nie:url(?urn), ");
++		append_literal (sparql, prefix);
++		g_string_append_c (sparql, ')');
++	}
++	if (!content && has_text) {
++		g_autofree char *lower = g_utf8_strdown (text, -1);
++		g_string_append (sparql, " && fn:contains(fn:lower-case(nfo:fileName(?urn)), ");
++		append_literal (sparql, lower);
++		g_string_append_c (sparql, ')');
++	}
++	if (types != NULL) {
++		g_string_append (sparql, " && (");
++		for (GList *type = types; type != NULL; type = type->next) {
++			if (type != types) {
++				g_string_append (sparql, " || ");
++			}
++			g_string_append (sparql, "?mime = ");
++			append_literal (sparql, type->data);
++		}
++		g_string_append_c (sparql, ')');
++		g_list_free_full (types, g_free);
++	}
++	if (has_dates) {
++		append_date (sparql, ">=", g_ptr_array_index (dates, 0));
++		append_date (sparql, "<=", g_ptr_array_index (dates, 1));
++	}
++	if (has_sizes) {
++		g_string_append_printf (sparql, " && ?size >= %" G_GOFFSET_FORMAT " && ?size <= %" G_GOFFSET_FORMAT,
++		                        (goffset) g_ptr_array_index (sizes, 0),
++		                        (goffset) g_ptr_array_index (sizes, 1));
++	}
++
++	g_string_append (sparql, content && has_text ?
++	                 ") } ORDER BY DESC(fts:rank(?urn)) ASC(nie:url(?urn))" :
++	                 ") } ORDER BY DESC(nie:url(?urn))");
++	return sparql;
+ }
+ 
+-static void cursor_callback (GObject      *object,
+-			     GAsyncResult *result,
+-			     gpointer      user_data);
+-
+ static void
+-cursor_next (NemoSearchEngineTracker *tracker,
+-             TrackerSparqlCursor    *cursor)
++tracker_search_done (TrackerSearch *search, const GError *error)
+ {
+-	tracker_sparql_cursor_next_async (cursor,
+-	                                  tracker->details->cancellable,
+-	                                  cursor_callback,
+-	                                  tracker);
++	NemoSearchEngineTracker *tracker = search->engine;
++	if (tracker->details->active == search) {
++		tracker->details->active = NULL;
++		if (current_tracker == tracker) {
++			current_tracker = NULL;
++		}
++		if (error != NULL) {
++			nemo_search_engine_error (NEMO_SEARCH_ENGINE (tracker), error->message);
++		} else {
++			nemo_search_engine_finished (NEMO_SEARCH_ENGINE (tracker));
++		}
++	}
++
++	g_clear_object (&search->cursor);
++	g_object_unref (search->cancellable);
++	g_object_unref (tracker);
++	g_free (search);
+ }
+ 
+ static void
+-cursor_callback (GObject      *object,
+-                 GAsyncResult *result,
+-                 gpointer      user_data)
++cursor_callback (GObject *object, GAsyncResult *result, gpointer data)
+ {
+-	NemoSearchEngineTracker *tracker;
+-	GError *error = NULL;
+-	TrackerSparqlCursor *cursor;
+-	GList *hits;
+-	gboolean success;
+-
+-	tracker = NEMO_SEARCH_ENGINE_TRACKER (user_data);
+-
+-	cursor = TRACKER_SPARQL_CURSOR (object);
+-	success = tracker_sparql_cursor_next_finish (cursor, result, &error);
+-
+-	if (error) {
+-		tracker->details->query_pending = FALSE;
+-		nemo_search_engine_error (NEMO_SEARCH_ENGINE (tracker), error->message);
+-		g_error_free (error);
+-		g_object_unref (cursor);
++	TrackerSearch *search = data;
++	g_autoptr (GError) error = NULL;
++	gboolean next = tracker_sparql_cursor_next_finish (search->cursor, result, &error);
++	(void) object;
+ 
++	if (!next || g_cancellable_is_cancelled (search->cancellable)) {
++		tracker_search_done (search, error);
+ 		return;
+ 	}
+ 
+-	if (!success) {
+-		tracker->details->query_pending = FALSE;
+-		nemo_search_engine_finished (NEMO_SEARCH_ENGINE (tracker));
+-		g_object_unref (cursor);
++	const char *uri = tracker_sparql_cursor_get_string (search->cursor, 0, NULL);
++	if (uri != NULL) {
++		g_autoptr (GFile) file = g_file_new_for_uri (uri);
++		g_autofree char *name = g_file_get_basename (file);
++		if (search->show_hidden || name == NULL || (name[0] != '.' && !g_str_has_suffix (name, "~"))) {
++			GList hit = { (gpointer) uri, NULL, NULL };
+ 
+-		return;
++			nemo_search_engine_hits_added (NEMO_SEARCH_ENGINE (search->engine), &hit);
++		}
+ 	}
+ 
+-	/* We iterate result by result, not n at a time. */
+-	hits = g_list_append (NULL, (gchar*) tracker_sparql_cursor_get_string (cursor, 0, NULL));
+-	nemo_search_engine_hits_added (NEMO_SEARCH_ENGINE (tracker), hits);
+-	g_list_free (hits);
+-
+-	/* Get next */
+-	cursor_next (tracker, cursor);
++	if (g_cancellable_is_cancelled (search->cancellable)) {
++		tracker_search_done (search, NULL);
++	} else {
++		tracker_sparql_cursor_next_async (search->cursor, search->cancellable, cursor_callback, search);
++	}
+ }
+ 
+ static void
+-query_callback (GObject      *object,
+-                GAsyncResult *result,
+-                gpointer      user_data)
++query_callback (GObject *object, GAsyncResult *result, gpointer data)
+ {
+-	NemoSearchEngineTracker *tracker;
+-	TrackerSparqlConnection *connection;
+-	TrackerSparqlCursor *cursor;
+-	GError *error = NULL;
+-
+-	tracker = NEMO_SEARCH_ENGINE_TRACKER (user_data);
++	TrackerSearch *search = data;
++	g_autoptr (GError) error = NULL;
+ 
+-	connection = TRACKER_SPARQL_CONNECTION (object);
+-	cursor = tracker_sparql_connection_query_finish (connection,
+-	                                                 result,
+-	                                                 &error);
+-
+-	if (error) {
+-		tracker->details->query_pending = FALSE;
+-		nemo_search_engine_error (NEMO_SEARCH_ENGINE (tracker), error->message);
+-		g_error_free (error);
+-		return;
++	search->cursor = tracker_sparql_connection_query_finish (TRACKER_SPARQL_CONNECTION (object), result, &error);
++	if (search->cursor == NULL || g_cancellable_is_cancelled (search->cancellable)) {
++		tracker_search_done (search, error);
++	} else {
++		tracker_sparql_cursor_next_async (search->cursor, search->cancellable, cursor_callback, search);
+ 	}
+-
+-	if (!cursor) {
+-		tracker->details->query_pending = FALSE;
+-		nemo_search_engine_finished (NEMO_SEARCH_ENGINE (tracker));
+-		return;
+-	}
+-
+-	cursor_next (tracker, cursor);
+ }
+ 
+ static void
+ nemo_search_engine_tracker_start (NemoSearchEngine *engine)
+ {
+-	NemoSearchEngineTracker *tracker;
+-	gchar	*search_text, *location_uri;
+-	GString *sparql;
+-	GList *mimetypes, *l;
+-	gint mime_count;
+-
+-	tracker = NEMO_SEARCH_ENGINE_TRACKER (engine);
+-
+-	if (tracker->details->query_pending) {
++	NemoSearchEngineTracker *tracker = NEMO_SEARCH_ENGINE_TRACKER (engine);
++	if (tracker->details->active != NULL || tracker->details->query == NULL) {
+ 		return;
+ 	}
+ 
+-	if (tracker->details->query == NULL) {
+-		return;
+-	}
+-
+-	g_cancellable_reset (tracker->details->cancellable);
+-
+-	search_text = nemo_query_get_text (tracker->details->query);
+-	location_uri = nemo_query_get_location (tracker->details->query);
+-	mimetypes = nemo_query_get_mime_types (tracker->details->query);
+-
+-	mime_count = g_list_length (mimetypes);
+-
+-#ifdef FTS_MATCHING
+-	/* Using FTS: */
+-	sparql = g_string_new ("SELECT nie:url(?urn) "
+-			       "WHERE {"
+-			       "  ?urn a nfo:FileDataObject ;"
+-			       "  tracker:available true ; ");
+-
+-	if (mime_count > 0) {
+-		g_string_append (sparql, "nie:mimeType ?mime ;");
+-	}
+-
+-	g_string_append (sparql, "  fts:match ");
+-	sparql_append_string_literal (sparql, search_text);
+-
+-	if (location_uri || mime_count > 0) {
+-		g_string_append (sparql, " . FILTER (");
+-	
+-		if (location_uri)  {
+-			g_string_append (sparql, " fn:starts-with(nie:url(?urn),");
+-			sparql_append_string_literal (sparql, location_uri);
+-			g_string_append (sparql, ")");
+-		}
+-
+-		if (mime_count > 0) {
+-			if (location_uri) {
+-				g_string_append (sparql, " && ");
+-			}
+-
+-			g_string_append (sparql, "(");
+-			for (l = mimetypes; l != NULL; l = l->next) {
+-				if (l != mimetypes) {
+-					g_string_append (sparql, " || ");
+-				}
++	g_autoptr (GString) sparql = build_sparql (tracker->details->query);
++	TrackerSearch *search = g_new0 (TrackerSearch, 1);
++	search->engine = g_object_ref (tracker);
++	search->cancellable = g_cancellable_new ();
++	search->show_hidden = nemo_query_get_show_hidden (tracker->details->query);
++	tracker->details->active = search;
++	current_tracker = tracker;
+ 
+-				g_string_append (sparql, "?mime = ");
+-				sparql_append_string_literal (sparql, l->data);
+-			}
+-			g_string_append (sparql, ")");
+-		}
+-
+-		g_string_append (sparql, ")");
+-	}
+-
+-	g_string_append (sparql, " } ORDER BY DESC(fts:rank(?urn)) ASC(nie:url(?urn))");
+-#else  /* FTS_MATCHING */
+-	/* Using filename matching: */
+-	sparql = g_string_new ("SELECT nie:url(?urn) "
+-			       "WHERE {"
+-			       "  ?urn a nfo:FileDataObject ;");
+-
+-	if (mime_count > 0) {
+-		g_string_append (sparql, "nie:mimeType ?mime ;");
+-	}
+-
+-	g_string_append (sparql, "    tracker:available true ."
+-			 "  FILTER (fn:contains(nfo:fileName(?urn),");
+-
+-	sparql_append_string_literal (sparql, search_text);
+-
+-	g_string_append (sparql, ")");
+-
+-	if (location_uri)  {
+-		g_string_append (sparql, " && fn:starts-with(nie:url(?urn),");
+-		sparql_append_string_literal (sparql, location_uri);
+-		g_string_append (sparql, ")");
+-	}
+-
+-	if (mime_count > 0) {
+-		g_string_append (sparql, " && ");
+-		g_string_append (sparql, "(");
+-		for (l = mimetypes; l != NULL; l = l->next) {
+-			if (l != mimetypes) {
+-				g_string_append (sparql, " || ");
+-			}
+-
+-			g_string_append (sparql, "?mime = ");
+-			sparql_append_string_literal (sparql, l->data);
+-		}
+-		g_string_append (sparql, ")");
+-	}
+-
+-	g_string_append (sparql, ")");
+-
+-
+-	g_string_append (sparql, 
+-			 "} ORDER BY DESC(nie:url(?urn)) DESC(nfo:fileName(?urn))");
+-#endif /* FTS_MATCHING */
+-
+-	tracker_sparql_connection_query_async (tracker->details->connection,
+-					       sparql->str,
+-					       tracker->details->cancellable,
+-					       query_callback,
+-					       tracker);
+-	g_string_free (sparql, TRUE);
+-
+-	tracker->details->query_pending = TRUE;
+-
+-	g_free (search_text);
+-	g_free (location_uri);
+-
+-	if (mimetypes != NULL) {
+-		g_list_free_full (mimetypes, g_free);
+-	}
++	tracker_sparql_connection_query_async (tracker->details->connection, sparql->str,
++	                                       search->cancellable, query_callback, search);
+ }
+ 
+ static void
+ nemo_search_engine_tracker_stop (NemoSearchEngine *engine)
+ {
+-	NemoSearchEngineTracker *tracker;
+-
+-	tracker = NEMO_SEARCH_ENGINE_TRACKER (engine);
+-	
+-	if (tracker->details->query && tracker->details->query_pending) {
+-		g_cancellable_cancel (tracker->details->cancellable);
+-		tracker->details->query_pending = FALSE;
++	NemoSearchEngineTracker *tracker = NEMO_SEARCH_ENGINE_TRACKER (engine);
++	TrackerSearch *search = tracker->details->active;
++	tracker->details->active = NULL;
++	if (current_tracker == tracker) {
++		current_tracker = NULL;
++	}
++	if (search != NULL) {
++		g_cancellable_cancel (search->cancellable);
+ 	}
+ }
+ 
+ static void
+ nemo_search_engine_tracker_set_query (NemoSearchEngine *engine, NemoQuery *query)
+ {
+-	NemoSearchEngineTracker *tracker;
+-
+-	tracker = NEMO_SEARCH_ENGINE_TRACKER (engine);
+-
+-	if (query) {
+-		g_object_ref (query);
+-	}
+-
+-	if (tracker->details->query) {
+-		g_object_unref (tracker->details->query);
+-	}
++	NemoSearchEngineTracker *tracker = NEMO_SEARCH_ENGINE_TRACKER (engine);
++	g_set_object (&tracker->details->query, query);
++}
+ 
+-	tracker->details->query = query;
++static void
++finalize (GObject *object)
++{
++	NemoSearchEngineTracker *tracker = NEMO_SEARCH_ENGINE_TRACKER (object);
++	g_clear_object (&tracker->details->query);
++	g_clear_object (&tracker->details->connection);
++	G_OBJECT_CLASS (nemo_search_engine_tracker_parent_class)->finalize (object);
+ }
+ 
+ static void
+ nemo_search_engine_tracker_class_init (NemoSearchEngineTrackerClass *class)
+ {
+-	GObjectClass *gobject_class;
+-	NemoSearchEngineClass *engine_class;
+-
+-	gobject_class = G_OBJECT_CLASS (class);
+-	gobject_class->finalize = finalize;
+-
+-	engine_class = NEMO_SEARCH_ENGINE_CLASS (class);
++	NemoSearchEngineClass *engine_class = NEMO_SEARCH_ENGINE_CLASS (class);
++	G_OBJECT_CLASS (class)->finalize = finalize;
+ 	engine_class->set_query = nemo_search_engine_tracker_set_query;
+ 	engine_class->start = nemo_search_engine_tracker_start;
+ 	engine_class->stop = nemo_search_engine_tracker_stop;
+-
+-	g_type_class_add_private (class, sizeof (NemoSearchEngineTrackerDetails));
+ }
+ 
+ static void
+ nemo_search_engine_tracker_init (NemoSearchEngineTracker *engine)
+ {
+-	engine->details = G_TYPE_INSTANCE_GET_PRIVATE (engine, NEMO_TYPE_SEARCH_ENGINE_TRACKER,
+-						       NemoSearchEngineTrackerDetails);
++	engine->details = nemo_search_engine_tracker_get_instance_private (engine);
+ }
+ 
++static gboolean
++tracker_service_available (void)
++{
++	const char *service = "org.freedesktop.Tracker1";
++	g_autoptr (GDBusConnection) bus = g_bus_get_sync (G_BUS_TYPE_SESSION, NULL, NULL);
++	if (bus == NULL) {
++		return FALSE;
++	}
++
++	g_autoptr (GVariant) owner = g_dbus_connection_call_sync (bus, "org.freedesktop.DBus",
++		"/org/freedesktop/DBus", "org.freedesktop.DBus", "NameHasOwner",
++		g_variant_new ("(s)", service), G_VARIANT_TYPE ("(b)"), G_DBUS_CALL_FLAGS_NONE,
++		1000, NULL, NULL);
++	gboolean has_owner = FALSE;
++	if (owner != NULL) {
++		g_variant_get (owner, "(b)", &has_owner);
++	}
++	if (has_owner) {
++		return TRUE;
++	}
++
++	g_autoptr (GVariant) activatable = g_dbus_connection_call_sync (bus, "org.freedesktop.DBus",
++		"/org/freedesktop/DBus", "org.freedesktop.DBus", "ListActivatableNames",
++		NULL, G_VARIANT_TYPE ("(as)"), G_DBUS_CALL_FLAGS_NONE, 1000, NULL, NULL);
++	if (activatable == NULL) {
++		return FALSE;
++	}
++
++	g_autofree const char **names = NULL;
++	g_variant_get (activatable, "(^a&s)", &names);
++	return g_strv_contains (names, service);
++}
+ 
+ NemoSearchEngine *
+ nemo_search_engine_tracker_new (void)
+ {
+-	NemoSearchEngineTracker *engine;
+-	TrackerSparqlConnection *connection;
+-	GError *error = NULL;
+-
+-	connection = tracker_sparql_connection_get (NULL, &error);
++	if (!tracker_service_available ()) {
++		return NULL;
++	}
+ 
+-	if (error) {
+-		g_warning ("Could not establish a connection to Tracker: %s", error->message);
+-		g_error_free (error);
++	g_autoptr (GError) error = NULL;
++	TrackerSparqlConnection *connection = tracker_sparql_connection_get (NULL, &error);
++	if (connection == NULL) {
++		g_warning ("Could not establish a connection to Tracker: %s",
++		           error != NULL ? error->message : "no connection");
+ 		return NULL;
+ 	}
+ 
+-	engine = g_object_new (NEMO_TYPE_SEARCH_ENGINE_TRACKER, NULL);
++	NemoSearchEngineTracker *engine = g_object_new (NEMO_TYPE_SEARCH_ENGINE_TRACKER, NULL);
+ 	engine->details->connection = connection;
+-	engine->details->cancellable = g_cancellable_new ();
+-
+ 	return NEMO_SEARCH_ENGINE (engine);
+ }
+--- a/src/nemo-query-editor.c
++++ b/src/nemo-query-editor.c
+@@ -71,6 +71,8 @@
+ {
+     GtkWidget *entry;
+     GtkWidget *vbox;
++    GtkWidget *method_row;
++    GtkWidget *method_combo;
+     GtkWidget *search_current_button;
+     GtkWidget *menu;
+ 
+@@ -1834,6 +1836,24 @@
+     return GDK_EVENT_PROPAGATE;
+ }
+ 
++#ifdef ENABLE_TRACKER
++static void
++search_method_changed (GtkComboBox *combo, NemoQueryEditor *editor)
++{
++    (void) combo;
++    nemo_query_editor_changed_force (editor, TRUE);
++}
++
++static void
++search_method_visibility_changed (GtkWidget *row, GParamSpec *property, NemoQueryEditor *editor)
++{
++    (void) property;
++    if (!gtk_widget_get_visible (row)) {
++        gtk_combo_box_set_active (GTK_COMBO_BOX (editor->priv->method_combo), 0);
++    }
++}
++#endif
++
+ static void
+ setup_widgets (NemoQueryEditor *editor, 
+                GtkWidget *entry)
+@@ -1863,6 +1883,28 @@
+ 
+     create_condition_row (editor, condition_hbox);
+ 
++#ifdef ENABLE_TRACKER
++    g_autoptr (GSettings) settings = g_settings_new ("org.nemo.search");
++    editor->priv->method_row = gtk_box_new (GTK_ORIENTATION_HORIZONTAL, 6);
++    editor->priv->method_combo = gtk_combo_box_text_new ();
++    gtk_combo_box_text_append_text (GTK_COMBO_BOX_TEXT (editor->priv->method_combo), _("Search File Name"));
++    gtk_combo_box_text_append_text (GTK_COMBO_BOX_TEXT (editor->priv->method_combo), _("Search File Content"));
++    gtk_combo_box_set_active (GTK_COMBO_BOX (editor->priv->method_combo), 0);
++    gtk_widget_set_no_show_all (editor->priv->method_row, TRUE);
++    GtkWidget *label = gtk_label_new (_("Search Method:"));
++    gtk_box_pack_start (GTK_BOX (editor->priv->method_row), label, FALSE, FALSE, 0);
++    gtk_widget_show (label);
++    gtk_box_pack_start (GTK_BOX (editor->priv->method_row), editor->priv->method_combo, FALSE, FALSE, 0);
++    gtk_widget_show (editor->priv->method_combo);
++    gtk_box_pack_start (GTK_BOX (editor->priv->vbox), editor->priv->method_row, FALSE, FALSE, 0);
++    g_settings_bind (settings, "enable-file-content-search", editor->priv->method_row,
++                     "visible", G_SETTINGS_BIND_GET);
++    g_signal_connect (editor->priv->method_combo, "changed",
++                      G_CALLBACK (search_method_changed), editor);
++    g_signal_connect (editor->priv->method_row, "notify::visible",
++                      G_CALLBACK (search_method_visibility_changed), editor);
++#endif
++
+     nemo_query_editor_changed (editor);
+ }
+ 
+@@ -1915,6 +1957,10 @@
+ 
+     query = nemo_query_new ();
+     nemo_query_set_text (query, query_text);
++    if (editor->priv->method_row != NULL && gtk_widget_get_visible (editor->priv->method_row)) {
++        int index = gtk_combo_box_get_active (GTK_COMBO_BOX (editor->priv->method_combo));
++        nemo_query_set_method_type (query, index == 1 ? NEMO_QUERY_CONTENT : NEMO_QUERY_FILENAME);
++    }
+ 
+     add_location_to_query (editor, query);
+ 
+@@ -1993,6 +2039,10 @@
+     }
+ 
+     editor->priv->change_frozen = TRUE;
++    if (editor->priv->method_combo != NULL) {
++        gtk_combo_box_set_active (GTK_COMBO_BOX (editor->priv->method_combo),
++                                  query != NULL && nemo_query_get_method_type (query) == NEMO_QUERY_CONTENT ? 1 : 0);
++    }
+     gtk_entry_set_text (GTK_ENTRY (editor->priv->entry), text);
+     gtk_widget_grab_focus (editor->priv->entry);
+ 

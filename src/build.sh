@@ -137,7 +137,8 @@ build_pkg_from_src() (
       ;;
     found-settings-daemon)
       build_c_executable "$src_dir/src/mem-usage.c" "$stage/usr/bin/mem-usage" || return 1
-      make -B -C "$src_dir/src" DESTDIR="$stage" || return 1
+      make -B -C "$src_dir/src" DESTDIR="$stage" \
+        FOUND_DESKTOP_LIBRARY="$found_desktop_libdir/libfound-desktop-4.so.0.0.0" || return 1
       ;;
     libnemo-extension1)
       bash "$src_dir/src/build.sh" "$stage/usr/lib/x86_64-linux-gnu/libnemo-extension.so.1.4.0" || return 1
@@ -191,7 +192,7 @@ build_pkg_from_src() (
       bash "$src_dir/src/gvc/build.sh" "$desktop_libdir/libgvc.so" || return 1
       bash "$src_dir/src/st/build.sh" "$desktop_libdir/libst-1.0.so" \
         "$mutter_libdir" "$SRC_ROOT/vos-compat-libs/src/libcroco" || return 1
-      bash "$src_dir/src/cdos-desktop-recovery/build.sh" "$desktop_libdir/libcdos-desktop.so" "$mutter_libdir" || return 1
+      bash "$src_dir/src/cdos-desktop-recovery/build.sh" "$desktop_libdir/libcdos-desktop.so" "$mutter_libdir" "$found_desktop_libdir" || return 1
       gcc -std=gnu11 -O2 -Wall -Wextra -Wno-unused-parameter -fstack-protector-strong \
         -D_FORTIFY_SOURCE=2 -rdynamic -Wl,--allow-shlib-undefined \
         -Wl,-rpath,/usr/lib/x86_64-linux-gnu/mutter-6:/usr/lib/x86_64-linux-gnu/found-desktop \

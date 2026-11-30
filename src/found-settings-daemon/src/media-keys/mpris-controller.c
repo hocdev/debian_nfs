@@ -20,11 +20,6 @@
 #include "bus-watch-namespace.h"
 #include <gio/gio.h>
 
-G_DEFINE_TYPE_WITH_PRIVATE (MprisController, mpris_controller, G_TYPE_OBJECT)
-
-#define CONTROLLER_PRIVATE(o) \
-  (mpris_controller_get_instance_private ((o)))
-
 struct _MprisControllerPrivate
 {
   GCancellable *cancellable;
@@ -33,6 +28,11 @@ struct _MprisControllerPrivate
   GSList *other_players;
   gboolean connecting;
 };
+
+G_DEFINE_TYPE_WITH_PRIVATE (MprisController, mpris_controller, G_TYPE_OBJECT)
+
+#define CONTROLLER_PRIVATE(o) \
+  (mpris_controller_get_instance_private (MPRIS_CONTROLLER (o)))
 
 
 static void

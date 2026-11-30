@@ -119,7 +119,6 @@ get_missing_executables (const gchar *ppd_file_name)
         GDBusProxy *proxy;
         GVariant   *output;
         GError     *error = NULL;
-        gint        i;
 
         if (!ppd_file_name)
                 return NULL;
@@ -314,7 +313,6 @@ get_best_ppd (gchar *device_id,
         GVariant    *output;
         GError      *error = NULL;
         gchar       *ppd_name = NULL;
-        gint         i, j;
         static const char * const match_levels[] = {
                    "exact-cmd",
                    "exact",

@@ -9,7 +9,7 @@ archive_sha256=933735c127f960ddd725fd12366d0a097bff0ef2368c88c02c4137d6bac86908
 mutter_libdir=$2
 mutter_headers="$sources/../st/mutter-6"
 croco_sources="$src_root/vos-compat-libs/src/libcroco"
-desktop_libdir="$src_root/libfound-desktop-4/usr/lib/x86_64-linux-gnu"
+desktop_libdir="${3:-$src_root/libfound-desktop-4/usr/lib/x86_64-linux-gnu}"
 work=$(mktemp -d)
 trap 'rm -rf -- "$work"' EXIT
 

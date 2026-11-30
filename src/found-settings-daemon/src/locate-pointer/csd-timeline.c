@@ -22,12 +22,13 @@
 #include <math.h>
 #include "csd-timeline.h"
 
-#define CSD_TIMELINE_GET_PRIV(obj) (csd_timeline_get_instance_private ((obj)))
+#define CSD_TIMELINE_GET_PRIV(obj) (csd_timeline_get_instance_private (CSD_TIMELINE (obj)))
 #define MSECS_PER_SEC 1000
 #define FRAME_INTERVAL(nframes) (MSECS_PER_SEC / nframes)
 #define DEFAULT_FPS 30
 
 typedef struct CsdTimelinePriv CsdTimelinePriv;
+typedef struct CsdTimelinePriv CsdTimelinePrivate;
 
 struct CsdTimelinePriv
 {

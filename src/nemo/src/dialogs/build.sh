@@ -20,7 +20,7 @@ patch -d "$work/source" -p1 --fuzz=0 <"$source_dir/bookworm.patch"
 for program in "$@"; do
     case "$program" in
       nemo|nemo-desktop)
-        for source_patch in desktop-reload file-classification trash-actions volume-storage; do
+        for source_patch in desktop-reload file-classification trash-actions volume-storage tracker-search; do
             patch -d "$work/source" -p1 --fuzz=0 <"$source_dir/$source_patch.patch"
         done
         break
