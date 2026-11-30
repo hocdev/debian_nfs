@@ -123,3 +123,167 @@ index a414002..c75a98c 100644
 
  /* Events */
  CLUTTER_EXPORT
+diff --git a/clutter/clutter/clutter-event.c b/clutter/clutter/clutter-event.c
+index 7586a59..1d1ff87 100644
+--- a/clutter/clutter/clutter-event.c
++++ b/clutter/clutter/clutter-event.c
+@@ -1412,19 +1412,19 @@ clutter_event_copy (const ClutterEvent *event)
+     case CLUTTER_BUTTON_PRESS:
+     case CLUTTER_BUTTON_RELEASE:
+       if (event->button.axes != NULL)
+-        new_event->button.axes = g_memdup (event->button.axes,
++        new_event->button.axes = g_memdup2 (event->button.axes,
+                                            sizeof (gdouble) * n_axes);
+       break;
+ 
+     case CLUTTER_SCROLL:
+       if (event->scroll.axes != NULL)
+-        new_event->scroll.axes = g_memdup (event->scroll.axes,
++        new_event->scroll.axes = g_memdup2 (event->scroll.axes,
+                                            sizeof (gdouble) * n_axes);
+       break;
+ 
+     case CLUTTER_MOTION:
+       if (event->motion.axes != NULL)
+-        new_event->motion.axes = g_memdup (event->motion.axes,
++        new_event->motion.axes = g_memdup2 (event->motion.axes,
+                                            sizeof (gdouble) * n_axes);
+       break;
+ 
+@@ -1433,7 +1433,7 @@ clutter_event_copy (const ClutterEvent *event)
+     case CLUTTER_TOUCH_END:
+     case CLUTTER_TOUCH_CANCEL:
+       if (event->touch.axes != NULL)
+-        new_event->touch.axes = g_memdup (event->touch.axes,
++        new_event->touch.axes = g_memdup2 (event->touch.axes,
+                                           sizeof (gdouble) * n_axes);
+       break;
+ 
+diff --git a/clutter/clutter/clutter-paint-node.c b/clutter/clutter/clutter-paint-node.c
+index 138a646..9a2af18 100644
+--- a/clutter/clutter/clutter-paint-node.c
++++ b/clutter/clutter/clutter-paint-node.c
+@@ -236,7 +236,7 @@ clutter_paint_node_init (ClutterPaintNode *self)
+ GType
+ clutter_paint_node_get_type (void)
+ {
+-  static volatile gsize paint_node_type_id__volatile = 0;
++  static gsize paint_node_type_id__volatile = 0;
+ 
+   if (g_once_init_enter (&paint_node_type_id__volatile))
+     {
+diff --git a/clutter/clutter/clutter-shader-types.c b/clutter/clutter/clutter-shader-types.c
+index c0265b6..94a2e3b 100644
+--- a/clutter/clutter/clutter-shader-types.c
++++ b/clutter/clutter/clutter-shader-types.c
+@@ -157,7 +157,7 @@ clutter_value_lcopy_shader_float (const GValue *value,
+                             G_VALUE_TYPE_NAME (value));
+ 
+   *float_count = shader_float->size;
+-  *floats = g_memdup (shader_float->value, shader_float->size * sizeof (float));
++  *floats = g_memdup2 (shader_float->value, shader_float->size * sizeof (float));
+ 
+   return NULL;
+ }
+@@ -248,7 +248,7 @@ clutter_value_lcopy_shader_int (const GValue *value,
+                             G_VALUE_TYPE_NAME (value));
+ 
+   *int_count = shader_int->size;
+-  *ints = g_memdup (shader_int->value, shader_int->size * sizeof (int));
++  *ints = g_memdup2 (shader_int->value, shader_int->size * sizeof (int));
+ 
+   return NULL;
+ }
+@@ -339,7 +339,7 @@ clutter_value_lcopy_shader_matrix (const GValue *value,
+                             G_VALUE_TYPE_NAME (value));
+ 
+   *float_count = shader_float->size;
+-  *floats = g_memdup (shader_float->value,
++  *floats = g_memdup2 (shader_float->value,
+                       shader_float->size * shader_float->size * sizeof (float));
+ 
+   return NULL;
+diff --git a/clutter/clutter/x11/clutter-backend-x11.c b/clutter/clutter/x11/clutter-backend-x11.c
+index 697334b..3b6640e 100644
+--- a/clutter/clutter/x11/clutter-backend-x11.c
++++ b/clutter/clutter/x11/clutter-backend-x11.c
+@@ -57,7 +57,7 @@ G_DEFINE_TYPE (ClutterBackendX11, clutter_backend_x11, CLUTTER_TYPE_BACKEND)
+ GType
+ clutter_x11_filter_return_get_type (void)
+ {
+-  static volatile gsize g_define_type__volatile;
++  static gsize g_define_type__volatile;
+ 
+   if (g_once_init_enter (&g_define_type__volatile))
+     {
+diff --git a/cogl/cogl-path/tesselator/tess.c b/cogl/cogl-path/tesselator/tess.c
+index 4a0e8de..71d8eeb 100644
+--- a/cogl/cogl-path/tesselator/tess.c
++++ b/cogl/cogl-path/tesselator/tess.c
+@@ -412,7 +412,7 @@ static int EmptyCache( GLUtesselator *tess )
+ 
+ 
+ void GLAPIENTRY
+-gluTessVertex( GLUtesselator *tess, GLdouble coords[3], void *data )
++gluTessVertex( GLUtesselator *tess, GLdouble *coords, void *data )
+ {
+   int i, tooLarge = FALSE;
+   GLdouble x, clamped[3];
+diff --git a/cogl/cogl/cogl-boxed-value.c b/cogl/cogl/cogl-boxed-value.c
+index 7d55231..9d306f5 100644
+--- a/cogl/cogl/cogl-boxed-value.c
++++ b/cogl/cogl/cogl-boxed-value.c
+@@ -254,19 +254,19 @@ _cogl_boxed_value_copy (CoglBoxedValue *dst,
+           break;
+ 
+         case COGL_BOXED_INT:
+-          dst->v.int_array = g_memdup (src->v.int_array,
++          dst->v.int_array = g_memdup2 (src->v.int_array,
+                                        src->size * src->count * sizeof (int));
+           break;
+ 
+         case COGL_BOXED_FLOAT:
+-          dst->v.float_array = g_memdup (src->v.float_array,
++          dst->v.float_array = g_memdup2 (src->v.float_array,
+                                          src->size *
+                                          src->count *
+                                          sizeof (float));
+           break;
+ 
+         case COGL_BOXED_MATRIX:
+-          dst->v.float_array = g_memdup (src->v.float_array,
++          dst->v.float_array = g_memdup2 (src->v.float_array,
+                                          src->size * src->size *
+                                          src->count * sizeof (float));
+           break;
+diff --git a/cogl/cogl/cogl-gtype-private.h b/cogl/cogl/cogl-gtype-private.h
+index 7ba2706..e6fd620 100644
+--- a/cogl/cogl/cogl-gtype-private.h
++++ b/cogl/cogl/cogl-gtype-private.h
+@@ -89,7 +89,7 @@ cogl_##underscore_name##_get_gtype (void) \
+ GType                                                                   \
+ cogl_##name##_get_gtype (void)                                      \
+ {                                                                       \
+-  static volatile gsize type_id__volatile = 0;                          \
++  static gsize type_id__volatile = 0;                          \
+   if (g_once_init_enter (&type_id__volatile))                           \
+     {                                                                   \
+       static const GTypeFundamentalInfo finfo = {                       \
+@@ -144,7 +144,7 @@ cogl_##name##_get_gtype (void)                                      \
+   GType                                                                 \
+   name##_get_gtype (void)                                               \
+   {                                                                     \
+-    static volatile gsize type_id__volatile = 0;                        \
++    static gsize type_id__volatile = 0;                        \
+     if (g_once_init_enter (&type_id__volatile))                         \
+       {                                                                 \
+         GType fundamental_type_id =                                     \
+@@ -207,7 +207,7 @@ cogl_##name##_get_gtype (void)                                      \
+   GType                                                                 \
+   name##_get_gtype (void)                                               \
+   {                                                                     \
+-    static volatile gsize type_id__volatile = 0;                        \
++    static gsize type_id__volatile = 0;                        \
+     if (g_once_init_enter (&type_id__volatile))                         \
+       {                                                                 \
+         GType fundamental_type_id =                                     \

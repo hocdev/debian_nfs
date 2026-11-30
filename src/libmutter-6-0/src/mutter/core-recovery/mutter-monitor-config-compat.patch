@@ -70,3 +70,258 @@
    g_free (monitor_config->mode_spec);
    g_free (monitor_config);
  }
+diff --git a/src/backends/meta-monitor-config-manager.c b/src/backends/meta-monitor-config-manager.c
+index 768249f..75bed11 100644
+--- a/src/backends/meta-monitor-config-manager.c
++++ b/src/backends/meta-monitor-config-manager.c
+@@ -646,7 +646,7 @@ create_monitor_config (MetaMonitor     *monitor,
+   monitor_config = g_new0 (MetaMonitorConfig, 1);
+   *monitor_config = (MetaMonitorConfig) {
+     .monitor_spec = meta_monitor_spec_clone (monitor_spec),
+-    .mode_spec = g_memdup (mode_spec, sizeof (MetaMonitorModeSpec)),
++    .mode_spec = g_memdup2 (mode_spec, sizeof (MetaMonitorModeSpec)),
+     .enable_underscanning = meta_monitor_is_underscanning (monitor)
+   };
+ 
+@@ -1039,7 +1039,7 @@ clone_monitor_config_list (GList *monitor_configs_in)
+       monitor_config_out = g_new0 (MetaMonitorConfig, 1);
+       *monitor_config_out = (MetaMonitorConfig) {
+         .monitor_spec = meta_monitor_spec_clone (monitor_config_in->monitor_spec),
+-        .mode_spec = g_memdup (monitor_config_in->mode_spec,
++        .mode_spec = g_memdup2 (monitor_config_in->mode_spec,
+                                sizeof (MetaMonitorModeSpec)),
+         .enable_underscanning = monitor_config_in->enable_underscanning
+       };
+@@ -1063,7 +1063,7 @@ clone_logical_monitor_config_list (GList *logical_monitor_configs_in)
+       logical_monitor_config_in = l->data;
+ 
+       logical_monitor_config_out =
+-        g_memdup (logical_monitor_config_in, sizeof (MetaLogicalMonitorConfig));
++        g_memdup2 (logical_monitor_config_in, sizeof (MetaLogicalMonitorConfig));
+       logical_monitor_config_out->monitor_configs =
+         clone_monitor_config_list (logical_monitor_config_in->monitor_configs);
+ 
+diff --git a/src/backends/meta-monitor-manager-dummy.c b/src/backends/meta-monitor-manager-dummy.c
+index fc29b45..2534a77 100644
+--- a/src/backends/meta-monitor-manager-dummy.c
++++ b/src/backends/meta-monitor-manager-dummy.c
+@@ -179,7 +179,7 @@ append_monitor (MetaMonitorManager *manager,
+         {
+           CrtcModeSpec *spec;
+ 
+-          spec = g_memdup (&default_specs[i], sizeof (CrtcModeSpec));
++          spec = g_memdup2 (&default_specs[i], sizeof (CrtcModeSpec));
+           mode_specs = g_list_prepend (mode_specs, spec);
+         }
+     }
+diff --git a/src/backends/native/meta-kms-connector.c b/src/backends/native/meta-kms-connector.c
+index ce8d28a..708bbd4 100644
+--- a/src/backends/native/meta-kms-connector.c
++++ b/src/backends/native/meta-kms-connector.c
+@@ -354,7 +354,7 @@ state_set_modes (MetaKmsConnectorState *state,
+                  drmModeConnector      *drm_connector)
+ {
+   state->modes =
+-    g_memdup (drm_connector->modes,
++    g_memdup2 (drm_connector->modes,
+               drm_connector->count_modes * sizeof (drmModeModeInfo));
+   state->n_modes = drm_connector->count_modes;
+ }
+diff --git a/src/backends/native/meta-kms-crtc.c b/src/backends/native/meta-kms-crtc.c
+index ebdd8ed..2ea4cd2 100644
+--- a/src/backends/native/meta-kms-crtc.c
++++ b/src/backends/native/meta-kms-crtc.c
+@@ -201,11 +201,11 @@ meta_kms_crtc_predict_state (MetaKmsCrtc   *crtc,
+       clear_gamma_state (crtc);
+       crtc->current_state.gamma.size = gamma->size;
+       crtc->current_state.gamma.red =
+-        g_memdup (gamma->red, gamma->size * sizeof (uint16_t));
++        g_memdup2 (gamma->red, gamma->size * sizeof (uint16_t));
+       crtc->current_state.gamma.green =
+-        g_memdup (gamma->green, gamma->size * sizeof (uint16_t));
++        g_memdup2 (gamma->green, gamma->size * sizeof (uint16_t));
+       crtc->current_state.gamma.blue =
+-        g_memdup (gamma->blue, gamma->size * sizeof (uint16_t));
++        g_memdup2 (gamma->blue, gamma->size * sizeof (uint16_t));
+ 
+       break;
+     }
+diff --git a/src/backends/native/meta-kms-impl-simple.c b/src/backends/native/meta-kms-impl-simple.c
+index b5c7bb7..0ddabf3 100644
+--- a/src/backends/native/meta-kms-impl-simple.c
++++ b/src/backends/native/meta-kms-impl-simple.c
+@@ -145,7 +145,7 @@ cached_mode_set_new (GList                 *connectors,
+   cached_mode_set = g_new0 (CachedModeSet, 1);
+   *cached_mode_set = (CachedModeSet) {
+     .connectors = g_list_copy (connectors),
+-    .drm_mode = g_memdup (drm_mode, sizeof *drm_mode),
++    .drm_mode = g_memdup2 (drm_mode, sizeof *drm_mode),
+   };
+ 
+   return cached_mode_set;
+diff --git a/src/backends/native/meta-kms-update.c b/src/backends/native/meta-kms-update.c
+index 5ace830..469c9f3 100644
+--- a/src/backends/native/meta-kms-update.c
++++ b/src/backends/native/meta-kms-update.c
+@@ -221,7 +221,7 @@ meta_kms_update_mode_set (MetaKmsUpdate   *update,
+   *mode_set = (MetaKmsModeSet) {
+     .crtc = crtc,
+     .connectors = connectors,
+-    .drm_mode = drm_mode ? g_memdup (drm_mode, sizeof *drm_mode) : NULL,
++    .drm_mode = drm_mode ? g_memdup2 (drm_mode, sizeof *drm_mode) : NULL,
+   };
+ 
+   update->mode_sets = g_list_prepend (update->mode_sets, mode_set);
+@@ -273,9 +273,9 @@ meta_kms_update_set_crtc_gamma (MetaKmsUpdate  *update,
+   *gamma = (MetaKmsCrtcGamma) {
+     .crtc = crtc,
+     .size = size,
+-    .red = g_memdup (red, size * sizeof *red),
+-    .green = g_memdup (green, size * sizeof *green),
+-    .blue = g_memdup (blue, size * sizeof *blue),
++    .red = g_memdup2 (red, size * sizeof *red),
++    .green = g_memdup2 (green, size * sizeof *green),
++    .blue = g_memdup2 (blue, size * sizeof *blue),
+   };
+ 
+   update->crtc_gammas = g_list_prepend (update->crtc_gammas, gamma);
+diff --git a/src/backends/native/meta-monitor-manager-kms.c b/src/backends/native/meta-monitor-manager-kms.c
+index b7d4681..fe189e0 100644
+--- a/src/backends/native/meta-monitor-manager-kms.c
++++ b/src/backends/native/meta-monitor-manager-kms.c
+@@ -359,9 +359,9 @@ meta_monitor_manager_kms_get_crtc_gamma (MetaMonitorManager  *manager,
+   crtc_state = meta_kms_crtc_get_current_state (kms_crtc);
+ 
+   *size = crtc_state->gamma.size;
+-  *red = g_memdup (crtc_state->gamma.red, *size * sizeof **red);
+-  *green = g_memdup (crtc_state->gamma.green, *size * sizeof **green);
+-  *blue = g_memdup (crtc_state->gamma.blue, *size * sizeof **blue);
++  *red = g_memdup2 (crtc_state->gamma.red, *size * sizeof **red);
++  *green = g_memdup2 (crtc_state->gamma.green, *size * sizeof **green);
++  *blue = g_memdup2 (crtc_state->gamma.blue, *size * sizeof **blue);
+ }
+ 
+ static char *
+diff --git a/src/backends/x11/meta-monitor-manager-xrandr.c b/src/backends/x11/meta-monitor-manager-xrandr.c
+index 0290475..10fb29c 100644
+--- a/src/backends/x11/meta-monitor-manager-xrandr.c
++++ b/src/backends/x11/meta-monitor-manager-xrandr.c
+@@ -985,9 +985,9 @@ meta_monitor_manager_xrandr_get_crtc_gamma (MetaMonitorManager  *manager,
+   gamma = XRRGetCrtcGamma (manager_xrandr->xdisplay, (XID)crtc->crtc_id);
+ 
+   *size = gamma->size;
+-  *red = g_memdup (gamma->red, sizeof (unsigned short) * gamma->size);
+-  *green = g_memdup (gamma->green, sizeof (unsigned short) * gamma->size);
+-  *blue = g_memdup (gamma->blue, sizeof (unsigned short) * gamma->size);
++  *red = g_memdup2 (gamma->red, sizeof (unsigned short) * gamma->size);
++  *green = g_memdup2 (gamma->green, sizeof (unsigned short) * gamma->size);
++  *blue = g_memdup2 (gamma->blue, sizeof (unsigned short) * gamma->size);
+ 
+   XRRFreeGamma (gamma);
+ }
+diff --git a/src/backends/x11/meta-output-xrandr.c b/src/backends/x11/meta-output-xrandr.c
+index c274df2..eeb886d 100644
+--- a/src/backends/x11/meta-output-xrandr.c
++++ b/src/backends/x11/meta-output-xrandr.c
+@@ -411,7 +411,7 @@ get_edid_property (Display  *xdisplay,
+ 
+   if (actual_type == XA_INTEGER && actual_format == 8)
+     {
+-      result = g_memdup (prop, nitems);
++      result = g_memdup2 (prop, nitems);
+       if (len)
+         *len = nitems;
+     }
+diff --git a/src/core/boxes.c b/src/core/boxes.c
+index 93a2b6b..c5e94f7 100644
+--- a/src/core/boxes.c
++++ b/src/core/boxes.c
+@@ -46,7 +46,7 @@
+ MetaRectangle *
+ meta_rectangle_copy (const MetaRectangle *rect)
+ {
+-  return g_memdup (rect, sizeof (MetaRectangle));
++  return g_memdup2 (rect, sizeof (MetaRectangle));
+ }
+ 
+ void
+diff --git a/src/core/display.c b/src/core/display.c
+index 0917f46..76f0925 100644
+--- a/src/core/display.c
++++ b/src/core/display.c
+@@ -2602,7 +2602,7 @@ meta_display_manage_all_xwindows (MetaDisplay *display)
+   meta_stack_tracker_get_stack (display->stack_tracker, &_children, &n_children);
+ 
+   /* Copy the stack as it will be modified as part of the loop */
+-  children = g_memdup (_children, sizeof (guint64) * n_children);
++  children = g_memdup2 (_children, sizeof (guint64) * n_children);
+ 
+   for (i = 0; i < n_children; ++i)
+     {
+diff --git a/src/core/keybindings.c b/src/core/keybindings.c
+index 957c77a..79e0ec0 100644
+--- a/src/core/keybindings.c
++++ b/src/core/keybindings.c
+@@ -93,7 +93,7 @@ resolved_key_combo_copy (MetaResolvedKeyCombo *from,
+                          MetaResolvedKeyCombo *to)
+ {
+   to->len = from->len;
+-  to->keycodes = g_memdup (from->keycodes,
++  to->keycodes = g_memdup2 (from->keycodes,
+                            from->len * sizeof (xkb_keycode_t));
+ }
+ 
+diff --git a/src/core/workspace.c b/src/core/workspace.c
+index f966df2..f2c67f7 100644
+--- a/src/core/workspace.c
++++ b/src/core/workspace.c
+@@ -777,7 +777,7 @@ meta_workspace_invalidate_work_area (MetaWorkspace *workspace)
+ static MetaStrut *
+ copy_strut(MetaStrut *original)
+ {
+-  return g_memdup(original, sizeof(MetaStrut));
++  return g_memdup2 (original, sizeof(MetaStrut));
+ }
+ 
+ static GSList *
+diff --git a/src/wayland/meta-xwayland-grab-keyboard.c b/src/wayland/meta-xwayland-grab-keyboard.c
+index c9eeca8..37d3f2b 100644
+--- a/src/wayland/meta-xwayland-grab-keyboard.c
++++ b/src/wayland/meta-xwayland-grab-keyboard.c
+@@ -170,8 +170,8 @@ application_is_in_pattern_array (MetaWindow *window,
+     {
+       GPatternSpec *pattern = (GPatternSpec *) g_ptr_array_index (pattern_array, i);
+ 
+-      if ((window->res_class && g_pattern_match_string (pattern, window->res_class)) ||
+-          (window->res_name && g_pattern_match_string (pattern, window->res_name)))
++      if ((window->res_class && g_pattern_spec_match_string (pattern, window->res_class)) ||
++          (window->res_name && g_pattern_spec_match_string (pattern, window->res_name)))
+         return TRUE;
+     }
+ 
+diff --git a/src/x11/window-props.c b/src/x11/window-props.c
+index 5d8e8e4..efd8f79 100644
+--- a/src/x11/window-props.c
++++ b/src/x11/window-props.c
+@@ -1978,7 +1978,7 @@ meta_x11_display_init_window_prop_hooks (MetaX11Display *x11_display)
+     { 0 },
+   };
+ 
+-  MetaWindowPropHooks *table = g_memdup (hooks, sizeof (hooks)),
++  MetaWindowPropHooks *table = g_memdup2 (hooks, sizeof (hooks)),
+     *cursor = table;
+ 
+   g_assert (x11_display->prop_hooks == NULL);
+diff --git a/src/x11/window-x11.c b/src/x11/window-x11.c
+index e71ef34..29f3dfc 100644
+--- a/src/x11/window-x11.c
++++ b/src/x11/window-x11.c
+@@ -2864,7 +2864,7 @@ process_property_notify (MetaWindow     *window,
+   if (event->atom == window->display->x11_display->atom__NET_WM_WATERMARK)
+     {
+       update_watermark (window);
+-      MetaWindowActor *actor = meta_window_get_compositor_private (window);
++      MetaWindowActor *actor = META_WINDOW_ACTOR (meta_window_get_compositor_private (window));
+       if (actor != NULL)
+         clutter_actor_queue_redraw (CLUTTER_ACTOR (actor));
+     }

@@ -15,12 +15,11 @@ git -C "$work/source" apply --whitespace=error "$sources/mutter-core-6.patch"
 git -C "$work/source" apply --whitespace=error "$sources/mutter-watermark.patch"
 git -C "$work/source" apply --whitespace=error "$sources/mutter-primary-monitor.patch"
 git -C "$work/source" apply --whitespace=error "$sources/mutter-monitor-config-compat.patch"
-git -C "$work/source" apply --whitespace=error "$sources/core-recovery-fix-warnings.patch"
 
 # Compile against the same Cogl and Clutter internals used by the package.
 tar -xf "$sources/../mutter-3.36.9.tar.xz" -C "$work/graphics" --strip-components=1
 git -C "$work/graphics" apply --whitespace=error \
-    "$sources/../mutter-cogl-6.patch" "$sources/../mutter-clutter-6.patch" "$sources/../mutter-fix-warnings.patch"
+    "$sources/../mutter-cogl-6.patch" "$sources/../mutter-clutter-6.patch"
 cp -a "$work/graphics/cogl/." "$work/source/cogl/"
 cp -a "$work/graphics/clutter/." "$work/source/clutter/"
 

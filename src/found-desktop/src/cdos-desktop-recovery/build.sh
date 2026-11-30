@@ -64,8 +64,7 @@ EOF
 
 export PKG_CONFIG_PATH="$work/pc${PKG_CONFIG_PATH:+:$PKG_CONFIG_PATH}"
 meson setup "$work/build" "$work/source" --prefix=/usr --libdir=lib/x86_64-linux-gnu \
-    --libexecdir=libexec --buildtype=plain -Dtests=false -Dgtk_doc=false -Dintrospection=false -Dalsa=false \
-    '-Dc_args=-Wno-incompatible-pointer-types -Wno-deprecated-declarations -Wno-unused-function -Wno-unused-variable -Wno-unused-but-set-variable -Wno-discarded-qualifiers -Wno-pointer-sign -Wno-unused-label -Wno-cpp'
+    --libexecdir=libexec --buildtype=plain -Dtests=false -Dgtk_doc=false -Dintrospection=false -Dalsa=false
 ninja -C "$work/build" -j 4 src/libcdos-desktop.so
 
 library="$work/build/src/libcdos-desktop.so"

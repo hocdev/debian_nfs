@@ -205,3 +205,2160 @@ diff --git a/src/applets/window-list/applet-panel-launchers-manager.c b/src/appl
 +    if (reply == NULL)
 +        g_warning ("Could not show launcher properties: %s", error->message);
 +}
+diff --git a/src/applets/calendar/applet-calendar.c b/src/applets/calendar/applet-calendar.c
+index 3570d99..0ce6bc2 100644
+--- a/src/applets/calendar/applet-calendar.c
++++ b/src/applets/calendar/applet-calendar.c
+@@ -548,7 +548,7 @@ applet_calendar_update (AppletCalendar *self)
+ static void
+ flags_on_days_clicked (StButton *button, int clicked, gpointer user_data)
+ {
+-    AppletCalendarPrivate *priv = APPLET_CALENDAR (user_data)->priv;
++    G_GNUC_UNUSED AppletCalendarPrivate *priv = APPLET_CALENDAR (user_data)->priv;
+     //priv->view_type = VIEWTYPE_DAY;
+     //on_date_label_clicked (NULL, clicked, user_data);
+ }
+@@ -556,7 +556,7 @@ flags_on_days_clicked (StButton *button, int clicked, gpointer user_data)
+ static void
+ flags_on_months_clicked (StButton *button, int clicked, gpointer user_data)
+ {
+-    AppletCalendarPrivate *priv = APPLET_CALENDAR (user_data)->priv;
++    G_GNUC_UNUSED AppletCalendarPrivate *priv = APPLET_CALENDAR (user_data)->priv;
+     //priv->view_type = VIEWTYPE_MONTH;
+     //on_date_label_clicked (NULL, clicked, user_data);
+ }
+@@ -564,7 +564,7 @@ flags_on_months_clicked (StButton *button, int clicked, gpointer user_data)
+ static void
+ flags_on_years_clicked (StButton *button, int clicked, gpointer user_data)
+ {
+-    AppletCalendarPrivate *priv = APPLET_CALENDAR (user_data)->priv;
++    G_GNUC_UNUSED AppletCalendarPrivate *priv = APPLET_CALENDAR (user_data)->priv;
+     //priv->view_type = VIEWTYPE_YEAR;
+ }
+ 
+diff --git a/src/applets/menu/applet-application-button.c b/src/applets/menu/applet-application-button.c
+index 1839f9b..c5a3311 100644
+--- a/src/applets/menu/applet-application-button.c
++++ b/src/applets/menu/applet-application-button.c
+@@ -33,9 +33,8 @@
+ #include "applet-menu-types.h"
+ 
+ #define APPLET_APPLICATION_BUTTON_GET_PRIVATE(obj)      \
+-(G_TYPE_INSTANCE_GET_PRIVATE((obj), APPLET_TYPE_APPLICATION_BUTTON, AppletApplicationButtonPrivate))
++(applet_application_button_get_instance_private ((obj)))
+ 
+-G_DEFINE_TYPE(AppletApplicationButton, applet_application_button, APPLET_TYPE_MENU_BUTTON_BASE);
+ 
+ struct _AppletApplicationButtonPrivate
+ {
+@@ -58,6 +57,8 @@ struct _AppletApplicationButtonPrivate
+     gulong                  applet_menu_id;
+ };
+ 
++G_DEFINE_TYPE_WITH_PRIVATE(AppletApplicationButton, applet_application_button, APPLET_TYPE_MENU_BUTTON_BASE);
++
+ static void applet_application_button_set_app (AppletApplicationButton *self, CdosApp *app, gint icon_size);
+ static void button_on_activate (AppletApplicationButton *self, gpointer user_data);
+ static gboolean button_on_context_menu (ClutterActor *actor, ClutterEvent *event, gpointer user_data);
+@@ -120,7 +121,7 @@ action_on_drag_begin (ClutterDragAction  *action,
+                     ClutterModifierType modifiers,
+                     gpointer user_data);
+ 
+-static void
++G_GNUC_UNUSED static void
+ action_on_drag_motion (ClutterDragAction  *action,
+                     ClutterActor *actor,
+                     gfloat motion_x,
+@@ -185,7 +186,7 @@ applet_application_button_init (AppletApplicationButton *self)
+                       "key-focus-out",
+                       G_CALLBACK (button_on_focus_out),
+                       self);
+-    priv->drag_action = cdos_drag_action_new ((ClutterActor *)self);
++    priv->drag_action = CLUTTER_DRAG_ACTION (cdos_drag_action_new ((ClutterActor *)self));
+     g_signal_connect (priv->drag_action,
+                      "drag-begin",
+                      G_CALLBACK (action_on_drag_begin),
+@@ -287,7 +288,6 @@ static void
+ applet_application_button_class_init (AppletApplicationButtonClass *klass)
+ {
+     GObjectClass *gobject_class = G_OBJECT_CLASS (klass);
+-    g_type_class_add_private (klass, sizeof (AppletApplicationButtonPrivate));
+ 
+     gobject_class->dispose = applet_application_button_dispose;
+     gobject_class->finalize = applet_application_button_finalize;
+@@ -475,7 +475,7 @@ button_on_context_menu_open_state_changed (CdosPopupMenuBase *popup_menu_base,
+         gfloat px, py, menu_box_h;
+         gfloat popup_menu_h, context_h;
+         ClutterActorBox context_box;
+-        StBoxLayout *context_menu_box = cdos_popup_menu_base_get_box (priv->context_menu);
++        StBoxLayout *context_menu_box = cdos_popup_menu_base_get_box (CDOS_POPUP_MENU_BASE (priv->context_menu));
+     	CdosGlobal *global = cdos_global_get();
+         MetaDisplay *display = cdos_global_get_display (global);
+         MetaCursorTracker *cursor_tracker = meta_cursor_tracker_get_for_display (display);
+@@ -516,7 +516,7 @@ button_on_context_menu_open_state_changed (CdosPopupMenuBase *popup_menu_base,
+     priv->enter_context_menu = FALSE;
+ }
+ 
+-static void
++G_GNUC_UNUSED static void
+ context_menu_item_on_favorite_activate (CdosPopupBaseMenuItem *item,
+                                         ClutterEvent          *event,
+                                         gboolean               keepMenu,
+@@ -525,7 +525,7 @@ context_menu_item_on_favorite_activate (CdosPopupBaseMenuItem *item,
+     AppletApplicationButtonPrivate *priv = self->priv;
+     AppletFavorites *favorites = applet_favorites_get_default ();
+     gboolean is_exisit;
+-    gboolean result;
++    G_GNUC_UNUSED gboolean result;
+     GroupData *group;
+     const gchar *app_id = cdos_app_get_id (priv->app);
+     is_exisit = applet_favorites_app_query_exists (favorites, priv->app);
+@@ -551,7 +551,7 @@ context_menu_item_on_desktop_activate (CdosPopupBaseMenuItem *item,
+     const gchar *app_id;
+     gchar *app_path;
+     GFile *app_file;
+-    gboolean result;
++    G_GNUC_UNUSED gboolean result;
+     gchar *chmod;
+     gboolean is_exist;
+     desktop_dir = applet_helper_get_xdg_desktop_dir ();
+@@ -611,7 +611,7 @@ context_menu_item_on_panel_activate (CdosPopupBaseMenuItem *item,
+     } else {
+         if (desktop_files && g_strv_length (desktop_files) < max_apps)
+         {
+-            desktop_files_new = cdos_strv_elem_add (desktop_files, app_id);
++            desktop_files_new = cdos_strv_elem_add ((gchar **) desktop_files, app_id);
+             g_settings_set_strv (settings, CDOS_PANEL_LAUNCHERS, (const gchar *const *)desktop_files_new);
+         } else {
+                 cdos_notify_info (NULL, _("Too many applications added"),_("The max number is 8"));
+@@ -626,7 +626,7 @@ context_menu_item_on_panel_activate (CdosPopupBaseMenuItem *item,
+     g_strfreev (desktop_files);
+ }
+ 
+-static void
++G_GNUC_UNUSED static void
+ context_menu_update_favorite_item (AppletApplicationButton *self, CdosPopupImageMenuItem *item)
+ {
+     AppletApplicationButtonPrivate *priv = self->priv;
+@@ -796,7 +796,7 @@ context_menu_close_delay (AppletApplicationButton *self)
+     return FALSE;
+ }
+ 
+-static gboolean
++G_GNUC_UNUSED static gboolean
+ button_on_leave (ClutterActor *actor, ClutterEvent *event, gpointer user_data)
+ {
+     AppletApplicationButton *self = APPLET_APPLICATION_BUTTON (user_data);
+@@ -806,11 +806,11 @@ button_on_leave (ClutterActor *actor, ClutterEvent *event, gpointer user_data)
+         g_source_remove (priv->context_menu_close_id);
+         priv->context_menu_close_id = 0;
+     }
+-    priv->context_menu_close_id = g_timeout_add (300, context_menu_close_delay, self);
++    priv->context_menu_close_id = g_timeout_add (300, (GSourceFunc) context_menu_close_delay, self);
+     return FALSE;
+ }
+ 
+-static gboolean
++G_GNUC_UNUSED static gboolean
+ context_menu_on_enter (ClutterActor *actor, ClutterEvent *event, gpointer user_data)
+ {
+     AppletApplicationButton *self = APPLET_APPLICATION_BUTTON (user_data);
+@@ -819,7 +819,7 @@ context_menu_on_enter (ClutterActor *actor, ClutterEvent *event, gpointer user_d
+     return FALSE;
+ }
+ 
+-static gboolean
++G_GNUC_UNUSED static gboolean
+ context_menu_on_leave (ClutterActor *actor, ClutterEvent *event, gpointer user_data)
+ {
+     AppletApplicationButton *self = APPLET_APPLICATION_BUTTON (user_data);
+@@ -857,7 +857,7 @@ copy_app_to_desktop (AppletApplicationButton *self)
+     const gchar *app_id;
+     gchar *app_path;
+     GFile *app_file;
+-    gboolean result;
++    G_GNUC_UNUSED gboolean result;
+     gchar *chmod;
+     gboolean is_exist;
+     desktop_dir = applet_helper_get_xdg_desktop_dir ();
+@@ -901,7 +901,7 @@ is_showing_desktop (void)
+     return meta_workspace_get_showing_desktop (current_workspace);
+ }
+ 
+-static void
++G_GNUC_UNUSED static void
+ action_on_drag_motion (ClutterDragAction *action,
+                     ClutterActor *actor,
+                     gfloat delta_x,
+@@ -919,7 +919,7 @@ action_on_drag_motion (ClutterDragAction *action,
+     guint32 time = cdos_global_get_current_time (global);
+     MetaDisplay *display = cdos_global_get_display (global);
+     workspace_manager = meta_display_get_workspace_manager (display);
+-    meta_display_get_size (display, &screen_width, &screen_height);
++    meta_display_get_size (display, (int *) &screen_width, (int *) &screen_height);
+ 
+     StBoxLayout  *menu_box = applet_menu_get_main_box ();
+     guint menu_box_w = clutter_actor_get_width ((ClutterActor *)menu_box);
+@@ -951,7 +951,7 @@ action_on_drag_end (ClutterDragAction  *action,
+     guint screen_width, screen_height;
+     CdosGlobal *global = cdos_global_get ();
+     MetaDisplay *display = cdos_global_get_display (global);
+-    meta_display_get_size (display, &screen_width, &screen_height);
++    meta_display_get_size (display, (int *) &screen_width, (int *) &screen_height);
+ 
+     StBoxLayout  *menu_box = applet_menu_get_main_box ();
+     guint menu_box_w = clutter_actor_get_width ((ClutterActor *)menu_box);
+diff --git a/src/applets/menu/applet-applications-category.c b/src/applets/menu/applet-applications-category.c
+index 0b2acad..740abdd 100644
+--- a/src/applets/menu/applet-applications-category.c
++++ b/src/applets/menu/applet-applications-category.c
+@@ -20,9 +20,8 @@
+ #include "applet-application-button.h"
+ 
+ #define APPLET_APPLICATIONS_CATEGORY_GET_PRIVATE(obj)      \
+-(G_TYPE_INSTANCE_GET_PRIVATE((obj), APPLET_TYPE_APPLICATIONS_CATEGORY, AppletApplicationsCategoryPrivate))
++(applet_applications_category_get_instance_private ((obj)))
+ 
+-G_DEFINE_TYPE(AppletApplicationsCategory, applet_applications_category, APPLET_TYPE_CATEGORY_BASE);
+ 
+ #define DEFAULT_COLUMN_NUM 6
+ 
+@@ -31,12 +30,14 @@ struct _AppletApplicationsCategoryPrivate
+     GSettings       *settings;
+ };
+ 
++G_DEFINE_TYPE_WITH_PRIVATE(AppletApplicationsCategory, applet_applications_category, APPLET_TYPE_CATEGORY_BASE);
++
+ static void applet_applications_category_dispose (GObject *object);
+ static void applet_applications_category_finalize (GObject *object);
+ static void menu_settings_on_changed (GSettings *settings,
+                                      gchar *key,
+                                      AppletApplicationsCategory *self);
+-static gboolean
++G_GNUC_UNUSED static gboolean
+ main_box_on_key_press (ClutterActor *actor, ClutterEvent *event, gpointer user_data);
+ 
+ static void
+@@ -61,7 +62,6 @@ applet_applications_category_class_init (AppletApplicationsCategoryClass *klass)
+ {
+ 
+     GObjectClass *gobject_class = G_OBJECT_CLASS (klass);
+-    g_type_class_add_private (klass, sizeof (AppletApplicationsCategoryPrivate));
+ 
+     gobject_class->dispose = applet_applications_category_dispose;
+     gobject_class->finalize = applet_applications_category_finalize;
+@@ -95,7 +95,7 @@ menu_settings_on_changed (GSettings *settings,
+     AppletApplicationsCategoryPrivate *priv = self->priv;
+ }
+ 
+-static gboolean
++G_GNUC_UNUSED static gboolean
+ main_box_on_key_press (ClutterActor *actor, ClutterEvent *event, gpointer user_data)
+ {
+     AppletApplicationsCategory *self = APPLET_APPLICATIONS_CATEGORY (user_data);
+diff --git a/src/applets/menu/applet-applications-manager.c b/src/applets/menu/applet-applications-manager.c
+index 93d47bd..7330b4f 100644
+--- a/src/applets/menu/applet-applications-manager.c
++++ b/src/applets/menu/applet-applications-manager.c
+@@ -27,9 +27,8 @@
+ #include "applet-application-button.h"
+ 
+ #define APPLET_APPLICATIONS_MANAGER_GET_PRIVATE(obj)      \
+-(G_TYPE_INSTANCE_GET_PRIVATE((obj), APPLET_TYPE_APPLICATIONS_MANAGER, AppletApplicationsManagerPrivate))
++(applet_applications_manager_get_instance_private ((obj)))
+ 
+-G_DEFINE_TYPE(AppletApplicationsManager, applet_applications_manager, G_TYPE_OBJECT);
+ 
+ struct _AppletApplicationsManagerPrivate
+ {
+@@ -53,6 +52,8 @@ struct _AppletApplicationsManagerPrivate
+     guint            all_close_id;
+ };
+ 
++G_DEFINE_TYPE_WITH_PRIVATE(AppletApplicationsManager, applet_applications_manager, G_TYPE_OBJECT);
++
+ static void applet_applications_manager_dispose (GObject *object);
+ static void applet_applications_manager_finalize (GObject *object);
+ static void
+@@ -174,7 +175,6 @@ applet_applications_manager_class_init (AppletApplicationsManagerClass *klass)
+ {
+ 
+     GObjectClass *gobject_class = G_OBJECT_CLASS (klass);
+-    g_type_class_add_private (klass, sizeof (AppletApplicationsManagerPrivate));
+ 
+     gobject_class->dispose = applet_applications_manager_dispose;
+     gobject_class->finalize = applet_applications_manager_finalize;
+@@ -359,7 +359,6 @@ applet_applications_newly_installed (AppletApplicationsManager *self)
+     AppletApplicationsManagerPrivate *priv = self->priv;
+     AppletApplicationsCategory *category;
+     GList *recent_app_list = NULL;
+-    CdosAppSystem *appsys = cdos_app_system_get_default ();
+     recent_app_list = cdos_recently_parser_get_app_list (priv->newly_installed);
+ 
+     const gchar *title = _("Newly installed applications");
+@@ -543,7 +542,7 @@ scroll_bar_on_changed (GObject     *object,
+         priv->all_close_id = 0;
+         return;
+     }
+-    priv->all_close_id = g_idle_add (G_CALLBACK (all_context_menu_close_delay), self);
++    priv->all_close_id = g_idle_add ((GSourceFunc) all_context_menu_close_delay, self);
+ }
+ 
+ static void
+diff --git a/src/applets/menu/applet-applications.c b/src/applets/menu/applet-applications.c
+index 941be28..b07aff4 100644
+--- a/src/applets/menu/applet-applications.c
++++ b/src/applets/menu/applet-applications.c
+@@ -22,9 +22,8 @@
+ #include <gmenu-tree.h>
+ 
+ #define APPLET_APPLICATIONS_GET_PRIVATE(obj)                                                                           \
+-    (G_TYPE_INSTANCE_GET_PRIVATE ((obj), APPLET_TYPE_APPLICATIONS, AppletApplicationsPrivate))
++    (applet_applications_get_instance_private ((obj)))
+ 
+-G_DEFINE_TYPE (AppletApplications, applet_applications, G_TYPE_OBJECT);
+ 
+ static AppletApplications *applications = NULL;
+ 
+@@ -45,6 +44,8 @@ struct _AppletApplicationsPrivate
+     GHashTable *apps_category;
+ };
+ 
++G_DEFINE_TYPE_WITH_PRIVATE (AppletApplications, applet_applications, G_TYPE_OBJECT);
++
+ static const gchar default_letter = '#';
+ 
+ const char *not_show_list[] = {"blueman-adapters.desktop",
+@@ -90,7 +91,6 @@ static void
+ applet_applications_class_init (AppletApplicationsClass *klass)
+ {
+     GObjectClass *gobject_class = G_OBJECT_CLASS (klass);
+-    g_type_class_add_private (klass, sizeof (AppletApplicationsPrivate));
+ 
+     gobject_class->dispose = applet_applications_dispose;
+     gobject_class->finalize = applet_applications_finalize;
+@@ -376,7 +376,7 @@ app_system_on_remove_changed (CdosAppSystem *app_system, const gchar *id, gpoint
+     g_signal_emit (self, signals[APP_LIST_CHANGED], 0); 
+ }
+ 
+-static gint
++G_GNUC_UNUSED static gint
+ groups_sort (gconstpointer a, gconstpointer b)
+ {
+     gint x = strcoll (a, b);
+@@ -517,7 +517,6 @@ applet_applications_search (AppletApplications *self, const gchar *keyword)
+     AppletApplicationsPrivate *priv = self->priv;
+     GSList *all_apps = priv->all_apps;
+     GList *results = NULL;
+-    const gchar * const *keywords;
+     // const gchar *description, *generic_name, *filename, *categories, *exec;
+ 
+     while (all_apps != NULL)
+diff --git a/src/applets/menu/applet-category-base.c b/src/applets/menu/applet-category-base.c
+index d2b59c1..3ea07d5 100644
+--- a/src/applets/menu/applet-category-base.c
++++ b/src/applets/menu/applet-category-base.c
+@@ -25,9 +25,8 @@
+ #include "applet-menu-private.h"
+ 
+ #define APPLET_CATEGORY_BASE_GET_PRIVATE(obj)      \
+-(G_TYPE_INSTANCE_GET_PRIVATE((obj), APPLET_TYPE_CATEGORY_BASE, AppletCategoryBasePrivate))
++(applet_category_base_get_instance_private ((obj)))
+ 
+-G_DEFINE_TYPE(AppletCategoryBase, applet_category_base, ST_TYPE_BOX_LAYOUT);
+ 
+ struct _AppletCategoryBasePrivate
+ {
+@@ -58,6 +57,8 @@ struct _AppletCategoryBasePrivate
+     guint               idle_id;
+ };
+ 
++G_DEFINE_TYPE_WITH_PRIVATE(AppletCategoryBase, applet_category_base, ST_TYPE_BOX_LAYOUT);
++
+ enum {
+     TITLE_CHANGED,
+     DELETE,
+@@ -85,12 +86,12 @@ static gboolean
+ category_on_key_release_event (ClutterActor *actor, ClutterKeyEvent *event);
+ static void
+ applet_category_base_add_app_button (AppletCategoryBase *self, ClutterActor *button, gint index);
+-static void
++G_GNUC_UNUSED static void
+ applet_category_base_get_button_pos (AppletCategoryBase *self,
+                                      ClutterActor *button,
+                                      gint *col,
+                                      gint *row);
+-static void
++G_GNUC_UNUSED static void
+ applet_category_base_set_button_pos (AppletCategoryBase *self,
+                                      ClutterActor *button,
+                                      gint col,
+@@ -98,7 +99,7 @@ applet_category_base_set_button_pos (AppletCategoryBase *self,
+ static gboolean
+ applet_category_base_is_child (AppletCategoryBase *self,
+                               ClutterActor *button);
+-static MoveMode
++G_GNUC_UNUSED static MoveMode
+ applet_category_base_get_move_direction (AppletCategoryBase *self, ClutterActor *target, ClutterActor *handle);
+ static void
+ expand_button_on_click (StButton *button, gint clicked_button, gpointer user_data);
+@@ -115,11 +116,11 @@ head_on_clicked (ClutterClickAction   *action,
+ static gboolean
+ main_box_on_key_press (ClutterActor *actor, ClutterEvent *event, gpointer user_data);
+ 
+-static void
++G_GNUC_UNUSED static void
+ button_drop_action_on_over_in (ClutterDropAction *action,
+                               ClutterActor      *actor,
+                               gpointer           user_data);
+-static void
++G_GNUC_UNUSED static void
+ button_drop_action_on_over_out (ClutterDropAction *action,
+                                 ClutterActor      *actor,
+                                 gpointer           user_data);
+@@ -312,7 +313,6 @@ applet_category_base_class_init (AppletCategoryBaseClass *klass)
+ {
+ 
+     GObjectClass *gobject_class = G_OBJECT_CLASS (klass);
+-    g_type_class_add_private (klass, sizeof (AppletCategoryBasePrivate));
+     ClutterActorClass *actor_class = CLUTTER_ACTOR_CLASS (klass);
+ 
+     gobject_class->dispose = applet_category_base_dispose;
+@@ -358,7 +358,7 @@ applet_category_base_dispose (GObject *object)
+ {
+     AppletCategoryBase *self = APPLET_CATEGORY_BASE (object);
+     AppletCategoryBasePrivate *priv = self->priv;
+-    ClutterActor *handle = NULL;
++    (void) NULL;
+     CdosGlobal *global = cdos_global_get();
+     ClutterStage *global_stage = cdos_global_get_stage (global);
+     g_signal_handlers_disconnect_by_data ((ClutterActor *)global_stage, self);
+@@ -618,7 +618,7 @@ applet_category_base_add_app_button (AppletCategoryBase *self, ClutterActor *but
+     }
+ }
+ 
+-static void
++G_GNUC_UNUSED static void
+ applet_category_base_get_button_pos (AppletCategoryBase *self,
+                                      ClutterActor *button,
+                                      gint *col,
+@@ -630,7 +630,7 @@ applet_category_base_get_button_pos (AppletCategoryBase *self,
+     */
+ }
+ 
+-static void
++G_GNUC_UNUSED static void
+ applet_category_base_set_button_pos (AppletCategoryBase *self,
+                                      ClutterActor *button,
+                                      gint col,
+@@ -660,7 +660,7 @@ applet_category_base_is_child (AppletCategoryBase *self,
+     return FALSE;
+ }
+ 
+-static MoveMode
++G_GNUC_UNUSED static MoveMode
+ applet_category_base_get_move_direction (AppletCategoryBase *self, ClutterActor *target, ClutterActor *handle)
+ {
+     AppletCategoryBasePrivate *priv = self->priv;
+@@ -890,7 +890,7 @@ main_box_on_key_press (ClutterActor *actor, ClutterEvent *event, gpointer user_d
+     return FALSE;
+ }
+ 
+-static void
++G_GNUC_UNUSED static void
+ button_drop_action_on_over_in (ClutterDropAction *action,
+                                ClutterActor      *actor,
+                                gpointer           user_data)
+@@ -913,7 +913,7 @@ button_drop_action_on_over_in (ClutterDropAction *action,
+     }
+ }
+ 
+-static void
++G_GNUC_UNUSED static void
+ button_drop_action_on_over_out (ClutterDropAction *action,
+                                 ClutterActor      *actor,
+                                 gpointer           user_data)
+@@ -1393,11 +1393,10 @@ applet_category_base_set_icon_name (AppletCategoryBase *self, const gchar *icon_
+ {
+     g_return_if_fail (APPLET_IS_CATEGORY_BASE (self));
+     AppletCategoryBasePrivate *priv = self->priv;
+-    GIcon *icon;
+ 
+     if (priv->title_icon && icon_name == NULL)
+     {
+-        clutter_actor_destroy (priv->title_icon);
++        clutter_actor_destroy (CLUTTER_ACTOR (priv->title_icon));
+         priv->title_icon = NULL;
+         return ;
+     }
+diff --git a/src/applets/menu/applet-favorites-category.c b/src/applets/menu/applet-favorites-category.c
+index ccd86ed..92d61e1 100644
+--- a/src/applets/menu/applet-favorites-category.c
++++ b/src/applets/menu/applet-favorites-category.c
+@@ -20,9 +20,8 @@
+ #include "applet-favorites.h"
+ 
+ #define APPLET_FAVORITES_CATEGORY_GET_PRIVATE(obj)      \
+-(G_TYPE_INSTANCE_GET_PRIVATE((obj), APPLET_TYPE_FAVORITES_CATEGORY, AppletFavoritesCategoryPrivate))
++(applet_favorites_category_get_instance_private ((obj)))
+ 
+-G_DEFINE_TYPE(AppletFavoritesCategory, applet_favorites_category, APPLET_TYPE_CATEGORY_BASE);
+ 
+ struct _AppletFavoritesCategoryPrivate
+ {
+@@ -30,6 +29,8 @@ struct _AppletFavoritesCategoryPrivate
+     ClutterDragAction   *dragging_action;
+ };
+ 
++G_DEFINE_TYPE_WITH_PRIVATE(AppletFavoritesCategory, applet_favorites_category, APPLET_TYPE_CATEGORY_BASE);
++
+ static void applet_favorites_category_dispose (GObject *object);
+ static void applet_favorites_category_finalize (GObject *object);
+ 
+@@ -45,11 +46,11 @@ action_on_drop (ClutterDropAction *action,
+                gfloat             event_x,
+                gfloat             event_y,
+                gpointer           user_data);
+-static void
++G_GNUC_UNUSED static void
+ action_on_over_in (ClutterDropAction *action,
+                   ClutterActor      *actor,
+                   gpointer           user_data);
+-static void
++G_GNUC_UNUSED static void
+ action_on_over_out (ClutterDropAction *action,
+                     ClutterActor      *actor,
+                     gpointer           user_data);
+@@ -101,7 +102,6 @@ applet_favorites_category_class_init (AppletFavoritesCategoryClass *klass)
+ {
+ 
+     GObjectClass *gobject_class = G_OBJECT_CLASS (klass);
+-    g_type_class_add_private (klass, sizeof (AppletFavoritesCategoryPrivate));
+ 
+     gobject_class->dispose = applet_favorites_category_dispose;
+     gobject_class->finalize = applet_favorites_category_finalize;
+@@ -150,7 +150,7 @@ action_on_can_drop (ClutterDropAction *action,
+     {
+         source_data = g_object_get_data ((GObject *)dragging_action, "desktop-id");
+         clutter_drag_action_get_motion_coords (dragging_action, &mx, &my);
+-        accept = applet_category_base_is_accept_button_drop (self, mx, my);
++        accept = applet_category_base_is_accept_button_drop (APPLET_CATEGORY_BASE (self), mx, my);
+     }
+     if (source_data && accept)
+     {
+@@ -228,7 +228,7 @@ action_on_drop (ClutterDropAction *action,
+     priv->dragging_action = NULL;
+ }
+ 
+-static void
++G_GNUC_UNUSED static void
+ action_on_over_in (ClutterDropAction *action,
+                   ClutterActor      *actor,
+                   gpointer           user_data)
+@@ -248,10 +248,10 @@ action_on_over_in (ClutterDropAction *action,
+     if (desktop_id)
+     {
+         clutter_drag_action_get_motion_coords (dragging_action, &mx, &my);
+-        accept = applet_category_base_is_accept_button_drop (self, mx, my);
++        accept = applet_category_base_is_accept_button_drop (APPLET_CATEGORY_BASE (self), mx, my);
+         if (accept)
+         {
+-            applet_category_base_show_button_preview_holder (self, NULL);
++            applet_category_base_show_button_preview_holder (APPLET_CATEGORY_BASE (self), NULL);
+         }
+         g_signal_connect (dragging_action,
+                         "drag-end",
+@@ -260,7 +260,7 @@ action_on_over_in (ClutterDropAction *action,
+     }
+ }
+ 
+-static void
++G_GNUC_UNUSED static void
+ action_on_over_out (ClutterDropAction *action,
+                     ClutterActor      *actor,
+                     gpointer           user_data)
+diff --git a/src/applets/menu/applet-favorites-manager.c b/src/applets/menu/applet-favorites-manager.c
+index 031aa7f..df5d88b 100644
+--- a/src/applets/menu/applet-favorites-manager.c
++++ b/src/applets/menu/applet-favorites-manager.c
+@@ -32,9 +32,8 @@
+ #include "applet-application-button.h"
+ 
+ #define APPLET_FAVORITES_MANAGER_GET_PRIVATE(obj)      \
+-(G_TYPE_INSTANCE_GET_PRIVATE((obj), APPLET_TYPE_FAVORITES_MANAGER, AppletFavoritesManagerPrivate))
++(applet_favorites_manager_get_instance_private ((obj)))
+ 
+-G_DEFINE_TYPE(AppletFavoritesManager, applet_favorites_manager, G_TYPE_OBJECT);
+ 
+ struct _AppletFavoritesManagerPrivate
+ {
+@@ -54,6 +53,8 @@ struct _AppletFavoritesManagerPrivate
+     CdosAppUsage *app_usage;
+ };
+ 
++G_DEFINE_TYPE_WITH_PRIVATE (AppletFavoritesManager, applet_favorites_manager, G_TYPE_OBJECT);
++
+ static void applet_favorites_manager_dispose (GObject *object);
+ static void applet_favorites_manager_finalize (GObject *object);
+ 
+@@ -130,13 +131,13 @@ action_on_drop_cancel (ClutterDropAction *action,
+                gpointer           user_data);
+ static gchar *
+ get_data_from_drag_action (const gchar *key);
+-static gboolean
++G_GNUC_UNUSED static gboolean
+ main_box_on_key_press (ClutterActor *actor, ClutterEvent *event, gpointer user_data);
+ static void
+ applet_favorites_manager_hide_preview_holder (AppletFavoritesManager *self);
+ static gboolean
+ applet_favorites_manager_is_accept_drop (AppletFavoritesManager *self, gfloat y);
+-static void
++G_GNUC_UNUSED static void
+ stage_on_key_focus_changed  (GObject    *gobject,
+                             GParamSpec  *pspec,
+                             gpointer    user_data);
+@@ -374,7 +375,6 @@ static void
+ applet_favorites_manager_class_init (AppletFavoritesManagerClass *klass)
+ {
+     GObjectClass *gobject_class = G_OBJECT_CLASS (klass);
+-    g_type_class_add_private (klass, sizeof (AppletFavoritesManagerPrivate));
+ 
+     gobject_class->dispose = applet_favorites_manager_dispose;
+     gobject_class->finalize = applet_favorites_manager_finalize;
+@@ -610,7 +610,7 @@ menu_settings_on_changed (GSettings *settings,
+                          gchar *key,
+                          AppletFavoritesManager *self)
+ {
+-    AppletFavoritesManagerPrivate *priv = self->priv;
++    G_GNUC_UNUSED AppletFavoritesManagerPrivate *priv = self->priv;
+ }
+ 
+ static void
+@@ -885,7 +885,7 @@ static gboolean
+ applet_favorites_manager_is_accept_drop (AppletFavoritesManager *self, gfloat y)
+ {
+     AppletFavoritesManagerPrivate *priv = self->priv;
+-    gfloat h, h1, py;
++    gfloat h, py;
+     h = get_children_height (self, (ClutterActor *)priv->list_box);
+     clutter_actor_get_transformed_position ((ClutterActor *)priv->list_box, NULL, &py);
+ 
+@@ -910,7 +910,7 @@ get_data_from_drag_action (const gchar *key)
+     return value;
+ }
+ 
+-static void
++G_GNUC_UNUSED static void
+ get_app_button_col_and_position (AppletFavoritesManager *self,
+                                 AppletApplicationButton *button,
+                                 StBoxLayout             *list_actor,
+@@ -970,7 +970,7 @@ get_app_button_col_and_position (AppletFavoritesManager *self,
+     g_list_free (l);
+ }
+ 
+-static void
++G_GNUC_UNUSED static void
+ set_app_button_focus (AppletFavoritesManager *self,
+                       StBoxLayout            *list_actor,
+                       gint col_index,
+@@ -1018,13 +1018,13 @@ set_app_button_focus (AppletFavoritesManager *self,
+     g_list_free (l);
+ }
+ 
+-static gboolean
++G_GNUC_UNUSED static gboolean
+ main_box_on_key_press (ClutterActor *actor, ClutterEvent *event, gpointer user_data)
+ {
+     AppletFavoritesManager *self = APPLET_FAVORITES_MANAGER (user_data);
+-    AppletFavoritesManagerPrivate *priv = self->priv;
++    G_GNUC_UNUSED AppletFavoritesManagerPrivate *priv = self->priv;
+     guint symbol;
+-    ClutterActor *focused;
++    G_GNUC_UNUSED ClutterActor *focused;
+     ClutterStage *global_stage;
+     MenuPane pane = applet_menu_get_current_pane ();
+     if (pane != MENU_PANE_FAVORITES)
+@@ -1037,7 +1037,6 @@ main_box_on_key_press (ClutterActor *actor, ClutterEvent *event, gpointer user_d
+     global_stage = cdos_global_get_stage (global);
+     focused = clutter_stage_get_key_focus (CLUTTER_STAGE (global_stage));
+ 
+-    gint col_index, app_position;
+     if (symbol == CLUTTER_KEY_Left)
+     {
+         //暂时留着
+@@ -1050,7 +1049,7 @@ main_box_on_key_press (ClutterActor *actor, ClutterEvent *event, gpointer user_d
+     return FALSE;
+ }
+ 
+-static void
++G_GNUC_UNUSED static void
+ stage_on_key_focus_changed  (GObject    *gobject,
+                             GParamSpec  *pspec,
+                             gpointer    user_data)
+diff --git a/src/applets/menu/applet-favorites.c b/src/applets/menu/applet-favorites.c
+index af2cd96..069a403 100644
+--- a/src/applets/menu/applet-favorites.c
++++ b/src/applets/menu/applet-favorites.c
+@@ -17,9 +17,8 @@
+ #include "applet-favorites.h"
+ #include "applet-menu-private.h"
+ 
+-G_DEFINE_TYPE (AppletFavorites, applet_favorites, G_TYPE_OBJECT)
+ 
+-#define APPLET_FAVORITES_GET_PRIVATE(obj) (G_TYPE_INSTANCE_GET_PRIVATE ((obj), APPLET_TYPE_FAVORITES, AppletFavoritesPrivate))
++#define APPLET_FAVORITES_GET_PRIVATE(obj) (applet_favorites_get_instance_private (APPLET_FAVORITES (obj)))
+ 
+ struct _AppletFavoritesPrivate {
+     AppletParser    *parser;
+@@ -28,6 +27,8 @@ struct _AppletFavoritesPrivate {
+     GHashTable      *group_apps;
+ };
+ 
++G_DEFINE_TYPE_WITH_PRIVATE (AppletFavorites, applet_favorites, G_TYPE_OBJECT)
++
+ enum {
+     APP_ADDED,
+     APP_REMOVED,
+@@ -132,7 +133,6 @@ static void
+ applet_favorites_class_init (AppletFavoritesClass *klass)
+ {
+     GObjectClass *gobject_class = G_OBJECT_CLASS (klass);
+-    g_type_class_add_private (klass, sizeof (AppletFavoritesPrivate));
+     gobject_class->dispose = applet_favorites_dispose;
+ 
+     signals[APP_ADDED] =
+diff --git a/src/applets/menu/applet-menu-button-base.c b/src/applets/menu/applet-menu-button-base.c
+index ffce22c..88e1efb 100644
+--- a/src/applets/menu/applet-menu-button-base.c
++++ b/src/applets/menu/applet-menu-button-base.c
+@@ -21,9 +21,8 @@
+ #include "applet-menu.h"
+ 
+ #define APPLET_MENU_BUTTON_BASE_GET_PRIVATE(obj)      \
+-(G_TYPE_INSTANCE_GET_PRIVATE((obj), APPLET_TYPE_MENU_BUTTON_BASE, AppletMenuButtonBasePrivate))
++(applet_menu_button_base_get_instance_private ((obj)))
+ 
+-G_DEFINE_TYPE(AppletMenuButtonBase, applet_menu_button_base, ST_TYPE_BOX_LAYOUT);
+ 
+ struct _AppletMenuButtonBasePrivate
+ {
+@@ -35,6 +34,8 @@ struct _AppletMenuButtonBasePrivate
+     AppletButtonLayoutMode  layout_mode; 
+     gboolean                sensitive;
+ };
++
++G_DEFINE_TYPE_WITH_PRIVATE(AppletMenuButtonBase, applet_menu_button_base, ST_TYPE_BOX_LAYOUT);
+ enum
+ {
+     ACTIVATE,
+@@ -91,7 +92,6 @@ applet_menu_button_base_class_init (AppletMenuButtonBaseClass *klass)
+ {
+ 
+     GObjectClass *gobject_class = G_OBJECT_CLASS (klass);
+-    g_type_class_add_private (klass, sizeof (AppletMenuButtonBasePrivate));
+     ClutterActorClass *actor_class = CLUTTER_ACTOR_CLASS (klass);
+ 
+     gobject_class->dispose = applet_menu_button_base_dispose;
+@@ -211,12 +211,12 @@ applet_menu_button_base_set_child_meta (AppletMenuButtonBase *self)
+     AppletMenuButtonBasePrivate *priv = self->priv;
+     if (priv->layout_mode == BUTTON_LAYOUT_V)
+     {
+-        menu_container_set_layout_child ((ClutterActor *)self, (ClutterActor *)priv->icon, 
++        menu_container_set_layout_child (CLUTTER_CONTAINER (self), (ClutterActor *)priv->icon,
+                     "x-fill", FALSE, 
+                     "y-fill", FALSE, 
+                     //"x-align", ST_ALIGN_MIDDLE,
+                     NULL);
+-        menu_container_set_layout_child ((ClutterActor *)self, (ClutterActor *)priv->label,
++        menu_container_set_layout_child (CLUTTER_CONTAINER (self), (ClutterActor *)priv->label,
+                     "x-fill", FALSE, 
+                     "y-fill", FALSE, 
+                     "x-align", ST_ALIGN_MIDDLE,
+@@ -225,13 +225,13 @@ applet_menu_button_base_set_child_meta (AppletMenuButtonBase *self)
+     }
+     else if (priv->layout_mode == BUTTON_LAYOUT_H)
+     {
+-        menu_container_set_layout_child ((ClutterActor *)self, (ClutterActor *)priv->icon, 
++        menu_container_set_layout_child (CLUTTER_CONTAINER (self), (ClutterActor *)priv->icon,
+                     "x-fill", FALSE, 
+                     "y-fill", FALSE, 
+                     //"x-align", ST_ALIGN_START,
+                     NULL);
+         clutter_actor_set_x_expand (priv->icon, FALSE);
+-        menu_container_set_layout_child ((ClutterActor *)self, (ClutterActor *)priv->label, 
++        menu_container_set_layout_child (CLUTTER_CONTAINER (self), (ClutterActor *)priv->label,
+                     "expand", TRUE,
+                     "x-fill", TRUE, 
+                     "y-fill", FALSE, 
+diff --git a/src/applets/menu/applet-menu-helper.c b/src/applets/menu/applet-menu-helper.c
+index 242e9a0..0516aee 100644
+--- a/src/applets/menu/applet-menu-helper.c
++++ b/src/applets/menu/applet-menu-helper.c
+@@ -108,7 +108,7 @@ applet_helper_get_xdg_desktop_dir (void)
+     {
+         gchar *content = g_malloc (sizeof (gchar *) * 1);
+         gsize length;
+-        gboolean flag = g_file_load_contents (file, NULL, &content, &length, NULL, NULL);
++        g_file_load_contents (file, NULL, &content, &length, NULL, NULL);
+         gchar **lines = g_strsplit (content, "\n", -1);
+         GRegex *regex = g_regex_new ("\"", G_REGEX_MULTILINE, G_REGEX_MATCH_NOTBOL, NULL);
+         while (*lines) 
+@@ -175,10 +175,10 @@ applet_helper_scroll_to_focused_actor (StScrollView  *scroll_view)
+         return ;
+     }
+     scroll_bar = st_scroll_view_get_vscroll_bar (scroll_view);
+-    adjustment = st_scroll_bar_get_adjustment (scroll_bar);
++    adjustment = st_scroll_bar_get_adjustment (ST_SCROLL_BAR (scroll_bar));
+     clutter_actor_get_transformed_size (focused, NULL, &focused_h);
+     clutter_actor_get_transformed_position (focused, NULL, &focused_y);
+-    clutter_actor_get_transformed_position (scroll_view, NULL, &sv_y);
++    clutter_actor_get_transformed_position (CLUTTER_ACTOR (scroll_view), NULL, &sv_y);
+     
+     focused_y = focused_y - sv_y;
+ 
+@@ -221,14 +221,14 @@ applet_helper_scroll_by_handle (StScrollView  *scroll_view, gfloat handle_y, gfl
+     gboolean     update = FALSE;
+     gdouble      value, new_value;
+     
+-    clutter_actor_get_transformed_position (scroll_view, NULL, &sv_y);
++    clutter_actor_get_transformed_position (CLUTTER_ACTOR (scroll_view), NULL, &sv_y);
+     clutter_actor_get_transformed_size (scroll_view, NULL, &sv_h);
+     if ((handle_y > sv_y + hotarea_y && handle_y < sv_y + sv_h - hotarea_y))
+     {
+         return ;
+     }
+     scroll_bar = st_scroll_view_get_vscroll_bar (scroll_view);
+-    adjustment = st_scroll_bar_get_adjustment (scroll_bar);
++    adjustment = st_scroll_bar_get_adjustment (ST_SCROLL_BAR (scroll_bar));
+     g_object_get (adjustment,
+                  "value", &value,
+                  NULL);
+diff --git a/src/applets/menu/applet-menu-search.c b/src/applets/menu/applet-menu-search.c
+index 1e528e0..910a358 100644
+--- a/src/applets/menu/applet-menu-search.c
++++ b/src/applets/menu/applet-menu-search.c
+@@ -21,9 +21,8 @@
+ #include "applet-menu-helper.h"
+ 
+ #define APPLET_MENU_SEARCH_GET_PRIVATE(obj)      \
+-(G_TYPE_INSTANCE_GET_PRIVATE((obj), APPLET_TYPE_MENU_SEARCH, AppletMenuSearchPrivate))
++(applet_menu_search_get_instance_private ((obj)))
+ 
+-G_DEFINE_TYPE(AppletMenuSearch, applet_menu_search, G_TYPE_OBJECT);
+ 
+ struct _AppletMenuSearchPrivate
+ {
+@@ -34,6 +33,8 @@ struct _AppletMenuSearchPrivate
+     StIcon          *primary_icon;
+     StIcon          *secondary_icon;
+ };
++
++G_DEFINE_TYPE_WITH_PRIVATE(AppletMenuSearch, applet_menu_search, G_TYPE_OBJECT);
+ enum {
+     SEARCH, 
+     SEARCH_FINISHED,
+@@ -169,7 +170,6 @@ applet_menu_search_class_init (AppletMenuSearchClass *klass)
+ {
+ 
+     GObjectClass *gobject_class = G_OBJECT_CLASS (klass);
+-    g_type_class_add_private (klass, sizeof (AppletMenuSearchPrivate));
+ 
+     gobject_class->dispose = applet_menu_search_dispose;
+     gobject_class->finalize = applet_menu_search_finalize;
+@@ -309,7 +309,7 @@ menu_search_add_list_item (AppletMenuSearch *self, AppletApplicationButton *butt
+                               NULL);
+ }
+ 
+-static void 
++G_GNUC_UNUSED static void
+ menu_search_on_text_changed (GObject    *object,
+                             GParamSpec *pspec,
+                             AppletMenuSearch *self)
+@@ -459,7 +459,7 @@ applet_menu_search_start_key_focus (AppletMenuSearch *self)
+ {
+     g_return_if_fail (APPLET_IS_MENU_SEARCH (self));
+     AppletMenuSearchPrivate *priv = self->priv;
+-    GList *children = clutter_actor_get_children (priv->results_list);
++    GList *children = clutter_actor_get_children (CLUTTER_ACTOR (priv->results_list));
+     if (children && children->data != priv->results_none)
+     {
+         clutter_actor_grab_key_focus ((ClutterActor *)children->data);
+diff --git a/src/applets/menu/applet-menu.c b/src/applets/menu/applet-menu.c
+index c42432d..b124bb2 100644
+--- a/src/applets/menu/applet-menu.c
++++ b/src/applets/menu/applet-menu.c
+@@ -38,9 +38,8 @@
+ #include "applet-menu-search.h"
+ 
+ #define APPLET_MENU_GET_PRIVATE(obj)      \
+-(G_TYPE_INSTANCE_GET_PRIVATE((obj), APPLET_TYPE_MENU, AppletMenuPrivate))
++(applet_menu_get_instance_private ((obj)))
+ 
+-G_DEFINE_TYPE(AppletMenu, applet_menu, CDOS_TYPE_ICONAPPLET);
+ 
+ enum {
+     VIEW_MODE_CHANGED,
+@@ -85,6 +84,8 @@ struct _AppletMenuPrivate
+     gulong      user_loaded_id;
+     ActUser     *user;
+ };
++
++G_DEFINE_TYPE_WITH_PRIVATE(AppletMenu, applet_menu, CDOS_TYPE_ICONAPPLET);
+ static guint signals[LAST_SIGNAL] = {0};
+ 
+ static AppletMenu *default_menu;
+@@ -204,7 +205,7 @@ menu_create_ui_frame (AppletMenu *self)
+     clutter_actor_set_reactive(CLUTTER_ACTOR(priv->main_box),TRUE);
+     st_widget_set_style_class_name ((StWidget *)priv->main_box, "menu-main-box");
+ 
+-    priv->main_bin_box = (StBoxLayout *)st_box_layout_new ();
++    priv->main_bin_box = ST_WIDGET (st_box_layout_new ());
+     menu_container_add_actor (CLUTTER_ACTOR (priv->main_box), (ClutterActor *)priv->main_bin_box,
+                               "x-expand", TRUE,
+                               "y-expand", TRUE,
+@@ -223,7 +224,7 @@ menu_create_ui_frame (AppletMenu *self)
+                               "x-align", CLUTTER_ACTOR_ALIGN_FILL,
+                               "y-align", CLUTTER_ACTOR_ALIGN_FILL,
+                               NULL);
+-    clutter_actor_set_flags (priv->right_panel, CLUTTER_ACTOR_REACTIVE);
++    clutter_actor_set_flags (CLUTTER_ACTOR (priv->right_panel), CLUTTER_ACTOR_REACTIVE);
+     g_signal_connect (priv->right_panel, 
+                       "captured-event", 
+                       G_CALLBACK (right_panel_on_captured_event), 
+@@ -287,10 +288,10 @@ menu_create_ui_frame (AppletMenu *self)
+     clutter_actor_hide ((ClutterActor *)priv->pane_search);
+ }
+ 
+-static void 
++G_GNUC_UNUSED static void
+ menu_resize_cancel (AppletMenu *self)
+ {
+-    AppletMenuPrivate *priv = self->priv;
++    G_GNUC_UNUSED AppletMenuPrivate *priv = self->priv;
+     applet_menu_set_display_cursor (META_CURSOR_DEFAULT);
+     menu_reset_right_box_width (self);
+ }
+@@ -320,7 +321,7 @@ menu_set_main_box_size (AppletMenu *self)
+     {
+         h = monitor->height - (int)panel_height -10;
+     }
+-    clutter_actor_set_height (priv->main_box, h);
++    clutter_actor_set_height (CLUTTER_ACTOR (priv->main_box), h);
+ }
+ 
+ static void
+@@ -398,7 +399,6 @@ applet_menu_class_init (AppletMenuClass *klass)
+ {
+ 
+     GObjectClass *gobject_class = G_OBJECT_CLASS (klass);
+-    g_type_class_add_private (klass, sizeof (AppletMenuPrivate));
+ 
+     gobject_class->dispose = applet_menu_dispose;
+     gobject_class->finalize = applet_menu_finalize;
+@@ -478,7 +478,7 @@ applet_menu_dispose (GObject *object)
+ static void
+ applet_menu_finalize (GObject *object)
+ {
+-    AppletMenuPrivate *priv = APPLET_MENU (object)->priv;
++    G_GNUC_UNUSED AppletMenuPrivate *priv = APPLET_MENU (object)->priv;
+ 
+     default_menu = NULL;
+ 
+@@ -490,7 +490,7 @@ menu_settings_on_changed (GSettings *settings,
+                          gchar *key, 
+                          AppletMenu *self)
+ {
+-    AppletMenuPrivate *priv = self->priv;
++    G_GNUC_UNUSED AppletMenuPrivate *priv = self->priv;
+     
+ }
+ 
+@@ -584,7 +584,7 @@ menu_add_expand_group (AppletMenu *self)
+                 NULL, 
+                 (GCallback)menu_expand_group_callback, 
+                 self);
+-    st_widget_remove_style_class_name (button, "menu-shortcut-button");
++    st_widget_remove_style_class_name (ST_WIDGET (button), "menu-shortcut-button");
+     menu_container_add_actor ((ClutterActor *)priv->left_panel_middle, (ClutterActor *)button, 
+                               "x-align", CLUTTER_ACTOR_ALIGN_FILL,
+                               "y-align", CLUTTER_ACTOR_ALIGN_FILL,
+@@ -600,7 +600,7 @@ menu_expand_group_callback (AppletShortcutButton *button, AppletMenu *self)
+ {
+     AppletMenuPrivate *priv = self->priv;
+     priv->group_expand = !priv->group_expand;
+-    const gchar *label_text;
++    G_GNUC_UNUSED const gchar *label_text;
+     if (priv->group_expand)
+     {
+         label_text = _("Retract");
+@@ -619,7 +619,8 @@ static void
+ menu_add_others_group (AppletMenu *self)
+ {
+     AppletMenuPrivate *priv = self->priv;
+-    AppletShortcutButton *button_user, *button_file, *button_settings, *button_feedback, *button_power;
++    G_GNUC_UNUSED AppletShortcutButton *button_feedback;
++    AppletShortcutButton *button_user, *button_file, *button_settings, *button_power;
+     priv->shortcut_group_others = applet_shortcut_group_new ();
+     
+     button_user = applet_shortcut_group_add_button (priv->shortcut_group_others, 
+@@ -628,7 +629,7 @@ menu_add_others_group (AppletMenu *self)
+                 NULL, 
+                 self);
+     menu_user_face_setup (self, button_user);
+-    st_widget_add_style_class_name (button_user, "menu-button-user-face");
++    st_widget_add_style_class_name (ST_WIDGET (button_user), "menu-button-user-face");
+     menu_container_add_actor ((ClutterActor *)priv->left_panel_bottom, 
+                               (ClutterActor *)button_user, 
+                               "x-expand", TRUE,
+@@ -789,7 +790,7 @@ menu_others_group_settings_callback (AppletShortcutButton *button, AppletMenu *s
+     applet_menu_close (); 
+ }
+ 
+-static void 
++G_GNUC_UNUSED static void
+ menu_others_group_feedback_callback (AppletShortcutButton *button, AppletMenu *self)
+ {
+     cdos_util_spawn_command_line("cdos-welcome");
+@@ -890,7 +891,7 @@ menu_group_user_lock_screen (AppletMenu *self)
+ static void 
+ menu_group_user_lock_callback (CdosPopupMenuItem *item, AppletMenu *self)
+ {
+-    g_idle_add (menu_group_user_lock_screen, self);
++    g_idle_add ((GSourceFunc) menu_group_user_lock_screen, self);
+     applet_menu_close (); 
+ }
+ 
+@@ -926,7 +927,7 @@ menu_load_applications (AppletMenu *self)
+                               NULL);
+ }
+ 
+-static void
++G_GNUC_UNUSED static void
+ menu_load_favorites (AppletMenu *self) 
+ {
+     AppletMenuPrivate *priv = self->priv;
+@@ -1081,7 +1082,7 @@ drawing_area_on_allocation_changed (ClutterActor *actor,
+                           gpointer user_data)
+ {
+     AppletMenu *self = APPLET_MENU (user_data);
+-    AppletMenuPrivate *priv = self->priv;
++    G_GNUC_UNUSED AppletMenuPrivate *priv = self->priv;
+     ClutterActor *icon;
+     gint face_size = MENU_ICON_SIZE_FACE;
+ 
+diff --git a/src/applets/menu/applet-parser.c b/src/applets/menu/applet-parser.c
+index 53b60c7..64a118a 100644
+--- a/src/applets/menu/applet-parser.c
++++ b/src/applets/menu/applet-parser.c
+@@ -10,10 +10,9 @@
+  **/
+ #include "applet-parser.h"
+ 
+-G_DEFINE_TYPE (AppletParser, applet_parser, G_TYPE_OBJECT)
+ 
+ // clang-format off
+-#define APPLET_PARSER_GET_PRIVATE(obj) (G_TYPE_INSTANCE_GET_PRIVATE((obj), APPLET_TYPE_PARSER, AppletParserPrivate))
++#define APPLET_PARSER_GET_PRIVATE(obj) (applet_parser_get_instance_private (APPLET_PARSER (obj)))
+ static const gchar *encoding = "UTF-8";
+ // clang-format on
+ 
+@@ -24,6 +23,8 @@ struct _AppletParserPrivate
+     xmlNodePtr      root_node;
+ };
+ 
++G_DEFINE_TYPE_WITH_PRIVATE (AppletParser, applet_parser, G_TYPE_OBJECT)
++
+ enum {
+   PROP_0,
+   PROP_FILE_URI
+@@ -69,7 +70,6 @@ static void
+ applet_parser_class_init(AppletParserClass *klass)
+ {
+     GObjectClass *gobject_class = G_OBJECT_CLASS (klass);
+-    g_type_class_add_private (klass, sizeof (AppletParserPrivate));
+     gobject_class->finalize = applet_parser_finalize;
+ }
+ 
+diff --git a/src/applets/menu/applet-shortcut-button.c b/src/applets/menu/applet-shortcut-button.c
+index 12270e8..630a779 100644
+--- a/src/applets/menu/applet-shortcut-button.c
++++ b/src/applets/menu/applet-shortcut-button.c
+@@ -19,9 +19,8 @@
+ #include "applet-menu-private.h"
+ 
+ #define APPLET_SHORTCUT_BUTTON_GET_PRIVATE(obj)      \
+-(G_TYPE_INSTANCE_GET_PRIVATE((obj), APPLET_TYPE_SHORTCUT_BUTTON, AppletShortcutButtonPrivate))
++(applet_shortcut_button_get_instance_private ((obj)))
+ 
+-G_DEFINE_TYPE(AppletShortcutButton, applet_shortcut_button, APPLET_TYPE_MENU_BUTTON_BASE);
+ 
+ struct _AppletShortcutButtonPrivate
+ {
+@@ -35,6 +34,8 @@ struct _AppletShortcutButtonPrivate
+ 
+ };
+ 
++G_DEFINE_TYPE_WITH_PRIVATE(AppletShortcutButton, applet_shortcut_button, APPLET_TYPE_MENU_BUTTON_BASE);
++
+ static void applet_shortcut_button_dispose (GObject *object);
+ static void applet_shortcut_button_finalize (GObject *object);
+ 
+@@ -67,12 +68,11 @@ applet_shortcut_button_class_init (AppletShortcutButtonClass *klass)
+ {
+ 
+     GObjectClass *gobject_class = G_OBJECT_CLASS (klass);
+-    g_type_class_add_private (klass, sizeof (AppletShortcutButtonPrivate));
+     AppletMenuButtonBaseClass *base_class = APPLET_MENU_BUTTON_BASE_CLASS(klass);
+ 
+     gobject_class->dispose = applet_shortcut_button_dispose;
+     gobject_class->finalize = applet_shortcut_button_finalize;
+-    base_class->cancel = button_cancel;
++    base_class->cancel = (void (*) (AppletMenuButtonBase *)) button_cancel;
+ }
+ 
+ static void
+diff --git a/src/applets/menu/applet-shortcut-group.c b/src/applets/menu/applet-shortcut-group.c
+index 8f76dcd..dada4c0 100644
+--- a/src/applets/menu/applet-shortcut-group.c
++++ b/src/applets/menu/applet-shortcut-group.c
+@@ -16,9 +16,8 @@
+ #include "applet-shortcut-group.h"
+ 
+ #define APPLET_SHORTCUT_GROUP_GET_PRIVATE(obj)      \
+-(G_TYPE_INSTANCE_GET_PRIVATE((obj), APPLET_TYPE_SHORTCUT_GROUP, AppletShortcutGroupPrivate))
++(applet_shortcut_group_get_instance_private ((obj)))
+ 
+-G_DEFINE_TYPE(AppletShortcutGroup, applet_shortcut_group, G_TYPE_OBJECT);
+ 
+ struct _AppletShortcutGroupPrivate
+ {
+@@ -26,6 +25,8 @@ struct _AppletShortcutGroupPrivate
+     GList        *buttons;
+ };
+ 
++G_DEFINE_TYPE_WITH_PRIVATE(AppletShortcutGroup, applet_shortcut_group, G_TYPE_OBJECT);
++
+ static void applet_shortcut_group_dispose (GObject *object);
+ static void applet_shortcut_group_finalize (GObject *object);
+ 
+@@ -42,7 +43,6 @@ applet_shortcut_group_class_init (AppletShortcutGroupClass *klass)
+ {
+ 
+     GObjectClass *gobject_class = G_OBJECT_CLASS (klass);
+-    g_type_class_add_private (klass, sizeof (AppletShortcutGroupPrivate));
+ 
+     gobject_class->dispose = applet_shortcut_group_dispose;
+     gobject_class->finalize = applet_shortcut_group_finalize;
+diff --git a/src/applets/network/applet-nm-device-wireless.c b/src/applets/network/applet-nm-device-wireless.c
+index 5b3b5ab..7803cdc 100644
+--- a/src/applets/network/applet-nm-device-wireless.c
++++ b/src/applets/network/applet-nm-device-wireless.c
+@@ -310,7 +310,7 @@ update_active_connection_item (AppletNMDeviceWireless *device, NMAccessPoint *ap
+     AppletNMDevice *dev = APPLET_NM_DEVICE (device);
+     if (dev->active_connection_item)
+     {
+-        applet_nm_menu_item_update_ap (dev->active_connection_item, ap);
++        applet_nm_menu_item_update_ap (APPLET_NM_MENU_ITEM (dev->active_connection_item), ap);
+     }
+ }
+ 
+diff --git a/src/applets/network/applet-nm-device.c b/src/applets/network/applet-nm-device.c
+index 32460d7..7655034 100644
+--- a/src/applets/network/applet-nm-device.c
++++ b/src/applets/network/applet-nm-device.c
+@@ -9,6 +9,10 @@
+ 
+ #include "applet-nm-private.h"
+ 
++G_GNUC_BEGIN_IGNORE_DEPRECATIONS
++
++G_GNUC_BEGIN_IGNORE_DEPRECATIONS
++
+ typedef struct _NMDeviceTable
+ {
+     gpointer delegate;
+@@ -729,3 +733,7 @@ applet_nm_signal_to_icon (guint8 strength)
+         return 0;
+     */
+ }
++
++G_GNUC_END_IGNORE_DEPRECATIONS
++
++G_GNUC_END_IGNORE_DEPRECATIONS
+diff --git a/src/applets/network/applet-nm-menu-item.c b/src/applets/network/applet-nm-menu-item.c
+index 5331fc2..894e355 100644
+--- a/src/applets/network/applet-nm-menu-item.c
++++ b/src/applets/network/applet-nm-menu-item.c
+@@ -87,7 +87,7 @@ update_title (AppletNMMenuItem *item, const char *title)
+ 
+     if (item->label)
+     {
+-        st_label_set_text (item->label, _title);
++        st_label_set_text (ST_LABEL (item->label), _title);
+     } else {
+         item->label = st_label_new (_title);
+     }
+diff --git a/src/applets/network/applet-nm-wireless-section-menu-item.c b/src/applets/network/applet-nm-wireless-section-menu-item.c
+index 858d023..446ef73 100644
+--- a/src/applets/network/applet-nm-wireless-section-menu-item.c
++++ b/src/applets/network/applet-nm-wireless-section-menu-item.c
+@@ -4,6 +4,10 @@
+ 
+ #include "applet-nm-wireless-section-menu-item.h"
+ 
++G_GNUC_BEGIN_IGNORE_DEPRECATIONS
++
++G_GNUC_BEGIN_IGNORE_DEPRECATIONS
++
+ enum AppletNMWirelessSectionMenuItemSignals
+ {
+     ENABLED_CHANGED,
+@@ -143,3 +147,7 @@ applet_nm_wireless_section_menu_item_update_for_device (CdosPopupSwitchMenuItem
+         g_message ("%s: %s", nm_device_get_description (device->device), text);
+     }
+ }
++
++G_GNUC_END_IGNORE_DEPRECATIONS
++
++G_GNUC_END_IGNORE_DEPRECATIONS
+diff --git a/src/applets/network/applet-nm.c b/src/applets/network/applet-nm.c
+index 638ba2d..ac5063b 100755
+--- a/src/applets/network/applet-nm.c
++++ b/src/applets/network/applet-nm.c
+@@ -14,6 +14,10 @@
+ 
+ #include "applet-nm-private.h"
+ 
++G_GNUC_BEGIN_IGNORE_DEPRECATIONS
++
++G_GNUC_BEGIN_IGNORE_DEPRECATIONS
++
+ /**
+  * SECTION:applet-nm
+  * @title: AppletNM
+@@ -783,7 +787,6 @@ access_point_changed (NMDeviceWifi *device, gpointer spec, AppletNM *self)
+     NMDeviceWifi *wdev = NM_DEVICE_WIFI (device);
+     NMAccessPoint *ap;
+     ap = nm_device_wifi_get_active_access_point (wdev);
+-    NM80211Mode mode = nm_device_wifi_get_mode (wdev);
+     if (!ap)
+     {
+         /* if (mode != NM_802_11_MODE_ADHOC)
+@@ -941,12 +944,11 @@ applet_nm_update_icon (NMClient *client, gpointer spec, AppletNM *self)
+                 {
+                     self->wireless_active_ap_changed = \
+                     g_signal_connect (device, "notify::active-access-point", G_CALLBACK (access_point_changed), self);
+-                    access_point_changed (device, NULL, self);
++                    access_point_changed (NM_DEVICE_WIFI (device), NULL, self);
+ 
+                     /* NMDeviceWifi *wdev = NM_DEVICE_WIFI (device);
+                     NMAccessPoint *ap = nm_device_wifi_get_active_access_point (wdev);
+-                    NM80211Mode mode = nm_device_wifi_get_mode (wdev);
+-                    if (!ap)
++                                    if (!ap)
+                     {
+                         if (mode != NM_802_11_MODE_ADHOC)
+                         {
+@@ -1231,3 +1233,7 @@ applet_nm_device_connection_is_hotspot (NMConnection *connection)
+     return ip4 && g_strcmp0 (nm_setting_ip_config_get_method (ip4),
+                              NM_SETTING_IP4_CONFIG_METHOD_SHARED) == 0;
+ }
++
++G_GNUC_END_IGNORE_DEPRECATIONS
++
++G_GNUC_END_IGNORE_DEPRECATIONS
+diff --git a/src/applets/power/applet-power.c b/src/applets/power/applet-power.c
+index d953677..d0bd250 100755
+--- a/src/applets/power/applet-power.c
++++ b/src/applets/power/applet-power.c
+@@ -263,13 +263,13 @@ refresh_all_devices (AppletPower *self)
+         g_variant_get (v, "(^ao)", &paths);
+         if (paths)
+         {
+-            len = g_strv_length (paths);
++            len = g_strv_length ((gchar **) paths);
+             for (i = 0; i < len; i++)
+             {
+                 g_debug ("upower device path[%d] = %s", i, paths[i]);
+                 refresh_device (self, paths[i]);
+             }
+-            g_strfreev (paths);
++            g_strfreev ((gchar **) paths);
+             //拔出电源线之后的一小段时间内，“EnergyRate”很不稳定，因此，需要重复刷新几次。
+             priv->refresh_times++;
+         }
+@@ -705,7 +705,7 @@ power_devices_changed (GDBusProxy *proxy,
+                     priv->refresh_id = 0;
+                 }
+                 priv->refresh_times = 0;
+-                priv->refresh_id = g_timeout_add_seconds (2, refresh_all_devices, self);
++                priv->refresh_id = g_timeout_add_seconds (2, (GSourceFunc) refresh_all_devices, self);
+                 break;
+             }
+         }
+diff --git a/src/applets/removable-drives/applet-drive-menu-item.c b/src/applets/removable-drives/applet-drive-menu-item.c
+index 9f8e595..1f44ec4 100755
+--- a/src/applets/removable-drives/applet-drive-menu-item.c
++++ b/src/applets/removable-drives/applet-drive-menu-item.c
+@@ -64,7 +64,7 @@ cdos_drive_menu_item_new (GMount *mount, MountAction action)
+     return item;
+ }
+ 
+-static void
++G_GNUC_UNUSED G_GNUC_UNUSED static void
+ on_button_clicked (StButton *button, 
+                    gint click, 
+                    CdosDriveMenuItem *self)
+@@ -131,7 +131,7 @@ cdos_drive_menu_item_set_params (CdosDriveMenuItem   *item,
+     GFileInfo *sys_file_size = g_file_query_filesystem_info (root_file, "filesystem::*", NULL, NULL);
+     guint64 sys_size_int = g_file_info_get_attribute_uint64 (sys_file_size, G_FILE_ATTRIBUTE_FILESYSTEM_SIZE);
+     gchar *label_size = g_format_size (sys_size_int);
+-    StWidget *ejectIcon = st_icon_new ();
++    StWidget *ejectIcon = ST_WIDGET (st_icon_new ());
+     switch (action)
+     {
+     case ACTION_EJECT:
+diff --git a/src/applets/removable-drives/applet-place-device-info.c b/src/applets/removable-drives/applet-place-device-info.c
+index 4445336..cf38f0f 100644
+--- a/src/applets/removable-drives/applet-place-device-info.c
++++ b/src/applets/removable-drives/applet-place-device-info.c
+@@ -14,10 +14,10 @@ struct _CdosPlaceDeviceInfoPrivate
+         GMount *mount;
+ };
+ 
+-G_DEFINE_TYPE(CdosPlaceDeviceInfo, cdos_place_device_info, CDOS_TYPE_PLACE_INFO);
++G_DEFINE_TYPE_WITH_PRIVATE(CdosPlaceDeviceInfo, cdos_place_device_info, CDOS_TYPE_PLACE_INFO);
+ 
+ #define CDOS_PLACE_DEVICE_INFO_GET_PRIVATE(obj)    \
+-        (G_TYPE_INSTANCE_GET_PRIVATE((obj), CDOS_TYPE_PLACE_DEVICE_INFO, CdosPlaceDeviceInfoPrivate))
++        (cdos_place_device_info_get_instance_private ((obj)))
+ 
+ static void
+ cdos_place_device_info_remove_finish(GObject *object,
+@@ -45,7 +45,6 @@ cdos_place_device_info_class_init(CdosPlaceDeviceInfoClass *klass)
+ {
+         GObjectClass *gobject_class = G_OBJECT_CLASS(klass);
+ 
+-        g_type_class_add_private(klass, sizeof(CdosPlaceDeviceInfoPrivate));
+ 
+         gobject_class->finalize = cdos_place_device_info_finalize;
+ }
+diff --git a/src/applets/removable-drives/applet-place-info.c b/src/applets/removable-drives/applet-place-info.c
+index c4ef842..dcae345 100644
+--- a/src/applets/removable-drives/applet-place-info.c
++++ b/src/applets/removable-drives/applet-place-info.c
+@@ -18,10 +18,10 @@ struct _CdosPlaceInfoPrivate
+         gpointer     launch;            //回调函数用来打开一个书签或者目录等　
+ };
+ 
+-G_DEFINE_TYPE(CdosPlaceInfo, cdos_place_info, G_TYPE_OBJECT);
++G_DEFINE_TYPE_WITH_PRIVATE(CdosPlaceInfo, cdos_place_info, G_TYPE_OBJECT);
+ 
+ #define CDOS_PLACE_INFO_GET_PRIVATE(obj)    \
+-        (G_TYPE_INSTANCE_GET_PRIVATE((obj), CDOS_TYPE_PLACE_INFO, CdosPlaceInfoPrivate))
++        (cdos_place_info_get_instance_private ((obj)))
+ 
+ static void 
+ cdos_place_info_init(CdosPlaceInfo *info);
+@@ -53,7 +53,6 @@ cdos_place_info_class_init(CdosPlaceInfoClass *klass)
+         GObjectClass *gobject_class = G_OBJECT_CLASS(klass);
+         GParamSpec *psec;
+ 
+-        g_type_class_add_private(klass, sizeof(CdosPlaceInfoPrivate));
+         gobject_class->finalize = cdos_place_info_finalize;
+ }
+ 
+diff --git a/src/applets/removable-drives/applet-places-manager.c b/src/applets/removable-drives/applet-places-manager.c
+index b97b8f3..0d2d090 100644
+--- a/src/applets/removable-drives/applet-places-manager.c
++++ b/src/applets/removable-drives/applet-places-manager.c
+@@ -4,10 +4,10 @@
+ #include "cdos-base-util.h"
+ #include "cdos-sound-manager.h"
+ 
+-G_DEFINE_TYPE(CdosPlacesManager, cdos_places_manager, G_TYPE_OBJECT);
++G_DEFINE_TYPE_WITH_PRIVATE(CdosPlacesManager, cdos_places_manager, G_TYPE_OBJECT);
+ 
+ #define CDOS_PLACES_MANAGER_GET_PRIVATE(obj)    \
+-        (G_TYPE_INSTANCE_GET_PRIVATE((obj), CDOS_TYPE_PLACES_MANAGER, CdosPlacesManagerPrivate))
++        (cdos_places_manager_get_instance_private ((obj)))
+ 
+ static gchar *homeUri;
+ static GIcon *homeIcon;
+@@ -296,7 +296,6 @@ cdos_places_manager_class_init(CdosPlacesManagerClass *klass)
+         GObjectClass *gobject_class = G_OBJECT_CLASS(klass);
+ 
+         GParamSpec *pspec;
+-        g_type_class_add_private(klass, sizeof(CdosPlacesManagerPrivate));
+ 
+         gobject_class->finalize = cdos_places_manager_finalize;
+ 
+diff --git a/src/applets/sound/applet-sound-radio-item.c b/src/applets/sound/applet-sound-radio-item.c
+index 8fdc937..00441e2 100644
+--- a/src/applets/sound/applet-sound-radio-item.c
++++ b/src/applets/sound/applet-sound-radio-item.c
+@@ -42,7 +42,7 @@ applet_sound_radio_item_new (const gchar *label, const gchar *icon_name, guint i
+     st_widget_set_style_class_name (self->icon_box, "sound-device-icon-box");
+     cdos_popup_base_menu_item_add_actor (item, CLUTTER_ACTOR (self->icon_box), &child);
+ 
+-    self->icon = st_icon_new ();
++    self->icon = ST_WIDGET (st_icon_new ());
+     st_widget_set_style_class_name (self->icon, "sound-device-icon");
+     st_icon_set_icon_name (ST_ICON (self->icon), icon_name);
+     clutter_actor_add_child (CLUTTER_ACTOR (self->icon_box), CLUTTER_ACTOR (self->icon));
+diff --git a/src/applets/sound/applet-sound.c b/src/applets/sound/applet-sound.c
+index 581b840..83cb4cb 100755
+--- a/src/applets/sound/applet-sound.c
++++ b/src/applets/sound/applet-sound.c
+@@ -340,16 +340,16 @@ applet_sound_out_button_on_state (GObject *obj, GParamSpec *pspec, gpointer user
+     is_active = st_widget_has_style_pseudo_class (ST_WIDGET (self->mute_out_switch), "active");
+     if (is_hover)
+     {
+-        g_free (icon_str_sta);
++        g_free ((gchar *) icon_str_sta);
+         icon_str_sta = g_strconcat (self->p_icon_name, "-hover", NULL);
+     } 
+     if (is_active)
+     {
+-        g_free (icon_str_sta);
++        g_free ((gchar *) icon_str_sta);
+         icon_str_sta = g_strconcat (self->p_icon_name, "-active", NULL);
+     }
+     st_icon_set_icon_name (self->output_icon, icon_str_sta);
+-    g_free (icon_str_sta);
++    g_free ((gchar *) icon_str_sta);
+ }
+ 
+ static void 
+@@ -1235,7 +1235,6 @@ applet_sound_show_fixed_elements (AppletSound *self)
+     _add_actor (output_item, self->output_slider);
+     clutter_actor_set_x_expand (CLUTTER_ACTOR (self->output_slider), prop.expand);
+     clutter_actor_set_x_align (CLUTTER_ACTOR (self->output_slider), prop.align);
+-    StWidget *output_item_1 = output_item;
+ 
+     paramsInChanged *params_out = g_new0 (paramsInChanged, 1);
+     params_out->self = self;
+@@ -1265,7 +1264,6 @@ applet_sound_show_fixed_elements (AppletSound *self)
+     _add_actor (input_item, self->input_slider);
+     clutter_actor_set_x_expand (CLUTTER_ACTOR (self->input_slider), prop.expand);
+     clutter_actor_set_x_align (CLUTTER_ACTOR (self->input_slider), prop.align);
+-    StWidget *input_item_1 = input_item;
+ 
+     paramsInChanged *params_in = g_new0(paramsInChanged, 1);
+     params_in->is_output = FALSE;
+diff --git a/src/applets/systray/applets-systray.c b/src/applets/systray/applets-systray.c
+index 5a6a824..eb5d069 100644
+--- a/src/applets/systray/applets-systray.c
++++ b/src/applets/systray/applets-systray.c
+@@ -100,7 +100,7 @@ applets_systray_on_tray_icon_removed (CdosIconDispatcher *manager, CdosTrayIcon
+     if (has_placeholder)
+     {
+         g_signal_handlers_disconnect_by_data (item, icon);
+-        clutter_actor_hide (item);
++        clutter_actor_hide (CLUTTER_ACTOR (item));
+     } else {
+         clutter_actor_remove_child (systray->manager_container, item);
+     }
+@@ -182,10 +182,10 @@ create_placeholders (AppletsSystray *systray)
+     int i;
+     for (i = 0; placeholders[i] != NULL; i++)
+     {
+-        item = st_bin_new ();
++        item = CLUTTER_ACTOR (st_bin_new ());
+         clutter_actor_set_name ((ClutterActor *)item, placeholders[i]);
+         applets_systray_insert_status_item (systray, (ClutterActor *)item, -1);
+-        clutter_actor_hide (item);
++        clutter_actor_hide (CLUTTER_ACTOR (item));
+     }
+ }
+ 
+@@ -236,13 +236,13 @@ applets_systray_on_tray_icon_added (CdosIconDispatcher *manager,
+     item = find_placeholder (systray, role); 
+     if (item == NULL)
+     {
+-        item = st_bin_new ();
++        item = CLUTTER_ACTOR (st_bin_new ());
+         applets_systray_insert_status_item (systray, item, -1);
+     }
+ 
+-    st_widget_set_style_class_name (item, "applet-box-systray");
++    st_widget_set_style_class_name (ST_WIDGET (item), "applet-box-systray");
+     clutter_actor_set_reactive ((ClutterActor *)item, TRUE);
+-    st_widget_set_track_hover (item, TRUE);
++    st_widget_set_track_hover (ST_WIDGET (item), TRUE);
+ 
+     st_bin_set_child ((StBin *)item, (ClutterActor *)icon);
+     st_widget_set_can_focus ((StWidget *)item, TRUE);
+diff --git a/src/applets/window-list/applet-app-context-menu.c b/src/applets/window-list/applet-app-context-menu.c
+index 45d3767..61e9b9a 100644
+--- a/src/applets/window-list/applet-app-context-menu.c
++++ b/src/applets/window-list/applet-app-context-menu.c
+@@ -176,7 +176,7 @@ applet_app_context_menu_init (AppletAppContextMenu *self)
+ 
+     priv->global_settings = cdos_get_cdos_settings ();
+ 
+-    CdosBoxPointer *bp = cdos_popup_menu_get_box_pointer (self);
++    CdosBoxPointer *bp = cdos_popup_menu_get_box_pointer (CDOS_POPUP_MENU (self));
+     st_widget_add_style_class_name ((StWidget *)bp, "window-list-context-menu");
+ 
+     /*
+@@ -425,7 +425,7 @@ applet_app_context_menu_item_on_dialog (GPid pid, gint status, gpointer user_dat
+     AppletAppContextMenu *self = (AppletAppContextMenu *)user_data;
+     AppletAppContextMenuPrivate *priv = self->priv;
+     gboolean ok;
+-    ok = g_spawn_check_exit_status (status, NULL);
++    ok = g_spawn_check_wait_status (status, NULL);
+     if (ok)
+     {
+         GSList *app_id = cdos_app_get_pids (priv->app);
+diff --git a/src/applets/window-list/applet-app-switcher-item.c b/src/applets/window-list/applet-app-switcher-item.c
+index 82a5bb1..c9ee901 100644
+--- a/src/applets/window-list/applet-app-switcher-item.c
++++ b/src/applets/window-list/applet-app-switcher-item.c
+@@ -702,9 +702,9 @@ applet_app_switcher_item_add_windows_loop (AppletAppSwitcherItem *self,
+ 
+         if (window == priv->meta_window && win_length > 1)
+         {
+-            st_widget_add_style_class_name (thumb->thumbnail, "item-box-last-focused");
++            st_widget_add_style_class_name (ST_WIDGET (thumb->thumbnail), "item-box-last-focused");
+         } else {
+-            st_widget_remove_style_class_name (thumb->thumbnail, "item-box-last-focused");
++            st_widget_remove_style_class_name (ST_WIDGET (thumb->thumbnail), "item-box-last-focused");
+         }
+ 
+ 
+diff --git a/src/applets/window-list/applet-panel-launchers-manager.c b/src/applets/window-list/applet-panel-launchers-manager.c
+index 5aeefa2..5d06d81 100644
+--- a/src/applets/window-list/applet-panel-launchers-manager.c
++++ b/src/applets/window-list/applet-panel-launchers-manager.c
+@@ -79,7 +79,6 @@ launchers_file_operation (const gchar *app_id, LauncherFileOperation oper)
+         }
+     }
+ 
+-out:
+     if (error)
+     {
+         g_warning ("launcher oper failed:%s", error->message);
+diff --git a/src/hotplug-sniffer/cdos-mime-sniffer.c b/src/hotplug-sniffer/cdos-mime-sniffer.c
+index 32cae6d..be97851 100644
+--- a/src/hotplug-sniffer/cdos-mime-sniffer.c
++++ b/src/hotplug-sniffer/cdos-mime-sniffer.c
+@@ -45,7 +45,7 @@
+ #define DIRECTORY_LOAD_ITEMS_PER_CALLBACK 100
+ #define HIGH_SCORE_RATIO 0.10
+ 
+-G_DEFINE_TYPE (CinnamonMimeSniffer, cdos_mime_sniffer, G_TYPE_OBJECT);
++G_DEFINE_TYPE_WITH_PRIVATE (CinnamonMimeSniffer, cdos_mime_sniffer, G_TYPE_OBJECT);
+ 
+ enum {
+   PROP_FILE = 1,
+@@ -552,7 +552,6 @@ cdos_mime_sniffer_class_init (CinnamonMimeSnifferClass *klass)
+                          G_TYPE_FILE,
+                          G_PARAM_READWRITE);
+ 
+-  g_type_class_add_private (klass, sizeof (CinnamonMimeSnifferPrivate));
+   g_object_class_install_properties (oclass, NUM_PROPERTIES, properties);
+ }
+ 
+@@ -560,9 +559,7 @@ static void
+ cdos_mime_sniffer_init (CinnamonMimeSniffer *self)
+ {
+   self->priv =
+-    G_TYPE_INSTANCE_GET_PRIVATE (self,
+-                                 CINNAMON_TYPE_MIME_SNIFFER,
+-                                 CinnamonMimeSnifferPrivate);
++    cdos_mime_sniffer_get_instance_private (self);
+   init_mimetypes ();
+ }
+ 
+diff --git a/src/st/st-bina.c b/src/st/st-bina.c
+index 19d9f5f..0093d4d 100644
+--- a/src/st/st-bina.c
++++ b/src/st/st-bina.c
+@@ -37,7 +37,7 @@
+ #include "st-enum-types.h"
+ #include "st-private.h"
+ 
+-#define ST_BINA_GET_PRIVATE(obj)       (G_TYPE_INSTANCE_GET_PRIVATE ((obj), ST_TYPE_BINA, StBinaPrivate))
++#define ST_BINA_GET_PRIVATE(obj)       (st_bina_get_instance_private ((obj)))
+ 
+ struct _StBinaPrivate
+ {
+@@ -63,6 +63,7 @@ enum
+ static void clutter_container_iface_init (ClutterContainerIface *iface);
+ 
+ G_DEFINE_TYPE_WITH_CODE (StBina, st_bina, ST_TYPE_WIDGET,
++                         G_ADD_PRIVATE (StBina)
+                          G_ADD_PRIVATE (StBina)
+                          G_IMPLEMENT_INTERFACE (CLUTTER_TYPE_CONTAINER,
+                                                 clutter_container_iface_init));
+diff --git a/src/st/st-polygon.c b/src/st/st-polygon.c
+index d4bd365..17142b2 100644
+--- a/src/st/st-polygon.c
++++ b/src/st/st-polygon.c
+@@ -33,7 +33,7 @@
+ 
+ #include <cairo.h>
+ 
+-G_DEFINE_TYPE(StPolygon, st_polygon, CLUTTER_TYPE_ACTOR);
++G_DEFINE_TYPE_WITH_PRIVATE(StPolygon, st_polygon, CLUTTER_TYPE_ACTOR);
+ 
+ struct _StPolygonPrivate {
+   CoglHandle texture;
+@@ -350,14 +350,12 @@ st_polygon_class_init (StPolygonClass *klass)
+                           G_PARAM_CONSTRUCT);
+   g_object_class_install_property (gobject_class, PROP_DEBUG, obj_props[PROP_DEBUG]);
+ 
+-  g_type_class_add_private (gobject_class, sizeof (StPolygonPrivate));
+ }
+ 
+ static void
+ st_polygon_init (StPolygon *area)
+ {
+-  area->priv = G_TYPE_INSTANCE_GET_PRIVATE (area, ST_TYPE_POLYGON,
+-                                            StPolygonPrivate);
++  area->priv = st_polygon_get_instance_private (area);
+   area->priv->texture = COGL_INVALID_HANDLE;
+   area->priv->debug = FALSE;
+ }
+diff --git a/src/st/st-private.c b/src/st/st-private.c
+index f214646..88a1de8 100644
+--- a/src/st/st-private.c
++++ b/src/st/st-private.c
+@@ -269,7 +269,7 @@ blur_pixels (guchar  *pixels_in,
+       *width_out  = width_in;
+       *height_out = height_in;
+       *rowstride_out = rowstride_in;
+-      pixels_out = g_memdup (pixels_in, *rowstride_out * *height_out);
++      pixels_out = g_memdup2 (pixels_in, *rowstride_out * *height_out);
+     }
+   else
+     {
+diff --git a/src/st/st-tooltip.c b/src/st/st-tooltip.c
+index a319628..4f94667 100644
+--- a/src/st/st-tooltip.c
++++ b/src/st/st-tooltip.c
+@@ -293,7 +293,9 @@ st_tooltip_update_position (StTooltip *tooltip)
+   tooltip_y = adjusted_geometry.origin.y;
+ 
+   /* FIXME */
++  G_GNUC_BEGIN_IGNORE_DEPRECATIONS
+   clutter_actor_set_anchor_point ((ClutterActor*) tooltip, -tooltip_x, -tooltip_y);
++  G_GNUC_END_IGNORE_DEPRECATIONS
+ }
+ 
+ /**
+diff --git a/src/ui/cdos-applet-settings.c b/src/ui/cdos-applet-settings.c
+index 7162f48..ce438cd 100644
+--- a/src/ui/cdos-applet-settings.c
++++ b/src/ui/cdos-applet-settings.c
+@@ -12,9 +12,9 @@
+  */
+ 
+ #define CDOS_APPLET_SETTINGS_GET_PRIVATE(obj)    \
+-        (G_TYPE_INSTANCE_GET_PRIVATE((obj), CDOS_TYPE_APPLET_SETTINGS, CdosAppletSettingsPrivate))
++        (cdos_applet_settings_get_instance_private ((obj)))
+ 
+-G_DEFINE_TYPE(CdosAppletSettings, cdos_applet_settings, CDOS_TYPE_PROVIDER);
++G_DEFINE_TYPE_WITH_PRIVATE(CdosAppletSettings, cdos_applet_settings, CDOS_TYPE_PROVIDER);
+ 
+ static void
+ cdos_applet_settings_class_init(CdosAppletSettingsClass *klass)
+diff --git a/src/ui/cdos-background.c b/src/ui/cdos-background.c
+index 819ecde..607a656 100755
+--- a/src/ui/cdos-background.c
++++ b/src/ui/cdos-background.c
+@@ -350,7 +350,7 @@ on_settings_changed (GSettings *settings, gchar *settings_key, CdosBackground *s
+         clutter_actor_add_child (self->container, self->actor);
+     }
+ 
+-    gint primary_monitor = meta_display_get_primary_monitor (display);
++    G_GNUC_UNUSED gint primary_monitor = meta_display_get_primary_monitor (display);
+     meta_background_actor_set_background ((MetaBackgroundActor *)self->actor, self->meta_background);
+ 
+     if (style != G_DESKTOP_BACKGROUND_STYLE_NONE)
+@@ -572,7 +572,7 @@ out:
+     } else {
+         watermark_name = "bg-watermark-unregistered.png";
+     }   
+-    update_watermark (self, watermark_name, self->monitor_index);
++    update_watermark (self, (gchar *) watermark_name, self->monitor_index);
+ }
+ 
+ /**
+@@ -696,7 +696,7 @@ static void
+ cdos_background_manager_on_monitors_changed (MetaMonitorManager *monitor_manager, CdosBackgroundManager *self)
+ {
+     CdosBackground *background;
+-    g_list_free_full (self->backgrounds, cdos_background_destroy);
++    g_list_free_full (self->backgrounds, (GDestroyNotify) cdos_background_destroy);
+     self->backgrounds = NULL;
+ 
+     int n = meta_display_get_n_monitors (self->display);
+@@ -741,7 +741,7 @@ cdos_background_manager_destroy (CdosBackgroundManager *self)
+     self->in_destroy = 1;
+     g_signal_handler_disconnect (self->monitor_manager, self->monitor_changed_id);
+ 
+-    g_list_free_full (self->backgrounds, cdos_background_destroy);
++    g_list_free_full (self->backgrounds, (GDestroyNotify) cdos_background_destroy);
+     self->backgrounds = NULL;
+ 
+     if (self->nemo_proxy)
+diff --git a/src/ui/cdos-caribou-dbus.c b/src/ui/cdos-caribou-dbus.c
+index 42592d7..2f62585 100644
+--- a/src/ui/cdos-caribou-dbus.c
++++ b/src/ui/cdos-caribou-dbus.c
+@@ -1375,6 +1375,7 @@ static void keyboard_proxy_iface_init (KeyboardIface *iface);
+ 
+ #if GLIB_VERSION_MAX_ALLOWED >= GLIB_VERSION_2_38
+ G_DEFINE_TYPE_WITH_CODE (KeyboardProxy, keyboard_proxy, G_TYPE_DBUS_PROXY,
++                         G_ADD_PRIVATE (KeyboardProxy)
+                          G_ADD_PRIVATE (KeyboardProxy)
+                          G_IMPLEMENT_INTERFACE (TYPE_KEYBOARD, keyboard_proxy_iface_init));
+ 
+@@ -1579,7 +1580,7 @@ keyboard_proxy_init (KeyboardProxy *proxy)
+ #if GLIB_VERSION_MAX_ALLOWED >= GLIB_VERSION_2_38
+   proxy->priv = keyboard_proxy_get_instance_private (proxy);
+ #else
+-  proxy->priv = G_TYPE_INSTANCE_GET_PRIVATE (proxy, TYPE_KEYBOARD_PROXY, KeyboardProxyPrivate);
++  proxy->priv = keyboard_proxy_get_instance_private (proxy);
+ #endif
+ 
+   g_dbus_proxy_set_interface_info (G_DBUS_PROXY (proxy), keyboard_interface_info ());
+@@ -1603,7 +1604,6 @@ keyboard_proxy_class_init (KeyboardProxyClass *klass)
+   keyboard_override_properties (gobject_class, 1);
+ 
+ #if GLIB_VERSION_MAX_ALLOWED < GLIB_VERSION_2_38
+-  g_type_class_add_private (klass, sizeof (KeyboardProxyPrivate));
+ #endif
+ }
+ 
+@@ -2195,7 +2195,7 @@ keyboard_skeleton_init (KeyboardSkeleton *skeleton)
+ #if GLIB_VERSION_MAX_ALLOWED >= GLIB_VERSION_2_38
+   skeleton->priv = keyboard_skeleton_get_instance_private (skeleton);
+ #else
+-  skeleton->priv = G_TYPE_INSTANCE_GET_PRIVATE (skeleton, TYPE_KEYBOARD_SKELETON, KeyboardSkeletonPrivate);
++  skeleton->priv = keyboard_proxy_get_instance_private (skeleton);
+ #endif
+ 
+   g_mutex_init (&skeleton->priv->lock);
+@@ -2261,7 +2261,6 @@ keyboard_skeleton_class_init (KeyboardSkeletonClass *klass)
+   skeleton_class->get_vtable = keyboard_skeleton_dbus_interface_get_vtable;
+ 
+ #if GLIB_VERSION_MAX_ALLOWED < GLIB_VERSION_2_38
+-  g_type_class_add_private (klass, sizeof (KeyboardSkeletonPrivate));
+ #endif
+ }
+ 
+diff --git a/src/ui/cdos-desklet-settings.c b/src/ui/cdos-desklet-settings.c
+index 5610b99..cc0b934 100644
+--- a/src/ui/cdos-desklet-settings.c
++++ b/src/ui/cdos-desklet-settings.c
+@@ -4,9 +4,9 @@
+ 
+ 
+ #define CDOS_DESKLRY_SETTINGS_GET_PRIVATE(obj)                                                                         \
+-    (G_TYPE_INSTANCE_GET_PRIVATE ((obj), CDOS_TYPE_DESKLET_SETTINGS, CdosDeskletSettingsPrivate))
++    (cdos_desklet_settings_get_instance_private ((obj)))
+ 
+-G_DEFINE_TYPE (CdosDeskletSettings, cdos_desklet_settings, CDOS_TYPE_PROVIDER);
++G_DEFINE_TYPE_WITH_PRIVATE (CdosDeskletSettings, cdos_desklet_settings, CDOS_TYPE_PROVIDER);
+ 
+ static void
+ cdos_desklet_settings_class_init (CdosDeskletSettingsClass *klass)
+diff --git a/src/ui/cdos-expo.c b/src/ui/cdos-expo.c
+index 7e2a8e8..4473938 100644
+--- a/src/ui/cdos-expo.c
++++ b/src/ui/cdos-expo.c
+@@ -71,9 +71,9 @@ struct _CdosExpoPrivate
+ };
+ 
+ 
+-G_DEFINE_TYPE (CdosExpo, cdos_expo, G_TYPE_OBJECT);
++G_DEFINE_TYPE_WITH_PRIVATE (CdosExpo, cdos_expo, G_TYPE_OBJECT);
+ 
+-#define CDOS_EXPO_GET_PRIVATE(obj) (G_TYPE_INSTANCE_GET_PRIVATE ((obj), CDOS_TYPE_EXPO, CdosExpoPrivate))
++#define CDOS_EXPO_GET_PRIVATE(obj) (cdos_expo_get_instance_private ((obj)))
+ 
+ 
+ 
+@@ -331,7 +331,6 @@ cdos_expo_class_init (CdosExpoClass *klass)
+ {
+     GObjectClass *gobject_class = G_OBJECT_CLASS (klass);
+ 
+-    g_type_class_add_private (klass, sizeof (CdosExpoPrivate));
+ 
+     gobject_class->dispose = cdos_expo_dispose;
+     gobject_class->finalize = cdos_expo_finalize;
+diff --git a/src/ui/cdos-extension-settings.c b/src/ui/cdos-extension-settings.c
+index 796dd01..014cf6a 100644
+--- a/src/ui/cdos-extension-settings.c
++++ b/src/ui/cdos-extension-settings.c
+@@ -3,9 +3,9 @@
+ #include "cdos-extension-type.h"
+ 
+ #define CDOS_APPLET_SETTINGS_GET_PRIVATE(obj)                                                                          \
+-    (G_TYPE_INSTANCE_GET_PRIVATE ((obj), CDOS_TYPE_EXTENSION_SETTINGS, CdosExtensionSettingsPrivate))
++    (cdos_extension_settings_get_instance_private ((obj)))
+ 
+-G_DEFINE_TYPE (CdosExtensionSettings, cdos_extension_settings, CDOS_TYPE_PROVIDER);
++G_DEFINE_TYPE_WITH_PRIVATE (CdosExtensionSettings, cdos_extension_settings, CDOS_TYPE_PROVIDER);
+ 
+ static void
+ cdos_extension_settings_class_init (CdosExtensionSettingsClass *klass)
+diff --git a/src/ui/cdos-monitor-switcher.c b/src/ui/cdos-monitor-switcher.c
+index df5504a..ea6f488 100644
+--- a/src/ui/cdos-monitor-switcher.c
++++ b/src/ui/cdos-monitor-switcher.c
+@@ -65,7 +65,7 @@ static const gchar *config_desc[META_MONITOR_SWITCH_CONFIG_UNKNOWN + 1] =
+     "Unknown"
+ };
+ 
+-static const gchar *config_icons[META_MONITOR_SWITCH_CONFIG_UNKNOWN] =
++static const gchar *config_icons[META_MONITOR_SWITCH_CONFIG_UNKNOWN + 1] =
+ {
+     "view-mirror-symbolic",
+     "video-joined-displays-symbolic",
+diff --git a/src/ui/cdos-panel.c b/src/ui/cdos-panel.c
+index 6a6b2f3..b2201d9 100644
+--- a/src/ui/cdos-panel.c
++++ b/src/ui/cdos-panel.c
+@@ -633,7 +633,6 @@ panel_new_settings_launcher (CdosPanel *self,
+                              GCallback callback,
+                              gpointer user_data)
+ {
+-    ClutterActor *icon = NULL;
+     SettingsLauncher *launcher = g_new0 (SettingsLauncher, 1);
+     CdosPopupBaseMenuItem *settings_launcher = cdos_popup_base_menu_item_new ();
+     launcher->laucher = settings_launcher;
+diff --git a/src/ui/cdos-popup-alternating-menu-item.c b/src/ui/cdos-popup-alternating-menu-item.c
+index 27f6450..9f90e67 100644
+--- a/src/ui/cdos-popup-alternating-menu-item.c
++++ b/src/ui/cdos-popup-alternating-menu-item.c
+@@ -47,14 +47,14 @@ static gboolean
+ cdos_popup_alternating_menu_item_can_alternate(CdosPopupAlternatingMenuItem *item);
+ 
+ #define CDOS_POPUP_ALTERNATING_MENU_ITEM_GET_PRIVATE(obj) 	\
+-	(G_TYPE_INSTANCE_GET_PRIVATE((obj), CDOS_TYPE_POPUP_ALTERNATING_MENU_ITEM, CdosPopupAlternatingMenuItemPrivate))
++	(cdos_popup_alternating_menu_item_get_instance_private ((obj)))
+ 
+ enum {
+ 	DEFAULT,
+ 	ALTERNATIVE,
+ };
+ 
+-G_DEFINE_TYPE (CdosPopupAlternatingMenuItem, cdos_popup_alternating_menu_item, CDOS_TYPE_POPUP_BASE_MENU_ITEM);
++G_DEFINE_TYPE_WITH_PRIVATE (CdosPopupAlternatingMenuItem, cdos_popup_alternating_menu_item, CDOS_TYPE_POPUP_BASE_MENU_ITEM);
+ 
+ struct _CdosPopupAlternatingMenuItemPrivate
+ {
+@@ -127,7 +127,6 @@ cdos_popup_alternating_menu_item_class_init(CdosPopupAlternatingMenuItemClass *k
+ {
+ 	GObjectClass *gobject_class = G_OBJECT_CLASS(klass);
+ 
+-	g_type_class_add_private(klass, sizeof(CdosPopupAlternatingMenuItemPrivate));
+ 
+ 	gobject_class->finalize = cdos_popup_alternating_menu_item_finalize;
+ 	gobject_class->dispose = cdos_popup_alternating_menu_item_dispose;
+diff --git a/src/ui/cdos-popup-combo-menu.c b/src/ui/cdos-popup-combo-menu.c
+index c500cae..18c1f90 100644
+--- a/src/ui/cdos-popup-combo-menu.c
++++ b/src/ui/cdos-popup-combo-menu.c
+@@ -12,9 +12,9 @@
+  * CdosPopupComboMenu 提供了一个组合菜单。
+  */
+ 
+-G_DEFINE_TYPE(CdosPopupComboMenu, cdos_popup_combo_menu, CDOS_TYPE_POPUP_MENU_BASE);
++G_DEFINE_TYPE_WITH_PRIVATE(CdosPopupComboMenu, cdos_popup_combo_menu, CDOS_TYPE_POPUP_MENU_BASE);
+ 
+-#define POPUP_COMBO_MENU_GET_PRIVATE(obj)(G_TYPE_INSTANCE_GET_PRIVATE ((obj), CDOS_TYPE_POPUP_COMBO_MENU, CdosPopupComboMenuPrivate))
++#define POPUP_COMBO_MENU_GET_PRIVATE(obj)(cdos_popup_combo_menu_get_instance_private ((obj)))
+ 
+ struct _CdosPopupComboMenuPrivate
+ {
+@@ -113,7 +113,6 @@ cdos_popup_combo_menu_class_init (CdosPopupComboMenuClass *klass)
+     gobject_class->set_property = cdos_popup_combo_menu_set_property;
+     gobject_class->get_property = cdos_popup_combo_menu_get_property;
+ 
+-    g_type_class_add_private (klass, sizeof(CdosPopupComboMenuPrivate));
+ 
+     pspec = g_param_spec_string ("text",
+                                  "Text",
+diff --git a/src/ui/cdos-popup-slider-menu-item.c b/src/ui/cdos-popup-slider-menu-item.c
+index 753889e..5c97cf6 100644
+--- a/src/ui/cdos-popup-slider-menu-item.c
++++ b/src/ui/cdos-popup-slider-menu-item.c
+@@ -13,10 +13,10 @@
+ #define SLIDER_SCROLL_STEP  0.05  /* Slider scrolling step in %*/
+ 
+ #define CDOS_POPUP_SLIDER_MENU_ITEM_GET_PRIVATE(obj)    \
+-	(G_TYPE_INSTANCE_GET_PRIVATE((obj), CDOS_TYPE_POPUP_SLIDER_MENU_ITEM, CdosPopupSliderMenuItemPrivate))
++	(cdos_popup_slider_menu_item_get_instance_private ((obj)))
+ 
+ 
+-G_DEFINE_TYPE(CdosPopupSliderMenuItem, cdos_popup_slider_menu_item, ST_TYPE_WIDGET);
++G_DEFINE_TYPE_WITH_PRIVATE(CdosPopupSliderMenuItem, cdos_popup_slider_menu_item, ST_TYPE_WIDGET);
+ 
+ static void 
+ cdos_popup_slider_menu_item_init(CdosPopupSliderMenuItem *item);
+@@ -174,7 +174,6 @@ cdos_popup_slider_menu_item_class_init(CdosPopupSliderMenuItemClass *klass)
+ 	GObjectClass *gobject_class = G_OBJECT_CLASS(klass);
+ 	GParamSpec *pspec;
+ 
+-	g_type_class_add_private(klass, sizeof(CdosPopupSliderMenuItemPrivate));
+ 
+ 	gobject_class->finalize = cdos_popup_slider_menu_item_finalize;
+ 	gobject_class->dispose = cdos_popup_slider_menu_item_dispose;
+diff --git a/src/ui/cdos-provider.c b/src/ui/cdos-provider.c
+index 71aa0ed..85a3c5c 100644
+--- a/src/ui/cdos-provider.c
++++ b/src/ui/cdos-provider.c
+@@ -32,9 +32,9 @@ struct _CdosProviderPrivate
+     GKeyFile *key;
+ };
+ 
+-#define CDOS_PROVIDER_GET_PRIVATE(obj) (G_TYPE_INSTANCE_GET_PRIVATE ((obj), CDOS_TYPE_PROVIDER, CdosProviderPrivate))
++#define CDOS_PROVIDER_GET_PRIVATE(obj) (cdos_provider_get_instance_private ((obj)))
+ 
+-G_DEFINE_TYPE (CdosProvider, cdos_provider, G_TYPE_OBJECT);
++G_DEFINE_TYPE_WITH_PRIVATE (CdosProvider, cdos_provider, G_TYPE_OBJECT);
+ 
+ static gboolean cdos_provider_sanity_check (GKeyFile *key, const gchar *val, const gchar *group);
+ 
+@@ -241,7 +241,6 @@ cdos_provider_class_init (CdosProviderClass *klass)
+     //    GParamSpec *pspec;
+     gobject_class->dispose = cdos_provider_dispose;
+     gobject_class->finalize = cdos_provider_finalize;
+-    g_type_class_add_private (klass, sizeof (CdosProviderPrivate));
+ }
+ 
+ static gboolean
+diff --git a/src/ui/cdos-screen-saver.c b/src/ui/cdos-screen-saver.c
+index 99af697..6216757 100644
+--- a/src/ui/cdos-screen-saver.c
++++ b/src/ui/cdos-screen-saver.c
+@@ -1747,16 +1747,16 @@ entry_on_primary_icon_clicked (StEntry *entry, CdosScreenSaver *self)
+ {
+     ClutterText *clutter_text;
+     gunichar pw_char;
+-    clutter_text = st_entry_get_clutter_text (entry);
++    clutter_text = CLUTTER_TEXT (st_entry_get_clutter_text (entry));
+     pw_char = clutter_text_get_password_char (clutter_text);
+ 
+     if (pw_char != 0)
+     {
+         clutter_text_set_password_char (clutter_text, 0);
+-        st_icon_set_icon_name (self->entry_primary_icon, "password-show");
++        st_icon_set_icon_name (ST_ICON (self->entry_primary_icon), "password-show");
+     } else {
+         clutter_text_set_password_char (clutter_text, 0x25cf);
+-        st_icon_set_icon_name (self->entry_primary_icon, "password-hide"); 
++        st_icon_set_icon_name (ST_ICON (self->entry_primary_icon), "password-hide");
+     }
+ }
+ 
+@@ -1902,15 +1902,15 @@ init_ui (CdosScreenSaver *self)
+     StIcon *primary_icon = ST_ICON (st_icon_new ());
+     st_icon_set_icon_size (primary_icon, 16); 
+     st_icon_set_icon_name (primary_icon, "password-hide"); 
+-    st_entry_set_primary_icon (self->prompt_entry, (ClutterActor *)primary_icon); 
++    st_entry_set_primary_icon (ST_ENTRY (self->prompt_entry), (ClutterActor *)primary_icon);
+     st_widget_set_style_class_name ((StWidget *)primary_icon, "cs-prompt-primary-icon");
+     st_widget_set_track_hover ((StWidget *)primary_icon, TRUE);
+-    self->entry_primary_icon = primary_icon;
++    self->entry_primary_icon = ST_WIDGET (primary_icon);
+ 
+     StIcon *secondary_icon = ST_ICON (st_icon_new ());
+     st_icon_set_icon_size (secondary_icon, 16); 
+     st_icon_set_icon_name (secondary_icon, "go-enter"); 
+-    st_entry_set_secondary_icon (self->prompt_entry, (ClutterActor *)secondary_icon); 
++    st_entry_set_secondary_icon (ST_ENTRY (self->prompt_entry), (ClutterActor *)secondary_icon);
+     st_widget_set_style_class_name ((StWidget *)secondary_icon, "cs-prompt-secondary-icon");
+     st_widget_set_track_hover ((StWidget *)secondary_icon, TRUE);
+ 
+diff --git a/src/ui/cdos-setting-obj.c b/src/ui/cdos-setting-obj.c
+index d633149..1353c1b 100644
+--- a/src/ui/cdos-setting-obj.c
++++ b/src/ui/cdos-setting-obj.c
+@@ -33,9 +33,9 @@ struct _CdosSettingObjPrivate
+ };
+ 
+ #define CDOS_SETTING_OBJ_GET_PRIVATE(obj)                                                                              \
+-    (G_TYPE_INSTANCE_GET_PRIVATE ((obj), CDOS_TYPE_SETTING_OBJ, CdosSettingObjPrivate))
++    (cdos_setting_obj_get_instance_private ((obj)))
+ 
+-G_DEFINE_TYPE (CdosSettingObj, cdos_setting_obj, G_TYPE_OBJECT);
++G_DEFINE_TYPE_WITH_PRIVATE (CdosSettingObj, cdos_setting_obj, G_TYPE_OBJECT);
+ 
+ /**
+  * cdos_setting_obj_new:
+@@ -111,7 +111,6 @@ cdos_setting_obj_class_init (CdosSettingObjClass *klass)
+     GObjectClass *gobject_class = G_OBJECT_CLASS (klass);
+     //     GParamSpec *pspec;
+ 
+-    g_type_class_add_private (klass, sizeof (CdosSettingObjPrivate));
+ 
+     gobject_class->dispose = cdos_setting_obj_dispose;
+     gobject_class->finalize = cdos_setting_obj_finalize;
+diff --git a/src/ui/cdos-setting.c b/src/ui/cdos-setting.c
+index 64a5881..348e30f 100644
+--- a/src/ui/cdos-setting.c
++++ b/src/ui/cdos-setting.c
+@@ -21,9 +21,9 @@ enum
+     PROP_APPLET_VAR,
+ };
+ 
+-#define CDOS_SETTING_GET_PRIVATE(obj) (G_TYPE_INSTANCE_GET_PRIVATE ((obj), CDOS_TYPE_SETTING, CdosSettingPrivate))
++#define CDOS_SETTING_GET_PRIVATE(obj) (cdos_setting_get_instance_private ((obj)))
+ 
+-G_DEFINE_TYPE (CdosSetting, cdos_setting, G_TYPE_OBJECT);
++G_DEFINE_TYPE_WITH_PRIVATE (CdosSetting, cdos_setting, G_TYPE_OBJECT);
+ 
+ static void cdos_setting_file_changed (CdosSetting *setting);
+ 
+@@ -96,7 +96,6 @@ cdos_setting_class_init (CdosSettingClass *klass)
+     GObjectClass *gobject_class = G_OBJECT_CLASS (klass);
+     GParamSpec *pspec;
+ 
+-    g_type_class_add_private (klass, sizeof (CdosSettingPrivate));
+ 
+     gobject_class->dispose = cdos_setting_dispose;
+     gobject_class->finalize = cdos_setting_finalize;
+diff --git a/src/ui/cdos-settings-manager.c b/src/ui/cdos-settings-manager.c
+index c3fee2f..3d07d48 100644
+--- a/src/ui/cdos-settings-manager.c
++++ b/src/ui/cdos-settings-manager.c
+@@ -2,9 +2,9 @@
+ #include "cdos-settings-manager.h"
+ 
+ #define CDOS_SETTINGS_MANAGER_GET_PRIVATE(obj)                                                                         \
+-    (G_TYPE_INSTANCE_GET_PRIVATE ((obj), CDOS_TYPE_SETTINGS_MANAGER, CdosSettingsManagerPrivate))
++    (cdos_settings_manager_get_instance_private ((obj)))
+ 
+-G_DEFINE_TYPE (CdosSettingsManager, cdos_settings_manager, CDOS_TYPE_SETTINGS_MANAGER)
++G_DEFINE_TYPE_WITH_PRIVATE (CdosSettingsManager, cdos_settings_manager, CDOS_TYPE_SETTINGS_MANAGER)
+ 
+ struct _CdosSettingsManagerPrivate
+ {
+@@ -62,7 +62,6 @@ cdos_settings_manager_class_init (CdosSettingsManagerClass *klass)
+ {
+     GObjectClass *gobject_class = G_OBJECT_CLASS (klass);
+ 
+-    g_type_class_add_private (klass, sizeof (CdosSettingsManagerPrivate));
+     gobject_class->finalize = cdos_settings_manager_finalize;
+     gobject_class->dispose = cdos_settings_manager_dispose;
+ }
+diff --git a/src/ui/cdos-spinner.c b/src/ui/cdos-spinner.c
+index 50b9ef1..b69ccd5 100644
+--- a/src/ui/cdos-spinner.c
++++ b/src/ui/cdos-spinner.c
+@@ -12,7 +12,6 @@ struct _CdosSpinner
+     ClutterActor *image;
+     GdkPixbufAnimation *animation;
+     GdkPixbufAnimationIter *iterator;
+-    GTimeVal frame_time;
+     guint timeout;
+ };
+ 
+@@ -23,7 +22,6 @@ cdos_spinner_clear_animation (CdosSpinner *self)
+ {
+     g_clear_handle_id (&self->timeout, g_source_remove);
+     g_clear_object (&self->iterator);
+-    self->frame_time = (GTimeVal) { 0 };
+ }
+ 
+ static gboolean
+@@ -31,8 +29,8 @@ cdos_spinner_draw_next_frame (gpointer data)
+ {
+     CdosSpinner *self = data;
+     if (!self->iterator)
+-        self->iterator = gdk_pixbuf_animation_get_iter (self->animation, &self->frame_time);
+-    else if (!gdk_pixbuf_animation_iter_advance (self->iterator, &self->frame_time))
++        self->iterator = gdk_pixbuf_animation_get_iter (self->animation, NULL);
++    else if (!gdk_pixbuf_animation_iter_advance (self->iterator, NULL))
+         return G_SOURCE_CONTINUE;
+ 
+     GdkPixbuf *pixbuf = gdk_pixbuf_animation_iter_get_pixbuf (self->iterator);
+@@ -42,9 +40,6 @@ cdos_spinner_draw_next_frame (gpointer data)
+         return G_SOURCE_REMOVE;
+     }
+ 
+-    gint delay_ms = gdk_pixbuf_animation_iter_get_delay_time (self->iterator);
+-    if (delay_ms >= 0)
+-        g_time_val_add (&self->frame_time, (glong) delay_ms * 1000);
+ 
+     g_autoptr(ClutterImage) image = CLUTTER_IMAGE (clutter_image_new ());
+     g_autoptr(GBytes) pixels = gdk_pixbuf_read_pixel_bytes (pixbuf);
+diff --git a/src/ui/cdos-start.c b/src/ui/cdos-start.c
+index a239469..62d906e 100644
+--- a/src/ui/cdos-start.c
++++ b/src/ui/cdos-start.c
+@@ -1148,7 +1148,6 @@ cdos_plugin_start (CdosGlobal *main_plugin_global)
+     cdos_sound_manager_new ();
+ 
+     cdos_plugin_start_ui_group ();
+-    ClutterActor *ui_group = cdos_ui_plugin_get_ui_group ();
+ 
+     CdosLayoutManager *layout_manager = cdos_layout_manager_get_default ();
+ 
+diff --git a/src/ui/cdos-tooltip.c b/src/ui/cdos-tooltip.c
+index c0f8221..0e6151d 100644
+--- a/src/ui/cdos-tooltip.c
++++ b/src/ui/cdos-tooltip.c
+@@ -43,7 +43,7 @@ cdos_tooltip_item_on_leave (ClutterActor *gobject, ClutterEvent *event, gpointer
+     return FALSE;
+ }
+ 
+-static gboolean
++G_GNUC_UNUSED G_GNUC_UNUSED static gboolean
+ cdos_tooltip_item_on_motion (ClutterActor *gobject, ClutterEvent *event, gpointer user_data)
+ {
+     CdosTooltip *self = CDOS_TOOLTIP (user_data);
+@@ -248,7 +248,7 @@ cdos_tooltip_init (CdosTooltip *self)
+ {
+     // CdosTooltipPrivate *priv;
+     self->priv = cdos_tooltip_get_instance_private (self);
+-    st_widget_set_style_class_name (CLUTTER_ACTOR(self),"tooltip");
++    st_widget_set_style_class_name (ST_WIDGET (self), "tooltip");
+     // this._tooltip.show_on_set_parent = false;
+     // st_container_add_actor (CLUTTER_CONTAINER(ui_group), CLUTTER_ACTOR (self));
+     self->visible = FALSE;
+diff --git a/src/ui/cdos-util.c b/src/ui/cdos-util.c
+index c3ed820..e2d9874 100644
+--- a/src/ui/cdos-util.c
++++ b/src/ui/cdos-util.c
+@@ -445,8 +445,11 @@ cdos_util_is_laptop (void)
+ 
+     if (!up_client)
+         up_client = up_client_new ();
+-    if (up_client)
++    if (up_client) {
++        G_GNUC_BEGIN_IGNORE_DEPRECATIONS
+         lid_is_present = up_client_get_lid_is_present (up_client);
++        G_GNUC_END_IGNORE_DEPRECATIONS
++    }
+ 
+     return lid_is_present;
+ }
+diff --git a/src/ui/cdos-window-manager.c b/src/ui/cdos-window-manager.c
+index 5965261..52509c2 100644
+--- a/src/ui/cdos-window-manager.c
++++ b/src/ui/cdos-window-manager.c
+@@ -753,7 +753,7 @@ on_dialog_closed (GPid pid, gint status, gpointer user_data)
+     MetaPlugin *plugin = cdos_base_wm_get_plugin (self->cdos_wm);
+     gboolean ok;
+ 
+-    ok = g_spawn_check_exit_status (status, NULL);
++    ok = g_spawn_check_wait_status (status, NULL);
+     self->monitor_watch_id = 0;
+     meta_plugin_complete_display_change (plugin, ok);
+ }
+@@ -762,7 +762,7 @@ static guint
+ xunli_confirm_display_change (CdosBaseWM *cdos_wm, CdosWM *self)
+ {
+     GPid pid;
+-    MetaPlugin *plugin;
++    G_GNUC_UNUSED MetaPlugin *plugin;
+     //关闭窗口管理器内的倒计时。
+     GMainContext *main_context;
+     MetaMonitorManager *monitor_manager;
