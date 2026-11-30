@@ -12,7 +12,7 @@ fi
 work=$(mktemp -d)
 trap 'rm -rf -- "$work"' EXIT
 archive="$source_dir/nemo-4.8.6-foundui.tar.gz"
-printf '%s  %s\n' 2dbef8f77bbcff597feeae441dedbafda8c6223915310c735dc6ec6ab25f257c "$archive" \
+printf '%s  %s\n' 70144a266942ad2bf7b6ff7780cff62f847fe5b90be4f90024b91b030c515363 "$archive" \
     | sha256sum --check --status
 mkdir -p "$work/source" "$work/pkgconfig" "$work/include/found"
 tar -xf "$archive" -C "$work/source" --strip-components=1

@@ -10,7 +10,7 @@ trap 'rm -rf -- "$work"' EXIT
 archive="$source_dir/icu_67.1.orig.tar.gz"
 debian="$source_dir/icu_67.1-7.debian.tar.xz"
 printf '%s  %s\n' \
-    94a80cd6f251a53bd2a997f6f1b5ac6653fe791dfab66e1eb0227740fb86d5dc "$archive" \
+    4cf703370bee1a6d148496f3cb95bba60309f4df4087732d9a2b77c846827f52 "$archive" \
     9836cbc00bf8da459734c82ccd435d09674e85e268f272decf16dbfa0bda730e "$debian" \
     | sha256sum --check --status
 

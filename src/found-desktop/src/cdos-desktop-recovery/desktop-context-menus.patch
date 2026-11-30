@@ -205,37 +205,6 @@ diff --git a/src/applets/window-list/applet-panel-launchers-manager.c b/src/appl
 +    if (reply == NULL)
 +        g_warning ("Could not show launcher properties: %s", error->message);
 +}
-diff --git a/src/applets/calendar/applet-calendar.c b/src/applets/calendar/applet-calendar.c
-index 3570d99..0ce6bc2 100644
---- a/src/applets/calendar/applet-calendar.c
-+++ b/src/applets/calendar/applet-calendar.c
-@@ -548,7 +548,7 @@ applet_calendar_update (AppletCalendar *self)
- static void
- flags_on_days_clicked (StButton *button, int clicked, gpointer user_data)
- {
--    AppletCalendarPrivate *priv = APPLET_CALENDAR (user_data)->priv;
-+    G_GNUC_UNUSED AppletCalendarPrivate *priv = APPLET_CALENDAR (user_data)->priv;
-     //priv->view_type = VIEWTYPE_DAY;
-     //on_date_label_clicked (NULL, clicked, user_data);
- }
-@@ -556,7 +556,7 @@ flags_on_days_clicked (StButton *button, int clicked, gpointer user_data)
- static void
- flags_on_months_clicked (StButton *button, int clicked, gpointer user_data)
- {
--    AppletCalendarPrivate *priv = APPLET_CALENDAR (user_data)->priv;
-+    G_GNUC_UNUSED AppletCalendarPrivate *priv = APPLET_CALENDAR (user_data)->priv;
-     //priv->view_type = VIEWTYPE_MONTH;
-     //on_date_label_clicked (NULL, clicked, user_data);
- }
-@@ -564,7 +564,7 @@ flags_on_months_clicked (StButton *button, int clicked, gpointer user_data)
- static void
- flags_on_years_clicked (StButton *button, int clicked, gpointer user_data)
- {
--    AppletCalendarPrivate *priv = APPLET_CALENDAR (user_data)->priv;
-+    G_GNUC_UNUSED AppletCalendarPrivate *priv = APPLET_CALENDAR (user_data)->priv;
-     //priv->view_type = VIEWTYPE_YEAR;
- }
- 
 diff --git a/src/applets/menu/applet-application-button.c b/src/applets/menu/applet-application-button.c
 index 1839f9b..c5a3311 100644
 --- a/src/applets/menu/applet-application-button.c
@@ -322,15 +291,6 @@ index 1839f9b..c5a3311 100644
      gchar *chmod;
      gboolean is_exist;
      desktop_dir = applet_helper_get_xdg_desktop_dir ();
-@@ -611,7 +611,7 @@ context_menu_item_on_panel_activate (CdosPopupBaseMenuItem *item,
-     } else {
-         if (desktop_files && g_strv_length (desktop_files) < max_apps)
-         {
--            desktop_files_new = cdos_strv_elem_add (desktop_files, app_id);
-+            desktop_files_new = cdos_strv_elem_add ((gchar **) desktop_files, app_id);
-             g_settings_set_strv (settings, CDOS_PANEL_LAUNCHERS, (const gchar *const *)desktop_files_new);
-         } else {
-                 cdos_notify_info (NULL, _("Too many applications added"),_("The max number is 8"));
 @@ -626,7 +626,7 @@ context_menu_item_on_panel_activate (CdosPopupBaseMenuItem *item,
      g_strfreev (desktop_files);
  }
@@ -447,8 +407,7 @@ index 0b2acad..740abdd 100644
  
      gobject_class->dispose = applet_applications_category_dispose;
      gobject_class->finalize = applet_applications_category_finalize;
-@@ -95,7 +95,7 @@ menu_settings_on_changed (GSettings *settings,
-     AppletApplicationsCategoryPrivate *priv = self->priv;
+@@ -96,6 +96,6 @@ menu_settings_on_changed (GSettings *settings,
  }
  
 -static gboolean
@@ -1659,19 +1618,6 @@ index 5a6a824..eb5d069 100644
      } else {
          clutter_actor_remove_child (systray->manager_container, item);
      }
-@@ -182,10 +182,10 @@ create_placeholders (AppletsSystray *systray)
-     int i;
-     for (i = 0; placeholders[i] != NULL; i++)
-     {
--        item = st_bin_new ();
-+        item = CLUTTER_ACTOR (st_bin_new ());
-         clutter_actor_set_name ((ClutterActor *)item, placeholders[i]);
-         applets_systray_insert_status_item (systray, (ClutterActor *)item, -1);
--        clutter_actor_hide (item);
-+        clutter_actor_hide (CLUTTER_ACTOR (item));
-     }
- }
- 
 @@ -236,13 +236,13 @@ applets_systray_on_tray_icon_added (CdosIconDispatcher *manager,
      item = find_placeholder (systray, role); 
      if (item == NULL)
@@ -1895,8 +1841,7 @@ index 819ecde..607a656 100755
      self->backgrounds = NULL;
  
      int n = meta_display_get_n_monitors (self->display);
-@@ -741,7 +741,7 @@ cdos_background_manager_destroy (CdosBackgroundManager *self)
-     self->in_destroy = 1;
+@@ -742,6 +742,6 @@ cdos_background_manager_destroy (CdosBackgroundManager *self)
      g_signal_handler_disconnect (self->monitor_manager, self->monitor_changed_id);
  
 -    g_list_free_full (self->backgrounds, cdos_background_destroy);

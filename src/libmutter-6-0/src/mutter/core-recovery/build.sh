@@ -4,7 +4,7 @@ set -euo pipefail
 sources=$(cd "$(dirname "$0")" && pwd)
 output=$1
 archive="$sources/mutter-3.36.9-foundui.tar.gz"
-archive_sha256=2bfd233dea11662d133f56c9127f4ad6c2c495d3af0938a7a3d756d84eb26231
+archive_sha256=257e0e5c82269d2ef1b45659eeabde9a758a13e77015cabd244239bed30050ec
 work=$(mktemp -d)
 trap 'rm -rf -- "$work"' EXIT
 

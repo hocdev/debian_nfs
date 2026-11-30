@@ -4,7 +4,7 @@ set -euo pipefail
 sources="$(cd "$(dirname "$0")" && pwd)"
 libdir=$1
 archive="$sources/mutter-3.36.9.tar.xz"
-archive_sha256=2c5ce6b143295d27026156ff936cd8cceb88bddbed8bbcb7b5d28649bfda906d
+archive_sha256=cd726f2e23b157150ce4f5d2eb2783a3c50ac022ba9623b6e47e6254439f071e
 work=$(mktemp -d)
 trap 'rm -rf -- "$work"' EXIT
 

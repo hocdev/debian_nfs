@@ -2,7 +2,7 @@ Found Desktop 4.0.5 C compatibility work against the OpenAnolis 4.0.1 source.
 
 Upstream source archive
 https://gitee.com/src-anolis-foundui/found-desktop/raw/master/found-desktop-4.0.1.tar.gz
-SHA256 933735c127f960ddd725fd12366d0a097bff0ef2368c88c02c4137d6bac86908
+SHA256 dcefb58f1b75fa052b1f970183f5ae31b2c40af94e9c097a70b04074b30b5567
 
 Includes the OpenAnolis packaging patches and the Meson fixes used to build this prototype on WSL.
 
