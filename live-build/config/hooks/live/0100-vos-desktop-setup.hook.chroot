@@ -59,6 +59,11 @@ if [ -x /usr/bin/cdos-desktop ]; then
     update-alternatives --set x-window-manager /usr/bin/cdos-desktop || true
 fi
 
+if [ -x /usr/bin/google-chrome-stable ]; then
+    update-alternatives --set x-www-browser /usr/bin/google-chrome-stable || true
+    update-alternatives --set gnome-www-browser /usr/bin/google-chrome-stable || true
+fi
+
 # Ensure LightDM is the sole DM and defaults to cdos-xorg
 echo "/usr/sbin/lightdm" > /etc/X11/default-display-manager
 if [ -f /etc/lightdm/lightdm.conf ]; then
@@ -146,6 +151,14 @@ rm -f /usr/share/found-desktop/data/feedback \
 
 # Mark desktop installer launcher executable
 chmod 0755 /etc/skel/Desktop/vos-install.desktop /usr/share/applications/vos-install.desktop
+
+# Provide an unlocked passwordless default keyring in /etc/skel so live and autologin
+# sessions do not prompt for a keyring password when opening Chrome or libsecret apps.
+if [ -d /etc/skel/.local/share/keyrings ]; then
+    chmod 0755 /etc/skel/.local /etc/skel/.local/share
+    chmod 0700 /etc/skel/.local/share/keyrings
+    chmod 0600 /etc/skel/.local/share/keyrings/*
+fi
 
 # Configure fcitx5 + fcitx5-lotus as default input method for GTK/Qt/X11 apps
 if command -v im-config >/dev/null 2>&1; then
