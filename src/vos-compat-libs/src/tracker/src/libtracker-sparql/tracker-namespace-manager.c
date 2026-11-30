@@ -129,7 +129,7 @@ tracker_namespace_manager_new ()
 TrackerNamespaceManager *
 tracker_namespace_manager_get_default ()
 {
-	static TrackerNamespaceManager * volatile default_namespace_manager__volatile = NULL;
+	static TrackerNamespaceManager *default_namespace_manager__volatile = NULL;
 
 	if (g_once_init_enter (&default_namespace_manager__volatile)) {
 		TrackerNamespaceManager *manager = tracker_namespace_manager_new();

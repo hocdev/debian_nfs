@@ -5276,7 +5276,7 @@ tracker_sparql_scanner_get_type_once (void)
 GType
 tracker_sparql_scanner_get_type (void)
 {
-	static volatile gsize tracker_sparql_scanner_type_id__once = 0;
+	static gsize tracker_sparql_scanner_type_id__once = 0;
 	if (g_once_init_enter (&tracker_sparql_scanner_type_id__once)) {
 		GType tracker_sparql_scanner_type_id;
 		tracker_sparql_scanner_type_id = tracker_sparql_scanner_get_type_once ();
@@ -5334,7 +5334,7 @@ tracker_source_location_get_type_once (void)
 GType
 tracker_source_location_get_type (void)
 {
-	static volatile gsize tracker_source_location_type_id__once = 0;
+	static gsize tracker_source_location_type_id__once = 0;
 	if (g_once_init_enter (&tracker_source_location_type_id__once)) {
 		GType tracker_source_location_type_id;
 		tracker_source_location_type_id = tracker_source_location_get_type_once ();
@@ -6582,7 +6582,7 @@ tracker_sparql_token_type_get_type_once (void)
 GType
 tracker_sparql_token_type_get_type (void)
 {
-	static volatile gsize tracker_sparql_token_type_type_id__once = 0;
+	static gsize tracker_sparql_token_type_type_id__once = 0;
 	if (g_once_init_enter (&tracker_sparql_token_type_type_id__once)) {
 		GType tracker_sparql_token_type_type_id;
 		tracker_sparql_token_type_type_id = tracker_sparql_token_type_get_type_once ();

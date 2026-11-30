@@ -206,13 +206,11 @@ static void
 geocode_location_constructed (GObject *object)
 {
         GeocodeLocation *location = GEOCODE_LOCATION (object);
-        GTimeVal tv;
 
         if (location->priv->timestamp != 0)
                 return;
 
-        g_get_current_time (&tv);
-        geocode_location_set_timestamp (location, tv.tv_sec);
+        geocode_location_set_timestamp (location, g_get_real_time () / G_USEC_PER_SEC);
 }
 
 static void

@@ -163,7 +163,7 @@ tracker_turtle_reader_state_get_type_once (void)
 static GType
 tracker_turtle_reader_state_get_type (void)
 {
-	static volatile gsize tracker_turtle_reader_state_type_id__once = 0;
+	static gsize tracker_turtle_reader_state_type_id__once = 0;
 	if (g_once_init_enter (&tracker_turtle_reader_state_type_id__once)) {
 		GType tracker_turtle_reader_state_type_id;
 		tracker_turtle_reader_state_type_id = tracker_turtle_reader_state_get_type_once ();
@@ -3987,7 +3987,7 @@ static void
 tracker_turtle_reader_set_graph (TrackerTurtleReader* self,
                                  const gchar* value)
 {
-	gchar* old_value;
+	const gchar* old_value;
 #line 52 "../tracker/src/libtracker-data/tracker-turtle-reader.vala"
 	g_return_if_fail (self != NULL);
 #line 52 "../tracker/src/libtracker-data/tracker-turtle-reader.vala"
@@ -4028,7 +4028,7 @@ static void
 tracker_turtle_reader_set_subject (TrackerTurtleReader* self,
                                    const gchar* value)
 {
-	gchar* old_value;
+	const gchar* old_value;
 #line 54 "../tracker/src/libtracker-data/tracker-turtle-reader.vala"
 	g_return_if_fail (self != NULL);
 #line 54 "../tracker/src/libtracker-data/tracker-turtle-reader.vala"
@@ -4069,7 +4069,7 @@ static void
 tracker_turtle_reader_set_predicate (TrackerTurtleReader* self,
                                      const gchar* value)
 {
-	gchar* old_value;
+	const gchar* old_value;
 #line 55 "../tracker/src/libtracker-data/tracker-turtle-reader.vala"
 	g_return_if_fail (self != NULL);
 #line 55 "../tracker/src/libtracker-data/tracker-turtle-reader.vala"
@@ -4110,7 +4110,7 @@ static void
 tracker_turtle_reader_set_object (TrackerTurtleReader* self,
                                   const gchar* value)
 {
-	gchar* old_value;
+	const gchar* old_value;
 #line 56 "../tracker/src/libtracker-data/tracker-turtle-reader.vala"
 	g_return_if_fail (self != NULL);
 #line 56 "../tracker/src/libtracker-data/tracker-turtle-reader.vala"
@@ -4195,7 +4195,7 @@ tracker_turtle_reader_token_info_get_type_once (void)
 static GType
 tracker_turtle_reader_token_info_get_type (void)
 {
-	static volatile gsize tracker_turtle_reader_token_info_type_id__once = 0;
+	static gsize tracker_turtle_reader_token_info_type_id__once = 0;
 	if (g_once_init_enter (&tracker_turtle_reader_token_info_type_id__once)) {
 		GType tracker_turtle_reader_token_info_type_id;
 		tracker_turtle_reader_token_info_type_id = tracker_turtle_reader_token_info_get_type_once ();
@@ -4290,7 +4290,7 @@ tracker_turtle_reader_get_type_once (void)
 GType
 tracker_turtle_reader_get_type (void)
 {
-	static volatile gsize tracker_turtle_reader_type_id__once = 0;
+	static gsize tracker_turtle_reader_type_id__once = 0;
 	if (g_once_init_enter (&tracker_turtle_reader_type_id__once)) {
 		GType tracker_turtle_reader_type_id;
 		tracker_turtle_reader_type_id = tracker_turtle_reader_get_type_once ();

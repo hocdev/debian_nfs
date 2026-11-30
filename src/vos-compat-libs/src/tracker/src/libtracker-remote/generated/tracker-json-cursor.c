@@ -1001,7 +1001,7 @@ tracker_remote_json_cursor_get_type_once (void)
 GType
 tracker_remote_json_cursor_get_type (void)
 {
-	static volatile gsize tracker_remote_json_cursor_type_id__once = 0;
+	static gsize tracker_remote_json_cursor_type_id__once = 0;
 	if (g_once_init_enter (&tracker_remote_json_cursor_type_id__once)) {
 		GType tracker_remote_json_cursor_type_id;
 		tracker_remote_json_cursor_type_id = tracker_remote_json_cursor_get_type_once ();

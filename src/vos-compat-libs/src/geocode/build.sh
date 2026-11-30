@@ -15,7 +15,6 @@ for suffix in c h; do
       >"$generated/geocode-glib/geocode-enum-types.$suffix"
 done
 gcc -std=gnu11 -O2 -fPIC -shared -D_FORTIFY_SOURCE=2 -fstack-protector-strong \
-    -Wno-deprecated-declarations \
     -I"$sources" -I"$generated" -I. -I"$generated/geocode-glib" \
     -Wl,-z,defs,-soname,libgeocode-glib.so.0,--version-script,geocode-glib.map \
     $(pkg-config --cflags gio-2.0 json-glib-1.0 libsoup-2.4) geocode-*.c \

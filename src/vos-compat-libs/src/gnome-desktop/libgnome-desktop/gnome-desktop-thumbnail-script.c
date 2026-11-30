@@ -876,7 +876,7 @@ gnome_desktop_thumbnail_script_exec (const char  *cmd,
   ret = g_spawn_sync (NULL, expanded_script, NULL, G_SPAWN_SEARCH_PATH,
 		      child_setup, exec->fd_array, NULL, &error_out,
 		      &exit_status, error);
-  if (ret && g_spawn_check_exit_status (exit_status, error))
+  if (ret && g_spawn_check_wait_status (exit_status, error))
     {
       char *contents;
       gsize length;

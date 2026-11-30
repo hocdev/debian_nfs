@@ -218,7 +218,7 @@ tracker_remote_connection_create_cursor (TrackerRemoteConnection* self,
 	SoupMessageBody* _tmp0_;
 	SoupBuffer* _tmp1_;
 	SoupBuffer* _tmp2_;
-	guint8* _tmp3_;
+	const guint8* _tmp3_;
 	gint _tmp3__length1;
 	gchar* _tmp4_;
 	gchar* _tmp5_;
@@ -780,7 +780,7 @@ tracker_remote_connection_get_type_once (void)
 GType
 tracker_remote_connection_get_type (void)
 {
-	static volatile gsize tracker_remote_connection_type_id__once = 0;
+	static gsize tracker_remote_connection_type_id__once = 0;
 	if (g_once_init_enter (&tracker_remote_connection_type_id__once)) {
 		GType tracker_remote_connection_type_id;
 		tracker_remote_connection_type_id = tracker_remote_connection_get_type_once ();

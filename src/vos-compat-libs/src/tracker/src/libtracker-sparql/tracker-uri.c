@@ -35,7 +35,7 @@
 GType
 tracker_uri_get_type (void)
 {
-	static volatile gsize g_define_type_id__volatile = 0;
+	static gsize g_define_type_id__volatile = 0;
 	if (g_once_init_enter (&g_define_type_id__volatile)) {
 		GTypeInfo info = { 0, NULL, NULL, NULL, NULL, NULL, 0, 0, NULL, NULL, };
 		GType g_define_type_id = g_type_register_static (G_TYPE_STRING,

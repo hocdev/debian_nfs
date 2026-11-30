@@ -255,7 +255,7 @@
  
 +static int gmtls_is_sm2_key(const EVP_PKEY *pkey)
 +{
-+    const EC_KEY *ec = pkey == NULL ? NULL : EVP_PKEY_get0_EC_KEY(pkey);
++    const EC_KEY *ec = pkey == NULL ? NULL : EVP_PKEY_get0_EC_KEY((EVP_PKEY *)pkey);
 +    const EC_GROUP *group = ec == NULL ? NULL : EC_KEY_get0_group(ec);
 +
 +    return group != NULL && EC_GROUP_get_curve_name(group) == NID_sm2;

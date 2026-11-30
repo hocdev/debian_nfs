@@ -491,11 +491,7 @@ find_best_size (GSList *sizes, gint width, gint height)
 static double
 now (void)
 {
-	GTimeVal tv;
-
-	g_get_current_time (&tv);
-
-	return (double)tv.tv_sec + (tv.tv_usec / 1000000.0);
+	return (double) g_get_real_time () / (double) G_USEC_PER_SEC;
 }
 
 /**

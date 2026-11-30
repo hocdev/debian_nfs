@@ -352,7 +352,7 @@ void
 tracker_sparql_statement_set_sparql (TrackerSparqlStatement* self,
                                      const gchar* value)
 {
-	gchar* old_value;
+	const gchar* old_value;
 #line 45 "../tracker/src/libtracker-sparql/tracker-statement.vala"
 	g_return_if_fail (self != NULL);
 #line 45 "../tracker/src/libtracker-sparql/tracker-statement.vala"
@@ -514,7 +514,7 @@ tracker_sparql_statement_get_type_once (void)
 GType
 tracker_sparql_statement_get_type (void)
 {
-	static volatile gsize tracker_sparql_statement_type_id__once = 0;
+	static gsize tracker_sparql_statement_type_id__once = 0;
 	if (g_once_init_enter (&tracker_sparql_statement_type_id__once)) {
 		GType tracker_sparql_statement_type_id;
 		tracker_sparql_statement_type_id = tracker_sparql_statement_get_type_once ();

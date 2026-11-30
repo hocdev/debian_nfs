@@ -91,6 +91,8 @@
 #include <float.h>
 #include <math.h>
 
+G_GNUC_BEGIN_IGNORE_DEPRECATIONS
+
 enum  {
 	TRACKER_SPARQL_BUILDER_0_PROPERTY,
 	TRACKER_SPARQL_BUILDER_RESULT_PROPERTY,
@@ -223,7 +225,7 @@ tracker_sparql_builder_state_get_type_once (void)
 GType
 tracker_sparql_builder_state_get_type (void)
 {
-	static volatile gsize tracker_sparql_builder_state_type_id__once = 0;
+	static gsize tracker_sparql_builder_state_type_id__once = 0;
 	if (g_once_init_enter (&tracker_sparql_builder_state_type_id__once)) {
 		GType tracker_sparql_builder_state_type_id;
 		tracker_sparql_builder_state_type_id = tracker_sparql_builder_state_get_type_once ();
@@ -1537,7 +1539,7 @@ string_strnlen (gchar* str,
 		return result;
 #line 1539 "tracker-builder.c"
 	} else {
-		gchar* _tmp2_;
+		const gchar* _tmp2_;
 #line 1459 "glib-2.0.vapi"
 		_tmp2_ = end;
 #line 1459 "glib-2.0.vapi"
@@ -1618,8 +1620,8 @@ void
 tracker_sparql_builder_object_unvalidated (TrackerSparqlBuilder* self,
                                            const gchar* value)
 {
-	gchar* end = NULL;
-	gchar* _tmp0_ = NULL;
+	const gchar* end = NULL;
+	const gchar* _tmp0_ = NULL;
 	gboolean _tmp1_;
 #line 570 "../tracker/src/libtracker-sparql/tracker-builder.vala"
 	g_return_if_fail (self != NULL);
@@ -1632,13 +1634,13 @@ tracker_sparql_builder_object_unvalidated (TrackerSparqlBuilder* self,
 #line 573 "../tracker/src/libtracker-sparql/tracker-builder.vala"
 	if (!_tmp1_) {
 #line 1635 "tracker-builder.c"
-		gchar* _tmp2_;
+		const gchar* _tmp2_;
 #line 574 "../tracker/src/libtracker-sparql/tracker-builder.vala"
 		_tmp2_ = end;
 #line 574 "../tracker/src/libtracker-sparql/tracker-builder.vala"
 		if (value != _tmp2_) {
 #line 1641 "tracker-builder.c"
-			gchar* _tmp3_;
+			const gchar* _tmp3_;
 			gchar* _tmp4_;
 			gchar* _tmp5_;
 #line 575 "../tracker/src/libtracker-sparql/tracker-builder.vala"
@@ -2341,7 +2343,7 @@ tracker_sparql_builder_get_type_once (void)
 GType
 tracker_sparql_builder_get_type (void)
 {
-	static volatile gsize tracker_sparql_builder_type_id__once = 0;
+	static gsize tracker_sparql_builder_type_id__once = 0;
 	if (g_once_init_enter (&tracker_sparql_builder_type_id__once)) {
 		GType tracker_sparql_builder_type_id;
 		tracker_sparql_builder_type_id = tracker_sparql_builder_get_type_once ();
@@ -2413,4 +2415,6 @@ _vala_tracker_sparql_builder_set_property (GObject * object,
 #line 2414 "tracker-builder.c"
 	}
 }
+
+G_GNUC_END_IGNORE_DEPRECATIONS
 

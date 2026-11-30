@@ -289,7 +289,7 @@ static const GDBusErrorEntry tracker_sparql_error_entries[] = {{TRACKER_SPARQL_E
 GQuark
 tracker_sparql_error_quark (void)
 {
-	static volatile gsize tracker_sparql_error_quark_volatile = 0;
+	static gsize tracker_sparql_error_quark_volatile = 0;
 	g_dbus_error_register_error_domain ("tracker-sparql-error-quark", &tracker_sparql_error_quark_volatile, tracker_sparql_error_entries, G_N_ELEMENTS (tracker_sparql_error_entries));
 	return (GQuark) tracker_sparql_error_quark_volatile;
 }
@@ -306,7 +306,7 @@ tracker_sparql_connection_flags_get_type_once (void)
 GType
 tracker_sparql_connection_flags_get_type (void)
 {
-	static volatile gsize tracker_sparql_connection_flags_type_id__once = 0;
+	static gsize tracker_sparql_connection_flags_type_id__once = 0;
 	if (g_once_init_enter (&tracker_sparql_connection_flags_type_id__once)) {
 		GType tracker_sparql_connection_flags_type_id;
 		tracker_sparql_connection_flags_type_id = tracker_sparql_connection_flags_get_type_once ();
@@ -1764,7 +1764,7 @@ tracker_sparql_connection_get_type_once (void)
 GType
 tracker_sparql_connection_get_type (void)
 {
-	static volatile gsize tracker_sparql_connection_type_id__once = 0;
+	static gsize tracker_sparql_connection_type_id__once = 0;
 	if (g_once_init_enter (&tracker_sparql_connection_type_id__once)) {
 		GType tracker_sparql_connection_type_id;
 		tracker_sparql_connection_type_id = tracker_sparql_connection_get_type_once ();

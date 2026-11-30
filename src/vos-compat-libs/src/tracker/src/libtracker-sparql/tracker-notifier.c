@@ -159,7 +159,7 @@ tracker_notifier_cache_id (TrackerNotifier *notifier,
 
 	if (tracker_sparql_cursor_next (cursor, NULL, NULL)) {
 		gint64 id = tracker_sparql_cursor_get_integer (cursor, 0);
-		gint64 *ptr = g_memdup (&id, sizeof (gint64));
+		gint64 *ptr = g_memdup2 (&id, sizeof (gint64));
 
 		g_hash_table_insert (priv->cached_ids, g_strdup (urn), ptr);
 	}

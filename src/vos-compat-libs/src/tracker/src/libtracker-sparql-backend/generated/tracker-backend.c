@@ -447,7 +447,7 @@ tracker_sparql_backend_backend_get_type_once (void)
 static GType
 tracker_sparql_backend_backend_get_type (void)
 {
-	static volatile gsize tracker_sparql_backend_backend_type_id__once = 0;
+	static gsize tracker_sparql_backend_backend_type_id__once = 0;
 	if (g_once_init_enter (&tracker_sparql_backend_backend_type_id__once)) {
 		GType tracker_sparql_backend_backend_type_id;
 		tracker_sparql_backend_backend_type_id = tracker_sparql_backend_backend_get_type_once ();
@@ -2297,7 +2297,9 @@ tracker_sparql_backend_get_internal_async_co (TrackerSparqlBackendGetInternalAsy
 	_data_->_tmp3_ = g_main_context_get_thread_default ();
 	_data_->_tmp4_ = _g_main_context_ref0 (_data_->_tmp3_);
 	_data_->_data2_->context = _data_->_tmp4_;
+	G_GNUC_BEGIN_IGNORE_DEPRECATIONS
 	g_io_scheduler_push_job (___lambda4__gio_scheduler_job_func, block2_data_ref (_data_->_data2_), block2_data_unref, G_PRIORITY_DEFAULT, NULL);
+	G_GNUC_END_IGNORE_DEPRECATIONS
 	_data_->_state_ = 1;
 	return FALSE;
 	_state_1:
@@ -2462,7 +2464,7 @@ tracker_sparql_backend_get_type_once (void)
 GType
 tracker_sparql_backend_get_type (void)
 {
-	static volatile gsize tracker_sparql_backend_type_id__once = 0;
+	static gsize tracker_sparql_backend_type_id__once = 0;
 	if (g_once_init_enter (&tracker_sparql_backend_type_id__once)) {
 		GType tracker_sparql_backend_type_id;
 		tracker_sparql_backend_type_id = tracker_sparql_backend_get_type_once ();

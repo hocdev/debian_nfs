@@ -4681,7 +4681,7 @@ tracker_bus_connection_get_type_once (void)
 GType
 tracker_bus_connection_get_type (void)
 {
-	static volatile gsize tracker_bus_connection_type_id__once = 0;
+	static gsize tracker_bus_connection_type_id__once = 0;
 	if (g_once_init_enter (&tracker_bus_connection_type_id__once)) {
 		GType tracker_bus_connection_type_id;
 		tracker_bus_connection_type_id = tracker_bus_connection_get_type_once ();
