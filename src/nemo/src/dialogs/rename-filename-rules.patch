@@ -1,0 +1,140 @@
+--- a/libnemo-private/nemo-global-preferences.c
++++ b/libnemo-private/nemo-global-preferences.c
+@@ -24,6 +24,8 @@
+ */
+ 
+ #include <config.h>
++
++#include <string.h>
+ #include "nemo-global-preferences.h"
+ 
+ #include "nemo-file-utilities.h"
+@@ -429,3 +431,40 @@
+     g_object_unref (cdos_privacy_preferences);
+     g_object_unref (cdos_interface_preferences);
+ }
++
++char *
++nemo_global_preferences_str_delete_drive_letter (const char *text)
++{
++    gsize length;
++
++    g_return_val_if_fail (text != NULL, NULL);
++    length = strlen (text);
++
++    if (length > 5 && text[length - 5] == ' ' && text[length - 4] == '(' &&
++        g_ascii_isalpha (text[length - 3]) && text[length - 2] == ':' &&
++        text[length - 1] == ')') {
++        return g_strndup (text, length - 5);
++    }
++    return g_strdup (text);
++}
++
++char *
++nemo_global_preferences_str_delete_limit_char (const char *text, const char *restricted)
++{
++    char *result, *out;
++
++    g_return_val_if_fail (text != NULL, NULL);
++    if (restricted == NULL) {
++        return g_strdup (text);
++    }
++
++    result = g_malloc (strlen (text) + 1);
++    out = result;
++    for (; *text != '\0'; text++) {
++        if (strchr (restricted, *text) == NULL) {
++            *out++ = *text;
++        }
++    }
++    *out = '\0';
++    return result;
++}
+--- a/libnemo-private/nemo-global-preferences.h
++++ b/libnemo-private/nemo-global-preferences.h
+@@ -288,6 +288,8 @@
+ gint nemo_global_preferences_get_tooltip_flags (void);
+ gboolean nemo_global_preferences_should_load_plugin (const gchar *name, const gchar *key);
+ gchar **nemo_global_preferences_get_fileroller_mimetypes (void);
++char *nemo_global_preferences_str_delete_drive_letter (const char *text);
++char *nemo_global_preferences_str_delete_limit_char (const char *text, const char *restricted);
+ 
+ extern GSettings *nemo_preferences;
+ extern GSettings *nemo_icon_view_preferences;
+--- a/src/nemo-error-reporting.h
++++ b/src/nemo-error-reporting.h
+@@ -29,6 +29,8 @@
+ #include <gtk/gtk.h>
+ #include <libnemo-private/nemo-file.h>
+ 
++#define NEMO_RENAME_DISALLOWED_CHARACTERS "/\\:*?\"<>|"
++
+ void nemo_report_error_loading_directory	 (NemoFile   *file,
+ 						  GError         *error,
+ 						  GtkWindow	 *parent_window);
+--- a/src/nemo-list-view.c
++++ b/src/nemo-list-view.c
+@@ -1667,7 +1667,11 @@
+ 	/* Free a previously allocated original_name */
+ 	g_free (list_view->details->original_name);
+ 
+-	list_view->details->original_name = g_strdup (gtk_entry_get_text (entry));
++	list_view->details->original_name =
++		nemo_global_preferences_str_delete_drive_letter (gtk_entry_get_text (entry));
++	if (strcmp (gtk_entry_get_text (entry), list_view->details->original_name) != 0) {
++		gtk_entry_set_text (entry, list_view->details->original_name);
++	}
+ 
+ 	g_signal_connect (entry, "focus-out-event",
+ 			  G_CALLBACK (editable_focus_out_cb), list_view);
+@@ -1721,7 +1725,7 @@
+ 		      NemoListView         *view)
+ {
+ 	g_autoptr(GObject) view_ref = g_object_ref (G_OBJECT (view));
+-	g_autofree char *name = g_strdup (new_text);
++	g_autofree char *name = NULL;
+ 	GtkTreeModel *model = GTK_TREE_MODEL (view->details->model);
+ 	GtkTreePath *path = gtk_tree_path_new_from_string (path_str);
+ 	GtkTreeIter iter;
+@@ -1736,7 +1740,12 @@
+ 	}
+ 	g_clear_pointer (&path, gtk_tree_path_free);
+ 
+-	if (file != NULL && name[0] != '\0' &&
++	if (new_text[0] != '\0' && g_strcmp0 (new_text, view->details->original_name) != 0) {
++		name = nemo_global_preferences_str_delete_limit_char (
++			new_text, NEMO_RENAME_DISALLOWED_CHARACTERS);
++	}
++
++	if (file != NULL && name != NULL && name[0] != '\0' &&
+ 	    g_strcmp0 (name, view->details->original_name) != 0) {
+ 		gboolean confirmed = nemo_confirm_interactive_rename (
+ 			GTK_WIDGET (view), file, view->details->original_name, name);
+--- a/libnemo-private/nemo-icon-container.c
++++ b/libnemo-private/nemo-icon-container.c
+@@ -6943,7 +6943,8 @@
+ 		return;
+ 	}
+ 
+-	details->original_text = g_strdup (editable_text);
++	details->original_text = nemo_global_preferences_str_delete_drive_letter (editable_text);
++	editable_text = details->original_text;
+ 
+ 	/* Freeze updates so files added while renaming don't cause rename to loose focus, bug #318373 */
+ 	nemo_icon_container_freeze_updates (container);
+@@ -7083,8 +7084,13 @@
+ 
+ 	if (commit && !gtk_widget_in_destruction (GTK_WIDGET (container))) {
+ 		set_pending_icon_to_reveal (container, icon);
+-		name = g_strdup (eel_editable_label_get_text (
+-			EEL_EDITABLE_LABEL (container->details->rename_widget)));
++		const char *entered = eel_editable_label_get_text (
++			EEL_EDITABLE_LABEL (container->details->rename_widget));
++
++		if (strcmp (container->details->original_text, entered) != 0) {
++			name = nemo_global_preferences_str_delete_limit_char (
++				entered, NEMO_RENAME_DISALLOWED_CHARACTERS);
++		}
+ 	}
+ 
+ 	old_name = g_steal_pointer (&container->details->original_text);

@@ -1,0 +1,333 @@
+--- a/libnemo-private/nemo-centered-placement-grid.c
++++ b/libnemo-private/nemo-centered-placement-grid.c
+@@ -71,6 +71,10 @@
+     snap_x = GET_VIEW_CONSTANT (container, snap_size_x);
+     snap_y = GET_VIEW_CONSTANT (container, snap_size_y);
+ 
++    if (snap_x <= 0 || snap_y <= 0) {
++        return NULL;
++    }
++
+     num_columns = width / snap_x;
+     num_rows = height / snap_y;
+ 
+@@ -96,9 +100,9 @@
+         grid->icon_grid[i] = grid->grid_memory + (i * num_rows);
+     }
+ 
+-    grid->borders->left = (width - (num_columns * snap_x)) / (num_columns - 1);
++    grid->borders->left = num_columns > 1 ? (width - num_columns * snap_x) / (num_columns - 1) : 0;
+     grid->borders->right = (width - (num_columns * snap_x)) / 2;
+-    grid->borders->top = (height - (num_rows * snap_y)) / (num_rows - 1);
++    grid->borders->top = num_rows > 1 ? (height - num_rows * snap_y) / (num_rows - 1) : 0;
+     grid->borders->bottom = (height - (num_rows * snap_y)) / 2;
+ 
+     return grid;
+--- a/libnemo-private/nemo-file-private.h
++++ b/libnemo-private/nemo-file-private.h
+@@ -194,6 +194,7 @@
+ 	eel_boolean_bit is_thumbnailing               : 1;
+ 
+     eel_boolean_bit is_desktop_orphan             : 1;
++    eel_boolean_bit is_new_duplicate_file         : 1;
+ 
+ 	/* TRUE if the file is open in a spatial window */
+ 	eel_boolean_bit has_open_window               : 1;
+--- a/libnemo-private/nemo-file.h
++++ b/libnemo-private/nemo-file.h
+@@ -541,6 +541,8 @@
+ void     nemo_file_set_position                   (NemoFile *file, gint x, gint y);
+ gboolean nemo_file_get_is_desktop_orphan          (NemoFile *file);
+ void     nemo_file_set_is_desktop_orphan          (NemoFile *file, gboolean is_desktop_orphan);
++gboolean nemo_file_get_is_new_duplicate_file      (NemoFile *file);
++void     nemo_file_set_is_new_duplicate_file      (NemoFile *file, gboolean is_new_duplicate_file);
+ 
+ gboolean nemo_file_get_pinning                    (NemoFile *file);
+ void     nemo_file_set_pinning                    (NemoFile *file, gboolean  pin);
+--- a/libnemo-private/nemo-file.c
++++ b/libnemo-private/nemo-file.c
+@@ -8475,6 +8475,21 @@
+ }
+ 
+ gboolean
++nemo_file_get_is_new_duplicate_file (NemoFile *file)
++{
++    return file->details->is_new_duplicate_file;
++}
++
++void
++nemo_file_set_is_new_duplicate_file (NemoFile *file,
++                                    gboolean  is_new_duplicate_file)
++{
++    g_return_if_fail (NEMO_IS_FILE (file));
++
++    file->details->is_new_duplicate_file = is_new_duplicate_file;
++}
++
++gboolean
+ nemo_file_has_thumbnail_access_problem   (NemoFile *file)
+ {
+     return file->details->thumbnail_access_problem;
+--- a/src/nemo-view.c
++++ b/src/nemo-view.c
+@@ -3597,6 +3597,7 @@
+ 	location = nemo_file_get_location (new_file);
+ 
+ 	if (g_hash_table_remove (data->debuting_files, location)) {
++		nemo_file_set_is_new_duplicate_file (new_file, TRUE);
+ 		nemo_file_ref (new_file);
+ 		data->added_files = g_list_prepend (data->added_files, new_file);
+ 
+--- a/src/nemo-icon-view-grid-container.c
++++ b/src/nemo-icon-view-grid-container.c
+@@ -521,37 +521,22 @@
+                gint                      *x_out,
+                gint                      *y_out)
+ {
+-    gint x_new, y_new;
+     gboolean found_empty;
+     GdkRectangle grid_rect;
+-    gint grid_x, grid_y;
+ 
+     if (nemo_icon_container_is_layout_rtl (container)) {
+         x_in = nemo_icon_container_get_mirror_x_position (container, icon, x_in);
+     }
+ 
+-    nemo_centered_placement_grid_get_current_position_rect (grid,
+-                                                            x_in,
+-                                                            y_in,
+-                                                            &grid_rect,
++    nemo_centered_placement_grid_get_current_position_rect (grid, x_in, y_in, &grid_rect,
+                                                             &found_empty);
+-
+-    if (found_empty) {
+-        x_new = grid_rect.x;
+-        y_new = grid_rect.y;
+-    } else {
+-        do {
+-            nemo_centered_placement_grid_get_next_position_rect (grid, &grid_rect, &grid_rect, NULL);
+-            grid_x = grid_rect.x / grid->real_snap_x;
+-            grid_y = grid_rect.y / grid->real_snap_y;
+-        } while (nemo_centered_placement_grid_position_not_empty (grid, grid_x, grid_y));
+-
+-        x_new = grid_rect.x;
+-        y_new = grid_rect.y;
++    while (!found_empty) {
++        nemo_centered_placement_grid_get_next_position_rect (grid, &grid_rect, &grid_rect,
++                                                             &found_empty);
+     }
+ 
+-    *x_out = x_new;
+-    *y_out = y_new;
++    *x_out = grid_rect.x;
++    *y_out = grid_rect.y;
+ 
+     if (nemo_icon_container_is_layout_rtl (container)) {
+         *x_out = nemo_icon_container_get_mirror_x_position (container, icon, *x_out);
+@@ -1045,52 +1030,36 @@
+ }
+ 
+ static gboolean
+-assign_icon_position (NemoIconContainer *container,
+-                      NemoIcon *icon)
++assign_icon_position (NemoIconContainer         *container,
++                      NemoCenteredPlacementGrid *grid,
++                      NemoIcon                  *icon)
+ {
+-    gboolean have_stored_position;
+-    NemoIconPosition position;
+-
+-    /* Get the stored position. */
+-    have_stored_position = FALSE;
+-    position.scale = 1.0;
+-
+-    have_stored_position = get_stored_icon_position (container,
+-                                                     icon->data,
+-                                                     &position);
++    NemoIconPosition position = { .scale = 1.0 };
++    gboolean have_position = get_stored_icon_position (container, icon->data, &position);
++    int x, y;
+ 
+     icon->scale = position.scale;
+-    if (!container->details->auto_layout) {
+-        if (have_stored_position) {
+-            int x, y;
+-            NemoCenteredPlacementGrid *grid;
+-            grid = nemo_centered_placement_grid_new (container, container->details->horizontal);
+-
+-            if (grid == NULL) {
+-                return FALSE;
+-            }
+-
+-            nemo_centered_placement_grid_pre_populate (grid, container->details->icons, TRUE);
+-
+-            snap_position (container, grid, icon, position.x, position.y, &x, &y);
+-            nemo_icon_container_icon_set_position (container, icon, x, y);
+-            icon->saved_ltr_x = icon->x;
+-            nemo_centered_placement_grid_mark_icon (grid, icon);
+-
+-            nemo_centered_placement_grid_free (grid);
+-        } else {
+-            return FALSE;
+-        }
++    if (container->details->auto_layout) {
++        return TRUE;
++    }
++    if (!have_position || grid == NULL) {
++        return FALSE;
+     }
+ 
++    nemo_centered_placement_grid_icon_position_to_nominal (grid, icon, position.x, position.y, &x, &y);
++    snap_position (container, grid, icon, x, y, &x, &y);
++    nemo_centered_placement_grid_nominal_to_icon_position (grid, icon, x, y, &x, &y);
++    nemo_icon_container_icon_set_position (container, icon, x, y);
++    icon->saved_ltr_x = icon->x;
++    nemo_centered_placement_grid_mark_icon (grid, icon);
+     return TRUE;
+ }
+ 
+ static void
+ nemo_icon_view_grid_container_finish_adding_new_icons (NemoIconContainer *container)
+ {
+-    GList *p, *new_icons, *no_position_icons, *semi_position_icons;
+-    NemoIcon *icon;
++    GList *new_icons, *no_position_icons = NULL, *positions_to_store = NULL;
++    NemoCenteredPlacementGrid *grid = NULL;
+     gint current_monitor;
+ 
+     current_monitor = nemo_desktop_utils_get_monitor_for_widget (GTK_WIDGET (container));
+@@ -1098,96 +1067,66 @@
+     update_layout_constants (container);
+     update_visual_selection_state (container);
+ 
+-    new_icons = container->details->new_icons;
++    new_icons = g_list_reverse (container->details->new_icons);
+     container->details->new_icons = NULL;
+ 
+-    /* Position most icons (not unpositioned manual-layout icons). */
+-    new_icons = g_list_reverse (new_icons);
+-    no_position_icons = semi_position_icons = NULL;
++    if (new_icons != NULL && !container->details->auto_layout) {
++        grid = nemo_centered_placement_grid_new (container, container->details->horizontal);
++        if (grid != NULL) {
++            nemo_centered_placement_grid_pre_populate (grid, container->details->icons, TRUE);
++        }
++    }
+ 
+-    for (p = new_icons; p != NULL; p = p->next) {
+-        icon = p->data;
++    for (GList *p = new_icons; p != NULL; p = p->next) {
++        NemoIcon *icon = p->data;
++        NemoFile *file = NEMO_FILE (icon->data);
++        gboolean from_file_operation = nemo_file_get_is_new_duplicate_file (file);
+ 
+         nemo_icon_container_update_icon (container, icon);
+ 
+         if (!container->details->auto_layout &&
+-            (icon->has_lazy_position || nemo_icon_container_icon_is_new_for_monitor (container, icon, current_monitor))) {
+-            assign_icon_position (container, icon);
+-            semi_position_icons = g_list_prepend (semi_position_icons, icon);
+-        } else if (!assign_icon_position (container, icon)) {
++            (from_file_operation || icon->has_lazy_position ||
++             nemo_icon_container_icon_is_new_for_monitor (container, icon, current_monitor))) {
++            positions_to_store = g_list_prepend (positions_to_store, icon);
++        }
++
++        if (!assign_icon_position (container, grid, icon) && grid != NULL) {
+             no_position_icons = g_list_prepend (no_position_icons, icon);
+         }
++        icon->has_lazy_position = FALSE;
++        if (from_file_operation) {
++            nemo_file_set_is_new_duplicate_file (file, FALSE);
++        }
+ 
+         nemo_icon_container_finish_adding_icon (container, icon);
+     }
+ 
+-    g_list_free (new_icons);
+-
+-    if (semi_position_icons != NULL) {
+-        NemoCenteredPlacementGrid *grid;
+-
+-        g_assert (!container->details->auto_layout);
+-
+-        semi_position_icons = g_list_reverse (semi_position_icons);
+-
+-        /* This is currently only used on the desktop.
+-         * Thus, we pass FALSE for tight, like lay_down_icons_tblr */
+-        grid = nemo_centered_placement_grid_new (container, container->details->horizontal);
+-
+-        if (grid == NULL) {
+-           return;
+-        }
+-
+-        nemo_centered_placement_grid_pre_populate (grid, container->details->icons, TRUE);
+-
+-        for (p = semi_position_icons; p != NULL; p = p->next) {
+-            NemoIconPosition position;
+-            int x, y;
+-
+-            icon = p->data;
+-
+-            nemo_centered_placement_grid_icon_position_to_nominal (grid,
+-                                                                   icon,
+-                                                                   icon->x,
+-                                                                   icon->y,
+-                                                                   &x, &y);
+-
+-            snap_position (container, grid, icon, x, y, &x, &y);
+-
+-            nemo_centered_placement_grid_nominal_to_icon_position (grid,
+-                                                                   icon,
+-                                                                   x, y,
+-                                                                   &x, &y);
+-
+-            nemo_icon_container_icon_set_position (container, icon, x, y);
+-
+-            position.x = icon->x;
+-            position.y = icon->y;
+-            position.scale = icon->scale;
+-            position.monitor = current_monitor;
+-            nemo_centered_placement_grid_mark_icon (grid, icon);
+-            store_new_icon_position (container, icon, position);
+-
+-            /* ensure that next time we run this code, the formerly semi-positioned
+-             * icons are treated as being positioned. */
+-            icon->has_lazy_position = FALSE;
+-        }
+-
++    if (grid != NULL) {
+         nemo_centered_placement_grid_free (grid);
+-        g_list_free (semi_position_icons);
+     }
++    g_list_free (new_icons);
+ 
+-    /* Position the unpositioned manual layout icons. */
+     if (no_position_icons != NULL) {
+-        g_assert (!container->details->auto_layout);
+-
+         nemo_icon_container_sort_icons (container, &no_position_icons);
+-
+         NEMO_ICON_CONTAINER_GET_CLASS (container)->lay_down_icons (container, no_position_icons, 0);
+-
+         g_list_free (no_position_icons);
+     }
+ 
++    for (GList *p = positions_to_store; p != NULL; p = p->next) {
++        NemoIcon *icon = p->data;
++
++        if (nemo_icon_container_icon_is_positioned (icon)) {
++            NemoIconPosition position = {
++                .x = icon->saved_ltr_x,
++                .y = icon->y,
++                .scale = icon->scale,
++                .monitor = current_monitor,
++            };
++            store_new_icon_position (container, icon, position);
++        }
++    }
++    g_list_free (positions_to_store);
++
+     if (container->details->store_layout_timestamps_when_finishing_new_icons) {
+         nemo_icon_container_store_layout_timestamps_now (container);
+         container->details->store_layout_timestamps_when_finishing_new_icons = FALSE;
