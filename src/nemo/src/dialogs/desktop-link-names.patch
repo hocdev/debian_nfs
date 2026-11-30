@@ -1,0 +1,423 @@
+--- a/eel/eel-vfs-extensions.c
++++ b/eel/eel-vfs-extensions.c
+@@ -73,7 +73,11 @@
+ gboolean
+ eel_uri_is_network (const char *uri)
+ {
+-    return g_str_has_prefix (uri, "smb:") || g_str_has_prefix (uri, "network:");
++    return uri != NULL &&
++           (g_str_has_prefix (uri, "smb:") || g_str_has_prefix (uri, "network:") ||
++            g_str_has_prefix (uri, "ftp:") || g_str_has_prefix (uri, "sftp:") ||
++            g_str_has_prefix (uri, "http:") || g_str_has_prefix (uri, "https:") ||
++            g_str_has_prefix (uri, "nfs:"));
+ }
+ 
+ char *
+--- a/libnemo-private/nemo-global-preferences.c
++++ b/libnemo-private/nemo-global-preferences.c
+@@ -111,6 +111,36 @@
+     return inherit_show_thumbnails_preference;
+ }
+ 
++static char *
++get_desktop_link_name (const char *key, const char *default_name, const char *translated_name)
++{
++	char *name = g_settings_get_string (nemo_desktop_preferences, key);
++
++	if (g_str_equal (name, default_name)) {
++		g_free (name);
++		return g_strdup (translated_name);
++	}
++	return name;
++}
++
++char *
++nemo_global_preferences_get_home_link_display_name (void)
++{
++	return get_desktop_link_name (NEMO_PREFERENCES_DESKTOP_HOME_NAME, "Home", _("Home"));
++}
++
++char *
++nemo_global_preferences_get_computer_link_display_name (void)
++{
++	return get_desktop_link_name (NEMO_PREFERENCES_DESKTOP_COMPUTER_NAME, "Computer", _("Computer"));
++}
++
++char *
++nemo_global_preferences_get_trash_link_display_name (void)
++{
++	return get_desktop_link_name (NEMO_PREFERENCES_DESKTOP_TRASH_NAME, "Trash", _("Trash"));
++}
++
+ int
+ nemo_global_preferences_get_size_prefix_preference (void)
+ {
+--- a/libnemo-private/nemo-global-preferences.h
++++ b/libnemo-private/nemo-global-preferences.h
+@@ -208,6 +208,9 @@
+ 
+ #define NEMO_PREFERENCES_DESKTOP_FONT		   "font"
+ #define NEMO_PREFERENCES_DESKTOP_HOME_VISIBLE          "home-icon-visible"
++#define NEMO_PREFERENCES_DESKTOP_HOME_NAME             "home-link-display-name"
++#define NEMO_PREFERENCES_DESKTOP_COMPUTER_NAME         "computer-link-display-name"
++#define NEMO_PREFERENCES_DESKTOP_TRASH_NAME            "trash-link-display-name"
+ #define NEMO_PREFERENCES_DESKTOP_COMPUTER_VISIBLE      "computer-icon-visible"
+ #define NEMO_PREFERENCES_DESKTOP_TRASH_VISIBLE         "trash-icon-visible"
+ #define NEMO_PREFERENCES_DESKTOP_VOLUMES_VISIBLE	   "volumes-visible"
+@@ -277,6 +280,9 @@
+ gboolean nemo_global_preferences_get_inherit_folder_viewer_preference (void);
+ gboolean nemo_global_preferences_get_inherit_show_thumbnails_preference (void);
+ gboolean nemo_global_preferences_get_ignore_view_metadata (void);
++char *nemo_global_preferences_get_home_link_display_name (void);
++char *nemo_global_preferences_get_computer_link_display_name (void);
++char *nemo_global_preferences_get_trash_link_display_name (void);
+ int nemo_global_preferences_get_size_prefix_preference (void);
+ char *nemo_global_preferences_get_desktop_iid (void);
+ gint nemo_global_preferences_get_tooltip_flags (void);
+--- a/libnemo-private/nemo-desktop-link.c
++++ b/libnemo-private/nemo-desktop-link.c
+@@ -68,6 +68,45 @@
+ 	}
+ }
+ 
++static const char *
++desktop_link_name_key (NemoDesktopLinkType type)
++{
++	switch (type) {
++	case NEMO_DESKTOP_LINK_HOME:
++		return NEMO_PREFERENCES_DESKTOP_HOME_NAME;
++	case NEMO_DESKTOP_LINK_COMPUTER:
++		return NEMO_PREFERENCES_DESKTOP_COMPUTER_NAME;
++	case NEMO_DESKTOP_LINK_TRASH:
++		return NEMO_PREFERENCES_DESKTOP_TRASH_NAME;
++	default:
++		return NULL;
++	}
++}
++
++static void
++desktop_link_name_changed (GSettings *settings, const char *key, NemoDesktopLink *link)
++{
++	g_autofree char *name = NULL;
++	(void) settings;
++	(void) key;
++
++	switch (link->details->type) {
++	case NEMO_DESKTOP_LINK_HOME:
++		name = nemo_global_preferences_get_home_link_display_name ();
++		break;
++	case NEMO_DESKTOP_LINK_COMPUTER:
++		name = nemo_global_preferences_get_computer_link_display_name ();
++		break;
++	case NEMO_DESKTOP_LINK_TRASH:
++		name = nemo_global_preferences_get_trash_link_display_name ();
++		break;
++	default:
++		return;
++	}
++
++	nemo_desktop_link_set_display_name (link, name);
++}
++
+ static void
+ mount_changed_callback (GMount *mount, NemoDesktopLink *link)
+ {
+@@ -115,7 +154,7 @@
+ 	switch (type) {
+ 	case NEMO_DESKTOP_LINK_HOME:
+ 		link->details->filename = g_strdup ("home");
+-		link->details->display_name = g_strdup (_("Home"));
++		link->details->display_name = nemo_global_preferences_get_home_link_display_name ();
+ 		link->details->activation_location = g_file_new_for_path (g_get_home_dir ());
+ 		link->details->icon = g_themed_icon_new (NEMO_ICON_HOME);
+ 		
+@@ -123,7 +162,7 @@
+ 
+ 	case NEMO_DESKTOP_LINK_COMPUTER:
+ 		link->details->filename = g_strdup ("computer");
+-		link->details->display_name = g_strdup (_("Computer"));
++		link->details->display_name = nemo_global_preferences_get_computer_link_display_name ();
+ 		link->details->activation_location = g_file_new_for_uri ("computer:///");
+ 		/* TODO: This might need a different icon: */
+ 		link->details->icon = g_themed_icon_new (NEMO_ICON_COMPUTER);
+@@ -132,7 +171,7 @@
+ 
+ 	case NEMO_DESKTOP_LINK_TRASH:
+ 		link->details->filename = g_strdup ("trash");
+-		link->details->display_name = g_strdup (_("Trash"));
++		link->details->display_name = nemo_global_preferences_get_trash_link_display_name ();
+ 		link->details->activation_location = g_file_new_for_uri (EEL_TRASH_URI);
+ 		link->details->icon = nemo_trash_monitor_get_icon ();
+ 
+@@ -157,6 +196,13 @@
+ 
+ 	create_icon_file (link);
+ 
++	const char *key = desktop_link_name_key (type);
++	if (key != NULL) {
++		g_autofree char *signal = g_strconcat ("changed::", key, NULL);
++		g_signal_connect_object (nemo_desktop_preferences, signal,
++		                         G_CALLBACK (desktop_link_name_changed), link, 0);
++	}
++
+ 	return link;
+ }
+ 
+@@ -239,6 +285,19 @@
+ 	return g_strdup (link->details->display_name);
+ }
+ 
++void
++nemo_desktop_link_set_display_name (NemoDesktopLink *link, const char *name)
++{
++	g_return_if_fail (NEMO_IS_DESKTOP_LINK (link));
++
++	if (g_strcmp0 (link->details->display_name, name) != 0) {
++		char *copy = g_strdup (name);
++		g_free (link->details->display_name);
++		link->details->display_name = copy;
++		nemo_desktop_link_changed (link);
++	}
++}
++
+ GIcon *
+ nemo_desktop_link_get_icon (NemoDesktopLink *link)
+ {
+@@ -278,18 +337,24 @@
+ gboolean
+ nemo_desktop_link_can_rename (NemoDesktopLink     *link)
+ {
+-	return !(link->details->type == NEMO_DESKTOP_LINK_HOME ||
+-		link->details->type == NEMO_DESKTOP_LINK_TRASH ||
+-		link->details->type == NEMO_DESKTOP_LINK_NETWORK ||
+-		link->details->type == NEMO_DESKTOP_LINK_COMPUTER ||
+-        link->details->type == NEMO_DESKTOP_LINK_MOUNT);
++	return link->details->type >= NEMO_DESKTOP_LINK_HOME &&
++	       link->details->type <= NEMO_DESKTOP_LINK_NETWORK;
+ }
+ 
+ gboolean
+ nemo_desktop_link_rename (NemoDesktopLink     *link,
+ 			      const char              *name)
+ {
+-	/* Do we want volume renaming? */
++	const char *key = desktop_link_name_key (link->details->type);
++	if (key == NULL) {
++		nemo_desktop_link_set_display_name (link, name);
++		return TRUE;
++	}
++
++	if (!g_settings_set_string (nemo_desktop_preferences, key, name)) {
++		return FALSE;
++	}
++	desktop_link_name_changed (nemo_desktop_preferences, key, link);
+ 	return TRUE;
+ }
+ 
+--- a/libnemo-private/nemo-desktop-link.h
++++ b/libnemo-private/nemo-desktop-link.h
+@@ -67,6 +67,8 @@
+ NemoFile *          nemo_desktop_link_get_file                (NemoDesktopLink *link);
+ char *                  nemo_desktop_link_get_file_name           (NemoDesktopLink     *link);
+ char *                  nemo_desktop_link_get_display_name        (NemoDesktopLink     *link);
++void                    nemo_desktop_link_set_display_name        (NemoDesktopLink     *link,
++                                                                    const char         *name);
+ GIcon *                 nemo_desktop_link_get_icon                (NemoDesktopLink     *link);
+ GFile *                 nemo_desktop_link_get_activation_location (NemoDesktopLink     *link);
+ char *                  nemo_desktop_link_get_activation_uri      (NemoDesktopLink     *link);
+--- a/libnemo-private/nemo-file.c
++++ b/libnemo-private/nemo-file.c
+@@ -1562,7 +1562,7 @@
+ 	}
+ 
+ 	if ((is_desktop_file (file) && !can_rename_desktop_file (file)) ||
+-	     nemo_file_is_home (file)) {
++	    nemo_file_is_home (file) || nemo_file_is_xdg_directory (file)) {
+ 		return FALSE;
+ 	}
+ 
+@@ -1575,7 +1575,8 @@
+ 		link = nemo_desktop_icon_file_get_link (NEMO_DESKTOP_ICON_FILE (file));
+ 
+ 		if (link != NULL) {
+-			can_rename = nemo_desktop_link_can_rename (link);
++			can_rename = nemo_desktop_link_get_link_type (link) != NEMO_DESKTOP_LINK_HOME &&
++			             nemo_desktop_link_can_rename (link);
+ 			g_object_unref (link);
+ 		}
+ 	}
+@@ -2063,7 +2064,7 @@
+ 		}
+ 
+ 		g_free (old_name);
+-		g_object_unref (link);
++		g_clear_object (&link);
+ 		return;
+ 	}
+ 
+@@ -4818,7 +4819,7 @@
+         icon_name = g_strdup (NEMO_ICON_SYMBOLIC_FOLDER_RECENT);
+     } else if (eel_uri_is_favorite (uri)) {
+         icon_name = g_strdup (NEMO_ICON_SYMBOLIC_FOLDER_FAVORITES);
+-    } else if (eel_uri_is_network (uri)) {
++    } else if (eel_uri_is_network (uri) || nemo_file_get_is_network (file)) {
+         icon_name = g_strdup (NEMO_ICON_SYMBOLIC_NETWORK);
+     } else {
+         const gchar *static_name;
+@@ -7871,6 +7872,14 @@
+ }
+ 
+ gboolean
++nemo_file_get_is_network (NemoFile *file)
++{
++	g_return_val_if_fail (NEMO_IS_FILE (file), FALSE);
++
++	return eel_uri_is_network (file->details->activation_uri);
++}
++
++gboolean
+ nemo_file_is_in_network (NemoFile *file)
+ {
+ 	g_assert (NEMO_IS_FILE (file));
+--- a/libnemo-private/nemo-file.h
++++ b/libnemo-private/nemo-file.h
+@@ -431,6 +431,7 @@
+ 
+ /* Is the file local? */
+ gboolean                nemo_file_is_native                         (NemoFile                   *file);
++gboolean                nemo_file_get_is_network                   (NemoFile                   *file);
+ gboolean                nemo_file_is_in_network                         (NemoFile                   *file);
+ gboolean                nemo_file_is_computer                         (NemoFile                   *file);
+ gboolean                nemo_file_is_xdg_directory                         (NemoFile                   *file);
+--- a/src/nemo-index-view.c
++++ b/src/nemo-index-view.c
+@@ -11,6 +11,7 @@
+ #include <libnemo-private/nemo-ui-utilities.h>
+ 
+ #include <config.h>
++#include <libnemo-private/nemo-global-preferences.h>
+ #include <gtk/gtk.h>
+ #include <glib/gi18n.h>
+ #include <gio/gio.h>
+@@ -61,6 +62,8 @@
+     NemoView *network_view;
+ 
+     GtkWidget *xdg_count;
++    GtkLabel *xdg_name;
++    GtkLabel *computer_name;
+     GtkWidget *computer_count;
+     GtkWidget *network_count;
+ 
+@@ -1532,7 +1535,7 @@
+                                      );
+ }
+ 
+-static void
++static GtkLabel *
+ nemo_index_view_expander_reset_header (GtkWidget *expander, GtkWidget *count_label)
+ {
+     GtkWidget *header_box;
+@@ -1551,6 +1554,19 @@
+     gtk_box_pack_start (GTK_BOX (header_box), count_label, FALSE, FALSE, 5);
+ 
+     gtk_expander_set_label_widget (GTK_EXPANDER (expander), header_box);
++    return GTK_LABEL (name_label);
++}
++
++static void
++desktop_link_labels_changed (GSettings *settings, const char *key, NemoIndexView *view)
++{
++    (void) settings;
++    (void) key;
++    g_autofree char *home = nemo_global_preferences_get_home_link_display_name ();
++    g_autofree char *computer = nemo_global_preferences_get_computer_link_display_name ();
++
++    gtk_label_set_text (view->details->xdg_name, home);
++    gtk_label_set_text (view->details->computer_name, computer);
+ }
+ 
+ static void
+@@ -1624,10 +1640,10 @@
+     details->header_box = gtk_box_new (GTK_ORIENTATION_VERTICAL, 0);
+     gtk_box_pack_start (GTK_BOX (details->index_box), details->header_box, FALSE, TRUE, 0);
+ 
+-    details->xdg_box = gtk_expander_new (_("Home"));
++    details->xdg_box = gtk_expander_new (NULL);
+     nemo_index_view_expander_setup (index_view, details->xdg_box);
+ 
+-    details->computer_box = gtk_expander_new (_("Computer"));
++    details->computer_box = gtk_expander_new (NULL);
+     nemo_index_view_expander_setup (index_view, details->computer_box);
+ 
+     details->network_box = gtk_expander_new (_("Network"));
+@@ -1637,9 +1653,14 @@
+     details->computer_count = gtk_label_new ("(0)");
+     details->network_count = gtk_label_new ("(0)");
+ 
+-    nemo_index_view_expander_reset_header (details->xdg_box, details->xdg_count);
+-    nemo_index_view_expander_reset_header (details->computer_box, details->computer_count);
++    details->xdg_name = nemo_index_view_expander_reset_header (details->xdg_box, details->xdg_count);
++    details->computer_name = nemo_index_view_expander_reset_header (details->computer_box, details->computer_count);
+     nemo_index_view_expander_reset_header (details->network_box, details->network_count);
++    desktop_link_labels_changed (nemo_desktop_preferences, NULL, index_view);
++    g_signal_connect_object (nemo_desktop_preferences, "changed::" NEMO_PREFERENCES_DESKTOP_HOME_NAME,
++                             G_CALLBACK (desktop_link_labels_changed), index_view, 0);
++    g_signal_connect_object (nemo_desktop_preferences, "changed::" NEMO_PREFERENCES_DESKTOP_COMPUTER_NAME,
++                             G_CALLBACK (desktop_link_labels_changed), index_view, 0);
+ 
+     gtk_widget_show_all (GTK_WIDGET (index_view));
+     g_free (home);
+--- a/src/nemo-places-sidebar.c
++++ b/src/nemo-places-sidebar.c
+@@ -392,8 +392,8 @@
+ {
+     if (section_type == SECTION_DEVICES) {
+         if (!sidebar->devices_header_added) {
+-            cat_iter = add_heading (sidebar, SECTION_DEVICES,
+-                        _("Computer"), "computer:///");
++            g_autofree char *heading = nemo_global_preferences_get_computer_link_display_name ();
++            cat_iter = add_heading (sidebar, SECTION_DEVICES, heading, "computer:///");
+             sidebar->devices_header_added = TRUE;
+         }
+     }
+@@ -776,12 +776,13 @@
+ 	}
+ 
+ 	mount_uri = (char *)"trash:///"; /* No need to strdup */
++	g_autofree char *trash_name = nemo_global_preferences_get_trash_link_display_name ();
+ 	icon = g_strdup (NEMO_SIDEBAR_ICON_TRASH);
+ 	cat_iter = add_place (sidebar, PLACES_BUILT_IN,
+ 	                      SECTION_COMPUTER,
+-	                      _("Trash"), icon, mount_uri,
++	                      trash_name, icon, mount_uri,
+ 	                      NULL, NULL, NULL, 0,
+-	                      _("Trash"), 0, FALSE, NULL,
++	                      trash_name, 0, FALSE, NULL,
+ 	                      cat_iter);
+ 	g_free (icon);
+ 
+@@ -824,8 +825,8 @@
+ 	}
+ 
+ 	mount_uri = nemo_get_home_directory_uri ();
+-    cat_iter = add_heading (sidebar, SECTION_COMPUTER,
+-                                    _("Home"), mount_uri);
++	g_autofree char *home_name = nemo_global_preferences_get_home_link_display_name ();
++	cat_iter = add_heading (sidebar, SECTION_COMPUTER, home_name, mount_uri);
+ 	sidebar->top_bookend_uri = g_strdup (mount_uri);
+     g_free (mount_uri);
+ 
+@@ -4377,6 +4378,13 @@
+                   G_CALLBACK(desktop_setting_changed_callback),
+                   sidebar);
+ 
++	g_signal_connect_object (nemo_desktop_preferences, "changed::" NEMO_PREFERENCES_DESKTOP_HOME_NAME,
++	                         G_CALLBACK (update_places_on_idle), sidebar, G_CONNECT_SWAPPED);
++	g_signal_connect_object (nemo_desktop_preferences, "changed::" NEMO_PREFERENCES_DESKTOP_COMPUTER_NAME,
++	                         G_CALLBACK (update_places_on_idle), sidebar, G_CONNECT_SWAPPED);
++	g_signal_connect_object (nemo_desktop_preferences, "changed::" NEMO_PREFERENCES_DESKTOP_TRASH_NAME,
++	                         G_CALLBACK (update_places_on_idle), sidebar, G_CONNECT_SWAPPED);
++
+ 	g_signal_connect_object (nemo_trash_monitor_get (),
+ 				 "trash_state_changed",
+ 				 G_CALLBACK (trash_state_changed_cb),
