@@ -8,6 +8,8 @@
 /tools/vos-exporter/target/
 *.iso
 *.sha256
+*.deb
+!/repo/pool/main/fcitx5-lotus_7.0.2-1_amd64.deb
 /new
 /src/found-desktop/taskbar/*.o
 /src/found-desktop/taskbar/*.so

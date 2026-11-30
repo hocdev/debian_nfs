@@ -33,7 +33,7 @@ jobs:
         uses: actions/checkout@v6
 
       - name: Fetch original Found Control Center package revision
-        run: git fetch --no-tags --depth=1 origin dd4e1c4872700537959d2bd7cf46f6de57e84e96
+        run: git fetch --no-tags --depth=1 origin cbb526896c6e8264b9d15f3bcdfdb29e2c2c05a9
 
       - name: Restore cached VOS base and APT packages
         uses: actions/cache@v5
