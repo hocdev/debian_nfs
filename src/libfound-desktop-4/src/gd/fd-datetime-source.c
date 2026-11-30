@@ -23,7 +23,9 @@
 
 #include "config.h"
 
+#ifndef FD_DESKTOP_USE_UNSTABLE_API
 #define FD_DESKTOP_USE_UNSTABLE_API
+#endif
 #include "fd-datetime-source.h"
 
 #ifdef HAVE_TIMERFD

@@ -27,7 +27,9 @@
 #include <locale.h>
 #include <glib/gi18n-lib.h>
 
+#ifndef FD_DESKTOP_USE_UNSTABLE_API
 #define FD_DESKTOP_USE_UNSTABLE_API
+#endif
 #include "fd-wall-clock.h"
 #include <gdesktop-enums.h>
 #include "fd-datetime-source.h"

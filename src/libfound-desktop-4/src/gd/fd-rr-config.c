@@ -24,7 +24,9 @@
  * Author: Soren Sandmann <sandmann@redhat.com>
  */
 
+#ifndef FD_DESKTOP_USE_UNSTABLE_API
 #define FD_DESKTOP_USE_UNSTABLE_API
+#endif
 
 #include <config.h>
 #include <glib/gi18n-lib.h>

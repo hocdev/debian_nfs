@@ -20,7 +20,9 @@
 
 #include "config.h"
 
+#ifndef FD_DESKTOP_USE_UNSTABLE_API
 #define FD_DESKTOP_USE_UNSTABLE_API
+#endif
 #include "fd-systemd.h"
 
 #ifdef HAVE_SYSTEMD

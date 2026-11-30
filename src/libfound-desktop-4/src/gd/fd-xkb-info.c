@@ -34,7 +34,9 @@
 #include <glib/gi18n-lib.h>
 #define XKEYBOARD_CONFIG_(String) ((char *) g_dgettext ("xkeyboard-config", String))
 
+#ifndef FD_DESKTOP_USE_UNSTABLE_API
 #define FD_DESKTOP_USE_UNSTABLE_API
+#endif
 #include "fd-languages.h"
 #include "fd-xkb-info.h"
 

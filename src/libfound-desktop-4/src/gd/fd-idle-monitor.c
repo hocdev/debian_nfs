@@ -30,7 +30,9 @@
 #include <gdk/gdkwayland.h>
 #endif
 
+#ifndef FD_DESKTOP_USE_UNSTABLE_API
 #define FD_DESKTOP_USE_UNSTABLE_API
+#endif
 #include "fd-idle-monitor.h"
 #include "meta-dbus-idle-monitor.h"
 

@@ -36,7 +36,9 @@
 #include <glib/gi18n-lib.h>
 #include <glib/gstdio.h>
 
+#ifndef FD_DESKTOP_USE_UNSTABLE_API
 #define FD_DESKTOP_USE_UNSTABLE_API
+#endif
 #include "fd-languages.h"
 
 #include <langinfo.h>

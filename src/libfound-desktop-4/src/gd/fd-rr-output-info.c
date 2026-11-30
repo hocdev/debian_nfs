@@ -21,7 +21,9 @@
  * Boston, MA 02110-1301, USA.
  */
 
+#ifndef FD_DESKTOP_USE_UNSTABLE_API
 #define FD_DESKTOP_USE_UNSTABLE_API
+#endif
 
 #include <config.h>
 

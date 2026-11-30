@@ -26,7 +26,9 @@
 
 #include <gio/gio.h>
 
+#ifndef FD_DESKTOP_USE_UNSTABLE_API
 #define FD_DESKTOP_USE_UNSTABLE_API
+#endif
 #include "fd-bg-slide-show.h"
 
 struct _GnomeBGSlideShowPrivate

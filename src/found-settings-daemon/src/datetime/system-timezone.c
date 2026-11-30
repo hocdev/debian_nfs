@@ -67,19 +67,19 @@
 
 static GObject *systz_singleton = NULL;
 
-G_DEFINE_TYPE_WITH_PRIVATE (SystemTimezone, system_timezone, G_TYPE_OBJECT)
-
 typedef struct {
         char *tz;
         char *env_tz;
 } SystemTimezonePrivate;
+
+G_DEFINE_TYPE_WITH_PRIVATE (SystemTimezone, system_timezone, G_TYPE_OBJECT)
 
 static GObject *system_timezone_constructor (GType                  type,
                                              guint                  n_construct_properties,
                                              GObjectConstructParam *construct_properties);
 static void system_timezone_finalize (GObject *obj);
 
-#define PRIVATE(o) (system_timezone_get_instance_private ((o)))
+#define PRIVATE(o) (system_timezone_get_instance_private (SYSTEM_TIMEZONE (o)))
 
 SystemTimezone *
 system_timezone_new (void)

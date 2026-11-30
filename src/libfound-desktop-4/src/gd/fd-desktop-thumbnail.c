@@ -130,7 +130,9 @@
 #include <sys/stat.h>
 #include <fcntl.h>
 
+#ifndef FD_DESKTOP_USE_UNSTABLE_API
 #define FD_DESKTOP_USE_UNSTABLE_API
+#endif
 #include "fd-desktop-thumbnail.h"
 #include "fd-desktop-thumbnail-script.h"
 

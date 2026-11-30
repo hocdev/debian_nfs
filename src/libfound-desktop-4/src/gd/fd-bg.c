@@ -37,7 +37,9 @@ Author: Soren Sandmann <sandmann@redhat.com>
 
 #include <cairo.h>
 
+#ifndef FD_DESKTOP_USE_UNSTABLE_API
 #define FD_DESKTOP_USE_UNSTABLE_API
+#endif
 #include "fd-bg.h"
 #include "fd-bg-slide-show.h"
 #include "fd-bg-crossfade.h"
