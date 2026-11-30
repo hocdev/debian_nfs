@@ -5,12 +5,16 @@
 #define FD_RR_LABELER(obj) (G_TYPE_CHECK_INSTANCE_CAST((obj), FD_TYPE_RR_LABELER, FdRRLabeler))
 #define FD_IS_RR_LABELER(obj) (G_TYPE_CHECK_INSTANCE_TYPE((obj), FD_TYPE_RR_LABELER))
 
-typedef struct _FdRRLabeler {
-    GObject parent_instance;
+typedef struct {
     FdRRConfig *config;
     GtkWidget **windows;
     gint num_outputs;
     GdkRGBA *palette;
+} FdRRLabelerPrivate;
+
+typedef struct _FdRRLabeler {
+    GObject parent_instance;
+    FdRRLabelerPrivate *priv;
 } FdRRLabeler;
 
 typedef struct _FdRRLabelerClass {
@@ -32,23 +36,23 @@ static const GdkRGBA default_palette[] = {
 };
 
 GType fd_rr_labeler_get_type(void);
-G_DEFINE_TYPE(FdRRLabeler, fd_rr_labeler, G_TYPE_OBJECT)
+G_DEFINE_TYPE_WITH_PRIVATE(FdRRLabeler, fd_rr_labeler, G_TYPE_OBJECT)
 
 static void
 fd_rr_labeler_dispose(GObject *object)
 {
     FdRRLabeler *self = FD_RR_LABELER(object);
-    if (self->windows) {
-        for (gint i = 0; i < self->num_outputs; i++) {
-            if (self->windows[i])
-                gtk_widget_destroy(self->windows[i]);
+    if (self->priv->windows) {
+        for (gint i = 0; i < self->priv->num_outputs; i++) {
+            if (self->priv->windows[i])
+                gtk_widget_destroy(self->priv->windows[i]);
         }
-        g_free(self->windows);
-        self->windows = NULL;
+        g_free(self->priv->windows);
+        self->priv->windows = NULL;
     }
-    g_clear_object(&self->config);
-    g_free(self->palette);
-    self->palette = NULL;
+    g_clear_object(&self->priv->config);
+    g_free(self->priv->palette);
+    self->priv->palette = NULL;
     G_OBJECT_CLASS(fd_rr_labeler_parent_class)->dispose(object);
 }
 
@@ -58,7 +62,7 @@ fd_rr_labeler_set_property(GObject *object, guint prop_id, const GValue *value, 
     FdRRLabeler *self = FD_RR_LABELER(object);
     switch (prop_id) {
         case PROP_CONFIG:
-            g_set_object(&self->config, g_value_get_object(value));
+            g_set_object(&self->priv->config, g_value_get_object(value));
             break;
         default:
             G_OBJECT_WARN_INVALID_PROPERTY_ID(object, prop_id, pspec);
@@ -67,8 +71,9 @@ fd_rr_labeler_set_property(GObject *object, guint prop_id, const GValue *value, 
 }
 
 static void
-fd_rr_labeler_init(FdRRLabeler *self G_GNUC_UNUSED)
+fd_rr_labeler_init(FdRRLabeler *self)
 {
+    self->priv = fd_rr_labeler_get_instance_private(self);
 }
 
 static void
@@ -81,7 +86,7 @@ fd_rr_labeler_class_init(FdRRLabelerClass *klass)
     g_object_class_install_property(
         object_class, PROP_CONFIG,
         g_param_spec_object("config", "Configuration", "RandR configuration to label",
-                            FD_TYPE_RR_CONFIG, G_PARAM_WRITABLE | G_PARAM_CONSTRUCT_ONLY));
+                            FD_TYPE_RR_CONFIG, G_PARAM_WRITABLE | G_PARAM_CONSTRUCT_ONLY | G_PARAM_STATIC_NICK | G_PARAM_STATIC_BLURB));
 }
 
 FdRRLabeler *
@@ -95,10 +100,10 @@ fd_rr_labeler_new(FdRRConfig *config)
         while (outputs[count] != NULL)
             count++;
     }
-    self->num_outputs = count;
-    self->palette = g_new0(GdkRGBA, count > 0 ? count : 1);
+    self->priv->num_outputs = count;
+    self->priv->palette = g_new0(GdkRGBA, count > 0 ? count : 1);
     for (gint i = 0; i < count; i++) {
-        self->palette[i] = default_palette[i % G_N_ELEMENTS(default_palette)];
+        self->priv->palette[i] = default_palette[i % G_N_ELEMENTS(default_palette)];
     }
     return self;
 }
@@ -107,12 +112,12 @@ void
 fd_rr_labeler_hide(FdRRLabeler *labeler)
 {
     g_return_if_fail(FD_IS_RR_LABELER(labeler));
-    if (!labeler->windows)
+    if (!labeler->priv->windows)
         return;
-    for (gint i = 0; i < labeler->num_outputs; i++) {
-        if (labeler->windows[i]) {
-            gtk_widget_destroy(labeler->windows[i]);
-            labeler->windows[i] = NULL;
+    for (gint i = 0; i < labeler->priv->num_outputs; i++) {
+        if (labeler->priv->windows[i]) {
+            gtk_widget_destroy(labeler->priv->windows[i]);
+            labeler->priv->windows[i] = NULL;
         }
     }
 }
@@ -125,14 +130,14 @@ fd_rr_labeler_get_rgba_for_output(FdRRLabeler *labeler, FdRROutputInfo *output, 
     g_return_if_fail(rgba_out != NULL);
 
     *rgba_out = default_palette[0];
-    if (!labeler->config)
+    if (!labeler->priv->config)
         return;
-    FdRROutputInfo **outputs = fd_rr_config_get_outputs(labeler->config);
+    FdRROutputInfo **outputs = fd_rr_config_get_outputs(labeler->priv->config);
     if (!outputs)
         return;
-    for (gint i = 0; outputs[i] != NULL && i < labeler->num_outputs; i++) {
+    for (gint i = 0; outputs[i] != NULL && i < labeler->priv->num_outputs; i++) {
         if (outputs[i] == output) {
-            *rgba_out = labeler->palette[i];
+            *rgba_out = labeler->priv->palette[i];
             return;
         }
     }

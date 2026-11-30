@@ -1,0 +1,208 @@
+--- a/data/freedesktop-dbus-interfaces.xml
++++ b/data/freedesktop-dbus-interfaces.xml
+@@ -32,6 +32,7 @@
+       <arg type='as' name='URIs' direction='in'/>
+       <arg type='s' name='StartupId' direction='in'/>
+     </method>
++    <method name="ReloadWindow"/>
+     <property name="OpenLocations" type="as" access="read"/>
+   </interface>
+ </node>
+--- a/src/meson.build
++++ b/src/meson.build
+@@ -120,6 +120,7 @@
+   include_directories: [ rootInclude ],
+   c_args: nemo_definitions,
+   dependencies: nemo_deps,
++  export_dynamic: true,
+   install: true
+ )
+ 
+@@ -128,6 +129,7 @@
+   include_directories: [ rootInclude],
+   c_args: nemo_definitions,
+   dependencies: nemo_deps,
++  export_dynamic: true,
+   install: true
+ )
+ 
+--- a/src/nemo-application.c
++++ b/src/nemo-application.c
+@@ -506,7 +506,25 @@
+ void
+ nemo_application_close_all_windows (NemoApplication *application)
+ {
+-    NEMO_APPLICATION_CLASS (G_OBJECT_GET_CLASS (application))->close_all_windows (application);
++    GList *windows;
++
++    windows = g_list_copy (gtk_application_get_windows (GTK_APPLICATION (application)));
++    for (GList *iter = windows; iter != NULL; iter = iter->next) {
++        if (NEMO_IS_WINDOW (iter->data)) {
++            nemo_window_close (NEMO_WINDOW (iter->data));
++        }
++    }
++    g_list_free (windows);
++}
++
++void
++nemo_application_reload_window (NemoApplication *application)
++{
++    NemoApplicationClass *klass = NEMO_APPLICATION_GET_CLASS (application);
++
++    if (klass->reload_window != NULL) {
++        klass->reload_window (application);
++    }
+ }
+ 
+ static GObject *
+--- a/src/nemo-application.h
++++ b/src/nemo-application.h
+@@ -72,6 +72,7 @@
+                                           const gchar *message);
+ 
+     void         (* close_all_windows)   (NemoApplication *application);
++    void         (* reload_window)       (NemoApplication *application);
+ 
+ };
+ 
+@@ -89,6 +90,7 @@
+                                      const char *startup_id,
+                                      const gboolean open_in_tabs);
+ void nemo_application_close_all_windows (NemoApplication *self);
++void nemo_application_reload_window (NemoApplication *application);
+ 
+ void nemo_application_notify_unmount_show (NemoApplication *application,
+                                                const gchar *message);
+--- a/src/nemo-desktop-application.c
++++ b/src/nemo-desktop-application.c
+@@ -428,6 +428,22 @@
+ }
+ 
+ static void
++nemo_desktop_application_reload_window (NemoApplication *application)
++{
++    NemoDesktopApplication *self = NEMO_DESKTOP_APPLICATION (application);
++    GtkWindow *window;
++
++    if (self->priv->desktop_manager == NULL) {
++        return;
++    }
++
++    window = nemo_desktop_manager_get_desktop_window (self->priv->desktop_manager);
++    if (NEMO_IS_WINDOW (window)) {
++        g_signal_emit_by_name (window, "reload");
++    }
++}
++
++static void
+ nemo_desktop_application_class_init (NemoDesktopApplicationClass *class)
+ {
+     GObjectClass *object_class;
+@@ -446,6 +462,7 @@
+     nemo_app_class->create_window = nemo_desktop_application_create_window;
+     nemo_app_class->continue_quit = nemo_desktop_application_continue_quit;
+     nemo_app_class->open_location = nemo_desktop_application_open_location;
++    nemo_app_class->reload_window = nemo_desktop_application_reload_window;
+ 
+     g_type_class_add_private (class, sizeof (NemoDesktopApplicationPriv));
+ }
+--- a/src/nemo-desktop-manager.c
++++ b/src/nemo-desktop-manager.c
+@@ -951,6 +951,22 @@
+ }
+ 
+ GtkWindow *
++nemo_desktop_manager_get_desktop_window (NemoDesktopManager *manager)
++{
++    g_return_val_if_fail (NEMO_IS_DESKTOP_MANAGER (manager), NULL);
++
++    for (GList *iter = manager->priv->desktops; iter != NULL; iter = iter->next) {
++        DesktopInfo *info = iter->data;
++
++        if (info->is_primary) {
++            return GTK_WINDOW (info->window);
++        }
++    }
++
++    return NULL;
++}
++
++GtkWindow *
+ nemo_desktop_manager_get_window_for_monitor (NemoDesktopManager *manager,
+                                              gint                monitor)
+ {
+--- a/src/nemo-desktop-manager.h
++++ b/src/nemo-desktop-manager.h
+@@ -41,6 +41,7 @@
+                                                        gint               *top,
+                                                        gint               *bottom);
+ 
++GtkWindow *nemo_desktop_manager_get_desktop_window (NemoDesktopManager *manager);
+ GtkWindow *nemo_desktop_manager_get_window_for_monitor  (NemoDesktopManager *manager,
+                                                          gint                monitor);
+ void nemo_desktop_manager_get_overlay_info              (NemoDesktopManager *manager,
+--- a/src/nemo-freedesktop-dbus.c
++++ b/src/nemo-freedesktop-dbus.c
+@@ -137,6 +137,17 @@
+ 	return TRUE;
+ }
+ 
++static gboolean
++skeleton_handle_reload_window_cb (NemoFreedesktopFileManager1 *object,
++                                  GDBusMethodInvocation *invocation,
++                                  gpointer data)
++{
++    (void) data;
++    nemo_application_reload_window (NEMO_APPLICATION (g_application_get_default ()));
++    nemo_freedesktop_file_manager1_complete_reload_window (object, invocation);
++    return TRUE;
++}
++
+ static void
+ bus_acquired_cb (GDBusConnection *conn,
+ 		 const gchar     *name,
+@@ -156,6 +167,8 @@
+ 			  G_CALLBACK (skeleton_handle_show_folders_cb), fdb);
+ 	g_signal_connect (fdb->skeleton, "handle-show-item-properties",
+ 			  G_CALLBACK (skeleton_handle_show_item_properties_cb), fdb);
++	g_signal_connect (fdb->skeleton, "handle-reload-window",
++			  G_CALLBACK (skeleton_handle_reload_window_cb), NULL);
+ 
+ 	g_dbus_interface_skeleton_export (G_DBUS_INTERFACE_SKELETON (fdb->skeleton), conn, "/org/freedesktop/FileManager1", NULL);
+ 
+--- a/src/nemo-main-application.c
++++ b/src/nemo-main-application.c
+@@ -158,24 +158,6 @@
+     g_strfreev (strings);
+ }
+ 
+-static void
+-nemo_main_application_close_all_windows (NemoApplication *self)
+-{
+-	GList *list_copy;
+-	GList *l;
+-	
+-	list_copy = g_list_copy (gtk_application_get_windows (GTK_APPLICATION (self)));
+-	for (l = list_copy; l != NULL; l = l->next) {
+-		if (NEMO_IS_WINDOW (l->data)) {
+-			NemoWindow *window;
+-
+-			window = NEMO_WINDOW (l->data);
+-			nemo_window_close (window);
+-		}
+-	}
+-	g_list_free (list_copy);
+-}
+-
+ static NemoWindow *
+ nemo_main_application_create_window (NemoApplication *application,
+                                      GdkScreen       *screen)
+@@ -873,7 +855,7 @@
+     nemo_app_class->create_window = nemo_main_application_create_window;
+     nemo_app_class->notify_unmount_show = nemo_main_application_notify_unmount_show;
+     nemo_app_class->notify_unmount_done = nemo_main_application_notify_unmount_done;
+-    nemo_app_class->close_all_windows = nemo_main_application_close_all_windows;
++    nemo_app_class->close_all_windows = nemo_application_close_all_windows;
+     nemo_app_class->continue_startup = nemo_main_application_continue_startup;
+     nemo_app_class->continue_quit = nemo_desktop_application_continue_quit;
+ 

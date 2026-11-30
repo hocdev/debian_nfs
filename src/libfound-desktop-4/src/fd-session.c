@@ -255,6 +255,7 @@ enum {
     SESSION_ACTIVE_CHANGED,
     SESSION_INHIBITED_ACTIONS_CHANGED,
     SESSION_OVER,
+    SESSION_RUNNING,
     SESSION_LAST_SIGNAL
 };
 
@@ -295,6 +296,8 @@ on_session_signal(GDBusProxy *proxy G_GNUC_UNUSED,
     FdSession *self = FD_SESSION(user_data);
     if (g_strcmp0(signal_name, "SessionOver") == 0) {
         g_signal_emit(self, session_signals[SESSION_OVER], 0);
+    } else if (g_strcmp0(signal_name, "SessionRunning") == 0) {
+        g_signal_emit(self, session_signals[SESSION_RUNNING], 0);
     }
 }
 
@@ -346,12 +349,15 @@ fd_session_class_init(FdSessionClass *klass)
 
     session_signals[SESSION_ACTIVE_CHANGED] = g_signal_new(
         "active-changed", G_TYPE_FROM_CLASS(klass), G_SIGNAL_RUN_LAST,
-        0, NULL, NULL, NULL, G_TYPE_NONE, 1, G_TYPE_BOOLEAN);
+        0, NULL, NULL, NULL, G_TYPE_NONE, 1, G_TYPE_UINT);
     session_signals[SESSION_INHIBITED_ACTIONS_CHANGED] = g_signal_new(
         "inhibited-actions-changed", G_TYPE_FROM_CLASS(klass), G_SIGNAL_RUN_LAST,
         0, NULL, NULL, NULL, G_TYPE_NONE, 1, G_TYPE_UINT);
     session_signals[SESSION_OVER] = g_signal_new(
         "session-over", G_TYPE_FROM_CLASS(klass), G_SIGNAL_RUN_LAST,
+        0, NULL, NULL, NULL, G_TYPE_NONE, 0);
+    session_signals[SESSION_RUNNING] = g_signal_new(
+        "session-running", G_TYPE_FROM_CLASS(klass), G_SIGNAL_RUN_LAST,
         0, NULL, NULL, NULL, G_TYPE_NONE, 0);
 }
 
@@ -359,11 +365,8 @@ FdSession *
 fd_session_get_default(void)
 {
     static FdSession *instance = NULL;
-    if (instance == NULL) {
+    if (instance == NULL)
         instance = g_object_new(FD_TYPE_SESSION, NULL);
-    } else {
-        g_object_ref(instance);
-    }
     return instance;
 }
 

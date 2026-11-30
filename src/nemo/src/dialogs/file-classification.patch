@@ -1,0 +1,248 @@
+--- a/libnemo-private/nemo-directory.c
++++ b/libnemo-private/nemo-directory.c
+@@ -550,6 +550,28 @@
+ }
+ 
+ gboolean
++nemo_directory_is_in_network (NemoDirectory *directory)
++{
++	static const char * const schemes[] = {
++		"network", "smb", "ftp", "sftp", "http", "https", "nfs"
++	};
++	GFile *location;
++
++	if (!NEMO_IS_DIRECTORY (directory) || directory->details->location == NULL) {
++		return FALSE;
++	}
++
++	location = directory->details->location;
++	for (guint i = 0; i < G_N_ELEMENTS (schemes); i++) {
++		if (g_file_has_uri_scheme (location, schemes[i])) {
++			return TRUE;
++		}
++	}
++
++	return FALSE;
++}
++
++gboolean
+ nemo_directory_is_in_recent (NemoDirectory *directory)
+ {
+    g_assert (NEMO_IS_DIRECTORY (directory));
+--- a/libnemo-private/nemo-directory.h
++++ b/libnemo-private/nemo-directory.h
+@@ -215,6 +215,7 @@
+ /* Return true if the directory is local. */
+ gboolean           nemo_directory_is_local                 (NemoDirectory         *directory);
+ 
++gboolean           nemo_directory_is_in_network             (NemoDirectory         *directory);
+ gboolean           nemo_directory_is_in_trash              (NemoDirectory         *directory);
+ gboolean           nemo_directory_is_in_recent             (NemoDirectory         *directory);
+ gboolean           nemo_directory_is_in_favorites          (NemoDirectory         *directory);
+--- a/libnemo-private/nemo-file.c
++++ b/libnemo-private/nemo-file.c
+@@ -478,6 +478,7 @@
+ 	file->details->is_trusted_link = FALSE;
+ 	file->details->is_symlink = FALSE;
+ 	file->details->is_hidden = FALSE;
++	file->details->is_backup = FALSE;
+ 	file->details->is_mountpoint = FALSE;
+ 	file->details->uid = -1;
+ 	file->details->gid = -1;
+@@ -2212,6 +2213,20 @@
+ 	return nemo_directory_is_local (file->details->directory);
+ }
+ 
++gboolean
++nemo_file_is_native (NemoFile *file)
++{
++	GFile *location;
++	gboolean native;
++
++	g_return_val_if_fail (NEMO_IS_FILE (file), FALSE);
++
++	location = nemo_file_get_location (file);
++	native = g_file_is_native (location);
++	g_object_unref (location);
++	return native;
++}
++
+ static void
+ update_link (NemoFile *link_file, NemoFile *target_file)
+ {
+@@ -2336,7 +2351,7 @@
+ {
+ 	GList *node;
+ 	gboolean changed;
+-	gboolean is_symlink, is_hidden, is_mountpoint;
++	gboolean is_symlink, is_hidden, is_backup, is_mountpoint;
+ 	gboolean has_permissions;
+ 	guint32 permissions;
+ 	gboolean can_read, can_write, can_execute, can_delete, can_trash, can_rename, can_mount, can_unmount, can_eject;
+@@ -2443,11 +2458,13 @@
+ 	}
+ 	file->details->is_symlink = is_symlink;
+ 
+-	is_hidden = g_file_info_get_is_hidden (info) || g_file_info_get_is_backup (info);
+-	if (file->details->is_hidden != is_hidden) {
++	is_backup = g_file_info_get_is_backup (info);
++	is_hidden = g_file_info_get_is_hidden (info) || is_backup;
++	if (file->details->is_hidden != is_hidden || file->details->is_backup != is_backup) {
+ 		changed = TRUE;
+ 	}
+ 	file->details->is_hidden = is_hidden;
++	file->details->is_backup = is_backup;
+ 
+ 	is_mountpoint = g_file_info_get_attribute_boolean (info, G_FILE_ATTRIBUTE_UNIX_IS_MOUNTPOINT);
+ 	if (file->details->is_mountpoint != is_mountpoint) {
+@@ -3647,6 +3664,12 @@
+ 
+ 
+ gboolean
++nemo_file_is_backup_file (NemoFile *file)
++{
++	return file->details->is_backup;
++}
++
++gboolean
+ nemo_file_is_hidden_file (NemoFile *file)
+ {
+ 	return file->details->is_hidden;
+@@ -3704,6 +3727,16 @@
+ }
+ 
+ gboolean
++nemo_file_is_computer (NemoFile *file)
++{
++	GFile *location = nemo_file_get_activation_location (file);
++	gboolean is_computer = location != NULL && nemo_is_computer_directory (location);
++
++	g_clear_object (&location);
++	return is_computer;
++}
++
++gboolean
+ nemo_file_is_recent (NemoFile *file)
+ {
+ 	GFile *dir;
+@@ -4185,6 +4218,14 @@
+     return file->details->name;
+ }
+ 
++gboolean
++nemo_file_is_filename_leading_with_dot (NemoFile *file)
++{
++	const char *name = nemo_file_peek_name (file);
++
++	return name != NULL && name[0] == '.';
++}
++
+ char *
+ nemo_file_get_name (NemoFile *file)
+ {
+@@ -7630,6 +7671,18 @@
+ 	return is_special_dir;
+ }
+ 
++gboolean
++nemo_file_is_xdg_directory (NemoFile *file)
++{
++	for (GUserDirectory dir = G_USER_DIRECTORY_DESKTOP; dir < G_USER_N_DIRECTORIES; dir++) {
++		if (nemo_file_is_user_special_directory (file, dir)) {
++			return TRUE;
++		}
++	}
++
++	return FALSE;
++}
++
+ static const char * fallback_mime_types[] = { "application/x-gtar",
+                                               "application/x-zip",
+                                               "application/x-zip-compressed",
+@@ -7701,6 +7754,14 @@
+ 	return nemo_directory_is_in_trash (file->details->directory);
+ }
+ 
++gboolean
++nemo_file_is_in_network (NemoFile *file)
++{
++	g_assert (NEMO_IS_FILE (file));
++
++	return nemo_directory_is_in_network (file->details->directory);
++}
++
+ /**
+  * nemo_file_is_in_recent
+  *
+--- a/libnemo-private/nemo-file.h
++++ b/libnemo-private/nemo-file.h
+@@ -425,6 +425,10 @@
+ 									 const char                     *uri);
+ 
+ /* Is the file local? */
++gboolean                nemo_file_is_native                         (NemoFile                   *file);
++gboolean                nemo_file_is_in_network                         (NemoFile                   *file);
++gboolean                nemo_file_is_computer                         (NemoFile                   *file);
++gboolean                nemo_file_is_xdg_directory                         (NemoFile                   *file);
+ gboolean                nemo_file_is_local                          (NemoFile                   *file);
+ 
+ /* Comparing two file objects for sorting */
+@@ -456,6 +460,8 @@
+                                                                          NemoFile                    *file_2);
+ 
+ /* filtering functions for use by various directory views */
++gboolean                nemo_file_is_backup_file                   (NemoFile                   *file);
++gboolean                nemo_file_is_filename_leading_with_dot                   (NemoFile                   *file);
+ gboolean                nemo_file_is_hidden_file                    (NemoFile                   *file);
+ gboolean                nemo_file_should_show                       (NemoFile                   *file,
+ 									 gboolean                        show_hidden,
+--- a/libnemo-private/nemo-file-private.h
++++ b/libnemo-private/nemo-file-private.h
+@@ -200,6 +200,7 @@
+ 	eel_boolean_bit is_symlink                    : 1;
+ 	eel_boolean_bit is_mountpoint                 : 1;
+ 	eel_boolean_bit is_hidden                     : 1;
++	eel_boolean_bit is_backup                     : 1;
+ 
+     eel_boolean_bit favorite_checked              : 1;
+ 
+--- a/src/nemo-view.c
++++ b/src/nemo-view.c
+@@ -550,7 +550,7 @@
+ 	return 	NEMO_VIEW_CLASS (G_OBJECT_GET_CLASS (view))->using_manual_layout (view);
+ }
+ 
+-static guint
++guint
+ nemo_view_get_item_count (NemoView *view)
+ {
+ 	g_return_val_if_fail (NEMO_IS_VIEW (view), 0);
+--- a/src/nemo-view.h
++++ b/src/nemo-view.h
+@@ -440,4 +440,6 @@
+ void              nemo_view_set_disable_menus          (NemoView *view, gboolean disable);
+ void              nemo_view_set_needs_reload    (NemoView *view, gboolean needs_reload);
+ 
++guint nemo_view_get_item_count (NemoView *view);
++
+ #endif /* NEMO_VIEW_H */
+--- a/src/nemo-index-view.c
++++ b/src/nemo-index-view.c
+@@ -1009,7 +1009,7 @@
+ 	return nemo_index_view_get_selection (view);
+ }
+ 
+-static guint
++guint
+ nemo_index_view_get_item_count (NemoView *view)
+ {
+     g_return_val_if_fail (NEMO_IS_INDEX_VIEW (view), 0);
+--- a/src/nemo-index-view.h
++++ b/src/nemo-index-view.h
+@@ -38,4 +38,6 @@
+ nemo_index_view_get_subview_id (const gchar *id);
+ 
+ 
++guint nemo_index_view_get_item_count (NemoView *view);
++
+ #endif /* NEMO_INDEX_VIEW_H */

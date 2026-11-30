@@ -5,10 +5,15 @@
 #define FD_IDLE_ACTION_SETTINGS(obj) (G_TYPE_CHECK_INSTANCE_CAST((obj), FD_TYPE_IDLE_ACTION_SETTINGS, FdIdleActionSettings))
 #define FD_IS_IDLE_ACTION_SETTINGS(obj) (G_TYPE_CHECK_INSTANCE_TYPE((obj), FD_TYPE_IDLE_ACTION_SETTINGS))
 
-typedef struct _FdIdleActionSettings {
-    GObject parent_instance;
+typedef struct {
     GSettings *power_settings;
     GSettings *session_settings;
+    gchar *battery_timeout_key;
+} FdIdleActionSettingsPrivate;
+
+typedef struct _FdIdleActionSettings {
+    GObject parent_instance;
+    FdIdleActionSettingsPrivate *priv;
 } FdIdleActionSettings;
 
 typedef struct _FdIdleActionSettingsClass {
@@ -23,35 +28,38 @@ enum {
 static guint idle_action_signals[LAST_SIGNAL] = { 0 };
 
 GType fd_idle_action_settings_get_type(void);
-G_DEFINE_TYPE(FdIdleActionSettings, fd_idle_action_settings, G_TYPE_OBJECT)
+G_DEFINE_TYPE_WITH_PRIVATE(FdIdleActionSettings, fd_idle_action_settings, G_TYPE_OBJECT)
+
+static const gchar *
+timeout_key(FdIdleActionSettings *self, guint action)
+{
+    switch (action) {
+        case 1: return "idle-screensaver-timeout";
+        case 2: return "idle-delay";
+        case 3: return "sleep-inactive-ac-timeout";
+        case 4: return self->priv->battery_timeout_key;
+        case 5: return "sleep-display-ac";
+        case 6: return "sleep-display-battery";
+        default: return NULL;
+    }
+}
+
+static GSettings *
+timeout_settings(FdIdleActionSettings *self, guint action)
+{
+    return action == 2 ? self->priv->session_settings : self->priv->power_settings;
+}
 
 static void
 on_settings_changed(GSettings *settings, const gchar *key, gpointer user_data)
 {
     FdIdleActionSettings *self = FD_IDLE_ACTION_SETTINGS(user_data);
-    gint action = -1;
-    if (g_strcmp0(key, "idle-delay") == 0)
-        action = 0;
-    else if (g_strcmp0(key, "sleep-inactive-ac-timeout") == 0)
-        action = 1;
-    else if (g_strcmp0(key, "sleep-inactive-batter-timeout") == 0)
-        action = 2;
-    else if (g_strcmp0(key, "sleep-display-ac") == 0)
-        action = 3;
-    else if (g_strcmp0(key, "sleep-display-battery") == 0)
-        action = 4;
-    else if (g_strcmp0(key, "idle-screensaver-timeout") == 0)
-        action = 5;
-
-    if (action >= 0) {
-        guint timeout = g_settings_get_uint(settings, key);
-        gchar *schema_id = NULL;
-        g_object_get(settings, "schema-id", &schema_id, NULL);
-        g_log("FoundDesktop", G_LOG_LEVEL_DEBUG,
-              "Fd idle action settings(%s) changed, new timeout: %d",
-              schema_id ? schema_id : "", (gint)timeout);
-        g_free(schema_id);
-        g_signal_emit(self, idle_action_signals[SIGNAL_CHANGED], 0, action, timeout);
+    for (guint action = 1; action <= 6; action++) {
+        if (settings == timeout_settings(self, action) &&
+            g_strcmp0(key, timeout_key(self, action)) == 0) {
+            g_signal_emit(self, idle_action_signals[SIGNAL_CHANGED], 0, action);
+            return;
+        }
     }
 }
 
@@ -59,21 +67,30 @@ static void
 fd_idle_action_settings_dispose(GObject *object)
 {
     FdIdleActionSettings *self = FD_IDLE_ACTION_SETTINGS(object);
-    g_clear_object(&self->power_settings);
-    g_clear_object(&self->session_settings);
+    g_clear_object(&self->priv->power_settings);
+    g_clear_object(&self->priv->session_settings);
+    g_clear_pointer(&self->priv->battery_timeout_key, g_free);
     G_OBJECT_CLASS(fd_idle_action_settings_parent_class)->dispose(object);
 }
 
 static void
 fd_idle_action_settings_init(FdIdleActionSettings *self)
 {
-    self->power_settings = g_settings_new("org.cdos.settings-daemon.plugins.power");
-    self->session_settings = g_settings_new("org.cdos.desktop.session");
-    if (self->power_settings) {
-        g_signal_connect(self->power_settings, "changed", G_CALLBACK(on_settings_changed), self);
+    self->priv = fd_idle_action_settings_get_instance_private(self);
+    self->priv->power_settings = g_settings_new("org.cdos.settings-daemon.plugins.power");
+    self->priv->session_settings = g_settings_new("org.cdos.desktop.session");
+    GSettingsSchema *power_schema = NULL;
+    g_object_get(self->priv->power_settings, "settings-schema", &power_schema, NULL);
+    self->priv->battery_timeout_key = g_strdup(
+        g_settings_schema_has_key(power_schema, "sleep-inactive-batter-timeout")
+            ? "sleep-inactive-batter-timeout" : "sleep-inactive-battery-timeout");
+    g_settings_schema_unref(power_schema);
+
+    if (self->priv->power_settings) {
+        g_signal_connect(self->priv->power_settings, "changed", G_CALLBACK(on_settings_changed), self);
     }
-    if (self->session_settings) {
-        g_signal_connect(self->session_settings, "changed", G_CALLBACK(on_settings_changed), self);
+    if (self->priv->session_settings) {
+        g_signal_connect(self->priv->session_settings, "changed", G_CALLBACK(on_settings_changed), self);
     }
 }
 
@@ -88,7 +105,7 @@ fd_idle_action_settings_class_init(FdIdleActionSettingsClass *klass)
         G_TYPE_FROM_CLASS(klass),
         G_SIGNAL_RUN_LAST,
         0, NULL, NULL, NULL,
-        G_TYPE_NONE, 2, G_TYPE_INT, G_TYPE_UINT);
+        G_TYPE_NONE, 1, G_TYPE_UINT);
 }
 
 FdIdleActionSettings *
@@ -98,31 +115,37 @@ fd_idle_action_settings_new(void)
 }
 
 guint
-fd_idle_action_settings_get_timeout(FdIdleActionSettings *settings, gint action)
+fd_idle_action_settings_get_timeout(FdIdleActionSettings *settings, guint action)
 {
     g_return_val_if_fail(FD_IS_IDLE_ACTION_SETTINGS(settings), 0);
-    switch (action) {
-        case 0: return g_settings_get_uint(settings->session_settings, "idle-delay");
-        case 1: return g_settings_get_uint(settings->power_settings, "sleep-inactive-ac-timeout");
-        case 2: return g_settings_get_uint(settings->power_settings, "sleep-inactive-batter-timeout");
-        case 3: return g_settings_get_uint(settings->power_settings, "sleep-display-ac");
-        case 4: return g_settings_get_uint(settings->power_settings, "sleep-display-battery");
-        case 5: return g_settings_get_uint(settings->session_settings, "idle-screensaver-timeout");
-        default: return 0;
-    }
+    const gchar *key = timeout_key(settings, action);
+    if (!key)
+        return 0;
+
+    g_autoptr(GVariant) value = g_settings_get_value(timeout_settings(settings, action), key);
+    if (g_variant_is_of_type(value, G_VARIANT_TYPE_INT32))
+        return (guint) MAX(0, g_variant_get_int32(value));
+    return g_variant_get_uint32(value);
 }
 
-void
-fd_idle_action_settings_set_timeout(FdIdleActionSettings *settings, gint action, guint timeout)
+gboolean
+fd_idle_action_settings_set_timeout(FdIdleActionSettings *settings, guint action, guint timeout)
 {
-    g_return_if_fail(FD_IS_IDLE_ACTION_SETTINGS(settings));
-    switch (action) {
-        case 0: g_settings_set_uint(settings->session_settings, "idle-delay", timeout); break;
-        case 1: g_settings_set_uint(settings->power_settings, "sleep-inactive-ac-timeout", timeout); break;
-        case 2: g_settings_set_uint(settings->power_settings, "sleep-inactive-batter-timeout", timeout); break;
-        case 3: g_settings_set_uint(settings->power_settings, "sleep-display-ac", timeout); break;
-        case 4: g_settings_set_uint(settings->power_settings, "sleep-display-battery", timeout); break;
-        case 5: g_settings_set_uint(settings->session_settings, "idle-screensaver-timeout", timeout); break;
-        default: break;
+    g_return_val_if_fail(FD_IS_IDLE_ACTION_SETTINGS(settings), FALSE);
+    const gchar *key = timeout_key(settings, action);
+    if (!key)
+        return FALSE;
+
+    GSettings *target = timeout_settings(settings, action);
+    g_autoptr(GVariant) value = g_settings_get_value(target, key);
+    gboolean written;
+    if (g_variant_is_of_type(value, G_VARIANT_TYPE_INT32)) {
+        if (timeout > G_MAXINT32)
+            return FALSE;
+        written = g_settings_set_int(target, key, (gint) timeout);
+    } else {
+        written = g_settings_set_uint(target, key, timeout);
     }
+    g_settings_sync();
+    return written;
 }

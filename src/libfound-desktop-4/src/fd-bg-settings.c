@@ -7,8 +7,7 @@
 #define FD_BG_SETTINGS(obj) (G_TYPE_CHECK_INSTANCE_CAST((obj), FD_TYPE_BG_SETTINGS, FdBgSettings))
 #define FD_IS_BG_SETTINGS(obj) (G_TYPE_CHECK_INSTANCE_TYPE((obj), FD_TYPE_BG_SETTINGS))
 
-typedef struct _FdBgSettings {
-    GObject parent_instance;
+typedef struct {
     GSettings *settings;
     GFileMonitor *monitor;
     GKeyFile *keyfile;
@@ -22,6 +21,11 @@ typedef struct _FdBgSettings {
     gint image_opacity;
     gint delay;
     gboolean global_mode;
+} FdBgSettingsPrivate;
+
+typedef struct _FdBgSettings {
+    GObject parent_instance;
+    FdBgSettingsPrivate *priv;
 } FdBgSettings;
 
 typedef struct _FdBgSettingsClass {
@@ -36,7 +40,7 @@ enum {
 static guint bg_settings_signals[LAST_SIGNAL] = { 0 };
 
 GType fd_bg_settings_get_type(void);
-G_DEFINE_TYPE(FdBgSettings, fd_bg_settings, G_TYPE_OBJECT)
+G_DEFINE_TYPE_WITH_PRIVATE(FdBgSettings, fd_bg_settings, G_TYPE_OBJECT)
 
 static gint
 style_str_to_enum(const gchar *s)
@@ -89,28 +93,28 @@ shading_enum_to_str(gint v)
 static void
 reload_from_gsettings(FdBgSettings *self)
 {
-    if (!self->settings)
+    if (!self->priv->settings)
         return;
 
-    g_free(self->image_file);
-    self->image_file = g_settings_get_string(self->settings, "picture-uri");
+    g_free(self->priv->image_file);
+    self->priv->image_file = g_settings_get_string(self->priv->settings, "picture-uri");
 
-    gchar *opts = g_settings_get_string(self->settings, "picture-options");
-    self->image_style = style_str_to_enum(opts);
+    gchar *opts = g_settings_get_string(self->priv->settings, "picture-options");
+    self->priv->image_style = style_str_to_enum(opts);
     g_free(opts);
 
-    gchar *shading = g_settings_get_string(self->settings, "color-shading-type");
-    self->color_shading_type = shading_str_to_enum(shading);
+    gchar *shading = g_settings_get_string(self->priv->settings, "color-shading-type");
+    self->priv->color_shading_type = shading_str_to_enum(shading);
     g_free(shading);
 
-    g_free(self->primary_color);
-    self->primary_color = g_settings_get_string(self->settings, "primary-color");
+    g_free(self->priv->primary_color);
+    self->priv->primary_color = g_settings_get_string(self->priv->settings, "primary-color");
 
-    g_free(self->secondary_color);
-    self->secondary_color = g_settings_get_string(self->settings, "secondary-color");
+    g_free(self->priv->secondary_color);
+    self->priv->secondary_color = g_settings_get_string(self->priv->settings, "secondary-color");
 
-    self->image_opacity = g_settings_get_int(self->settings, "picture-opacity");
-    self->delay = g_settings_get_int(self->settings, "delay");
+    self->priv->image_opacity = g_settings_get_int(self->priv->settings, "picture-opacity");
+    self->priv->delay = g_settings_get_int(self->priv->settings, "delay");
 }
 
 static void
@@ -141,11 +145,11 @@ static void
 fd_bg_settings_dispose(GObject *object)
 {
     FdBgSettings *self = FD_BG_SETTINGS(object);
-    g_clear_object(&self->settings);
-    g_clear_object(&self->monitor);
-    if (self->keyfile) {
-        g_key_file_unref(self->keyfile);
-        self->keyfile = NULL;
+    g_clear_object(&self->priv->settings);
+    g_clear_object(&self->priv->monitor);
+    if (self->priv->keyfile) {
+        g_key_file_unref(self->priv->keyfile);
+        self->priv->keyfile = NULL;
     }
     G_OBJECT_CLASS(fd_bg_settings_parent_class)->dispose(object);
 }
@@ -154,21 +158,22 @@ static void
 fd_bg_settings_finalize(GObject *object)
 {
     FdBgSettings *self = FD_BG_SETTINGS(object);
-    g_free(self->config_path);
-    g_free(self->theme_name);
-    g_free(self->image_file);
-    g_free(self->primary_color);
-    g_free(self->secondary_color);
+    g_free(self->priv->config_path);
+    g_free(self->priv->theme_name);
+    g_free(self->priv->image_file);
+    g_free(self->priv->primary_color);
+    g_free(self->priv->secondary_color);
     G_OBJECT_CLASS(fd_bg_settings_parent_class)->finalize(object);
 }
 
 static void
 fd_bg_settings_init(FdBgSettings *self)
 {
-    self->keyfile = g_key_file_new();
-    self->theme_name = g_strdup("default");
-    self->global_mode = TRUE;
-    self->image_opacity = 100;
+    self->priv = fd_bg_settings_get_instance_private(self);
+    self->priv->keyfile = g_key_file_new();
+    self->priv->theme_name = g_strdup("default");
+    self->priv->global_mode = TRUE;
+    self->priv->image_opacity = 100;
 }
 
 static void
@@ -190,21 +195,21 @@ FdBgSettings *
 fd_bg_settings_new(const gchar *schema_id, const gchar *config_path)
 {
     FdBgSettings *self = g_object_new(FD_TYPE_BG_SETTINGS, NULL);
-    self->settings = g_settings_new(schema_id ? schema_id : "org.cdos.desktop.background");
-    if (self->settings) {
-        g_signal_connect(self->settings, "changed", G_CALLBACK(on_gsettings_changed), self);
+    self->priv->settings = g_settings_new(schema_id ? schema_id : "org.cdos.desktop.background");
+    if (self->priv->settings) {
+        g_signal_connect(self->priv->settings, "changed", G_CALLBACK(on_gsettings_changed), self);
     }
     if (config_path) {
-        self->config_path = g_strdup(config_path);
+        self->priv->config_path = g_strdup(config_path);
         GFile *f = g_file_new_for_path(config_path);
         GError *error = NULL;
-        self->monitor = g_file_monitor_file(f, G_FILE_MONITOR_NONE, NULL, &error);
-        if (!self->monitor) {
+        self->priv->monitor = g_file_monitor_file(f, G_FILE_MONITOR_NONE, NULL, &error);
+        if (!self->priv->monitor) {
             g_log("FoundDesktop", G_LOG_LEVEL_WARNING, "Create config file monitor failed: %s",
                   error ? error->message : "unknown");
             g_clear_error(&error);
         } else {
-            g_signal_connect(self->monitor, "changed", G_CALLBACK(on_file_changed), self);
+            g_signal_connect(self->priv->monitor, "changed", G_CALLBACK(on_file_changed), self);
         }
         g_object_unref(f);
     }
@@ -216,24 +221,24 @@ gboolean
 fd_bg_settings_is_global_mode(FdBgSettings *self)
 {
     g_return_val_if_fail(FD_IS_BG_SETTINGS(self), TRUE);
-    return self->global_mode;
+    return self->priv->global_mode;
 }
 
 void
 fd_bg_settings_use_global_mode(FdBgSettings *self, gboolean global_mode)
 {
     g_return_if_fail(FD_IS_BG_SETTINGS(self));
-    self->global_mode = global_mode;
+    self->priv->global_mode = global_mode;
 }
 
 gboolean
 fd_bg_settings_save_config_file(FdBgSettings *self)
 {
     g_return_val_if_fail(FD_IS_BG_SETTINGS(self), FALSE);
-    if (!self->config_path || !self->keyfile)
+    if (!self->priv->config_path || !self->priv->keyfile)
         return FALSE;
     GError *error = NULL;
-    if (!g_key_file_save_to_file(self->keyfile, self->config_path, &error)) {
+    if (!g_key_file_save_to_file(self->priv->keyfile, self->priv->config_path, &error)) {
         g_log("FoundDesktop", G_LOG_LEVEL_WARNING, "Save background settings failed: %s",
               error ? error->message : "unknown");
         g_clear_error(&error);
@@ -246,136 +251,136 @@ gchar *
 fd_bg_settings_get_theme_name(FdBgSettings *self)
 {
     g_return_val_if_fail(FD_IS_BG_SETTINGS(self), NULL);
-    return g_strdup(self->theme_name);
+    return g_strdup(self->priv->theme_name);
 }
 
 void
 fd_bg_settings_set_theme_name(FdBgSettings *self, const gchar *name)
 {
     g_return_if_fail(FD_IS_BG_SETTINGS(self));
-    g_free(self->theme_name);
-    self->theme_name = g_strdup(name ? name : "default");
+    g_free(self->priv->theme_name);
+    self->priv->theme_name = g_strdup(name ? name : "default");
 }
 
 gchar *
 fd_bg_settings_get_image_file(FdBgSettings *self)
 {
     g_return_val_if_fail(FD_IS_BG_SETTINGS(self), NULL);
-    return g_strdup(self->image_file);
+    return g_strdup(self->priv->image_file);
 }
 
 void
 fd_bg_settings_set_image_file(FdBgSettings *self, const gchar *filename)
 {
     g_return_if_fail(FD_IS_BG_SETTINGS(self));
-    g_free(self->image_file);
-    self->image_file = g_strdup(filename);
-    if (self->settings && filename)
-        g_settings_set_string(self->settings, "picture-uri", filename);
+    g_free(self->priv->image_file);
+    self->priv->image_file = g_strdup(filename);
+    if (self->priv->settings && filename)
+        g_settings_set_string(self->priv->settings, "picture-uri", filename);
 }
 
 void
 fd_bg_settings_reset_image_file(FdBgSettings *self)
 {
     g_return_if_fail(FD_IS_BG_SETTINGS(self));
-    if (self->settings)
-        g_settings_reset(self->settings, "picture-uri");
+    if (self->priv->settings)
+        g_settings_reset(self->priv->settings, "picture-uri");
 }
 
 gint
 fd_bg_settings_get_image_style(FdBgSettings *self)
 {
     g_return_val_if_fail(FD_IS_BG_SETTINGS(self), 5);
-    return self->image_style;
+    return self->priv->image_style;
 }
 
 void
 fd_bg_settings_set_image_style(FdBgSettings *self, gint style)
 {
     g_return_if_fail(FD_IS_BG_SETTINGS(self));
-    self->image_style = style;
-    if (self->settings)
-        g_settings_set_string(self->settings, "picture-options", style_enum_to_str(style));
+    self->priv->image_style = style;
+    if (self->priv->settings)
+        g_settings_set_string(self->priv->settings, "picture-options", style_enum_to_str(style));
 }
 
 gint
 fd_bg_settings_get_image_opacity(FdBgSettings *self)
 {
     g_return_val_if_fail(FD_IS_BG_SETTINGS(self), 100);
-    return self->image_opacity;
+    return self->priv->image_opacity;
 }
 
 void
 fd_bg_settings_set_image_opacity(FdBgSettings *self, gint opacity)
 {
     g_return_if_fail(FD_IS_BG_SETTINGS(self));
-    self->image_opacity = opacity;
-    if (self->settings)
-        g_settings_set_int(self->settings, "picture-opacity", opacity);
+    self->priv->image_opacity = opacity;
+    if (self->priv->settings)
+        g_settings_set_int(self->priv->settings, "picture-opacity", opacity);
 }
 
 gint
 fd_bg_settings_get_delay(FdBgSettings *self)
 {
     g_return_val_if_fail(FD_IS_BG_SETTINGS(self), 0);
-    return self->delay;
+    return self->priv->delay;
 }
 
 void
 fd_bg_settings_set_delay(FdBgSettings *self, gint delay)
 {
     g_return_if_fail(FD_IS_BG_SETTINGS(self));
-    self->delay = delay;
-    if (self->settings)
-        g_settings_set_int(self->settings, "delay", delay);
+    self->priv->delay = delay;
+    if (self->priv->settings)
+        g_settings_set_int(self->priv->settings, "delay", delay);
 }
 
 gint
 fd_bg_settings_get_color_shading_type(FdBgSettings *self)
 {
     g_return_val_if_fail(FD_IS_BG_SETTINGS(self), 0);
-    return self->color_shading_type;
+    return self->priv->color_shading_type;
 }
 
 void
 fd_bg_settings_set_color_shading_type(FdBgSettings *self, gint shading)
 {
     g_return_if_fail(FD_IS_BG_SETTINGS(self));
-    self->color_shading_type = shading;
-    if (self->settings)
-        g_settings_set_string(self->settings, "color-shading-type", shading_enum_to_str(shading));
+    self->priv->color_shading_type = shading;
+    if (self->priv->settings)
+        g_settings_set_string(self->priv->settings, "color-shading-type", shading_enum_to_str(shading));
 }
 
 gchar *
 fd_bg_settings_get_primary_color(FdBgSettings *self)
 {
     g_return_val_if_fail(FD_IS_BG_SETTINGS(self), NULL);
-    return g_strdup(self->primary_color);
+    return g_strdup(self->priv->primary_color);
 }
 
 void
 fd_bg_settings_set_primary_color(FdBgSettings *self, const gchar *color)
 {
     g_return_if_fail(FD_IS_BG_SETTINGS(self));
-    g_free(self->primary_color);
-    self->primary_color = g_strdup(color);
-    if (self->settings && color)
-        g_settings_set_string(self->settings, "primary-color", color);
+    g_free(self->priv->primary_color);
+    self->priv->primary_color = g_strdup(color);
+    if (self->priv->settings && color)
+        g_settings_set_string(self->priv->settings, "primary-color", color);
 }
 
 gchar *
 fd_bg_settings_get_secondary_color(FdBgSettings *self)
 {
     g_return_val_if_fail(FD_IS_BG_SETTINGS(self), NULL);
-    return g_strdup(self->secondary_color);
+    return g_strdup(self->priv->secondary_color);
 }
 
 void
 fd_bg_settings_set_secondary_color(FdBgSettings *self, const gchar *color)
 {
     g_return_if_fail(FD_IS_BG_SETTINGS(self));
-    g_free(self->secondary_color);
-    self->secondary_color = g_strdup(color);
-    if (self->settings && color)
-        g_settings_set_string(self->settings, "secondary-color", color);
+    g_free(self->priv->secondary_color);
+    self->priv->secondary_color = g_strdup(color);
+    if (self->priv->settings && color)
+        g_settings_set_string(self->priv->settings, "secondary-color", color);
 }

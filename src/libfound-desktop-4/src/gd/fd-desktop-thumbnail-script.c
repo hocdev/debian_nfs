@@ -117,6 +117,7 @@ expand_thumbnailing_elem (const char *elem,
   return g_string_free (str, FALSE);
 }
 
+#ifdef HAVE_BWRAP
 /* From https://github.com/flatpak/flatpak/blob/master/common/flatpak-run.c */
 G_GNUC_NULL_TERMINATED
 static void
@@ -131,7 +132,6 @@ add_args (GPtrArray *argv_array, ...)
   va_end (args);
 }
 
-#ifdef HAVE_BWRAP
 static void
 add_env (GPtrArray  *array,
          const char *envvar)

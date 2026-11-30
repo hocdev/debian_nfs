@@ -56,15 +56,15 @@ build_c_executable() {
     "${cflags[@]}" "$source_file" "${libs[@]}" -o "$executable"
 }
 
-build_pkg_from_src() {
+build_pkg_from_src() (
   local name="$1"
   local deb_file="$2"
   local out_deb="$OUT_DIR/$deb_file"
   local src_dir="$SRC_ROOT/$name"
-  local stage="/tmp/stage-$name"
-
-  rm -rf "$stage"
-  cp -a "$src_dir" "$stage"
+  local stage
+  stage=$(mktemp -d) || return 1
+  trap 'rm -rf -- "$stage"' EXIT
+  cp -a "$src_dir/." "$stage/" || return 1
   local built_path=""
   case "$name" in
     libfound-gtk3) built_path=usr/lib/x86_64-linux-gnu/libfound-gtk3.so.0.0.0 ;;
@@ -149,6 +149,7 @@ build_pkg_from_src() {
       local hover_lib="libvos-nemo-desktop-style.so.0"
       local nemo_libdir="$stage/usr/lib/x86_64-linux-gnu"
       mkdir -p "$nemo_libdir" || return 1
+      bash "$src_dir/src/dialogs/build.sh" "$stage/usr/bin" "$nemo_dependency_libdir" || return 1
       gcc -O2 -Wall -Wextra -fPIC -shared -Wl,-z,defs -Wl,-soname,"$hover_lib" \
         $(pkg-config --cflags gtk+-3.0) "$src_dir/src/nemo-desktop-hover.c" "$src_dir/src/nemo-desktop-menu.c" \
         $(pkg-config --libs gtk+-3.0) -ldl -o "$nemo_libdir/$hover_lib" || return 1
@@ -183,7 +184,7 @@ build_pkg_from_src() {
         -D_FORTIFY_SOURCE=2 -Wl,--allow-shlib-undefined \
         -Wl,-rpath,/usr/lib/x86_64-linux-gnu/mutter-6:/usr/lib/x86_64-linux-gnu/found-desktop \
         $(pkg-config --cflags gio-2.0) "$src_dir/src/cdos-user-verify.c" \
-        "$SRC_ROOT/libfound-desktop-4/usr/lib/x86_64-linux-gnu/libfound-desktop-4.so.0.0.0" \
+        "$found_desktop_libdir/libfound-desktop-4.so.0.0.0" \
         $(pkg-config --libs gio-2.0) -lpam -o "$stage/usr/libexec/cdos-user-verify" || return 1
       local launcher_lib="libcdos-panel-launchers.so.0"
       local desktop_libdir="$stage/usr/lib/x86_64-linux-gnu/found-desktop"
@@ -280,16 +281,19 @@ PY
          "$stage/DEBIAN/control"
 
   dpkg-deb --root-owner-group --build "$stage" "$out_deb"
-  rm -rf "$stage"
-}
+)
 
 echo "=== 2. Building packages from src/ ==="
 mutter_deb=libmutter-6-0_3.36.11-m38+1vos5_amd64.deb
+found_desktop_lib_deb=libfound-desktop-4_4.0.10-m1+2vos5_amd64.deb
 build_pkg_from_src "libmutter-6-0" "$mutter_deb"
+build_pkg_from_src "libfound-desktop-4" "$found_desktop_lib_deb"
 mutter_stage=$(mktemp -d)
 trap 'rm -rf -- "$mutter_stage"' EXIT
 dpkg-deb -x "$OUT_DIR/$mutter_deb" "$mutter_stage"
 mutter_libdir="$mutter_stage/usr/lib/x86_64-linux-gnu"
+dpkg-deb -x "$OUT_DIR/$found_desktop_lib_deb" "$mutter_stage/found-desktop-dependency"
+found_desktop_libdir="$mutter_stage/found-desktop-dependency/usr/lib/x86_64-linux-gnu"
 build_pkg_from_src "found-desktop"              "found-desktop_4.0.5-m117+1vos5_amd64.deb"
 build_pkg_from_src "found-desktop-common"       "found-desktop-common_4.0.5-m117+1vos5_all.deb"
 build_pkg_from_src "found-desktop-environment"  "found-desktop-environment_4.0.6-m1+1vos5_all.deb"
@@ -309,7 +313,6 @@ build_pkg_from_src "found-backgrounds"          "found-backgrounds_4.0.2-m3+1vos
 build_pkg_from_src "found-control-center-data"  "found-control-center-data_1_3.38.5-m120+1vos5_all.deb"
 build_pkg_from_src "found-icon-theme"           "found-icon-theme_4.0.6-m10+1vos5_all.deb"
 build_pkg_from_src "libfound-gtk3"              "libfound-gtk3_4.0.0-m3+1vos5_amd64.deb"
-build_pkg_from_src "libfound-desktop-4"         "libfound-desktop-4_4.0.10-m1+2vos5_amd64.deb"
 build_pkg_from_src "gir1.2-xapp-1.0"            "gir1.2-xapp-1.0_2.0.7-1+vos5_amd64.deb"
 build_pkg_from_src "gir1.2-mutter-6"            "gir1.2-mutter-6_3.36.11-m38+1vos5_amd64.deb"
 build_pkg_from_src "gir1.2-nemo-3.0"            "gir1.2-nemo-3.0_4.8.6-m262+1vos5_amd64.deb"
@@ -322,8 +325,12 @@ build_pkg_from_src "found-session"              "found-session_3.22.7-m5+1vos5_a
 build_pkg_from_src "found-tools"                "found-tools_4.0.0-m18+1vos5_amd64.deb"
 build_pkg_from_src "found-settings-daemon"      "found-settings-daemon_4.0.4-m19+1vos5_amd64.deb"
 build_pkg_from_src "found-control-center"       "found-control-center_1_3.38.5-m120+1vos5_amd64.deb"
-build_pkg_from_src "nemo"                       "nemo_4.8.6-m262+1vos5_amd64.deb"
 build_pkg_from_src "vos-compat-libs"            "vos-compat-libs_1.0+vos5_amd64.deb"
+for dependency_deb in libfound-gtk3_4.0.0-m3+1vos5_amd64.deb libxapp1_2.0.7-1+vos5_amd64.deb vos-compat-libs_1.0+vos5_amd64.deb; do
+  dpkg-deb -x "$OUT_DIR/$dependency_deb" "$mutter_stage/nemo-dependencies"
+done
+nemo_dependency_libdir="$mutter_stage/nemo-dependencies/usr/lib/x86_64-linux-gnu"
+build_pkg_from_src "nemo"                       "nemo_4.8.6-m262+1vos5_amd64.deb"
 build_pkg_from_src "found-icon-theme-dark"      "found-icon-theme-dark_4.0.6-m10+1vos5_all.deb"
 build_pkg_from_src "vos-installer"              "vos-installer_1.0.0+1vos5_amd64.deb"
 

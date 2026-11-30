@@ -46,8 +46,6 @@ typedef struct {
 	GObjectClass parent_class;
 
         void (*changed)                (FdRRScreen *screen);
-        void (*output_connected)       (FdRRScreen *screen, FdRROutput *output);
-        void (*output_disconnected)    (FdRRScreen *screen, FdRROutput *output);
 } FdRRScreenClass;
 
 typedef enum

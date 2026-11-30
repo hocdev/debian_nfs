@@ -18,6 +18,7 @@ for suffix in c h; do
 done
 
 flags=(-O2 -D_FORTIFY_SOURCE=2 -fstack-protector-strong -fPIC -shared -fvisibility=hidden
+       -Wno-incompatible-pointer-types -Wno-array-parameter
        -DCOGL_COMPILATION -I"$cogl_build" -I"$cogl_build/cogl"
        -I"$cogl_source" -I"$cogl_source/cogl" -I"$sources" -I"$work"
        -Wl,-z,defs -Wl,-rpath,/usr/lib/x86_64-linux-gnu/mutter-6)

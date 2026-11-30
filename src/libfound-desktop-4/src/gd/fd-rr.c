@@ -43,14 +43,11 @@
 enum {
     SCREEN_PROP_0,
     SCREEN_PROP_GDK_SCREEN,
-    SCREEN_PROP_DPMS_MODE,
     SCREEN_PROP_LAST,
 };
 
 enum {
     SCREEN_CHANGED,
-    SCREEN_OUTPUT_CONNECTED,
-    SCREEN_OUTPUT_DISCONNECTED,
     SCREEN_SIGNAL_LAST,
 };
 
@@ -571,54 +568,6 @@ screen_info_new (FdRRScreen *screen, GError **error)
     }
 }
 
-static FdRROutput *
-find_output_by_winsys_id (FdRROutput **haystack, glong winsys_id)
-{
-    guint i;
-
-    for (i = 0; haystack[i] != NULL; i++)
-    {
-	if (haystack[i]->winsys_id == winsys_id)
-	    return haystack[i];
-    }
-    return NULL;
-}
-
-static void
-diff_outputs_and_emit_signals (ScreenInfo *old, ScreenInfo *new)
-{
-    guint i;
-    gulong winsys_id_old, winsys_id_new;
-    FdRROutput *output_old;
-    FdRROutput *output_new;
-
-    /* have any outputs been removed/disconnected */
-    for (i = 0; old->outputs[i] != NULL; i++)
-    {
-        winsys_id_old = old->outputs[i]->winsys_id;
-        output_new = find_output_by_winsys_id (new->outputs, winsys_id_old);
-	if (output_new == NULL)
-	{
-	    g_signal_emit (G_OBJECT (new->screen),
-			   screen_signals[SCREEN_OUTPUT_DISCONNECTED], 0,
-			   old->outputs[i]);
-	}
-    }
-
-    /* have any outputs been created/connected */
-    for (i = 0; new->outputs[i] != NULL; i++)
-    {
-        winsys_id_new = new->outputs[i]->winsys_id;
-        output_old = find_output_by_winsys_id (old->outputs, winsys_id_new);
-	if (output_old == NULL)
-	{
-	    g_signal_emit (G_OBJECT (new->screen),
-			   screen_signals[SCREEN_OUTPUT_CONNECTED], 0,
-			   new->outputs[i]);
-	}
-    }
-}
-
 typedef enum {
     REFRESH_NONE = 0,
     REFRESH_IGNORE_SERIAL = 1,
@@ -639,9 +588,6 @@ screen_update (FdRRScreen *screen, RefreshFlags flags, GError **error)
 
     if ((flags & REFRESH_IGNORE_SERIAL) || info->serial != screen->priv->info->serial)
 	    changed = TRUE;
-
-    /* work out if any outputs have changed connected state */
-    diff_outputs_and_emit_signals (screen->priv->info, info);
 
     screen_info_free (screen->priv->info);
     screen->priv->info = info;
@@ -682,14 +628,6 @@ name_owner_changed (GObject       *object,
     g_free (new_name_owner);
 }
 
-static void
-power_save_mode_changed (GObject       *object,
-                         GParamSpec    *pspec,
-                         FdRRScreen *self)
-{
-        g_object_notify (G_OBJECT (self), "dpms-mode");
-}
-
 static gboolean
 fd_rr_screen_initable_init (GInitable *initable, GCancellable *canc, GError **error)
 {
@@ -715,8 +653,6 @@ fd_rr_screen_initable_init (GInitable *initable, GCancellable *canc, GError **er
 			     G_CALLBACK (name_owner_changed), self, 0);
     g_signal_connect_object (priv->proxy, "monitors-changed",
 			     G_CALLBACK (screen_on_monitors_changed), self, 0);
-    g_signal_connect_object (priv->proxy, "notify::power-save-mode",
-                             G_CALLBACK (power_save_mode_changed), self, 0);
     return TRUE;
 }
 
@@ -746,8 +682,6 @@ on_proxy_acquired (GObject      *object,
 			     G_CALLBACK (name_owner_changed), self, 0);
     g_signal_connect_object (priv->proxy, "monitors-changed",
 			     G_CALLBACK (screen_on_monitors_changed), self, 0);
-    g_signal_connect_object (priv->proxy, "notify::power-save-mode",
-                             G_CALLBACK (power_save_mode_changed), self, 0);
     g_task_return_boolean (task, TRUE);
 }
 
@@ -837,9 +771,6 @@ fd_rr_screen_set_property (GObject *gobject, guint property_id, const GValue *va
     case SCREEN_PROP_GDK_SCREEN:
         priv->gdk_screen = g_value_get_object (value);
         return;
-    case SCREEN_PROP_DPMS_MODE:
-        fd_rr_screen_set_dpms_mode (self, g_value_get_enum (value), NULL);
-        return;
     default:
         G_OBJECT_WARN_INVALID_PROPERTY_ID (gobject, property_id, property);
         return;
@@ -856,14 +787,6 @@ fd_rr_screen_get_property (GObject *gobject, guint property_id, GValue *value, G
     {
     case SCREEN_PROP_GDK_SCREEN:
         g_value_set_object (value, priv->gdk_screen);
-        return;
-    case SCREEN_PROP_DPMS_MODE: {
-        FdRRDpmsMode mode;
-        if (fd_rr_screen_get_dpms_mode (self, &mode, NULL))
-                g_value_set_enum (value, mode);
-        else
-                g_value_set_enum (value, FD_RR_DPMS_UNKNOWN);
-        }
         return;
     default:
         G_OBJECT_WARN_INVALID_PROPERTY_ID (gobject, property_id, property);
@@ -896,19 +819,6 @@ fd_rr_screen_class_init (FdRRScreenClass *klass)
 		    G_PARAM_STATIC_STRINGS)
             );
 
-    g_object_class_install_property(
-            gobject_class,
-            SCREEN_PROP_DPMS_MODE,
-            g_param_spec_enum (
-                    "dpms-mode",
-                    "DPMS Mode",
-                    "The DPMS mode for this GnomeRRScreen",
-                    FD_TYPE_RR_DPMS_MODE,
-                    FD_RR_DPMS_UNKNOWN,
-                    G_PARAM_READWRITE |
-                    G_PARAM_STATIC_STRINGS)
-            );
-
     screen_signals[SCREEN_CHANGED] = g_signal_new("changed",
             G_TYPE_FROM_CLASS (gobject_class),
             G_SIGNAL_RUN_FIRST | G_SIGNAL_NO_RECURSE | G_SIGNAL_NO_HOOKS,
@@ -919,62 +829,6 @@ fd_rr_screen_class_init (FdRRScreenClass *klass)
             G_TYPE_NONE,
 	    0);
 
-    /**
-     * FdRRScreen::output-connected:
-     * @screen: the #FdRRScreen that emitted the signal
-     * @output: the #FdRROutput that was connected
-     *
-     * This signal is emitted when a display device is connected to a
-     * port, or a port is hotplugged with an active output. The latter
-     * can happen if a laptop is docked, and the dock provides a new
-     * active output.
-     *
-     * The @output value is not a #GObject. The returned @output value can
-     * only assume to be valid during the emission of the signal (i.e. within
-     * your signal handler only), as it may change later when the @screen
-     * is modified due to an event from the X server, or due to another
-     * place in the application modifying the @screen and the @output.
-     * Therefore, deal with changes to the @output right in your signal
-     * handler, instead of keeping the @output reference for an async or
-     * idle function.
-     **/
-    screen_signals[SCREEN_OUTPUT_CONNECTED] = g_signal_new("output-connected",
-            G_TYPE_FROM_CLASS (gobject_class),
-            G_SIGNAL_RUN_FIRST | G_SIGNAL_NO_RECURSE | G_SIGNAL_NO_HOOKS,
-            G_STRUCT_OFFSET (FdRRScreenClass, output_connected),
-            NULL,
-            NULL,
-            g_cclosure_marshal_VOID__POINTER,
-            G_TYPE_NONE,
-            1, G_TYPE_POINTER);
-
-    /**
-     * FdRRScreen::output-disconnected:
-     * @screen: the #FdRRScreen that emitted the signal
-     * @output: the #FdRROutput that was disconnected
-     *
-     * This signal is emitted when a display device is disconnected from
-     * a port, or a port output is hot-unplugged. The latter can happen
-     * if a laptop is undocked, and the dock provided the output.
-     *
-     * The @output value is not a #GObject. The returned @output value can
-     * only assume to be valid during the emission of the signal (i.e. within
-     * your signal handler only), as it may change later when the @screen
-     * is modified due to an event from the X server, or due to another
-     * place in the application modifying the @screen and the @output.
-     * Therefore, deal with changes to the @output right in your signal
-     * handler, instead of keeping the @output reference for an async or
-     * idle function.
-     **/
-    screen_signals[SCREEN_OUTPUT_DISCONNECTED] = g_signal_new("output-disconnected",
-            G_TYPE_FROM_CLASS (gobject_class),
-            G_SIGNAL_RUN_FIRST | G_SIGNAL_NO_RECURSE | G_SIGNAL_NO_HOOKS,
-            G_STRUCT_OFFSET (FdRRScreenClass, output_disconnected),
-            NULL,
-            NULL,
-            g_cclosure_marshal_VOID__POINTER,
-            G_TYPE_NONE,
-            1, G_TYPE_POINTER);
 }
 
 void

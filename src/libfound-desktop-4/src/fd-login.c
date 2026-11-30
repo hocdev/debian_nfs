@@ -16,6 +16,7 @@ typedef struct _FdLoginClass {
 } FdLoginClass;
 
 enum {
+    SIGNAL_CHANGED,
     SIGNAL_PREPARE_FOR_SLEEP,
     SIGNAL_PREPARE_FOR_SHUTDOWN,
     LAST_SIGNAL
@@ -47,6 +48,14 @@ on_login1_signal(GDBusProxy *proxy G_GNUC_UNUSED,
 }
 
 static void
+on_login_owner_changed(GDBusProxy *proxy G_GNUC_UNUSED,
+                       GParamSpec *property G_GNUC_UNUSED,
+                       FdLogin *self)
+{
+    g_signal_emit(self, login_signals[SIGNAL_CHANGED], 0);
+}
+
+static void
 fd_login_dispose(GObject *object)
 {
     FdLogin *self = FD_LOGIN(object);
@@ -74,6 +83,7 @@ fd_login_init(FdLogin *self)
         return;
     }
     g_signal_connect(self->proxy, "g-signal", G_CALLBACK(on_login1_signal), self);
+    g_signal_connect(self->proxy, "notify::g-name-owner", G_CALLBACK(on_login_owner_changed), self);
 }
 
 static void
@@ -81,6 +91,10 @@ fd_login_class_init(FdLoginClass *klass)
 {
     GObjectClass *object_class = G_OBJECT_CLASS(klass);
     object_class->dispose = fd_login_dispose;
+
+    login_signals[SIGNAL_CHANGED] = g_signal_new(
+        "changed", G_TYPE_FROM_CLASS(klass), G_SIGNAL_RUN_LAST,
+        0, NULL, NULL, NULL, G_TYPE_NONE, 0);
 
     login_signals[SIGNAL_PREPARE_FOR_SLEEP] = g_signal_new(
         "prepare-for-sleep",
@@ -101,11 +115,8 @@ FdLogin *
 fd_login_get_default(void)
 {
     static FdLogin *instance = NULL;
-    if (instance == NULL) {
+    if (instance == NULL)
         instance = g_object_new(FD_TYPE_LOGIN, NULL);
-    } else {
-        g_object_ref(instance);
-    }
     return instance;
 }
 
