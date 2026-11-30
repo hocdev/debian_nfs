@@ -19,7 +19,7 @@ build_found_control_center() (
 
   local original="${FOUND_CONTROL_CENTER_ORIGINAL_DIR:-$work/original}"
   if [ -z "${FOUND_CONTROL_CENTER_ORIGINAL_DIR:-}" ]; then
-    local original_commit="d227eaaece438fcab9a9696488131497bcb0f653"
+    local original_commit="edc53ec75e2f4a5703fed53580c298d933f3673b"
     local relative
     for relative in usr/bin/found-control-center usr/libexec/gnome-control-center-search-provider; do
       mkdir -p "$original/$(dirname "$relative")"
