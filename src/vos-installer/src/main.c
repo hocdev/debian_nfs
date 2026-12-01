@@ -10,6 +10,7 @@ typedef struct {
     gboolean installing;
     GtkWidget *window;
     GtkWidget *stack;
+    GtkWidget *step_rows[4];
     GtkWidget *step_icons[4];
     GtkWidget *step_labels[4];
 
@@ -57,12 +58,85 @@ typedef struct {
 
 static void set_active_step(AppState *app, int step_idx) {
     for (int i = 0; i < 4; i++) {
-        GtkStyleContext *ctx = gtk_widget_get_style_context(app->step_labels[i]);
-        if (i == step_idx)
-            gtk_style_context_add_class(ctx, "step-active");
-        else
-            gtk_style_context_remove_class(ctx, "step-active");
+        GtkStyleContext *row_ctx = gtk_widget_get_style_context(app->step_rows[i]);
+        GtkStyleContext *lbl_ctx = gtk_widget_get_style_context(app->step_labels[i]);
+        if (i == step_idx) {
+            gtk_style_context_add_class(row_ctx, "step-active");
+            gtk_style_context_add_class(lbl_ctx, "step-active");
+        } else {
+            gtk_style_context_remove_class(row_ctx, "step-active");
+            gtk_style_context_remove_class(lbl_ctx, "step-active");
+        }
     }
+}
+
+/* Interpret terminal control characters (\b, \r, ANSI CSI) so GtkTextView
+ * does not render raw control bytes like \x08 as [0008] tofu glyphs. */
+static char *sanitize_log_text(const char *src) {
+    GString *out = g_string_new(NULL);
+    gsize line_start = 0;
+    gsize cursor = 0;
+
+    for (const char *p = src; *p != '\0'; p++) {
+        unsigned char c = (unsigned char)*p;
+        if (c == '\x1b') {
+            if (p[1] == '[') {
+                p += 2;
+                while (*p != '\0' && (unsigned char)*p >= 0x20 && (unsigned char)*p <= 0x3f)
+                    p++;
+                if (*p == '\0')
+                    break;
+            } else if (p[1] != '\0') {
+                p++;
+            }
+            continue;
+        }
+        if (c == '\b') {
+            if (cursor > line_start) {
+                cursor--;
+                while (cursor > line_start && (((unsigned char)out->str[cursor] & 0xC0) == 0x80))
+                    cursor--;
+            }
+            continue;
+        }
+        if (c == '\r') {
+            if (p[1] == '\n')
+                continue;
+            cursor = line_start;
+            continue;
+        }
+        if (c == '\n') {
+            g_string_append_c(out, '\n');
+            cursor = out->len;
+            line_start = cursor;
+            continue;
+        }
+        if (c < 0x20 && c != '\t')
+            continue;
+        if (c == 0x7f)
+            continue;
+
+        if (cursor < out->len) {
+            if ((unsigned char)out->str[cursor] < 0x80 && c < 0x80) {
+                out->str[cursor++] = (char)c;
+            } else {
+                g_string_truncate(out, cursor);
+                g_string_append_c(out, (char)c);
+                cursor = out->len;
+            }
+        } else {
+            g_string_append_c(out, (char)c);
+            cursor = out->len;
+        }
+    }
+
+    char *raw = g_string_free(out, FALSE);
+    if (!g_utf8_validate(raw, -1, NULL)) {
+        char *valid = g_utf8_make_valid(raw, -1);
+        g_free(raw);
+        return valid;
+    }
+    return raw;
 }
 
 static gboolean on_idle_progress(gpointer data) {
@@ -71,10 +145,17 @@ static gboolean on_idle_progress(gpointer data) {
     if (m->status)
         gtk_label_set_text(GTK_LABEL(m->app->lbl_progress_status), m->status);
     if (m->log_line && *m->log_line) {
-        GtkTextIter end;
-        gtk_text_buffer_get_end_iter(m->app->log_buffer, &end);
-        gtk_text_buffer_insert(m->app->log_buffer, &end, m->log_line, -1);
-        gtk_text_buffer_insert(m->app->log_buffer, &end, "\n", 1);
+        char *clean = sanitize_log_text(m->log_line);
+        if (clean && *clean) {
+            GtkTextIter end;
+            gtk_text_buffer_get_end_iter(m->app->log_buffer, &end);
+            gtk_text_buffer_insert(m->app->log_buffer, &end, clean, -1);
+            if (clean[strlen(clean) - 1] != '\n') {
+                gtk_text_buffer_get_end_iter(m->app->log_buffer, &end);
+                gtk_text_buffer_insert(m->app->log_buffer, &end, "\n", 1);
+            }
+        }
+        g_free(clean);
     }
     g_free(m->status);
     g_free(m->log_line);
@@ -232,10 +313,9 @@ static GtkWidget *load_scaled_image(const char *filename, int w, int h) {
 }
 
 static GtkWidget *build_sidebar(AppState *app) {
-    GtkWidget *side = gtk_box_new(GTK_ORIENTATION_VERTICAL, 12);
+    GtkWidget *side = gtk_box_new(GTK_ORIENTATION_VERTICAL, 8);
     gtk_widget_set_size_request(side, 220, -1);
     gtk_style_context_add_class(gtk_widget_get_style_context(side), "vos-sidebar");
-    gtk_container_set_border_width(GTK_CONTAINER(side), 18);
 
     GtkWidget *logo = gtk_image_new_from_icon_name("vos-installer", GTK_ICON_SIZE_DIALOG);
     gtk_image_set_pixel_size(GTK_IMAGE(logo), 64);
@@ -249,13 +329,15 @@ static GtkWidget *build_sidebar(AppState *app) {
     const char *icons[4] = { "Step1.png", "Step2.png", "Step3.png", "Step4.png" };
     for (int i = 0; i < 4; i++) {
         GtkWidget *row = gtk_box_new(GTK_ORIENTATION_HORIZONTAL, 10);
+        app->step_rows[i] = row;
+        gtk_style_context_add_class(gtk_widget_get_style_context(row), "step-row");
         app->step_icons[i] = load_scaled_image(icons[i], 22, 22);
         app->step_labels[i] = gtk_label_new(names[i]);
         gtk_widget_set_halign(app->step_labels[i], GTK_ALIGN_START);
         gtk_style_context_add_class(gtk_widget_get_style_context(app->step_labels[i]), "step-label");
         gtk_box_pack_start(GTK_BOX(row), app->step_icons[i], FALSE, FALSE, 0);
         gtk_box_pack_start(GTK_BOX(row), app->step_labels[i], TRUE, TRUE, 0);
-        gtk_box_pack_start(GTK_BOX(side), row, FALSE, FALSE, 4);
+        gtk_box_pack_start(GTK_BOX(side), row, FALSE, FALSE, 0);
     }
     return side;
 }
@@ -448,10 +530,12 @@ int main(int argc, char **argv) {
     GtkCssProvider *css = gtk_css_provider_new();
     gtk_css_provider_load_from_data(
         css,
-        ".vos-sidebar { background-color: #2c3133; }"
+        ".vos-sidebar { background-color: #2c3133; padding: 20px 14px; }"
         ".sidebar-title { color: #ffffff; font-size: 16px; font-weight: bold; }"
+        ".step-row { background-color: #363c3f; border-radius: 8px; padding: 10px 12px; }"
+        ".step-row.step-active { background-color: #2f7ae5; }"
         ".step-label { color: #b0b8bc; font-size: 13px; }"
-        ".step-active { color: #ffffff; font-weight: bold; }"
+        ".step-label.step-active { color: #ffffff; font-weight: bold; }"
         ".page-title { font-size: 18px; font-weight: bold; }"
         ".error-label { color: #cc0000; font-weight: bold; }",
         -1, NULL);
