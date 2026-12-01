@@ -1,0 +1,7 @@
+[Desktop Entry]
+Type=Application
+Name=VOS Audio Unmute
+Exec=/usr/libexec/vos-audio-unmute
+OnlyShowIn=CDOS;GNOME;MATE;XFCE;
+X-GNOME-Autostart-enabled=true
+NoDisplay=true

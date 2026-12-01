@@ -940,30 +940,47 @@ Plymouth.SetDisplayQuestionFunction (display_question_callback);
 # NOTE: if a refresh function is not set, Plymouth doesn't seem to be able to update
 #       the screen correctly
 #
-# Animate three dots beneath the VOS wordmark.
+# Animate VOS wordmark sliding in from left to right, with a spinning ring below.
 dot_image = Image.Text ("•", 0.71, 0.90, 0.88);
-for (i = 0; i < 3; i++)
+spinner_count = 6;
+for (i = 0; i < spinner_count; i++)
     dots[i].sprite = Sprite (dot_image);
 
+boot_tick = 0;
 tick = 0;
 fun refresh_callback ()
 {
     center_x = Window.GetX () + Window.GetWidth () / 2;
-    center_y = Window.GetY () + Window.GetHeight () / 2;
-    text.sprite.SetX (center_x - text.image.GetWidth () / 2);
-    text.sprite.SetY (center_y - text.image.GetHeight () / 2);
+    target_x = center_x - text.image.GetWidth () / 2;
+    target_y = Window.GetY () + Window.GetHeight () * 0.28 - text.image.GetHeight () / 2;
 
-    active_dot = Math.Int (tick / 8) % 3;
-    for (i = 0; i < 3; i++)
+    if (boot_tick < 35)
     {
-        dots[i].sprite.SetPosition (center_x + (i - 1) * 15 - dot_image.GetWidth () / 2,
-                                    center_y + text.image.GetHeight () / 2 + 14, 20);
-        if (i == active_dot)
-            dots[i].sprite.SetOpacity (1);
-        else
-            dots[i].sprite.SetOpacity (0.35);
+        t = boot_tick / 35.0;
+        ease = 1.0 - (1.0 - t) * (1.0 - t);
+        text.sprite.SetX (target_x - 90 * (1.0 - ease));
+        text.sprite.SetOpacity (ease);
+        boot_tick++;
     }
-    tick = (tick + 1) % 24;
+    else
+    {
+        text.sprite.SetX (target_x);
+        text.sprite.SetOpacity (1.0);
+    }
+    text.sprite.SetY (target_y);
+
+    spinner_y = Window.GetY () + Window.GetHeight () * 0.82;
+    radius = 16;
+    base_angle = (tick / 36.0) * 2.0 * Math.Pi;
+    for (i = 0; i < spinner_count; i++)
+    {
+        angle = base_angle - i * 0.55;
+        dx = center_x + Math.Cos (angle) * radius - dot_image.GetWidth () / 2;
+        dy = spinner_y + Math.Sin (angle) * radius - dot_image.GetHeight () / 2;
+        dots[i].sprite.SetPosition (dx, dy, 20);
+        dots[i].sprite.SetOpacity (1.0 - i * 0.16);
+    }
+    tick = (tick + 1) % 36;
 }
 
 Plymouth.SetRefreshFunction (refresh_callback);
