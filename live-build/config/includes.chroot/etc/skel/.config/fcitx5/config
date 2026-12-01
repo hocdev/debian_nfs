@@ -1,2 +1,6 @@
 [Hotkey/TriggerKeys]
 0=Control+space
+
+[Behavior]
+ActiveByDefault=True
+ShareInputState=All

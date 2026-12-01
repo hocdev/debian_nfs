@@ -328,10 +328,8 @@ static GtkWidget *build_setup_page(AppState *app) {
     gtk_entry_set_text(GTK_ENTRY(app->entry_username), "vos");
     app->entry_password = gtk_entry_new();
     gtk_entry_set_visibility(GTK_ENTRY(app->entry_password), FALSE);
-    gtk_entry_set_text(GTK_ENTRY(app->entry_password), "123456");
     app->entry_confirm = gtk_entry_new();
     gtk_entry_set_visibility(GTK_ENTRY(app->entry_confirm), FALSE);
-    gtk_entry_set_text(GTK_ENTRY(app->entry_confirm), "123456");
     app->entry_hostname = gtk_entry_new();
     gtk_entry_set_text(GTK_ENTRY(app->entry_hostname), "vos-desktop");
 

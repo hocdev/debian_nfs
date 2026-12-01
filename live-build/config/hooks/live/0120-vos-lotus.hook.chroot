@@ -19,26 +19,35 @@ done
 
 chmod 0755 /usr/lib/vos/fcitx5
 
-# Start the input method with the desktop, including sessions where im-launch
-# defers startup until an application requests Fcitx over D-Bus.
+# Start the input method with the desktop after the panel/systray is ready.
 install -Dm 0644 /usr/share/applications/org.fcitx.Fcitx5.desktop \
     /etc/xdg/autostart/org.fcitx.Fcitx5.desktop
 sed -i -e '/^DBusActivatable=/d' -e 's|^Exec=.*|Exec=/usr/lib/vos/fcitx5 -r|' \
     /etc/xdg/autostart/org.fcitx.Fcitx5.desktop
 sed -i -e '/^DBusActivatable=/d' -e 's|^Exec=.*|Exec=/usr/lib/vos/fcitx5|' \
     /usr/share/applications/org.fcitx.Fcitx5.desktop
+if [ -f /usr/share/dbus-1/services/org.fcitx.Fcitx5.service ]; then
+    sed -i 's|^Exec=.*|Exec=/usr/lib/vos/fcitx5|' \
+        /usr/share/dbus-1/services/org.fcitx.Fcitx5.service
+fi
+
+# Ensure uinput_proxy user exists and avoid premature @user.service racing live-config.
+if command -v systemd-sysusers >/dev/null 2>&1 && [ -f /usr/lib/sysusers.d/lotus.conf ]; then
+    systemd-sysusers lotus.conf || true
+fi
+rm -f /etc/systemd/system/multi-user.target.wants/fcitx5-lotus-server@user.service
 
 # Ensure fcitx5-lotus-server starts for every regular user (both Live 'user' and installed users).
 if [ -f /usr/lib/systemd/system/fcitx5-lotus-server@.service ]; then
     cat > /etc/systemd/system/vos-lotus-server.service <<'EOF'
 [Unit]
 Description=Start Fcitx5 Lotus Server for regular users
-After=live-config.service systemd-user-sessions.service systemd-modules-load.service systemd-udevd.service
+After=live-config.service systemd-user-sessions.service systemd-modules-load.service systemd-udevd.service systemd-sysusers.service
 Before=display-manager.service
 
 [Service]
 Type=oneshot
-ExecStart=/bin/sh -c 'for u in $(awk -F: '\''$3 >= 1000 && $3 < 65000 && $7 !~ /(nologin|false)$/ {print $1}'\'' /etc/passwd); do systemctl start --no-block "fcitx5-lotus-server@${u}.service" || true; done'
+ExecStart=/bin/sh -c 'modprobe uinput || true; if command -v systemd-sysusers >/dev/null 2>&1 && [ -f /usr/lib/sysusers.d/lotus.conf ]; then systemd-sysusers lotus.conf || true; fi; if [ -e /dev/uinput ] && command -v setfacl >/dev/null 2>&1; then setfacl -m u:uinput_proxy:rw /dev/uinput || true; fi; for u in $(awk -F: '\''$3 >= 1000 && $3 < 65000 && $7 !~ /(nologin|false)$/ {print $1}'\'' /etc/passwd); do systemctl reset-failed "fcitx5-lotus-server@${u}.service" 2>/dev/null || true; systemctl start --no-block "fcitx5-lotus-server@${u}.service" || true; done'
 
 [Install]
 WantedBy=multi-user.target
