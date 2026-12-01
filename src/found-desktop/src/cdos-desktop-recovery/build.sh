@@ -20,6 +20,7 @@ git -C "$work/source" apply --whitespace=error "$sources/found-desktop-4.0.5.pat
 git -C "$work/source" apply --whitespace=error "$sources/desktop-api-declarations.patch"
 git -C "$work/source" apply --whitespace=error "$sources/desktop-theme-and-taskbar.patch"
 git -C "$work/source" apply --whitespace=error "$sources/desktop-context-menus.patch"
+git -C "$work/source" apply --whitespace=error "$sources/desktop-runtime-fixes.patch"
 
 ln -s "$mutter_libdir/libmutter-6.so.0.0.0" "$work/lib/"
 ln -s "$mutter_libdir/mutter-6/libmutter-clutter-6.so.0.0.0" "$work/lib/"

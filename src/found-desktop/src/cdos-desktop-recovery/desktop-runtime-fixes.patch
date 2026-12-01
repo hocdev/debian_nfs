@@ -1,0 +1,181 @@
+diff --git a/src/applets/menu/applet-category-base.c b/src/applets/menu/applet-category-base.c
+--- a/src/applets/menu/applet-category-base.c
++++ b/src/applets/menu/applet-category-base.c
+@@ -1253,35 +1253,6 @@
+ applet_category_base_show_button_preview_holder (AppletCategoryBase *self,  ClutterActor *before_button)
+ {
+-    g_warn_if_reached ();
+-    g_return_if_fail (APPLET_IS_CATEGORY_BASE (self));
+-
+-    AppletCategoryBasePrivate *priv = self->priv;
+-    GList *children = priv->children;
+-
+-    if (!children)
+-    {
+-        return ;
+-    }
+-
+-    children = g_list_reverse (priv->children);
+-    while (children != NULL)
+-    {
+-        AppletApplicationButton *button =  children->data;
+-        gint col, row;
+-        //applet_category_base_get_button_pos (self, button, &col, &row);
+-        if ((ClutterActor *)button == before_button)
+-        {
+-            break ;
+-        } else {
+-            col ++;
+-            if (col >= priv->default_column_num)
+-            {
+-                col = 0;
+-                row ++;
+-            }
+-            //applet_category_base_set_button_pos (self, button, col, row);
+-        }
+-        children = children->next;
+-    }
++    g_return_if_fail (APPLET_IS_CATEGORY_BASE (self));
++    (void) before_button;
+ }
+
+diff --git a/src/applets/menu/applet-favorites-manager.c b/src/applets/menu/applet-favorites-manager.c
+--- a/src/applets/menu/applet-favorites-manager.c
++++ b/src/applets/menu/applet-favorites-manager.c
+@@ -174,18 +174,12 @@
+                                             group_data->group_name,
+                                             section);
+-        GList *l;
+         if (position == 1)
+-            l = cdos_app_usage_get_list (priv->app_usage);
+-        while (l)
+         {
+-            const gchar *app_id = NULL;
+-            if (position == 1)
++            for (GList *l = cdos_app_usage_get_list (priv->app_usage); l; l = l->next)
+             {
+-                CdosApp *app = l->data;
+-                app_id = cdos_app_get_id (app);
++                const gchar *app_id = cdos_app_get_id (l->data);
++                if (app_id)
++                    applet_favorites_add_app (priv->favorites, group_data->group_name, app_id, FALSE);
+             }
+-            if (app_id)
+-                applet_favorites_add_app (priv->favorites, group_data->group_name, app_id, FALSE);
+-            l = l->next;
+         }
+     }
+diff --git a/src/applets/window-list/applet-panel-launchers-manager.c b/src/applets/window-list/applet-panel-launchers-manager.c
+--- a/src/applets/window-list/applet-panel-launchers-manager.c
++++ b/src/applets/window-list/applet-panel-launchers-manager.c
+@@ -34,14 +34,6 @@
+ create_launcher_app_info (const gchar *app_id)
+ {
+-    GDesktopAppInfo *desktop_info;
+-    gchar *filename;
+-
+-    filename = build_filename_path (app_id);
+-    if (g_file_test (filename, G_FILE_TEST_EXISTS))
+-    {
+-        desktop_info = g_desktop_app_info_new_from_filename (filename);
+-    }
+-    g_free (filename);
+-    return desktop_info;
++    g_autofree gchar *filename = build_filename_path (app_id);
++    return g_desktop_app_info_new_from_filename (filename);
+ }
+
+@@ -211,10 +203,11 @@
+     st_icon_set_icon_size (ST_ICON (ret), size);
+     st_icon_set_fallback_icon_name (ST_ICON (ret), "application-x-executable");
+-    icon = g_app_info_get_icon ((GAppInfo *)desktop_info);
+-    if (icon != NULL)
+-        st_icon_set_gicon (ST_ICON (ret), icon);
+-
+     if (desktop_info)
++    {
++        icon = g_app_info_get_icon (G_APP_INFO (desktop_info));
++        if (icon)
++            st_icon_set_gicon (ST_ICON (ret), icon);
+         g_object_unref (desktop_info);
++    }
+
+     return ret;
+diff --git a/src/ui/cdos-box-pointer.c b/src/ui/cdos-box-pointer.c
+--- a/src/ui/cdos-box-pointer.c
++++ b/src/ui/cdos-box-pointer.c
+@@ -199,12 +199,12 @@
+     }
+     ClutterActor *parent = clutter_actor_get_parent (CLUTTER_ACTOR (self));
+-    gboolean success = FALSE;
+-
+     gfloat x, y;
+-    while (!success)
+-    {
+-        success = clutter_actor_transform_stage_point (parent, res_x, res_y, &x, &y);
++
++    while (parent && !clutter_actor_transform_stage_point (parent, res_x, res_y, &x, &y))
+         parent = clutter_actor_get_parent (parent);
+-    }
++
++    if (!parent)
++        return;
++
+     priv->x_position = floor(x);
+     priv->y_position = floor(y);
+diff --git a/src/ui/cdos-util.c b/src/ui/cdos-util.c
+--- a/src/ui/cdos-util.c
++++ b/src/ui/cdos-util.c
+@@ -497,45 +497,17 @@
+ check_acpi_supports (const gchar *action)
+ {
+-    gboolean has = TRUE;
+-    const char *file = "/etc/acpi/supports";
+-    char *check_content;
+-    FILE *stream = NULL;
+-    char buff[1024] = {0};
+     const gchar *dbus_method;
+-    if (!g_file_test (file, G_FILE_TEST_EXISTS) || !action)
+-    {
+-        g_warning ("ACPI supports file is not found.");
+-        goto out;
+-    }
+-    check_content = g_strconcat ("head ", file, NULL);
+-    stream = popen (check_content, "r");
+-    g_free (check_content);
+-    if (stream == NULL)
+-    {
+-        goto out;
+-    }
+-    fread (buff, 1, sizeof (buff), stream);
+-    pclose (stream);
+- //   if (buff != NULL)
+-    {
+-        if (strlen (buff) == 0 || strlen (buff) < strlen (action))
+-        {
+-            goto out;
+-        }
+-        if (strstr (buff, action) == NULL)
+-        {
+-            has = FALSE;
+-        }
+-    }
+-out:
++    g_autofree gchar *contents = NULL;
++    gsize length = 0;
+
+     if (g_strcmp0 (action, "S3") == 0)
+-    {
+         dbus_method = "CanSuspend";
+-    } 
+     else if (g_strcmp0 (action, "S4") == 0)
+-    {
+         dbus_method = "CanHibernate";
+-    }
++    else
++        return FALSE;
++
++    gboolean has = !g_file_get_contents ("/etc/acpi/supports", &contents, &length, NULL) ||
++                   length < strlen (action) || strstr (contents, action) != NULL;
+     gboolean check_dbus = can_suspend_or_hibernate (dbus_method);
+     g_message ("Check acpi action: %s = %d, acpi_support = %d.", dbus_method, check_dbus, has);
