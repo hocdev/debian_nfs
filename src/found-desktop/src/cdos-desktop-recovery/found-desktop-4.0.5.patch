@@ -2677,7 +2677,19 @@ diff --git a/src/cdos-tray-icon.c b/src/cdos-tray-icon.c
 index 928714f..456fbac 100644
 --- a/src/cdos-tray-icon.c
 +++ b/src/cdos-tray-icon.c
-@@ -399,3 +399,44 @@ cdos_tray_icon_leave (CdosTrayIcon *icon,
+@@ -74,6 +74,11 @@ cdos_tray_icon_constructed (GObject *object)
+     g_object_unref (window);
+
+     icon->priv->title = na_tray_child_get_title (icon->priv->socket);
+     na_tray_child_get_wm_class (icon->priv->socket, NULL, &icon->priv->wm_class);
++
++    /* Fcitx 5 sets size hints after its first ConfigureNotify. GtkSocket
++     * otherwise starts at 1x1 and the icon is drawn at that size. */
++    if (g_strcmp0 (icon->priv->wm_class, "fcitx") == 0)
++        gtk_widget_set_size_request (GTK_WIDGET (icon->priv->socket), 16, 16);
+
+     icon_app_window = gtk_socket_get_plug_window (GTK_SOCKET (icon->priv->socket));
+@@ -399,3 +404,44 @@ cdos_tray_icon_leave (CdosTrayIcon *icon,
    gdk_error_trap_pop_ignored ();
    G_GNUC_END_IGNORE_DEPRECATIONS
  }
