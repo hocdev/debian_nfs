@@ -160,24 +160,6 @@ if [ -d /etc/skel/.local/share/keyrings ]; then
     chmod 0600 /etc/skel/.local/share/keyrings/*
 fi
 
-# Configure fcitx5 + fcitx5-lotus as default input method for GTK/Qt/Clutter/X11 apps.
-# Run before 70im-config_launch so im-launch does not spawn a duplicate fcitx5 -d
-# without the VOS icon/language wrapper, and 95dbus_update-activation-env exports all vars.
-if command -v im-config >/dev/null 2>&1; then
-    im-config -n fcitx5 || true
-fi
-printf 'run_im fcitx5\n' > /etc/skel/.xinputrc
-chmod 0644 /etc/skel/.xinputrc
-rm -f /etc/X11/Xsession.d/95-vos-fcitx5
-cat > /etc/X11/Xsession.d/65-vos-fcitx5 <<'EOF'
-export GTK_IM_MODULE=fcitx
-export QT_IM_MODULE=fcitx
-export XMODIFIERS=@im=fcitx
-export CLUTTER_IM_MODULE=fcitx
-export INPUT_METHOD=fcitx
-export SDL_IM_MODULE=fcitx
-EOF
-
 # Write the VOS identity to /etc so updates to base-files can replace /usr/lib/os-release.
 if [ -L /etc/os-release ]; then
     rm /etc/os-release
@@ -200,13 +182,6 @@ License terms for installed programs are available in /usr/share/doc/*/copyright
 VOS comes with ABSOLUTELY NO WARRANTY, to the extent permitted by applicable law.
 EOF
 
-# Do not statically enable fcitx5-lotus-server@user.service here; 0120-vos-lotus.hook.chroot
-# installs vos-lotus-server.service which starts fcitx5-lotus-server@<user> after
-# live-config creates the live user (and works for installed users as well).
-rm -f /etc/systemd/system/multi-user.target.wants/fcitx5-lotus-server@user.service
-
-# The Found theme provides only the Lotus status variants. Keep the icons
-# installed by the Lotus package in hicolor for Settings and other themes.
 if command -v gtk-update-icon-cache >/dev/null 2>&1; then
     gtk-update-icon-cache -f /usr/share/icons/Found || true
 fi

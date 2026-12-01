@@ -1,9 +1,18 @@
 #!/bin/sh
-case "${XDG_DATA_DIRS-}" in
-    /usr/lib/vos/fcitx-icons:*) ;;
-    *) export XDG_DATA_DIRS="/usr/lib/vos/fcitx-icons:${XDG_DATA_DIRS:-/usr/local/share:/usr/share}" ;;
-esac
-export LD_PRELOAD="/usr/lib/vos/libfcitx-tray-language.so${LD_PRELOAD:+:$LD_PRELOAD}"
+if [ "${1:-}" = --vos-autostart ]; then
+    [ -x /usr/bin/fcitx5 ] && [ "${XMODIFIERS:-}" = @im=fcitx ] || exit 0
+    shift
+    set -- -r "$@"
+fi
+
+lotus_dir=/usr/lib/vos/lotus
+if [ -r "$lotus_dir/libfcitx-tray-language.so" ]; then
+    case "${XDG_DATA_DIRS-}" in
+        "$lotus_dir":*) ;;
+        *) export XDG_DATA_DIRS="$lotus_dir:${XDG_DATA_DIRS:-/usr/local/share:/usr/share}" ;;
+    esac
+    export LD_PRELOAD="$lotus_dir/libfcitx-tray-language.so${LD_PRELOAD:+:$LD_PRELOAD}"
+fi
 
 # The CDOS X11 panel hosts XEmbed tray icons. The XApp StatusNotifier watcher
 # can claim the icon even when the panel has no XApp status applet.

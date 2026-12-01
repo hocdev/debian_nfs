@@ -25,6 +25,11 @@ fi
 # Fetch the vendor browser for this build without committing its binary package.
 bash "${ROOT_DIR}/live-build/download-chrome.sh" "${REPO_DIR}/pool/main"
 
+# Include VOS Lotus integration in the package that APT removes.
+for deb in "${REPO_DIR}"/pool/main/fcitx5-lotus_*.deb; do
+    bash "${ROOT_DIR}/live-build/lotus-package/repack.sh" "$deb"
+done
+
 # Build APT repository metadata for local VOS packages
 cd "${REPO_DIR}"
 : > /tmp/vos.override
@@ -97,11 +102,6 @@ fi
 
 cp -a "${ROOT_DIR}/live-build/config" "${WORK_DIR}/config"
 chmod +x "${WORK_DIR}/config/hooks/live/"*.hook.chroot
-
-g++ -std=c++17 -O2 -fPIC -shared -Wl,-z,defs \
-    $(pkg-config --cflags Fcitx5Core) "${ROOT_DIR}/live-build/fcitx-tray-language.cpp" \
-    $(pkg-config --libs Fcitx5Core) -ldl \
-    -o "${WORK_DIR}/config/includes.chroot/usr/lib/vos/libfcitx-tray-language.so"
 
 # Protect only the packages supplied by VOS from replacement by Debian updates.
 APT_PREFS_DIR="${WORK_DIR}/config/includes.chroot/etc/apt/preferences.d"

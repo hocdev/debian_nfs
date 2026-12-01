@@ -32,3 +32,9 @@ ISO **VOS** (amd64) hỗ trợ chạy Live và cài đặt. VOS dùng nền Book
 ## Cập nhật hệ thống
 
 `apt update` tải danh mục từ các kho Bookworm chính thức, gồm kho bảo mật. ISO tự tạo quy tắc APT từ danh sách gói VOS đã đóng gói. Khi chạy `apt upgrade`, APT bỏ qua bản Debian của các gói đó và cập nhật các gói hệ thống còn lại.
+
+## Gỡ Lotus hoặc đổi bộ gõ
+
+Trên bản VOS có gói `fcitx5-lotus` mang hậu tố `+vos1`, chạy `sudo apt purge fcitx5-lotus` để gỡ Lotus và các thành phần tích hợp của gói. Từ điển, macro và các thiết lập cá nhân trong thư mục home do người dùng quản lý.
+
+Nếu bộ gõ mới là tiện ích Fcitx 5, giữ Fcitx 5 và thêm bộ gõ trong **Fcitx 5 Configuration**. Nếu dùng IBus, cài bộ gõ IBus mong muốn rồi chạy `im-config -n ibus` bằng tài khoản đang đăng nhập. Đăng xuất rồi đăng nhập lại để áp dụng.

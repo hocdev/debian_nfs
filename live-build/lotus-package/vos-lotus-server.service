@@ -1,0 +1,8 @@
+[Unit]
+Description=Start Fcitx5 Lotus Server for regular users
+After=live-config.service systemd-user-sessions.service systemd-modules-load.service systemd-udevd.service systemd-sysusers.service
+Before=display-manager.service
+
+[Service]
+Type=oneshot
+ExecStart=/usr/lib/vos/lotus/start-lotus-servers

@@ -16,7 +16,7 @@ void stripPreloadFromEnv() {
     if (!preload || !*preload) {
         return;
     }
-    constexpr std::string_view target = "/usr/lib/vos/libfcitx-tray-language.so";
+    constexpr std::string_view target = "/usr/lib/vos/lotus/libfcitx-tray-language.so";
     std::string updated;
     std::string_view view(preload);
     while (!view.empty()) {

@@ -1,0 +1,18 @@
+#!/bin/sh
+set -eu
+
+chmod 0755 /usr/lib/vos/fcitx5
+
+# im-config selects the framework. Replace its Fcitx instance with the VOS
+# launcher after login only when the user has selected Fcitx.
+install -Dm 0644 /usr/share/applications/org.fcitx.Fcitx5.desktop \
+    /etc/xdg/autostart/org.fcitx.Fcitx5.desktop
+sed -i -e '/^DBusActivatable=/d' -e '/^TryExec=/d' \
+    -e 's|^Exec=.*|Exec=/usr/lib/vos/fcitx5 --vos-autostart\nTryExec=/usr/bin/fcitx5|' \
+    /etc/xdg/autostart/org.fcitx.Fcitx5.desktop
+sed -i -e '/^DBusActivatable=/d' -e 's|^Exec=.*|Exec=/usr/lib/vos/fcitx5|' \
+    /usr/share/applications/org.fcitx.Fcitx5.desktop
+if [ -f /usr/share/dbus-1/services/org.fcitx.Fcitx5.service ]; then
+    sed -i 's|^Exec=.*|Exec=/usr/lib/vos/fcitx5|' \
+        /usr/share/dbus-1/services/org.fcitx.Fcitx5.service
+fi
