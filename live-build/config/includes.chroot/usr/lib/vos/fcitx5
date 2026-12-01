@@ -4,4 +4,12 @@ case "${XDG_DATA_DIRS-}" in
     *) export XDG_DATA_DIRS="/usr/lib/vos/fcitx-icons:${XDG_DATA_DIRS:-/usr/local/share:/usr/share}" ;;
 esac
 export LD_PRELOAD="/usr/lib/vos/libfcitx-tray-language.so${LD_PRELOAD:+:$LD_PRELOAD}"
+
+# The CDOS X11 panel hosts XEmbed tray icons. The XApp StatusNotifier watcher
+# can claim the icon even when the panel has no XApp status applet.
+if [ "${XDG_SESSION_TYPE:-}" = x11 ]; then
+    case ":${XDG_CURRENT_DESKTOP:-}:" in
+        *:CDOS:*) set -- --disable=notificationitem "$@" ;;
+    esac
+fi
 exec /usr/bin/fcitx5 "$@"

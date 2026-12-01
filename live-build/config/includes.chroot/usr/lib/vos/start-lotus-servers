@@ -1,0 +1,15 @@
+#!/bin/sh
+
+modprobe uinput || true
+if [ -f /usr/lib/sysusers.d/lotus.conf ]; then
+    systemd-sysusers lotus.conf || true
+fi
+if [ -e /dev/uinput ]; then
+    setfacl -m u:uinput_proxy:rw /dev/uinput || true
+fi
+
+# Enumerate accounts after live-config creates the Live user.
+awk -F: '$3 >= 1000 && $3 < 65000 && $7 !~ /(nologin|false)$/ {print $1}' /etc/passwd |
+    while IFS= read -r user; do
+        systemctl start "fcitx5-lotus-server@$user.service" || true
+    done
