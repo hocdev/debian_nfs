@@ -10,7 +10,6 @@ if [ "$isJM" != "" ];then
         exit 0;
     fi
 
-    # 已经在found-themes内做了默认修改，此处不必替换修改。
     #for file in "$themes"/*; do
     #    if [ -d "${file}" ]; then
     #            theme="${file}/gtk-3.0/window-headbar.css"

@@ -51,7 +51,7 @@ def fillKeyFile(keyfile, items):
             keyfile.set_string_list(DESKTOP_GROUP, key, item)
 
 def escape_space(string):
-    return string.replace(" ", "\ ")
+    return string.replace(" ", r"\ ")
 
 def try_icon_name(filename):
     # Detect if the user picked an icon, and make
@@ -97,7 +97,7 @@ def set_icon_string(image, icon):
     else:
         image.props.icon_name = strip_extensions(icon)
 def judge_name_text(name_text):
-    punctuation = ",./<>?;':[]\{}|=-+)(*&^%$#@!~`\""
+    punctuation = ",./<>?;':[]\\{}|=-+)(*&^%$#@!~`\""
 
     for letter in name_text:
         if letter in punctuation:
@@ -145,8 +145,6 @@ def ask_error(msg):
 
 
 
-DESKTOP_GROUP = GLib.KEY_FILE_DESKTOP_GROUP
-
 class IconPicker(object):
     def __init__(self, dialog, button, image):
         self.dialog = dialog
@@ -184,7 +182,6 @@ class IconPicker(object):
             if self.image.props.file == None:
                 while self.image.props.file == None:
                     ask_error(_("ERROR:Image can't be NULL and Image must be exists"))
-                    chooser.connect("update-preview", self.update_icon_preview_cb, preview)
                     response = chooser.run()
                     if response == Gtk.ResponseType.ACCEPT:
                         self.image.props.file = chooser.get_filename()
@@ -196,11 +193,14 @@ class IconPicker(object):
     def update_icon_preview_cb(self, chooser, preview):
         filename = chooser.get_preview_filename()
         chooser.set_preview_widget_active(False)
-        if os.path.isfile(filename):
+        if not filename or not os.path.isfile(filename):
+            return
+        try:
             pixbuf = GdkPixbuf.Pixbuf.new_from_file_at_size(filename, 128, 128)
-            if pixbuf is not None:
-                preview.set_from_pixbuf(pixbuf)
-                chooser.set_preview_widget_active(True)
+        except GLib.Error:
+            return
+        preview.set_from_pixbuf(pixbuf)
+        chooser.set_preview_widget_active(True)
 
 class ItemEditor(object):
     ui_file = None

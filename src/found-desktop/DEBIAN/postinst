@@ -25,7 +25,6 @@ if [ ! -L $unregistered2 ];then
     ln -sf $dire/found-desktop/data/bg-unregistered-en.png $unregistered2
 fi
 
-#BUG-11600:锁屏认证过程中审计日志无法写入,增加写入权限。
 if [ -L "/usr/sbin/setcap" ] || [ -e "/sbin/setcap" ];then
     setcap CAP_AUDIT_WRITE+ep /usr/libexec/cdos-user-verify || true
 fi

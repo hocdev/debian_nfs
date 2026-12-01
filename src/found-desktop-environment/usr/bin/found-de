@@ -1,6 +1,5 @@
 #!/bin/bash
 
-# 输出当前桌面环境的安装包列表及其版本号
 print_help()
 {
     echo "options: -v  print current found de version."

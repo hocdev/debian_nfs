@@ -7,6 +7,7 @@
 #include <unistd.h>
 
 typedef struct {
+    gboolean installing;
     GtkWidget *window;
     GtkWidget *stack;
     GtkWidget *step_icons[4];
@@ -37,6 +38,7 @@ typedef struct {
     /* Page 4: Done */
     GtkWidget *lbl_done_title;
     GtkWidget *lbl_done_desc;
+    GtkWidget *btn_reboot;
 } AppState;
 
 typedef struct {
@@ -91,6 +93,9 @@ static void backend_progress_cb(double fraction, const char *status, const char 
 
 static gboolean on_idle_done(gpointer data) {
     DoneMsg *d = (DoneMsg *)data;
+    d->app->installing = FALSE;
+    gtk_window_set_deletable(GTK_WINDOW(d->app->window), TRUE);
+    gtk_widget_set_sensitive(d->app->btn_reboot, d->success);
     if (d->success) {
         gtk_label_set_text(GTK_LABEL(d->app->lbl_done_title), "Installation Complete");
         gtk_label_set_text(GTK_LABEL(d->app->lbl_done_desc),
@@ -151,16 +156,13 @@ static void on_setup_install(GtkButton *btn, gpointer user_data) {
     const char *pass2 = gtk_entry_get_text(GTK_ENTRY(app->entry_confirm));
     const char *hostname = gtk_entry_get_text(GTK_ENTRY(app->entry_hostname));
 
-    if (!username || !*username || strchr(username, ' ')) {
-        gtk_label_set_text(GTK_LABEL(app->lbl_form_error), "Username must be non-empty without spaces.");
+    const char *account_error = vos_installer_account_error(username, pass1, hostname);
+    if (account_error) {
+        gtk_label_set_text(GTK_LABEL(app->lbl_form_error), account_error);
         return;
     }
-    if (!pass1 || !*pass1 || strcmp(pass1, pass2) != 0) {
-        gtk_label_set_text(GTK_LABEL(app->lbl_form_error), "Passwords do not match or are empty.");
-        return;
-    }
-    if (!hostname || !*hostname) {
-        gtk_label_set_text(GTK_LABEL(app->lbl_form_error), "Hostname cannot be empty.");
+    if (strcmp(pass1, pass2) != 0) {
+        gtk_label_set_text(GTK_LABEL(app->lbl_form_error), "Passwords do not match.");
         return;
     }
 
@@ -193,7 +195,15 @@ static void on_setup_install(GtkButton *btn, gpointer user_data) {
 
     set_active_step(app, 2);
     gtk_stack_set_visible_child_name(GTK_STACK(app->stack), "install");
-    g_thread_new("vos-install-worker", install_thread_fn, d);
+    app->installing = TRUE;
+    gtk_window_set_deletable(GTK_WINDOW(app->window), FALSE);
+    g_thread_unref(g_thread_new("vos-install-worker", install_thread_fn, d));
+}
+
+static gboolean on_window_delete(GtkWidget *widget, GdkEvent *event, gpointer user_data) {
+    (void)widget;
+    (void)event;
+    return ((AppState *)user_data)->installing;
 }
 
 static void on_reboot_clicked(GtkButton *btn, gpointer user_data) {
@@ -422,7 +432,7 @@ static GtkWidget *build_done_page(AppState *app) {
 
     GtkWidget *btns = gtk_box_new(GTK_ORIENTATION_HORIZONTAL, 10);
     GtkWidget *btn_close = gtk_button_new_with_label("Close");
-    GtkWidget *btn_reboot = gtk_button_new_with_label("Restart Now");
+    GtkWidget *btn_reboot = app->btn_reboot = gtk_button_new_with_label("Restart Now");
     gtk_style_context_add_class(gtk_widget_get_style_context(btn_reboot), "suggested-action");
     g_signal_connect(btn_close, "clicked", G_CALLBACK(on_close_clicked), app);
     g_signal_connect(btn_reboot, "clicked", G_CALLBACK(on_reboot_clicked), app);
@@ -458,6 +468,7 @@ int main(int argc, char **argv) {
     gtk_window_set_default_size(GTK_WINDOW(app.window), 860, 560);
     gtk_window_set_position(GTK_WINDOW(app.window), GTK_WIN_POS_CENTER);
     g_signal_connect(app.window, "destroy", G_CALLBACK(gtk_main_quit), NULL);
+    g_signal_connect(app.window, "delete-event", G_CALLBACK(on_window_delete), &app);
 
     GtkWidget *root = gtk_box_new(GTK_ORIENTATION_HORIZONTAL, 0);
     gtk_container_add(GTK_CONTAINER(app.window), root);

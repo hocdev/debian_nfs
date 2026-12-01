@@ -1,16 +1,19 @@
-import os, apport.packaging, re
-from apport.hookutils import *
+import re
+
+import apport.packaging
+
 
 def add_info(report):
-	# the issue is not in the cdos-settings-daemon code so reassign
-	if "Stacktrace" in report and "/usr/lib/cdos-settings-daemon-3.0" in report["Stacktrace"]:
-		for words in report["Stacktrace"].split():
-			if words.startswith("/usr/lib/cdos-settings-daemon-3.0"):
-			    if apport.packaging.get_file_package(words) != 'cdos-settings-daemon':
-    				report.add_package_info(apport.packaging.get_file_package(words))
-    				return    			
-    		    # update the title to reflect the component and tab	
-			    component = re.compile("lib(\w*).so").search(words).groups(1)[0]
-			    report['Title'] = '[%s]: %s' % (component, report.get('Title', report.standard_title()))
-			    report['Tags'] = '%s %s' % (report.get('Tags', ""), component)
-			    break # Stop on the first .so that's the interesting one
+    for path in report.get("Stacktrace", "").split():
+        match = re.fullmatch(r"/usr/lib/cdos-settings-daemon-3\.0/lib([\w-]+)\.so", path)
+        if not match:
+            continue
+        package = apport.packaging.get_file_package(path)
+        if package and package not in {"found-settings-daemon", "cdos-settings-daemon"}:
+            report.add_package_info(package)
+            return
+        component = match[1]
+        title = report.get("Title") or report.standard_title()
+        report["Title"] = f"[{component}]: {title}"
+        report["Tags"] = f"{report.get('Tags', '')} {component}".strip()
+        return

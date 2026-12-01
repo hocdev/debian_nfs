@@ -255,7 +255,7 @@ index 45ce17d..3ade7a1 100644
      CdosPopupMenuItem *scheduleManageBtn;
      CdosPopupMenuItem *timeSettingBtn;
      CdosPopupSeparatorMenuItem *separatorItem;
-+    //语音控制
++
 +    GDBusProxy *vc_proxy;
  };
  
@@ -354,7 +354,7 @@ index 45ce17d..3ade7a1 100644
  
      apply_settings (self);
 +
-+    //连接语音控制
++
 +    g_dbus_proxy_new_for_bus (G_BUS_TYPE_SESSION,
 +                          G_DBUS_PROXY_FLAGS_NONE,
 +                          NULL,

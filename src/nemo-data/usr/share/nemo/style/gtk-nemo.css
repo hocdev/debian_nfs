@@ -112,12 +112,11 @@ NemoDesktopWindow GtkPaned {
 .nemo-window {
 }
 
-.sidebar, /* 侧边栏: nemo-places-sidebar 和 sidebar-name 的父容器*/
-.nemo-window-paned > separator /* 侧边栏与右侧的分隔线 */{
+.sidebar,
+.nemo-window-paned > separator {
     background: none;
 }
 
-/*tree-view 的父容器 */
 .nemo-places-sidebar {
     padding-left: 8px;
     padding-right: 10px;
@@ -125,7 +124,6 @@ NemoDesktopWindow GtkPaned {
     border: none;
 }
 
-/* 侧边栏鼠标操作区 */
 .tree-view {
     background: none;
     padding: 4px;
@@ -145,7 +143,6 @@ NemoDesktopWindow GtkPaned {
     color: @theme_selected_fg_color;
 }
 
-/* 状态栏 */
 .statusbar {
     background-color: shade(@theme_bg_color, 1.2);
     font-weight: 400;
@@ -157,8 +154,6 @@ NemoDesktopWindow GtkPaned {
     background-color: @wm_bg_a;
 }
 
-/* 工具栏 */
-/* 去除工具栏中所有默认padding和margin */
 .primary-toolbar,
 .primary-toolbar * {
     padding: 0px;
@@ -171,7 +166,6 @@ NemoDesktopWindow GtkPaned {
     margin-bottom: 6px;
 }
 
-/* 图标及名称 */
 .name-box{
     padding-left: 18px;
 }
@@ -187,7 +181,6 @@ NemoDesktopWindow GtkPaned {
     margin: 0px;
 }
 
-/* 工具栏按钮 (image-button 也是) */
 .toolbar-button {
     background: none;
     background-color: shade(@theme_bg_color, 1.2);
@@ -211,24 +204,20 @@ NemoDesktopWindow GtkPaned {
     background-color: @wm_button_active_color_a;
 }
 
-/* 菜单选项 */
 .menu-options-box {
     margin-left: 6px;
 }
 
 /* GtkMenu */
-/* 注销此处样式，统一使用gtk默认样式 */
 /* menu {
     border-radius: 6px;
 } */
 
-/* 菜单分割线 */
 /* menu separator {
     margin-left: 6px;
     margin-right: 6px;
 } */
 
-/* 菜单项 */
 /* menu menuitem {
     font-weight: 400;
     min-height: 20px;
@@ -244,7 +233,6 @@ menu menuitem:disabled {
     color: @insensitive_fg_color;
 }*/
 
-/* 编辑栏，搜索栏 */
 .location-bar {
     background-color: @theme_bg_color;
     border: none;
@@ -260,7 +248,6 @@ menu menuitem:disabled {
     padding-right: 10px;
 }
 
-/* 搜索字符输入框 */
 .search-bar {
     box-shadow: none;
     background-color: @theme_bg_color;
@@ -270,7 +257,6 @@ menu menuitem:disabled {
     padding-right: 12px;
 }
 
-/* 搜索历史按钮 */
 .search-history-button {
     background-color: @theme_bg_color;
     color: #666666;
@@ -286,7 +272,6 @@ menu menuitem:disabled {
     color: #999999;
 }
 
-/* 地址栏 */
 .path-bar {
     background-color: @theme_bg_color;
     border: 1px solid @borders;
@@ -297,7 +282,6 @@ menu menuitem:disabled {
     border: none;
 }
 
-/* 地址栏按钮 */
 .path-bar .text-button {
     background: none;
     margin: 4px 0px;
@@ -315,13 +299,11 @@ menu menuitem:disabled {
     background-color: mix(@theme_bg_color, @theme_fg_color, 0.25);
 }
 
-/* 地址栏slider按钮 */
 .slider-button {
     margin: 4px;
     outline-style: none;
 }
 
-/* 地址栏图像显示按钮 */
 .pathbar-image-button {
     background: none;
     margin-left: 18px;
@@ -329,37 +311,31 @@ menu menuitem:disabled {
     outline-style: none;
 }
 
-/* 前进、后退所在的box */
 .navigation-box {
     padding-right: 0px;
 }
 
-/* 设置界面主窗口 */
 .file-management-dialog {
     background-color: shade(@theme_bg_color, 1.2);
     /* border-radius:0px 0px 6px 6px; */
 }
 
-/* 设置界面侧边栏的父容器 */
 .file-management-sidebar-box {
     background-color: @theme_bg_color;
     /* border-radius: 0px 0px 0px 6px; */
 }
 
-/* 设置界面侧边栏 */
 stacksidebar.sidebar:dir(ltr) list,
 stacksidebar.sidebar.left list,
 stacksidebar.sidebar.left:dir(ltr) list {
     border-style: none;
 }
 
-/* 设置界面侧边栏中的每一行 */
 stacksidebar row:not(:selected):hover{
     background-color: mix(@theme_bg_color, @theme_fg_color, 0.2);
     /* border-radius: 4px; */
 }
 
-/* 注销此处样式，统一使用gtk默认样式 */
 /* stacksidebar row:selected,
 stacksidebar row:selected label {
     background-color: @theme_selected_bg_color;
@@ -367,7 +343,6 @@ stacksidebar row:selected label {
     color: @theme_selected_fg_color;
 } */
 
-/* 下拉列表 */
 /* combobox .combo {
     border-style: none;
     background-color: @theme_bg_color;
@@ -381,14 +356,12 @@ stacksidebar row:selected label {
     padding-right: 30px;
 } */
 
-/* 设置界面-列表列:box */
 /* .setting-column-chooser {
     padding-top: 22px;
     padding-left: 23px;
     padding-right: 40px;
 } */
 
-/* 设置界面-列表列:treeview */
 /* .list-column-treeview {
     padding: 4px;
     margin-right: 20px;
@@ -420,7 +393,6 @@ stacksidebar row:selected label {
     border-radius: 0px;
 }
 */
-/* 搜索历史记录 */
 .search-history-label {
     margin-left: 26px;
 }
@@ -443,12 +415,10 @@ stacksidebar row:selected label {
     padding: 5px;
 }
 
-/* 内容区 */
 .nemo-content-hpaned{
     background-color: shade(@theme_bg_color, 1.2);
 }
 
-/* 详细信息模式treeview */
 .nemo-list-treeview *{
     border: none;
 }

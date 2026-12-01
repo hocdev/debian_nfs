@@ -1,4 +1,8 @@
 # livecd desktop customization
+if ! grep -Eq '(^|[[:space:]])boot=live([[:space:]]|$)' /proc/cmdline; then
+    return 0
+fi
+
 gsettings set org.cdos.settings-daemon.plugins.power sleep-display-ac 0
 gsettings set org.cdos.settings-daemon.plugins.power sleep-display-battery 0
 gsettings set org.cdos.settings-daemon.plugins.power sleep-inactive-ac-timeout 0

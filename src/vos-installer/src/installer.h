@@ -6,7 +6,8 @@
 
 #define ASSETS_DIR "/usr/share/vos-installer/assets"
 #define SQUASHFS_PATH "/run/live/medium/live/filesystem.squashfs"
-#define TARGET_MOUNT "/tmp/vos-target"
+#define INSTALLER_RUN_DIR "/run/vos-installer"
+#define TARGET_MOUNT INSTALLER_RUN_DIR "/target"
 
 typedef struct {
     char *device;       /* e.g. /dev/sda or /dev/nvme0n1 */
@@ -30,6 +31,7 @@ GList *vos_installer_list_disks(void);
 void vos_installer_free_disks(GList *disks);
 gboolean vos_installer_is_uefi(void);
 guint64 vos_installer_get_ram_mb(void);
+const char *vos_installer_account_error(const char *username, const char *password, const char *hostname);
 
 gboolean vos_installer_run(const InstallConfig *cfg,
                            ProgressCallback cb,

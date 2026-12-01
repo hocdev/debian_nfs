@@ -405,20 +405,6 @@ gsm_get_dialog (GsmDialogLogoutType type,
                 gtk_dialog_add_button (GTK_DIALOG (logout_dialog),
                                        _("_Cancel"),
                                        GTK_RESPONSE_CANCEL);
-                /*
-                gtk_dialog_add_button (GTK_DIALOG (logout_dialog),
-                                               _("_Switch User"),
-                                               GSM_LOGOUT_RESPONSE_SWITCH_USER);
-
-                gtk_dialog_add_button (GTK_DIALOG (logout_dialog),
-                                               _("L_ock Screen"),
-                                               GSM_LOGOUT_RESPONSE_LOCK_SCREEN);
-                
-                //系统监视器
-                gtk_dialog_add_button (GTK_DIALOG (logout_dialog),
-                                       _("System _Monitor"),
-                                       GSM_LOGOUT_RESPONSE_SYSTEM_MONITOR);
-                */
                 gtk_window_set_title (GTK_WINDOW (logout_dialog), _("Logout"));
 
                 gtk_dialog_add_button (GTK_DIALOG (logout_dialog),

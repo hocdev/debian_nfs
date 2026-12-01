@@ -1165,11 +1165,6 @@ cancel_end_session (GsmManager *manager)
         }
         manager->priv->inhibitor_dialog = NULL;
 
-        /* clear all JIT inhibitors
-         * 这个 foreach remove 会导致 end phase 继续执行
-         * 将设置 phase 挪到后面，
-         * set phase 为 running 后，
-         * 直接 start phase*/
     	gsm_store_foreach (manager->priv->inhibitors,
 			print_all_inhibitors,
 			NULL);
@@ -1195,7 +1190,6 @@ cancel_end_session (GsmManager *manager)
 static void
 end_session_or_show_shell_dialog (GsmManager *manager)
 {
-	// 不管是重启关机还是注销，都会走到这里，因为最终都会 query end session
         gboolean logout_prompt;
         GsmShellEndSessionDialogType type;
 	GsmLogoutAction action;
@@ -1233,7 +1227,6 @@ end_session_or_show_shell_dialog (GsmManager *manager)
                         //show_shell_end_session_dialog (manager, type);
 			            show_inhibitor_dialog (manager, action, type);
                 } else {
-                        //重启时，从 RUNNING end phase 到 query end session, 此时直接 end phase
                         end_phase (manager);
                 }
                 break;
@@ -1994,10 +1987,6 @@ _handle_client_end_session_response (GsmManager *manager,
                                      gboolean    cancel,
                                      const char *reason)
 {
-        /*
-         * 结束 session 时，逐个关闭 client, client 收到结束的信号，发出 end-session-response 信号
-         * 其中 cancel 表示什么？
-         * */
         /* just ignore if received outside of shutdown */
         if (manager->priv->phase < GSM_MANAGER_PHASE_QUERY_END_SESSION) {
                 return;
@@ -2033,7 +2022,6 @@ _handle_client_end_session_response (GsmManager *manager,
                 }
 
                 cookie = _generate_unique_cookie (manager);
-		// xunli 为什么要加 client？/
 		g_debug ("hi, this is client: %s %s Not respo\n", app_id, reason);
                 inhibitor = gsm_inhibitor_new_for_client (gsm_client_peek_id (client),
                                                           app_id,
@@ -2353,8 +2341,6 @@ on_store_inhibitor_removed (GsmStore   *store,
 
         update_idle (manager);
 
-	//注释起来，因为注销提醒 inhibitors，
-	//一旦保存文件后，inhibitors remove 出发，就会直接注销或者重启
 
 /*        if (manager->priv->phase >= GSM_MANAGER_PHASE_QUERY_END_SESSION) {
                 g_print ("session %s %d\n", __func__, __LINE__);
@@ -2637,7 +2623,6 @@ gsm_manager_reboot (GsmExportedManager    *skeleton,
 
         manager->priv->pending_end_session_tasks = g_slist_prepend (manager->priv->pending_end_session_tasks,
                                                                     task);
-	// 不要直接 request reboot， 而是打开重启的 dialog
 	show_reboot_or_shutdown_dialog ( manager, TRUE);
 
 //        request_reboot (manager);
@@ -2772,7 +2757,6 @@ static void
 user_logout (GsmManager           *manager,
              GsmManagerLogoutMode  mode)
 {
-	// 这里处理的是注销而已
         GsmShellEndSessionDialogType  type = 0;
 	gboolean logout_prompt;
 	logout_prompt = g_settings_get_boolean (manager->priv->settings,
@@ -2784,9 +2768,6 @@ user_logout (GsmManager           *manager,
         }
 
         if ( mode ==  GSM_MANAGER_LOGOUT_MODE_NORMAL && logout_prompt){
-		// 注意 type，重启 end phase 到这个阶段，也要判断是否有 inhibitors
-                // 上面的注释是错误的理解，这个阶段并不需要 inhibitors，因为这时候还没有 end phase
-                // 这里仅仅是 handle-logout
                 show_shell_end_session_dialog (manager, type);
 	}else {
 
@@ -3629,7 +3610,6 @@ logout_dialog_response (GsmLogoutDialog *logout_dialog,
                 break;
         case GSM_LOGOUT_RESPONSE_SWITCH_USER:
                 //request_switch_user (display, manager);
-                //切换用户前，卸载所有mount到/media/用户名下面的设备
                 g_spawn_command_line_async ("unmount-mounts", NULL);
                 g_spawn_command_line_async ("dm-tool switch-to-greeter", NULL);
                 break;
@@ -3652,7 +3632,6 @@ logout_dialog_response (GsmLogoutDialog *logout_dialog,
                  * initiate the logout in NO_CONFIRMATION mode.
                  */
                 //system ("xset dpms force off");
-                //注销前，卸载所有mount到/media/用户名下面的设备
                 g_spawn_command_line_async ("unmount-mounts", NULL);
 		//system ("unmount-mounts");
                 request_logout (manager, GSM_MANAGER_LOGOUT_MODE_NO_CONFIRMATION);
@@ -3660,7 +3639,6 @@ logout_dialog_response (GsmLogoutDialog *logout_dialog,
                 break;
         case GSM_LOGOUT_RESPONSE_LOCK_SCREEN:
                 //system ("cdos-screensaver-command --lock");
-                //改为异步调用，mate锁屏没有返回值，
                 //The calling thread is blocked because no reply is received.
                 g_dbus_connection_call (manager->priv->connection,
                                              ssname,
@@ -3676,7 +3654,6 @@ logout_dialog_response (GsmLogoutDialog *logout_dialog,
                                              NULL);
                 break;
         case GSM_LOGOUT_RESPONSE_SYSTEM_MONITOR:
-                //系统监视器需要异步执行
                 spawn_command_line_async ("gnome-system-monitor");
                 break;
         default:
@@ -3770,8 +3747,6 @@ show_shell_end_session_dialog (GsmManager                   *manager,
 //						"Are you sure to quit?");
   //      g_print ("%s %d\n", __func__, __LINE__);
 	g_signal_connect (dialog, "response", G_CALLBACK (logout_dialog_response), manager);
-	// 打印出所有 inhibitors，peek—reason
-	// 打印出 type
 	// xunli
 	//gsm_store_foreach (manager->priv->inhibitors,
 	//		print_all_inhibitors,
@@ -3787,7 +3762,6 @@ static void
 show_reboot_or_shutdown_dialog (GsmManager                   *manager,
                                 gboolean is_reboot)
 {
-	// 是否需要加上对 cdos 的判断？ 其实不太需要
         //if (!gsm_shell_is_running (manager->priv->shell))
         //        return;
         if (manager->priv->phase >= GSM_MANAGER_PHASE_QUERY_END_SESSION) {

@@ -24,7 +24,6 @@ if [ -z "$2" ]; then
     passwd="123456"
 fi
 
-#如果当前用户不在sambashare组，添加到sambashare组
 RES=`groups "$user" | grep "sambashare"`
 if [ -z "$RES" ]; then
     sudo usermod -a -G sambashare "$user"

@@ -72,7 +72,8 @@ build_pkg_from_src() (
     vos-installer) built_path=usr/bin/vos-installer ;;
   esac
   if [[ -n "$built_path" ]]; then
-    make -C "$stage/src" clean all || return 1
+    make -C "$stage/src" clean || return 1
+    make -C "$stage/src" all || return 1
     install -D -s -m 755 "$stage/src/${built_path##*/}" "$stage/$built_path" || return 1
   fi
   rm -rf "$stage/src" "$stage/taskbar"
@@ -268,13 +269,13 @@ for root, _, files in os.walk(stage):
             os.chmod(path, 0o755)
 PY
 
-  local size_dirs=""
+  local -a size_dirs=()
   for d in usr etc lib var opt; do
-    [ -d "$stage/$d" ] && size_dirs="$size_dirs $stage/$d" || true
+    [ -d "$stage/$d" ] && size_dirs+=("$stage/$d")
   done
   local installed_kb=0
-  if [ -n "$size_dirs" ]; then
-    installed_kb=$(du -sk $size_dirs | awk '{sum+=$1} END{print sum}')
+  if [ "${#size_dirs[@]}" -gt 0 ]; then
+    installed_kb=$(du -sk "${size_dirs[@]}" | awk '{sum+=$1} END{print sum}')
   fi
 
   sed -i -e "s|^Maintainer:.*|Maintainer: $MAINTAINER_NAME <$MAINTAINER_EMAIL>|" \

@@ -2,9 +2,11 @@
 #include "installer.h"
 
 #include <ctype.h>
+#include <fcntl.h>
+#include <gio/gio.h>
 #include <stdio.h>
-#include <stdlib.h>
 #include <string.h>
+#include <sys/file.h>
 #include <sys/stat.h>
 #include <sys/sysinfo.h>
 #include <sys/wait.h>
@@ -65,6 +67,20 @@ guint64 vos_installer_get_ram_mb(void) {
     if (sysinfo(&si) != 0)
         return 0;
     return ((guint64)si.totalram * si.mem_unit) / (1024ULL * 1024ULL);
+}
+
+const char *vos_installer_account_error(const char *username, const char *password, const char *hostname) {
+    if (g_strcmp0(username, "root") == 0)
+        return "The root account already exists. Choose another username.";
+    if (!username ||
+        !g_regex_match_simple("\\A[a-z_][a-z0-9_-]{0,31}\\z", username, 0, 0))
+        return "Choose a username of up to 32 characters using lowercase letters, digits, underscores or hyphens. Start with a lowercase letter or underscore.";
+    if (!password || !*password || strpbrk(password, "\r\n"))
+        return "Enter a non-empty password without line breaks.";
+    if (!hostname ||
+        !g_regex_match_simple("\\A[A-Za-z0-9](?:[A-Za-z0-9-]{0,61}[A-Za-z0-9])?\\z", hostname, 0, 0))
+        return "Enter a hostname of up to 63 letters, digits or hyphens. Start and end with a letter or digit.";
+    return NULL;
 }
 
 GList *vos_installer_list_disks(void) {
@@ -136,49 +152,30 @@ static void unmount_target_all(void) {
     }
 }
 
-static gboolean unpack_squashfs(ProgressCallback cb, gpointer cb_data) {
-    if (cb) cb(0.20, "Unpacking system image (filesystem.squashfs)...", "Running unsquashfs...", cb_data);
-
-    char *argv[] = {
-        "unsquashfs", "-f", "-n", "-d", TARGET_MOUNT, SQUASHFS_PATH, NULL
-    };
-    int stdout_fd = -1;
-    GPid pid = 0;
-    GError *err = NULL;
-
-    if (!g_spawn_async_with_pipes(NULL, argv, NULL,
-                                  G_SPAWN_SEARCH_PATH | G_SPAWN_DO_NOT_REAP_CHILD,
-                                  NULL, NULL, &pid, NULL, &stdout_fd, NULL, &err)) {
-        if (cb && err) cb(0.20, "Failed to launch unsquashfs", err->message, cb_data);
-        if (err) g_error_free(err);
+static gboolean set_account_password(const InstallConfig *cfg) {
+    g_autoptr(GSubprocess) process = g_subprocess_new(
+        G_SUBPROCESS_FLAGS_STDIN_PIPE, NULL, "chroot", TARGET_MOUNT, "chpasswd", NULL);
+    if (!process)
         return FALSE;
-    }
 
-    FILE *fp = fdopen(stdout_fd, "r");
-    char buf[512];
-    double last_frac = 0.20;
-    if (fp) {
-        while (fgets(buf, sizeof(buf), fp) != NULL) {
-            /* unsquashfs prints progress percentage when -n is omitted or summary */
-            char *pct = strrchr(buf, '%');
-            if (pct && pct > buf) {
-                char *s = pct - 1;
-                while (s > buf && (isdigit((unsigned char)*s) || *s == ' '))
-                    s--;
-                int val = atoi(s);
-                if (val >= 0 && val <= 100) {
-                    last_frac = 0.20 + 0.50 * (val / 100.0);
-                    if (cb) cb(last_frac, "Unpacking system image...", NULL, cb_data);
-                }
-            }
-        }
-        fclose(fp);
-    }
+    g_autofree char *input = g_strdup_printf("%s:%s\n", cfg->username, cfg->password);
+    return g_subprocess_communicate_utf8(process, input, NULL, NULL, NULL, NULL) &&
+           g_subprocess_get_successful(process);
+}
 
-    int status = 0;
-    waitpid(pid, &status, 0);
-    g_spawn_close_pid(pid);
-    return WIFEXITED(status) && WEXITSTATUS(status) == 0;
+static gboolean disk_contains_live_image(const char *disk) {
+    g_autofree char *source = read_cmd_line("findmnt -n -o SOURCE -T " SQUASHFS_PATH);
+    if (!source || !g_str_has_prefix(source, "/dev/"))
+        return FALSE;
+
+    g_autofree char *quoted = g_shell_quote(source);
+    g_autofree char *command = g_strdup_printf("lsblk -nrs -o PATH -- %s", quoted);
+    g_autofree char *parents = read_cmd_line(command);
+    if (!parents)
+        return FALSE;
+
+    g_auto(GStrv) devices = g_strsplit(parents, "\n", -1);
+    return g_strv_contains((const char * const *)devices, disk);
 }
 
 gboolean vos_installer_run(const InstallConfig *cfg,
@@ -190,8 +187,29 @@ gboolean vos_installer_run(const InstallConfig *cfg,
     char *p_root = NULL;
     gboolean ok = FALSE;
 
+    const char *account_error = vos_installer_account_error(cfg->username, cfg->password, cfg->hostname);
+    if (account_error) {
+        *error_out = g_strdup(account_error);
+        return FALSE;
+    }
+
     if (!g_file_test(SQUASHFS_PATH, G_FILE_TEST_EXISTS)) {
         *error_out = g_strdup("Live image not found at " SQUASHFS_PATH);
+        return FALSE;
+    }
+    if (disk_contains_live_image(cfg->disk_device)) {
+        *error_out = g_strdup("The target disk contains the running Live system. Select a different disk.");
+        return FALSE;
+    }
+    if (g_mkdir_with_parents(TARGET_MOUNT, 0700) != 0) {
+        *error_out = g_strdup("Failed to create the installer's mount directory.");
+        return FALSE;
+    }
+    int lock = open(INSTALLER_RUN_DIR "/install.lock", O_RDWR | O_CREAT | O_CLOEXEC | O_NOFOLLOW, 0600);
+    if (lock < 0 || flock(lock, LOCK_EX | LOCK_NB) != 0) {
+        if (lock >= 0)
+            close(lock);
+        *error_out = g_strdup("Could not lock the installer workspace. Another installation may be running.");
         return FALSE;
     }
 
@@ -243,7 +261,6 @@ gboolean vos_installer_run(const InstallConfig *cfg,
     g_free(cmd);
 
     /* 3. Mount target */
-    g_mkdir_with_parents(TARGET_MOUNT, 0755);
     cmd = g_strdup_printf("mount '%s' '%s'", p_root, TARGET_MOUNT);
     if (!run_cmd(cmd, cb, cb_data, 0.19, "Mounting target filesystem...")) {
         g_free(cmd);
@@ -264,7 +281,8 @@ gboolean vos_installer_run(const InstallConfig *cfg,
     }
 
     /* 4. Unpack squashfs */
-    if (!unpack_squashfs(cb, cb_data)) {
+    if (!run_cmd("unsquashfs -f -n -d " TARGET_MOUNT " " SQUASHFS_PATH,
+                 cb, cb_data, 0.20, "Unpacking system image...")) {
         *error_out = g_strdup("Failed to unpack system image.");
         goto out;
     }
@@ -315,10 +333,14 @@ gboolean vos_installer_run(const InstallConfig *cfg,
             g_string_append(fstab, "/swapfile\tnone\tswap\tsw\t0\t0\n");
         }
     }
-    g_file_set_contents(TARGET_MOUNT "/etc/fstab", fstab->str, -1, NULL);
+    gboolean fstab_written = g_file_set_contents(TARGET_MOUNT "/etc/fstab", fstab->str, -1, NULL);
     g_string_free(fstab, TRUE);
     g_free(root_uuid);
     g_free(efi_uuid);
+    if (!fstab_written) {
+        *error_out = g_strdup("Failed to write the installed system's /etc/fstab.");
+        goto out;
+    }
 
     /* 7. Hostname, hosts, timezone, machine-id */
     g_file_set_contents(TARGET_MOUNT "/etc/hostname", cfg->hostname, -1, NULL);
@@ -341,28 +363,24 @@ gboolean vos_installer_run(const InstallConfig *cfg,
     /* 8. User creation & live cleanup */
     char *q_user = g_shell_quote(cfg->username);
     char *q_full = g_shell_quote(cfg->full_name);
-    char *q_pass = g_shell_quote(cfg->password);
     cmd = g_strdup_printf(
-        "chroot " TARGET_MOUNT " useradd -m -s /bin/bash -c %s -G sudo,adm,cdrom,dip,plugdev,netdev %s && "
-        "printf '%%s:%%s\\n' %s %s | chroot " TARGET_MOUNT " chpasswd",
-        q_full, q_user, q_user, q_pass);
-    if (!run_cmd(cmd, cb, cb_data, 0.84, "Creating user account...")) {
-        g_free(cmd);
-        g_free(q_user);
-        g_free(q_full);
-        g_free(q_pass);
-        *error_out = g_strdup("Failed to create user account.");
+        "chroot " TARGET_MOUNT " useradd -m -s /bin/bash -c %s -G sudo,adm,cdrom,dip,plugdev,netdev -- %s",
+        q_full, q_user);
+    gboolean account_created = run_cmd(cmd, cb, cb_data, 0.84, "Creating user account...");
+    g_free(cmd);
+    g_free(q_full);
+    g_free(q_user);
+    if (!account_created || !set_account_password(cfg)) {
+        *error_out = g_strdup("Failed to create the user account or set its password.");
         goto out;
     }
-    g_free(cmd);
-    g_free(q_user);
-    g_free(q_full);
-    g_free(q_pass);
 
     run_cmd("chroot " TARGET_MOUNT " sh -c 'DEBIAN_FRONTEND=noninteractive apt-get purge -y live-boot live-config live-config-systemd 2>/dev/null || true; "
-            "rm -f /etc/live/config.conf.d/10-vos-live.conf /etc/skel/Desktop/vos-install.desktop /home/*/Desktop/vos-install.desktop; "
-            "userdel -r user 2>/dev/null || true'",
+            "rm -f /etc/live/config.conf.d/10-vos-live.conf /etc/skel/Desktop/vos-install.desktop /home/*/Desktop/vos-install.desktop'",
             cb, cb_data, 0.87, "Removing live session configuration...");
+    if (!g_str_equal(cfg->username, "user"))
+        run_cmd("chroot " TARGET_MOUNT " userdel -r user 2>/dev/null || true",
+                cb, cb_data, 0.87, "Removing the live user account...");
 
     /* 9. Install GRUB2 bootloader */
     if (uefi) {
@@ -382,14 +400,18 @@ gboolean vos_installer_run(const InstallConfig *cfg,
     }
     g_free(cmd);
 
-    run_cmd("chroot " TARGET_MOUNT " update-initramfs -u -k all",
-            cb, cb_data, 0.98, "Updating initramfs...");
+    if (!run_cmd("chroot " TARGET_MOUNT " update-initramfs -u -k all",
+                 cb, cb_data, 0.98, "Updating initramfs...")) {
+        *error_out = g_strdup("Failed to update the installed system's initramfs.");
+        goto out;
+    }
 
     ok = TRUE;
     if (cb) cb(1.0, "Installation completed successfully.", "Done.", cb_data);
 
 out:
     unmount_target_all();
+    close(lock);
     g_free(p_efi);
     g_free(p_root);
     return ok;
