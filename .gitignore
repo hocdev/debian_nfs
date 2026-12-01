@@ -24,3 +24,5 @@
 /src/vos-installer/src/*.o
 /src/vos-installer/src/vos-installer
 /src/vos-installer/usr/bin/vos-installer
+tools/apply-vm-test.sh
+tools/check-lang.sh
