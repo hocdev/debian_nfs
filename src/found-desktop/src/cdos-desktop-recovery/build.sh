@@ -34,7 +34,7 @@ Description: Found Desktop Mutter 6 dependency
 Version: 3.36.9
 Requires: graphene-1.0 gio-2.0 gdk-x11-3.0 json-glib-1.0 glesv2 cairo pango gsettings-desktop-schemas
 Libs: -L"\${libdir}" -Wl,--allow-shlib-undefined -l:$soname.so.0.0.0
-Cflags: -I"$mutter_headers" -I"$mutter_headers/clutter" -I"$mutter_headers/cogl"
+Cflags: -I"$mutter_headers" -I"$mutter_headers/clutter" -I"$mutter_headers/cogl" -DCLUTTER_ENABLE_EXPERIMENTAL_API -DCOGL_ENABLE_EXPERIMENTAL_API
 EOF
 done
 

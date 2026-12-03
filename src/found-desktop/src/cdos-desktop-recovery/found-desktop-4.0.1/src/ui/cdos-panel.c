@@ -2,6 +2,7 @@
 #include <stddef.h>
 #include <meta/display.h>
 #include <meta/meta-workspace-manager.h>
+#include <meta/window.h>
 #include <meta/workspace.h>
 #include "cdos-panel.h"
 #include "cdos-window-manager.h"
@@ -19,25 +20,13 @@
 
 #ifndef HAVE_META_WINDOW_TILE
 # ifdef HAVE_META_WINDOW_TILE_SYMBOL
-# pragma message "Couldn't find meta_window_tile() function."
-# define HAVE_META_WINDOW_TILE
-typedef enum
-{
-  META_TILE_NONE,
-  META_TILE_LEFT,
-  META_TILE_RIGHT,
-  META_TILE_MAXIMIZED
-} MetaTileMode;
-
-extern void meta_window_tile (MetaWindow *window, MetaTileMode mode);
+#  define HAVE_META_WINDOW_TILE
 # endif
 #endif
 
 #ifndef HAVE_META_WINDOW_CAN_TILE_SIDE_BY_SIDE
 # ifdef HAVE_META_WINDOW_CAN_TILE_SIDE_BY_SIDE_SYMBOL
-# pragma message "Couldn't find meta_window_can_tile_side_by_side() function."
-# define HAVE_META_WINDOW_CAN_TILE_SIDE_BY_SIDE
-  extern gboolean meta_window_can_tile_side_by_side (MetaWindow *window);
+#  define HAVE_META_WINDOW_CAN_TILE_SIDE_BY_SIDE
 # endif
 #endif
 
