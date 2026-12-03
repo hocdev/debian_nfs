@@ -29,4 +29,6 @@ struct _CdosPanelItemTooltipClass
 
 
 CdosPanelItemTooltip *cdos_panel_item_tooltip_new (ClutterActor *item, const gchar *init_title, StSide orientation);
+void panel_item_tooltip_set_position (CdosTooltip *tooltip);
+
 #endif //__CDOS_PANEL_ITEM_TOOLTIP_TOOLTIP_H__

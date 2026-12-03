@@ -27,6 +27,7 @@
 #include "cdos-layout-manager.h"
 #include "cdos-drag-drop.h"
 #include "cdos-start.h"
+#include "cdos-screen-saver.h"
 #include "applet-menu.h"
 #include "applet-menu-private.h"
 #include "applet-menu-types.h"
@@ -37,9 +38,8 @@
 #include "applet-menu-search.h"
 
 #define APPLET_MENU_GET_PRIVATE(obj)      \
-(G_TYPE_INSTANCE_GET_PRIVATE((obj), APPLET_TYPE_MENU, AppletMenuPrivate))
+(applet_menu_get_instance_private ((obj)))
 
-G_DEFINE_TYPE(AppletMenu, applet_menu, CDOS_TYPE_ICONAPPLET);
 
 enum {
     VIEW_MODE_CHANGED,
@@ -84,6 +84,8 @@ struct _AppletMenuPrivate
     gulong      user_loaded_id;
     ActUser     *user;
 };
+
+G_DEFINE_TYPE_WITH_PRIVATE(AppletMenu, applet_menu, CDOS_TYPE_ICONAPPLET);
 static guint signals[LAST_SIGNAL] = {0};
 
 static AppletMenu *default_menu;
@@ -135,7 +137,6 @@ static void menu_on_search_finished (AppletMenuSearch *search, AppletMenu *self)
 //for all applications
 static void menu_load_applications (AppletMenu *self);
 
-static ClutterActor*   menu_get_user_face (ActUser *act_user, gint size);
 static void            menu_user_face_setup (AppletMenu *self, AppletShortcutButton *button);
 
 static void popup_menu_on_open_state_changed (CdosPopupMenuBase *popup_menu_base, 
@@ -204,7 +205,7 @@ menu_create_ui_frame (AppletMenu *self)
     clutter_actor_set_reactive(CLUTTER_ACTOR(priv->main_box),TRUE);
     st_widget_set_style_class_name ((StWidget *)priv->main_box, "menu-main-box");
 
-    priv->main_bin_box = (StBoxLayout *)st_box_layout_new ();
+    priv->main_bin_box = ST_WIDGET (st_box_layout_new ());
     menu_container_add_actor (CLUTTER_ACTOR (priv->main_box), (ClutterActor *)priv->main_bin_box,
                               "x-expand", TRUE,
                               "y-expand", TRUE,
@@ -223,7 +224,7 @@ menu_create_ui_frame (AppletMenu *self)
                               "x-align", CLUTTER_ACTOR_ALIGN_FILL,
                               "y-align", CLUTTER_ACTOR_ALIGN_FILL,
                               NULL);
-    clutter_actor_set_flags (priv->right_panel, CLUTTER_ACTOR_REACTIVE);
+    clutter_actor_set_flags (CLUTTER_ACTOR (priv->right_panel), CLUTTER_ACTOR_REACTIVE);
     g_signal_connect (priv->right_panel, 
                       "captured-event", 
                       G_CALLBACK (right_panel_on_captured_event), 
@@ -287,10 +288,10 @@ menu_create_ui_frame (AppletMenu *self)
     clutter_actor_hide ((ClutterActor *)priv->pane_search);
 }
 
-static void 
+G_GNUC_UNUSED static void
 menu_resize_cancel (AppletMenu *self)
 {
-    AppletMenuPrivate *priv = self->priv;
+    G_GNUC_UNUSED AppletMenuPrivate *priv = self->priv;
     applet_menu_set_display_cursor (META_CURSOR_DEFAULT);
     menu_reset_right_box_width (self);
 }
@@ -320,7 +321,7 @@ menu_set_main_box_size (AppletMenu *self)
     {
         h = monitor->height - (int)panel_height -10;
     }
-    clutter_actor_set_height (priv->main_box, h);
+    clutter_actor_set_height (CLUTTER_ACTOR (priv->main_box), h);
 }
 
 static void
@@ -398,7 +399,6 @@ applet_menu_class_init (AppletMenuClass *klass)
 {
 
     GObjectClass *gobject_class = G_OBJECT_CLASS (klass);
-    g_type_class_add_private (klass, sizeof (AppletMenuPrivate));
 
     gobject_class->dispose = applet_menu_dispose;
     gobject_class->finalize = applet_menu_finalize;
@@ -478,7 +478,7 @@ applet_menu_dispose (GObject *object)
 static void
 applet_menu_finalize (GObject *object)
 {
-    AppletMenuPrivate *priv = APPLET_MENU (object)->priv;
+    G_GNUC_UNUSED AppletMenuPrivate *priv = APPLET_MENU (object)->priv;
 
     default_menu = NULL;
 
@@ -490,7 +490,7 @@ menu_settings_on_changed (GSettings *settings,
                          gchar *key, 
                          AppletMenu *self)
 {
-    AppletMenuPrivate *priv = self->priv;
+    G_GNUC_UNUSED AppletMenuPrivate *priv = self->priv;
     
 }
 
@@ -584,7 +584,7 @@ menu_add_expand_group (AppletMenu *self)
                 NULL, 
                 (GCallback)menu_expand_group_callback, 
                 self);
-    st_widget_remove_style_class_name (button, "menu-shortcut-button");
+    st_widget_remove_style_class_name (ST_WIDGET (button), "menu-shortcut-button");
     menu_container_add_actor ((ClutterActor *)priv->left_panel_middle, (ClutterActor *)button, 
                               "x-align", CLUTTER_ACTOR_ALIGN_FILL,
                               "y-align", CLUTTER_ACTOR_ALIGN_FILL,
@@ -600,7 +600,7 @@ menu_expand_group_callback (AppletShortcutButton *button, AppletMenu *self)
 {
     AppletMenuPrivate *priv = self->priv;
     priv->group_expand = !priv->group_expand;
-    const gchar *label_text;
+    G_GNUC_UNUSED const gchar *label_text;
     if (priv->group_expand)
     {
         label_text = _("Retract");
@@ -619,7 +619,8 @@ static void
 menu_add_others_group (AppletMenu *self)
 {
     AppletMenuPrivate *priv = self->priv;
-    AppletShortcutButton *button_user, *button_file, *button_settings, *button_feedback, *button_power;
+    G_GNUC_UNUSED AppletShortcutButton *button_feedback;
+    AppletShortcutButton *button_user, *button_file, *button_settings, *button_power;
     priv->shortcut_group_others = applet_shortcut_group_new ();
     
     button_user = applet_shortcut_group_add_button (priv->shortcut_group_others, 
@@ -628,7 +629,7 @@ menu_add_others_group (AppletMenu *self)
                 NULL, 
                 self);
     menu_user_face_setup (self, button_user);
-    st_widget_add_style_class_name (button_user, "menu-button-user-face");
+    st_widget_add_style_class_name (ST_WIDGET (button_user), "menu-button-user-face");
     menu_container_add_actor ((ClutterActor *)priv->left_panel_bottom, 
                               (ClutterActor *)button_user, 
                               "x-expand", TRUE,
@@ -789,7 +790,7 @@ menu_others_group_settings_callback (AppletShortcutButton *button, AppletMenu *s
     applet_menu_close (); 
 }
 
-static void 
+G_GNUC_UNUSED static void
 menu_others_group_feedback_callback (AppletShortcutButton *button, AppletMenu *self)
 {
     cdos_util_spawn_command_line("cdos-welcome");
@@ -890,7 +891,7 @@ menu_group_user_lock_screen (AppletMenu *self)
 static void 
 menu_group_user_lock_callback (CdosPopupMenuItem *item, AppletMenu *self)
 {
-    g_idle_add (menu_group_user_lock_screen, self);
+    g_idle_add ((GSourceFunc) menu_group_user_lock_screen, self);
     applet_menu_close (); 
 }
 
@@ -926,7 +927,7 @@ menu_load_applications (AppletMenu *self)
                               NULL);
 }
 
-static void
+G_GNUC_UNUSED static void
 menu_load_favorites (AppletMenu *self) 
 {
     AppletMenuPrivate *priv = self->priv;
@@ -1045,91 +1046,6 @@ menu_search (AppletMenu *self)
 }
 
 static void
-drawing_area_on_repaint (StDrawingArea *area, gpointer user_data)
-{
-    cairo_surface_t *image = user_data;
-    cairo_t         *cr;
-    gint            w, h;
-    gfloat          aw, ah, icon_size;
-
-    if (image == NULL)
-        return ;
-    clutter_actor_get_size ((ClutterActor *)area, &aw, &ah);
-    //get the small one as icon_size;
-    icon_size = aw > ah ? ah : aw;
-
-    w = cairo_image_surface_get_width (image);
-    h = cairo_image_surface_get_height (image);
-
-    cr = st_drawing_area_get_context (area);
-    cairo_arc (cr, icon_size/2, icon_size/2, icon_size/2, 0, 2 * M_PI);
-    cairo_clip (cr);
-    cairo_scale (cr, icon_size/w, icon_size/h);
-    //cairo_new_path (cr);
-    cairo_set_source_surface (cr, image, 0, 0);
-    cairo_paint (cr);
-    cairo_fill (cr);
-}
-
-static void
-drawing_area_on_destroy (ClutterActor *actor, gpointer user_data)
-{
-    cairo_surface_t *image = user_data;
-    cairo_surface_destroy (image);
-}
-
-static ClutterActor*   
-menu_get_user_face (ActUser *act_user, gint size)
-{
-    const gchar  *icon_path;
-    GFile        *icon_file;
-    GIcon        *gicon = NULL;
-    StDrawingArea    *drawing_area = NULL;
-    cairo_surface_t  *image;
-    //gint    icon_width, icon_height, size;
-    GtkIconInfo  *info = NULL;
-    GtkIconTheme *icon_theme;
-
-    icon_path = act_user_get_icon_file (act_user);
-    if (icon_path && g_file_test (icon_path, G_FILE_TEST_EXISTS))
-    {
-        icon_file = g_file_new_for_path (icon_path);
-        gicon = g_file_icon_new (icon_file);
-        if (gicon)
-        {
-            //cogl_bitmap_get_size_from_file (icon_path, &icon_width, &icon_height);
-            //size = icon_width >= icon_height ? icon_width : icon_height;
-            icon_theme = gtk_icon_theme_get_default ();
-            info = gtk_icon_theme_lookup_by_gicon (icon_theme, 
-                                                  gicon, 
-                                                  -1, 
-                                                  GTK_ICON_LOOKUP_USE_BUILTIN);
-            g_object_unref (gicon);                             
-        }
-        if (info)
-        {
-            image = gtk_icon_info_load_surface (info, NULL, NULL);
-            if (image)
-            {
-                drawing_area = g_object_new (ST_TYPE_DRAWING_AREA, NULL);
-                clutter_actor_set_size (drawing_area, (float)size, (float)size);
-                g_signal_connect (drawing_area, 
-                                 "repaint",
-                                 G_CALLBACK (drawing_area_on_repaint), 
-                                 image);
-                g_signal_connect ((ClutterActor *)drawing_area, 
-                                 "destroy",
-                                 G_CALLBACK (drawing_area_on_destroy), 
-                                 image);
-            }
-            g_object_unref (info);
-        }
-        g_object_unref (icon_file); 
-    }
-    return  (ClutterActor *)drawing_area;
-}
-
-static void
 user_face_on_changed (ActUser *act_user,
                       gpointer user_data)
 {
@@ -1141,7 +1057,7 @@ user_face_on_changed (ActUser *act_user,
     CdosGlobal *global = cdos_global_get();
     ui_scale = cdos_global_get_ui_scale (global);
 
-    face = menu_get_user_face (act_user, face_size * (int)ui_scale);
+    face = cdos_get_user_face_icon (act_user, face_size * (int)ui_scale);
     if (face == NULL)
     {
         face = CLUTTER_ACTOR (st_icon_new ());
@@ -1166,7 +1082,7 @@ drawing_area_on_allocation_changed (ClutterActor *actor,
                           gpointer user_data)
 {
     AppletMenu *self = APPLET_MENU (user_data);
-    AppletMenuPrivate *priv = self->priv;
+    G_GNUC_UNUSED AppletMenuPrivate *priv = self->priv;
     ClutterActor *icon;
     gint face_size = MENU_ICON_SIZE_FACE;
 
@@ -1285,17 +1201,21 @@ main_box_on_navigate_focus (ClutterActor *actor, ClutterEvent *event, gpointer u
     ClutterStage *global_stage = cdos_global_get_stage (global);
     focused = clutter_stage_get_key_focus (CLUTTER_STAGE (global_stage));
     entry = applet_menu_search_get_entry (priv->search);
-    if (symbol == CLUTTER_KEY_Tab)
+    if (symbol == CLUTTER_KEY_Right)
     {
-        if (clutter_actor_contains ((ClutterActor *)priv->right_panel, focused))
+        if (!clutter_actor_contains ((ClutterActor *)priv->right_panel, focused))
         {
-            clutter_actor_grab_key_focus ((ClutterActor *)priv->pane_switch_button); 
-        } else {
             clutter_actor_grab_key_focus ((ClutterActor *)entry);
-            //menu_pane_grab_focus_start (self);
         }
         menu_expand_button_retract (self);
         return TRUE;
+    }
+    else if (symbol == CLUTTER_KEY_Left)
+    {
+        if (clutter_actor_contains ((ClutterActor *)priv->right_panel, focused))
+        {
+            clutter_actor_grab_key_focus ((ClutterActor *)priv->pane_switch_button);
+        }
     }
     else if (symbol == CLUTTER_KEY_Down)
     {

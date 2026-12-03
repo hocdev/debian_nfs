@@ -122,6 +122,7 @@ meta_monitor_spec_clone (MetaMonitorSpec *monitor_spec)
     .vendor = g_strdup (monitor_spec->vendor),
     .product = g_strdup (monitor_spec->product),
     .serial = g_strdup (monitor_spec->serial),
+    .as_primary = monitor_spec->as_primary,
   };
 
   return new_monitor_spec;
@@ -307,6 +308,24 @@ meta_monitor_is_active (MetaMonitor *monitor)
   MetaMonitorPrivate *priv = meta_monitor_get_instance_private (monitor);
 
   return !!priv->current_mode;
+}
+
+META_EXPORT gboolean
+meta_monitor_get_as_primary (MetaMonitor *monitor)
+{
+  MetaMonitorSpec *spec = meta_monitor_get_spec (monitor);
+
+  return spec != NULL && spec->as_primary;
+}
+
+META_EXPORT void
+meta_monitor_set_as_primary (MetaMonitor *monitor,
+                             gboolean     as_primary)
+{
+  MetaMonitorSpec *spec = meta_monitor_get_spec (monitor);
+
+  if (spec != NULL)
+    spec->as_primary = as_primary;
 }
 
 gboolean

@@ -39,5 +39,6 @@ CdosScreenSaver *cdos_screen_saver_new (void);
 CdosScreenSaver *cdos_screen_saver_get (void);
 
 void cdos_screen_saver_lock (void);
+gboolean cdos_screen_saver_get_active (void);
 
 #endif

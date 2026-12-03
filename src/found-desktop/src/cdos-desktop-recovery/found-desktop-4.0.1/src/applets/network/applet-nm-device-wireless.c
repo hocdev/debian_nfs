@@ -310,7 +310,7 @@ update_active_connection_item (AppletNMDeviceWireless *device, NMAccessPoint *ap
     AppletNMDevice *dev = APPLET_NM_DEVICE (device);
     if (dev->active_connection_item)
     {
-        applet_nm_menu_item_update_ap (dev->active_connection_item, ap);
+        applet_nm_menu_item_update_ap (APPLET_NM_MENU_ITEM (dev->active_connection_item), ap);
     }
 }
 

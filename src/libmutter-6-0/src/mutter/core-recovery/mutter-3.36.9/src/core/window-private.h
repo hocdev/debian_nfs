@@ -164,6 +164,19 @@ typedef enum
   META_EDGE_CONSTRAINT_MONITOR = 2,
 } MetaEdgeConstraint;
 
+typedef struct _MetaWindowWatermark
+{
+  int type;
+  int size;
+  int density;
+  int border;
+  float rotation;
+  guint8 color[4];
+  char *text;
+} MetaWindowWatermark;
+
+void meta_window_free_watermark (MetaWindowWatermark *watermark);
+
 struct _MetaWindow
 {
   GObject parent_instance;
@@ -209,6 +222,7 @@ struct _MetaWindow
   char *gtk_menubar_object_path;
 
   int net_wm_pid;
+  MetaWindowWatermark *watermark;
 
   Window xtransient_for;
   Window xgroup_leader;

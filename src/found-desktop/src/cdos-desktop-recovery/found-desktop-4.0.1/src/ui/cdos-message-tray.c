@@ -192,10 +192,12 @@ cdos_message_tray_show_notification_completed_cb (ClutterTimeline *tml,
         return;
     }
 
-    if (self->notification->urgency != CDOS_NOTIFICATION_CRITICAL)
-        cdos_message_tray_update_notification_timeout (self, NOTIFICATION_TIMEOUT);
-    else
-        cdos_message_tray_update_notification_timeout (self, NOTIFICATION_CRITICAL_TIMEOUT);
+    guint seconds = self->notification->timeout_seconds;
+    guint timeout = self->notification->urgency == CDOS_NOTIFICATION_CRITICAL ?
+        NOTIFICATION_CRITICAL_TIMEOUT : NOTIFICATION_TIMEOUT;
+    if (seconds > 0)
+        timeout = MIN (seconds, G_MAXUINT / 1000) * 1000;
+    cdos_message_tray_update_notification_timeout (self, timeout);
 }
 
 static void

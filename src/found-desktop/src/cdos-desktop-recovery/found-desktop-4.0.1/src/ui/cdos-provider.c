@@ -32,9 +32,9 @@ struct _CdosProviderPrivate
     GKeyFile *key;
 };
 
-#define CDOS_PROVIDER_GET_PRIVATE(obj) (G_TYPE_INSTANCE_GET_PRIVATE ((obj), CDOS_TYPE_PROVIDER, CdosProviderPrivate))
+#define CDOS_PROVIDER_GET_PRIVATE(obj) (cdos_provider_get_instance_private ((obj)))
 
-G_DEFINE_TYPE (CdosProvider, cdos_provider, G_TYPE_OBJECT);
+G_DEFINE_TYPE_WITH_PRIVATE (CdosProvider, cdos_provider, G_TYPE_OBJECT);
 
 static gboolean cdos_provider_sanity_check (GKeyFile *key, const gchar *val, const gchar *group);
 
@@ -241,7 +241,6 @@ cdos_provider_class_init (CdosProviderClass *klass)
     //    GParamSpec *pspec;
     gobject_class->dispose = cdos_provider_dispose;
     gobject_class->finalize = cdos_provider_finalize;
-    g_type_class_add_private (klass, sizeof (CdosProviderPrivate));
 }
 
 static gboolean

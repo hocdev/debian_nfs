@@ -41,6 +41,6 @@ struct _AppletKeyboardClass
 };
 
 GType	applet_keyboard_get_type (void);
-CdosApplet * applet_keyboard_main (MetaData *metadata, StSide orientation, gfloat panel_height, gchar *instance_id);
+CdosApplet * applet_keyboard_main (void);
 
 #endif //__APPLET_KEYBOARD_H__

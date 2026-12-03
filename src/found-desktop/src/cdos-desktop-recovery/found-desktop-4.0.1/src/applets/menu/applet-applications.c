@@ -22,9 +22,8 @@
 #include <gmenu-tree.h>
 
 #define APPLET_APPLICATIONS_GET_PRIVATE(obj)                                                                           \
-    (G_TYPE_INSTANCE_GET_PRIVATE ((obj), APPLET_TYPE_APPLICATIONS, AppletApplicationsPrivate))
+    (applet_applications_get_instance_private ((obj)))
 
-G_DEFINE_TYPE (AppletApplications, applet_applications, G_TYPE_OBJECT);
 
 static AppletApplications *applications = NULL;
 
@@ -44,6 +43,8 @@ struct _AppletApplicationsPrivate
     GList *categories;
     GHashTable *apps_category;
 };
+
+G_DEFINE_TYPE_WITH_PRIVATE (AppletApplications, applet_applications, G_TYPE_OBJECT);
 
 static const gchar default_letter = '#';
 
@@ -90,7 +91,6 @@ static void
 applet_applications_class_init (AppletApplicationsClass *klass)
 {
     GObjectClass *gobject_class = G_OBJECT_CLASS (klass);
-    g_type_class_add_private (klass, sizeof (AppletApplicationsPrivate));
 
     gobject_class->dispose = applet_applications_dispose;
     gobject_class->finalize = applet_applications_finalize;
@@ -376,7 +376,7 @@ app_system_on_remove_changed (CdosAppSystem *app_system, const gchar *id, gpoint
     g_signal_emit (self, signals[APP_LIST_CHANGED], 0); 
 }
 
-static gint
+G_GNUC_UNUSED static gint
 groups_sort (gconstpointer a, gconstpointer b)
 {
     gint x = strcoll (a, b);
@@ -515,7 +515,6 @@ applet_applications_search (AppletApplications *self, const gchar *keyword)
     AppletApplicationsPrivate *priv = self->priv;
     GSList *all_apps = priv->all_apps;
     GList *results = NULL;
-    const gchar * const *keywords;
     // const gchar *description, *generic_name, *filename, *categories, *exec;
 
     while (all_apps != NULL)

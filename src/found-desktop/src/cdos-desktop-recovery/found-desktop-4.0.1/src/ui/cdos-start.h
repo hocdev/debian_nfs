@@ -31,6 +31,7 @@ extern guint menu_stack_depth;
 #define LAYOUT_CLASSIC "classic"
 
 int cdos_plugin_start (CdosGlobal *cdos_plugin_global);
+void cdos_plugin_start_ui_group (void);
 
 void cdos_load_theme (void);
 const gchar *cdos_get_theme_style_sheet (void);
@@ -64,6 +65,8 @@ void cdos_set_workspace_name (guint index, const gchar *name);
 
 gboolean cdos_start_add_workspace (void);
 
+gboolean cdos_display_is_in_fullscreen (gint monitor);
+gboolean check_is_remote_viewer_in_fullscreen_windows (void);
 void cdos_start_enable_panels (void);
 void cdos_start_disable_panels (void);
 
@@ -72,5 +75,9 @@ CdosNotification *cdos_notify_error (const char *msg, const char *details);
 
 GSettings *cdos_get_cdos_settings (void);
 GSettings *cdos_get_desktop_settings (void);
+
+gint cdos_get_desktop_mode (void);
+gboolean cdos_set_desktop_mode (gint mode);
+gboolean cdos_enable_blur_effect (void);
 
 #endif // __CDOS_STRAT_H__

@@ -10,10 +10,9 @@
  **/
 #include "applet-parser.h"
 
-G_DEFINE_TYPE (AppletParser, applet_parser, G_TYPE_OBJECT)
 
 // clang-format off
-#define APPLET_PARSER_GET_PRIVATE(obj) (G_TYPE_INSTANCE_GET_PRIVATE((obj), APPLET_TYPE_PARSER, AppletParserPrivate))
+#define APPLET_PARSER_GET_PRIVATE(obj) (applet_parser_get_instance_private (APPLET_PARSER (obj)))
 static const gchar *encoding = "UTF-8";
 // clang-format on
 
@@ -23,6 +22,8 @@ struct _AppletParserPrivate
     xmlDocPtr       doc;
     xmlNodePtr      root_node;
 };
+
+G_DEFINE_TYPE_WITH_PRIVATE (AppletParser, applet_parser, G_TYPE_OBJECT)
 
 enum {
   PROP_0,
@@ -69,7 +70,6 @@ static void
 applet_parser_class_init(AppletParserClass *klass)
 {
     GObjectClass *gobject_class = G_OBJECT_CLASS (klass);
-    g_type_class_add_private (klass, sizeof (AppletParserPrivate));
     gobject_class->finalize = applet_parser_finalize;
 }
 

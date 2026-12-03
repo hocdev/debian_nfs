@@ -138,9 +138,10 @@ struct _MetaMonitorManager
 
   GnomePnpIds *pnp_ids;
 
-  gulong experimental_features_changed_handler_id;
-
   MetaMonitorSwitchConfigType current_switch_config;
+  gboolean use_first_monitor_as_primary;
+  gboolean updating_primary_monitor;
+  MetaMonitorSpec *last_as_primary_monitor_spec;
 };
 
 /**

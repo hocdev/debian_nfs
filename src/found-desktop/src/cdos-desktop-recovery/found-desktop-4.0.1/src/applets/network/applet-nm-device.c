@@ -9,6 +9,10 @@
 
 #include "applet-nm-private.h"
 
+G_GNUC_BEGIN_IGNORE_DEPRECATIONS
+
+G_GNUC_BEGIN_IGNORE_DEPRECATIONS
+
 typedef struct _NMDeviceTable
 {
     gpointer delegate;
@@ -729,3 +733,7 @@ applet_nm_signal_to_icon (guint8 strength)
         return 0;
     */
 }
+
+G_GNUC_END_IGNORE_DEPRECATIONS
+
+G_GNUC_END_IGNORE_DEPRECATIONS

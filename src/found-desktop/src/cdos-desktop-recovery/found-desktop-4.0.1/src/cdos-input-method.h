@@ -8,6 +8,8 @@
 G_DECLARE_FINAL_TYPE (CdosInputMethod, cdos_input_method, CDOS, INPUT_METHOD, ClutterInputMethod)
 
 ClutterInputMethod *cdos_input_method_new (void);
+GType cdos_input_method_fcitx_get_type (void);
+ClutterInputMethod *cdos_input_method_fcitx_new (void);
 
 ClutterInputMethod *cdos_input_method_get (void);
 

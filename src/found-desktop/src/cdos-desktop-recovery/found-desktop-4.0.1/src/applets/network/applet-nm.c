@@ -1,3 +1,4 @@
+#include <stddef.h>
 #include <string.h>
 #include "applet-nm.h"
 #include "cdos-popup.h"
@@ -12,6 +13,10 @@
 #include "applet-nm-device-wireless.h"
 
 #include "applet-nm-private.h"
+
+G_GNUC_BEGIN_IGNORE_DEPRECATIONS
+
+G_GNUC_BEGIN_IGNORE_DEPRECATIONS
 
 /**
  * SECTION:applet-nm
@@ -82,6 +87,42 @@ get_ctype_category (const gchar *type)
 }
 
 G_DEFINE_TYPE (AppletNM, applet_nm, CDOS_TYPE_ICONAPPLET)
+G_STATIC_ASSERT (offsetof (AppletNM, network_settings_item) == 0xf0);
+G_STATIC_ASSERT (offsetof (AppletNM, hidden_network_item) == 0x108);
+G_STATIC_ASSERT (offsetof (AppletNM, wireless_active_ap_changed) == 0x110);
+G_STATIC_ASSERT (sizeof (AppletNM) == 280);
+
+static gboolean
+has_connecting_device (GList *devices)
+{
+    for (GList *link = devices; link; link = link->next)
+    {
+        AppletNMDevice *device = link->data;
+        NMDeviceState state = nm_device_get_state (device->device);
+        if (state > NM_DEVICE_STATE_DISCONNECTED && state < NM_DEVICE_STATE_DEACTIVATING)
+            return TRUE;
+    }
+    return FALSE;
+}
+
+static void
+sync_network_actions (AppletNM *self)
+{
+    if (!self->network_settings_item)
+        return;
+
+    AppletNMDeviceObj *wired = &self->devices[DeviceWired];
+    AppletNMDeviceObj *wireless = &self->devices[DeviceWireless];
+    gboolean wireless_active = !has_connecting_device (wired->devices) &&
+                               has_connecting_device (wireless->devices);
+    gboolean wireless_enabled = wireless->devices && wireless->item &&
+        cdos_popup_switch_menu_item_get_status (wireless->item);
+
+    g_object_set (self->network_settings_item, "visible", !wireless_active, NULL);
+    g_object_set (self->wireless_settings_item, "visible", wireless_active, NULL);
+    g_object_set (self->forget_wireless_item, "visible", wireless_enabled, NULL);
+    g_object_set (self->hidden_network_item, "visible", wireless_enabled, NULL);
+}
 
 static void
 menu_item_enabled_changed (AppletNMWirelessSectionMenuItem *item,
@@ -95,6 +136,7 @@ menu_item_enabled_changed (AppletNMWirelessSectionMenuItem *item,
         applet_nm_device_set_enabled (iter->data, enabled);
     }
     applet_nm_sync_section_title (self, item->device_type);
+    sync_network_actions (self);
 }
 static AppletNMWirelessSectionMenuItem *
 make_toggle_item (AppletNM *self, AppletNMDeviceType type, const char *title)
@@ -166,9 +208,43 @@ applet_nm_add_action_callback (CdosPopupBaseMenuItem *item,
 }
 
 static void
-cdos_add_action_util_callback (void)
+open_hidden_network (void)
 {
-    cdos_util_spawn_command_line ("nm-connection-editor");
+    cdos_util_spawn_command_line ("found-nm-dialogs -H");
+}
+
+static void
+wireless_profile_deleted (GObject *source, GAsyncResult *result, gpointer data)
+{
+    g_autoptr(GError) error = NULL;
+    if (!nm_remote_connection_delete_finish (NM_REMOTE_CONNECTION (source), result, &error) &&
+        !g_error_matches (error, G_IO_ERROR, G_IO_ERROR_CANCELLED))
+        g_warning ("Could not forget the wireless connection: %s", error->message);
+}
+
+static void
+forget_wireless_profiles (CdosPopupBaseMenuItem *item, ClutterEvent *event,
+                          gboolean keep, AppletNM *self)
+{
+    const GPtrArray *devices = nm_client_get_devices (self->client);
+    if (!devices)
+        return;
+
+    g_autoptr(GHashTable) queued = g_hash_table_new (g_direct_hash, g_direct_equal);
+    for (guint i = 0; i < devices->len; i++)
+    {
+        NMDevice *device = devices->pdata[i];
+        if (nm_device_get_device_type (device) != NM_DEVICE_TYPE_WIFI)
+            continue;
+        const GPtrArray *profiles = nm_device_get_available_connections (device);
+        for (guint j = 0; profiles && j < profiles->len; j++)
+        {
+            NMRemoteConnection *profile = profiles->pdata[j];
+            if (nm_connection_is_type (NM_CONNECTION (profile), NM_SETTING_WIRELESS_SETTING_NAME) &&
+                g_hash_table_add (queued, profile))
+                nm_remote_connection_delete_async (profile, NULL, wireless_profile_deleted, NULL);
+        }
+    }
 }
 
 static void
@@ -266,6 +342,7 @@ applet_nm_state_changed (AppletNM *applet, AppletNMDevice *wrapper)
 {
     g_return_if_fail (APPLET_IS_NM (applet));
     applet_nm_sync_section_title (applet, wrapper->category);
+    sync_network_actions (applet);
 }
 
 static void
@@ -305,6 +382,7 @@ applet_nm_device_added (NMClient *client, NMDevice *device, AppletNM *self)
     self->devices[type].devices = g_list_append (self->devices[type].devices, wrapper);
 
     applet_nm_sync_section_title (self, type);
+    sync_network_actions (self);
 }
 
 static void
@@ -317,11 +395,11 @@ applet_nm_device_removed (NMClient *client, NMDevice *device, AppletNM *self)
         g_warning ("Removing a network device that was not added");
         return;
     }
+    AppletNMDeviceType type = delegate->category;
+    self->devices[type].devices = g_list_remove (self->devices[type].devices, delegate);
     applet_nm_device_destroy (delegate);
-    GList *devices = self->devices[delegate->category].devices;
-    devices = g_list_remove (devices, delegate);
-    self->devices[delegate->category].devices = devices;
-    applet_nm_sync_section_title (self, delegate->category);
+    applet_nm_sync_section_title (self, type);
+    sync_network_actions (self);
 }
 
 /*
@@ -709,7 +787,6 @@ access_point_changed (NMDeviceWifi *device, gpointer spec, AppletNM *self)
     NMDeviceWifi *wdev = NM_DEVICE_WIFI (device);
     NMAccessPoint *ap;
     ap = nm_device_wifi_get_active_access_point (wdev);
-    NM80211Mode mode = nm_device_wifi_get_mode (wdev);
     if (!ap)
     {
         /* if (mode != NM_802_11_MODE_ADHOC)
@@ -867,12 +944,11 @@ applet_nm_update_icon (NMClient *client, gpointer spec, AppletNM *self)
                 {
                     self->wireless_active_ap_changed = \
                     g_signal_connect (device, "notify::active-access-point", G_CALLBACK (access_point_changed), self);
-                    access_point_changed (device, NULL, self);
+                    access_point_changed (NM_DEVICE_WIFI (device), NULL, self);
 
                     /* NMDeviceWifi *wdev = NM_DEVICE_WIFI (device);
                     NMAccessPoint *ap = nm_device_wifi_get_active_access_point (wdev);
-                    NM80211Mode mode = nm_device_wifi_get_mode (wdev);
-                    if (!ap)
+                                    if (!ap)
                     {
                         if (mode != NM_802_11_MODE_ADHOC)
                         {
@@ -984,8 +1060,7 @@ applet_nm_init (AppletNM *self)
 static void
 applet_nm_try_init (AppletNM *self)
 {
-    CdosPopupMenuItem *network_settings;
-    CdosPopupMenu *context_menu;
+    CdosPopupMenuBase *context_menu;
     if (!self->client)
         return;
 
@@ -1021,20 +1096,21 @@ applet_nm_try_init (AppletNM *self)
     /* cdos_popup_menu_base_add_menu_item (
         CDOS_POPUP_MENU_BASE (self->menu), CDOS_POPUP_BASE_MENU_ITEM (cdos_popup_separator_menu_item_new ()), -1); */
 
-    context_menu = cdos_applet_get_context_menu (CDOS_APPLET (self));
-    // open the network settings in the panel
-    network_settings = cdos_popup_menu_base_add_commandline_action (CDOS_POPUP_MENU_BASE (context_menu),
-                                                                    _("Network Settings"),
-                                                                    "found-control-center network");
-    cdos_popup_menu_item_set_label_align (network_settings, ST_ALIGN_MIDDLE, 0);
-    StLabel *network_settings_label = cdos_popup_menu_item_get_label (network_settings);
-    st_widget_add_style_class_name (ST_WIDGET (network_settings_label), "popup-menu-item-label-link");
+    context_menu = CDOS_POPUP_MENU_BASE (cdos_applet_get_context_menu (CDOS_APPLET (self)));
+    self->network_settings_item = cdos_popup_menu_base_add_commandline_action (
+        context_menu, _("Network Settings"), "found-control-center network");
+    self->wireless_settings_item = cdos_popup_menu_base_add_commandline_action (
+        context_menu, _("Network Settings"), "found-control-center wifi");
+    self->forget_wireless_item = cdos_popup_menu_base_add_action (
+        context_menu, _("Forget All Wireless Connections"), G_CALLBACK (forget_wireless_profiles), self);
+    self->hidden_network_item = cdos_popup_menu_base_add_action (
+        context_menu, _("Connect to Hidden Network"), G_CALLBACK (open_hidden_network), NULL);
 
-    CdosPopupMenuItem *network_connections = cdos_popup_menu_base_add_action (
-        CDOS_POPUP_MENU_BASE (context_menu), _("Network Connections"), cdos_add_action_util_callback, NULL);
-    cdos_popup_menu_item_set_label_align (network_connections, ST_ALIGN_MIDDLE, 0);
-    StLabel *network_connections_label = cdos_popup_menu_item_get_label (network_connections);
-    st_widget_add_style_class_name (ST_WIDGET (network_connections_label), "popup-menu-item-label-link");
+    CdosPopupMenuItem *actions[] = { self->network_settings_item, self->wireless_settings_item,
+                                    self->forget_wireless_item, self->hidden_network_item };
+    for (guint i = 0; i < G_N_ELEMENTS (actions); i++)
+        cdos_popup_menu_item_set_label_align (actions[i], ST_ALIGN_START, 0);
+    sync_network_actions (self);
     applet_nm_on_connections_read (self);
 }
 
@@ -1144,3 +1220,20 @@ applet_nm_activation_failed (AppletNMDevice *device, guint reason) //...
                                  _("Activation of network connection failed"),2);
 
 }
+
+gboolean
+applet_nm_device_connection_is_hotspot (NMConnection *connection)
+{
+    NMSettingIPConfig *ip4;
+
+    if (connection == NULL)
+        return FALSE;
+
+    ip4 = nm_connection_get_setting_ip4_config (connection);
+    return ip4 && g_strcmp0 (nm_setting_ip_config_get_method (ip4),
+                             NM_SETTING_IP4_CONFIG_METHOD_SHARED) == 0;
+}
+
+G_GNUC_END_IGNORE_DEPRECATIONS
+
+G_GNUC_END_IGNORE_DEPRECATIONS

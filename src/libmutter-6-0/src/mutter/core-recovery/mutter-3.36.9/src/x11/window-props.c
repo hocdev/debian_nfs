@@ -1978,7 +1978,7 @@ meta_x11_display_init_window_prop_hooks (MetaX11Display *x11_display)
     { 0 },
   };
 
-  MetaWindowPropHooks *table = g_memdup (hooks, sizeof (hooks)),
+  MetaWindowPropHooks *table = g_memdup2 (hooks, sizeof (hooks)),
     *cursor = table;
 
   g_assert (x11_display->prop_hooks == NULL);

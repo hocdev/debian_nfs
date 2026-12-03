@@ -72,10 +72,8 @@ cdos_workspaces_view_update_visibility (CdosWorkspacesView *self)
 }
 
 static void
-on_workspaces_changed (MetaDisplay *display, GParamSpec *spec, gpointer data)
+on_workspaces_changed (MetaWorkspaceManager *manager, GParamSpec *spec, CdosWorkspacesView *self)
 {
-    CdosWorkspacesView *self = (CdosWorkspacesView *)data;
-
     GList *workspaces = self->workspaces;
 
     while (workspaces != NULL)
@@ -88,8 +86,7 @@ on_workspaces_changed (MetaDisplay *display, GParamSpec *spec, gpointer data)
     g_list_free (self->workspaces);
     self->workspaces = NULL;
 
-    MetaWorkspaceManager *wsm = meta_display_get_workspace_manager (display);
-    GList *wks = meta_workspace_manager_get_workspaces (wsm);
+    GList *wks = meta_workspace_manager_get_workspaces (manager);
     GList *iter;
 
     for (iter = wks; iter; iter = iter->next)

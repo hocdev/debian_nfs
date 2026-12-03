@@ -26,8 +26,6 @@ static void
 cdos_drive_menu_item_eject(StButton *button,  gint click, CdosDriveMenuItem *item);
 */
 
-static void
-cdos_drive_menu_item_eject(CdosDriveMenuItem *self);
 static void 
 cdos_drive_menu_item_open (CdosDriveMenuItem *self);
 
@@ -66,7 +64,7 @@ cdos_drive_menu_item_new (GMount *mount, MountAction action)
     return item;
 }
 
-static void
+G_GNUC_UNUSED G_GNUC_UNUSED static void
 on_button_clicked (StButton *button, 
                    gint click, 
                    CdosDriveMenuItem *self)
@@ -133,7 +131,7 @@ cdos_drive_menu_item_set_params (CdosDriveMenuItem   *item,
     GFileInfo *sys_file_size = g_file_query_filesystem_info (root_file, "filesystem::*", NULL, NULL);
     guint64 sys_size_int = g_file_info_get_attribute_uint64 (sys_file_size, G_FILE_ATTRIBUTE_FILESYSTEM_SIZE);
     gchar *label_size = g_format_size (sys_size_int);
-    StWidget *ejectIcon = st_icon_new ();
+    StWidget *ejectIcon = ST_WIDGET (st_icon_new ());
     switch (action)
     {
     case ACTION_EJECT:
@@ -281,7 +279,7 @@ cdos_drive_menu_item_eject(StButton *button, gint click, CdosDriveMenuItem *self
 }
 */
 
-static void
+void
 cdos_drive_menu_item_eject (CdosDriveMenuItem *self)
 {
     CdosDriveMenuItemPrivate *priv = self->priv;

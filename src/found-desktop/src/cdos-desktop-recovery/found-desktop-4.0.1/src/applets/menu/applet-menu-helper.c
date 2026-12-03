@@ -108,7 +108,7 @@ applet_helper_get_xdg_desktop_dir (void)
     {
         gchar *content = g_malloc (sizeof (gchar *) * 1);
         gsize length;
-        gboolean flag = g_file_load_contents (file, NULL, &content, &length, NULL, NULL);
+        g_file_load_contents (file, NULL, &content, &length, NULL, NULL);
         gchar **lines = g_strsplit (content, "\n", -1);
         GRegex *regex = g_regex_new ("\"", G_REGEX_MULTILINE, G_REGEX_MATCH_NOTBOL, NULL);
         while (*lines) 
@@ -175,10 +175,10 @@ applet_helper_scroll_to_focused_actor (StScrollView  *scroll_view)
         return ;
     }
     scroll_bar = st_scroll_view_get_vscroll_bar (scroll_view);
-    adjustment = st_scroll_bar_get_adjustment (scroll_bar);
+    adjustment = st_scroll_bar_get_adjustment (ST_SCROLL_BAR (scroll_bar));
     clutter_actor_get_transformed_size (focused, NULL, &focused_h);
     clutter_actor_get_transformed_position (focused, NULL, &focused_y);
-    clutter_actor_get_transformed_position (scroll_view, NULL, &sv_y);
+    clutter_actor_get_transformed_position (CLUTTER_ACTOR (scroll_view), NULL, &sv_y);
     
     focused_y = focused_y - sv_y;
 
@@ -221,14 +221,14 @@ applet_helper_scroll_by_handle (StScrollView  *scroll_view, gfloat handle_y, gfl
     gboolean     update = FALSE;
     gdouble      value, new_value;
     
-    clutter_actor_get_transformed_position (scroll_view, NULL, &sv_y);
+    clutter_actor_get_transformed_position (CLUTTER_ACTOR (scroll_view), NULL, &sv_y);
     clutter_actor_get_transformed_size (scroll_view, NULL, &sv_h);
     if ((handle_y > sv_y + hotarea_y && handle_y < sv_y + sv_h - hotarea_y))
     {
         return ;
     }
     scroll_bar = st_scroll_view_get_vscroll_bar (scroll_view);
-    adjustment = st_scroll_bar_get_adjustment (scroll_bar);
+    adjustment = st_scroll_bar_get_adjustment (ST_SCROLL_BAR (scroll_bar));
     g_object_get (adjustment,
                  "value", &value,
                  NULL);

@@ -1231,6 +1231,9 @@ meta_x11_display_new (MetaDisplay *display, GError **error)
   x11_display->default_depth = DefaultDepthOfScreen (xscreen);
 
   meta_verbose ("Creating %d atoms\n", (int) G_N_ELEMENTS (atom_names));
+  x11_display->atom__NET_WM_WATERMARK =
+    XInternAtom (xdisplay, "_NET_WM_WATERMARK", False);
+
   XInternAtoms (xdisplay, (char **)atom_names, G_N_ELEMENTS (atom_names),
                 False, atoms);
 

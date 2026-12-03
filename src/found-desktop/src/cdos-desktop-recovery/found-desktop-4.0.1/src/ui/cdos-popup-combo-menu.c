@@ -12,9 +12,9 @@
  * CdosPopupComboMenu 提供了一个组合菜单。
  */
 
-G_DEFINE_TYPE(CdosPopupComboMenu, cdos_popup_combo_menu, CDOS_TYPE_POPUP_MENU_BASE);
+G_DEFINE_TYPE_WITH_PRIVATE(CdosPopupComboMenu, cdos_popup_combo_menu, CDOS_TYPE_POPUP_MENU_BASE);
 
-#define POPUP_COMBO_MENU_GET_PRIVATE(obj)(G_TYPE_INSTANCE_GET_PRIVATE ((obj), CDOS_TYPE_POPUP_COMBO_MENU, CdosPopupComboMenuPrivate))
+#define POPUP_COMBO_MENU_GET_PRIVATE(obj)(cdos_popup_combo_menu_get_instance_private ((obj)))
 
 struct _CdosPopupComboMenuPrivate
 {
@@ -113,7 +113,6 @@ cdos_popup_combo_menu_class_init (CdosPopupComboMenuClass *klass)
     gobject_class->set_property = cdos_popup_combo_menu_set_property;
     gobject_class->get_property = cdos_popup_combo_menu_get_property;
 
-    g_type_class_add_private (klass, sizeof(CdosPopupComboMenuPrivate));
 
     pspec = g_param_spec_string ("text",
                                  "Text",

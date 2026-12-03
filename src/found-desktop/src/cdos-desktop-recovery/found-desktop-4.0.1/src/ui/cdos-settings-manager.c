@@ -2,9 +2,9 @@
 #include "cdos-settings-manager.h"
 
 #define CDOS_SETTINGS_MANAGER_GET_PRIVATE(obj)                                                                         \
-    (G_TYPE_INSTANCE_GET_PRIVATE ((obj), CDOS_TYPE_SETTINGS_MANAGER, CdosSettingsManagerPrivate))
+    (cdos_settings_manager_get_instance_private ((obj)))
 
-G_DEFINE_TYPE (CdosSettingsManager, cdos_settings_manager, CDOS_TYPE_SETTINGS_MANAGER)
+G_DEFINE_TYPE_WITH_PRIVATE (CdosSettingsManager, cdos_settings_manager, CDOS_TYPE_SETTINGS_MANAGER)
 
 struct _CdosSettingsManagerPrivate
 {
@@ -62,7 +62,6 @@ cdos_settings_manager_class_init (CdosSettingsManagerClass *klass)
 {
     GObjectClass *gobject_class = G_OBJECT_CLASS (klass);
 
-    g_type_class_add_private (klass, sizeof (CdosSettingsManagerPrivate));
     gobject_class->finalize = cdos_settings_manager_finalize;
     gobject_class->dispose = cdos_settings_manager_dispose;
 }

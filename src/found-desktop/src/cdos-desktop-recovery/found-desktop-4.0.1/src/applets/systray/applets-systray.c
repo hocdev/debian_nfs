@@ -1,5 +1,8 @@
+#include <stddef.h>
+
 #include "applets-systray.h"
 #include "cdos-start.h"
+#include <meta/meta-monitor-manager.h>
 #include "cdos-tooltip.h"
 #include "cdos-debug.h"
 
@@ -34,6 +37,9 @@ struct _AppletsSystray
     gulong signals_registered;
 
     GHashTable *role_position_table;
+    MetaMonitorManager *monitor_manager;
+    gulong monitors_changed_id;
+    guint redisplay_timeout_id;
 };
 
 struct _AppletsSystrayClass
@@ -42,6 +48,9 @@ struct _AppletsSystrayClass
 };
 
 G_DEFINE_TYPE (AppletsSystray, applets_systray, CDOS_TYPE_APPLET);
+G_STATIC_ASSERT (offsetof (AppletsSystray, monitor_manager) == 0x68);
+G_STATIC_ASSERT (offsetof (AppletsSystray, redisplay_timeout_id) == 0x78);
+G_STATIC_ASSERT (sizeof (AppletsSystray) == 128);
 
 
 static void
@@ -91,7 +100,7 @@ applets_systray_on_tray_icon_removed (CdosIconDispatcher *manager, CdosTrayIcon 
     if (has_placeholder)
     {
         g_signal_handlers_disconnect_by_data (item, icon);
-        clutter_actor_hide (item);
+        clutter_actor_hide (CLUTTER_ACTOR (item));
     } else {
         clutter_actor_remove_child (systray->manager_container, item);
     }
@@ -149,6 +158,13 @@ static gboolean
 on_enter (ClutterActor *actor, ClutterEvent *event, CdosTrayIcon *icon)
 {
     cdos_tray_icon_enter (icon, event);
+    return FALSE;
+}
+
+static gboolean
+on_motion (ClutterActor *actor, ClutterEvent *event, CdosTrayIcon *icon)
+{
+    cdos_tray_icon_motion (icon, event);
     return FALSE;
 }
 
@@ -220,13 +236,13 @@ applets_systray_on_tray_icon_added (CdosIconDispatcher *manager,
     item = find_placeholder (systray, role); 
     if (item == NULL)
     {
-        item = st_bin_new ();
+        item = CLUTTER_ACTOR (st_bin_new ());
         applets_systray_insert_status_item (systray, item, -1);
     }
 
-    st_widget_set_style_class_name (item, "applet-box-systray");
+    st_widget_set_style_class_name (ST_WIDGET (item), "applet-box-systray");
     clutter_actor_set_reactive ((ClutterActor *)item, TRUE);
-    st_widget_set_track_hover (item, TRUE);
+    st_widget_set_track_hover (ST_WIDGET (item), TRUE);
 
     st_bin_set_child ((StBin *)item, (ClutterActor *)icon);
     st_widget_set_can_focus ((StWidget *)item, TRUE);
@@ -234,6 +250,7 @@ applets_systray_on_tray_icon_added (CdosIconDispatcher *manager,
 
     g_signal_connect (item, "button-release-event", G_CALLBACK (on_button_release), icon);
     g_signal_connect (item, "enter-event", G_CALLBACK (on_enter), icon);
+    g_signal_connect (item, "motion-event", G_CALLBACK (on_motion), icon);
     g_signal_connect (item, "leave-event", G_CALLBACK (on_leave), icon);
 
     st_bin_set_fill ((StBin *)item, TRUE, TRUE);
@@ -364,12 +381,32 @@ applets_systray_on_panel_height_changed (void)
     return 0;
 }
 
+static gboolean
+redisplay_tray_after_monitor_change (gpointer data)
+{
+    AppletsSystray *self = data;
+    self->redisplay_timeout_id = 0;
+    cdos_icon_dispatcher_redisplay (cdos_icon_dispatcher_get ());
+    return G_SOURCE_REMOVE;
+}
+
+static void
+tray_monitors_changed (AppletsSystray *self)
+{
+    g_clear_handle_id (&self->redisplay_timeout_id, g_source_remove);
+    self->redisplay_timeout_id = g_timeout_add (500, redisplay_tray_after_monitor_change, self);
+}
+
 static void
 applets_systray_dispose (GObject *object)
 {
     CdosIconDispatcher *status_icon_dispatcher = cdos_icon_dispatcher_get ();
     g_signal_handlers_disconnect_by_data (status_icon_dispatcher, object);
 
+    AppletsSystray *self = APPLETS_SYSTRAY (object);
+    g_clear_handle_id (&self->redisplay_timeout_id, g_source_remove);
+    if (self->monitor_manager)
+        g_clear_signal_handler (&self->monitors_changed_id, self->monitor_manager);
     G_OBJECT_CLASS (applets_systray_parent_class)->dispose (object);
 }
 
@@ -407,6 +444,10 @@ applets_systray_init (AppletsSystray *self)
 
     cdos_applet_set_popup_menu_active (CDOS_APPLET (self), FALSE);
     create_placeholders (self);
+
+    self->monitor_manager = meta_monitor_manager_get ();
+    self->monitors_changed_id = g_signal_connect_swapped (
+        self->monitor_manager, "monitors-changed", G_CALLBACK (tray_monitors_changed), self);
 }
 
 static void

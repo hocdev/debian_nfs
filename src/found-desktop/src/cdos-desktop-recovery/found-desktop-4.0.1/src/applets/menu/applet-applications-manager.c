@@ -27,9 +27,8 @@
 #include "applet-application-button.h"
 
 #define APPLET_APPLICATIONS_MANAGER_GET_PRIVATE(obj)      \
-(G_TYPE_INSTANCE_GET_PRIVATE((obj), APPLET_TYPE_APPLICATIONS_MANAGER, AppletApplicationsManagerPrivate))
+(applet_applications_manager_get_instance_private ((obj)))
 
-G_DEFINE_TYPE(AppletApplicationsManager, applet_applications_manager, G_TYPE_OBJECT);
 
 struct _AppletApplicationsManagerPrivate
 {
@@ -52,6 +51,8 @@ struct _AppletApplicationsManagerPrivate
     gboolean        show_expand_button;
     guint            all_close_id;
 };
+
+G_DEFINE_TYPE_WITH_PRIVATE(AppletApplicationsManager, applet_applications_manager, G_TYPE_OBJECT);
 
 static void applet_applications_manager_dispose (GObject *object);
 static void applet_applications_manager_finalize (GObject *object);
@@ -174,7 +175,6 @@ applet_applications_manager_class_init (AppletApplicationsManagerClass *klass)
 {
 
     GObjectClass *gobject_class = G_OBJECT_CLASS (klass);
-    g_type_class_add_private (klass, sizeof (AppletApplicationsManagerPrivate));
 
     gobject_class->dispose = applet_applications_manager_dispose;
     gobject_class->finalize = applet_applications_manager_finalize;
@@ -360,7 +360,6 @@ applet_applications_newly_installed (AppletApplicationsManager *self)
     AppletApplicationsManagerPrivate *priv = self->priv;
     AppletApplicationsCategory *category;
     GList *recent_app_list = NULL;
-    CdosAppSystem *appsys = cdos_app_system_get_default ();
     recent_app_list = cdos_recently_parser_get_app_list (priv->newly_installed);
 
     const gchar *title = _("Newly installed applications");
@@ -545,7 +544,7 @@ scroll_bar_on_changed (GObject     *object,
         priv->all_close_id = 0;
         return;
     }
-    priv->all_close_id = g_idle_add (G_CALLBACK (all_context_menu_close_delay), self);
+    priv->all_close_id = g_idle_add ((GSourceFunc) all_context_menu_close_delay, self);
 }
 
 static void

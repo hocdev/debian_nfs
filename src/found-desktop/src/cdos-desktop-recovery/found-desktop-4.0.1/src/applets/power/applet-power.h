@@ -30,6 +30,8 @@ struct _AppletPowerClass
 };
 
 GType applet_power_get_type (void);
+GType applet_power_menu_get_type (void);
+CdosApplet *applet_power_menu_new (MetaData *meta, StSide orientation);
 
 AppletPower *applets_power_main (MetaData *meta, guint orientation, guint panel_height, gchar *instance_id);
 

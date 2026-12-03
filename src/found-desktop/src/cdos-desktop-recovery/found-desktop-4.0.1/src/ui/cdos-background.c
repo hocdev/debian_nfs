@@ -349,7 +349,7 @@ on_settings_changed (GSettings *settings, gchar *settings_key, CdosBackground *s
         clutter_actor_add_child (self->container, self->actor);
     }
 
-    gint primary_monitor = meta_display_get_primary_monitor (display);
+    G_GNUC_UNUSED gint primary_monitor = meta_display_get_primary_monitor (display);
     meta_background_actor_set_background ((MetaBackgroundActor *)self->actor, self->meta_background);
 
     if (style != G_DESKTOP_BACKGROUND_STYLE_NONE)
@@ -379,6 +379,7 @@ on_settings_changed (GSettings *settings, gchar *settings_key, CdosBackground *s
             {
                 self->dir = dir;
                 const char *basename = g_dir_read_name (dir);
+		g_dir_rewind (dir);
                 if (!basename)
                 {
                     use_color = TRUE;
@@ -570,7 +571,7 @@ out:
     } else {
         watermark_name = "bg-watermark-unregistered.png";
     }   
-    update_watermark (self, watermark_name, self->monitor_index);
+    update_watermark (self, (gchar *) watermark_name, self->monitor_index);
 }
 
 /**
@@ -673,7 +674,7 @@ static void
 cdos_background_manager_on_monitors_changed (MetaMonitorManager *monitor_manager, CdosBackgroundManager *self)
 {
     CdosBackground *background;
-    g_list_free_full (self->backgrounds, cdos_background_destroy);
+    g_list_free_full (self->backgrounds, (GDestroyNotify) cdos_background_destroy);
     self->backgrounds = NULL;
 
     int n = meta_display_get_n_monitors (self->display);
@@ -716,7 +717,7 @@ cdos_background_manager_destroy (CdosBackgroundManager *self)
 {
     g_signal_handler_disconnect (self->monitor_manager, self->monitor_changed_id);
 
-    g_list_free_full (self->backgrounds, cdos_background_destroy);
+    g_list_free_full (self->backgrounds, (GDestroyNotify) cdos_background_destroy);
     self->backgrounds = NULL;
 
     if (self->nemo_proxy)

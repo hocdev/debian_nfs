@@ -32,9 +32,8 @@
 #include "applet-application-button.h"
 
 #define APPLET_FAVORITES_MANAGER_GET_PRIVATE(obj)      \
-(G_TYPE_INSTANCE_GET_PRIVATE((obj), APPLET_TYPE_FAVORITES_MANAGER, AppletFavoritesManagerPrivate))
+(applet_favorites_manager_get_instance_private ((obj)))
 
-G_DEFINE_TYPE(AppletFavoritesManager, applet_favorites_manager, G_TYPE_OBJECT);
 
 struct _AppletFavoritesManagerPrivate
 {
@@ -53,6 +52,8 @@ struct _AppletFavoritesManagerPrivate
     CdosAppSystem *app_system;
     CdosAppUsage *app_usage;
 };
+
+G_DEFINE_TYPE_WITH_PRIVATE (AppletFavoritesManager, applet_favorites_manager, G_TYPE_OBJECT);
 
 static void applet_favorites_manager_dispose (GObject *object);
 static void applet_favorites_manager_finalize (GObject *object);
@@ -130,13 +131,13 @@ action_on_drop_cancel (ClutterDropAction *action,
                gpointer           user_data);
 static gchar *
 get_data_from_drag_action (const gchar *key);
-static gboolean
+G_GNUC_UNUSED static gboolean
 main_box_on_key_press (ClutterActor *actor, ClutterEvent *event, gpointer user_data);
 static void
 applet_favorites_manager_hide_preview_holder (AppletFavoritesManager *self);
 static gboolean
 applet_favorites_manager_is_accept_drop (AppletFavoritesManager *self, gfloat y);
-static void
+G_GNUC_UNUSED static void
 stage_on_key_focus_changed  (GObject    *gobject,
                             GParamSpec  *pspec,
                             gpointer    user_data);
@@ -172,20 +173,14 @@ create_new_group_at_position (AppletFavoritesManager *self,
         applet_favorites_set_group_section (priv->favorites,
                                             group_data->group_name,
                                             section);
-        GList *l;
         if (position == 1)
-            l = cdos_app_usage_get_list (priv->app_usage);
-        while (l)
         {
-            const gchar *app_id = NULL;
-            if (position == 1)
+            for (GList *l = cdos_app_usage_get_list (priv->app_usage); l; l = l->next)
             {
-                CdosApp *app = l->data;
-                app_id = cdos_app_get_id (app);
+                const gchar *app_id = cdos_app_get_id (l->data);
+                if (app_id)
+                    applet_favorites_add_app (priv->favorites, group_data->group_name, app_id, FALSE);
             }
-            if (app_id)
-                applet_favorites_add_app (priv->favorites, group_data->group_name, app_id, FALSE);
-            l = l->next;
         }
     }
 
@@ -374,7 +369,6 @@ static void
 applet_favorites_manager_class_init (AppletFavoritesManagerClass *klass)
 {
     GObjectClass *gobject_class = G_OBJECT_CLASS (klass);
-    g_type_class_add_private (klass, sizeof (AppletFavoritesManagerPrivate));
 
     gobject_class->dispose = applet_favorites_manager_dispose;
     gobject_class->finalize = applet_favorites_manager_finalize;
@@ -610,7 +604,7 @@ menu_settings_on_changed (GSettings *settings,
                          gchar *key,
                          AppletFavoritesManager *self)
 {
-    AppletFavoritesManagerPrivate *priv = self->priv;
+    G_GNUC_UNUSED AppletFavoritesManagerPrivate *priv = self->priv;
 }
 
 static void
@@ -885,7 +879,7 @@ static gboolean
 applet_favorites_manager_is_accept_drop (AppletFavoritesManager *self, gfloat y)
 {
     AppletFavoritesManagerPrivate *priv = self->priv;
-    gfloat h, h1, py;
+    gfloat h, py;
     h = get_children_height (self, (ClutterActor *)priv->list_box);
     clutter_actor_get_transformed_position ((ClutterActor *)priv->list_box, NULL, &py);
 
@@ -910,7 +904,7 @@ get_data_from_drag_action (const gchar *key)
     return value;
 }
 
-static void
+G_GNUC_UNUSED static void
 get_app_button_col_and_position (AppletFavoritesManager *self,
                                 AppletApplicationButton *button,
                                 StBoxLayout             *list_actor,
@@ -970,7 +964,7 @@ get_app_button_col_and_position (AppletFavoritesManager *self,
     g_list_free (l);
 }
 
-static void
+G_GNUC_UNUSED static void
 set_app_button_focus (AppletFavoritesManager *self,
                       StBoxLayout            *list_actor,
                       gint col_index,
@@ -1018,13 +1012,13 @@ set_app_button_focus (AppletFavoritesManager *self,
     g_list_free (l);
 }
 
-static gboolean
+G_GNUC_UNUSED static gboolean
 main_box_on_key_press (ClutterActor *actor, ClutterEvent *event, gpointer user_data)
 {
     AppletFavoritesManager *self = APPLET_FAVORITES_MANAGER (user_data);
-    AppletFavoritesManagerPrivate *priv = self->priv;
+    G_GNUC_UNUSED AppletFavoritesManagerPrivate *priv = self->priv;
     guint symbol;
-    ClutterActor *focused;
+    G_GNUC_UNUSED ClutterActor *focused;
     ClutterStage *global_stage;
     MenuPane pane = applet_menu_get_current_pane ();
     if (pane != MENU_PANE_FAVORITES)
@@ -1037,7 +1031,6 @@ main_box_on_key_press (ClutterActor *actor, ClutterEvent *event, gpointer user_d
     global_stage = cdos_global_get_stage (global);
     focused = clutter_stage_get_key_focus (CLUTTER_STAGE (global_stage));
 
-    gint col_index, app_position;
     if (symbol == CLUTTER_KEY_Left)
     {
         //暂时留着
@@ -1050,7 +1043,7 @@ main_box_on_key_press (ClutterActor *actor, ClutterEvent *event, gpointer user_d
     return FALSE;
 }
 
-static void
+G_GNUC_UNUSED static void
 stage_on_key_focus_changed  (GObject    *gobject,
                             GParamSpec  *pspec,
                             gpointer    user_data)

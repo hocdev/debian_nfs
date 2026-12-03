@@ -34,4 +34,6 @@ GType cdos_gtk_embed_get_type (void) G_GNUC_CONST;
 
 ClutterActor *cdos_gtk_embed_new (CdosEmbeddedWindow *window);
 
+void cdos_gtk_embed_set_name (CdosGtkEmbed *embed, const gchar *name);
+
 #endif /* __CDOS_GTK_EMBED_H__ */

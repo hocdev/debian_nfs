@@ -76,6 +76,11 @@ cdos_tray_icon_constructed (GObject *object)
     icon->priv->title = na_tray_child_get_title (icon->priv->socket);
     na_tray_child_get_wm_class (icon->priv->socket, NULL, &icon->priv->wm_class);
 
+    /* Fcitx 5 sets size hints after its first ConfigureNotify. GtkSocket
+     * otherwise starts at 1x1 and the icon is drawn at that size. */
+    if (g_strcmp0 (icon->priv->wm_class, "fcitx") == 0)
+        gtk_widget_set_size_request (GTK_WIDGET (icon->priv->socket), 16, 16);
+
     icon_app_window = gtk_socket_get_plug_window (GTK_SOCKET (icon->priv->socket));
     if (icon_app_window == NULL)
     {
@@ -398,4 +403,45 @@ cdos_tray_icon_leave (CdosTrayIcon *icon,
   G_GNUC_BEGIN_IGNORE_DEPRECATIONS
   gdk_error_trap_pop_ignored ();
   G_GNUC_END_IGNORE_DEPRECATIONS
+}
+
+
+void
+cdos_tray_icon_motion (CdosTrayIcon *icon, ClutterEvent *event)
+{
+  static guint offset;
+  GdkWindow *plug;
+  GdkDisplay *display;
+  GdkScreen *screen;
+  gint root_x, root_y;
+  XEvent motion = { 0 };
+
+  g_return_if_fail (CDOS_IS_TRAY_ICON (icon));
+  g_return_if_fail (clutter_event_type (event) == CLUTTER_MOTION);
+
+  display = gtk_widget_get_display (GTK_WIDGET (icon->priv->socket));
+  gdk_x11_display_error_trap_push (display);
+  plug = gtk_socket_get_plug_window (GTK_SOCKET (icon->priv->socket));
+  if (plug)
+    {
+      screen = gdk_window_get_screen (plug);
+      gdk_window_get_origin (plug, &root_x, &root_y);
+      offset ^= 1;
+
+      motion.xmotion.type = MotionNotify;
+      motion.xmotion.display = gdk_x11_display_get_xdisplay (display);
+      motion.xmotion.window = GDK_WINDOW_XID (plug);
+      motion.xmotion.root = GDK_WINDOW_XID (gdk_screen_get_root_window (screen));
+      motion.xmotion.time = clutter_event_get_time (event);
+      motion.xmotion.x = offset;
+      motion.xmotion.y = offset;
+      motion.xmotion.x_root = root_x + offset;
+      motion.xmotion.y_root = root_y + offset;
+      motion.xmotion.same_screen = True;
+      XSendEvent (motion.xmotion.display, motion.xmotion.window, False, 0, &motion);
+    }
+  else
+    g_warning ("cdos tray: plug window is gone");
+
+  gdk_x11_display_error_trap_pop_ignored (display);
 }

@@ -4,10 +4,10 @@
 #include "cdos-base-util.h"
 #include "cdos-sound-manager.h"
 
-G_DEFINE_TYPE(CdosPlacesManager, cdos_places_manager, G_TYPE_OBJECT);
+G_DEFINE_TYPE_WITH_PRIVATE(CdosPlacesManager, cdos_places_manager, G_TYPE_OBJECT);
 
 #define CDOS_PLACES_MANAGER_GET_PRIVATE(obj)    \
-        (G_TYPE_INSTANCE_GET_PRIVATE((obj), CDOS_TYPE_PLACES_MANAGER, CdosPlacesManagerPrivate))
+        (cdos_places_manager_get_instance_private ((obj)))
 
 static gchar *homeUri;
 static GIcon *homeIcon;
@@ -296,7 +296,6 @@ cdos_places_manager_class_init(CdosPlacesManagerClass *klass)
         GObjectClass *gobject_class = G_OBJECT_CLASS(klass);
 
         GParamSpec *pspec;
-        g_type_class_add_private(klass, sizeof(CdosPlacesManagerPrivate));
 
         gobject_class->finalize = cdos_places_manager_finalize;
 

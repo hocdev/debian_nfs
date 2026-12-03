@@ -1231,6 +1231,105 @@ meta_window_actor_x11_pre_paint (MetaWindowActor *actor)
   assign_frame_counter_to_frames (actor_x11);
 }
 
+static CoglTexture2D *
+create_watermark_texture (CoglContext         *context,
+                          MetaWindowWatermark *watermark,
+                          int                  width,
+                          int                  height)
+{
+  cairo_surface_t *surface = cairo_image_surface_create (CAIRO_FORMAT_ARGB32,
+                                                         width, height);
+  cairo_t *cr = cairo_create (surface);
+  cairo_font_options_t *font = cairo_font_options_create ();
+  CoglTexture2D *texture = NULL;
+
+  cairo_set_source_rgba (cr, 1, 1, 1, 0);
+  cairo_paint (cr);
+  cairo_set_source_rgba (cr, 0.5, 0.5, 0.5, 0.5);
+  cairo_font_options_set_antialias (font, CAIRO_ANTIALIAS_GRAY);
+  cairo_set_font_options (cr, font);
+  cairo_set_font_size (cr, watermark->size);
+  cairo_select_font_face (cr, "Sans", CAIRO_FONT_SLANT_NORMAL, CAIRO_FONT_WEIGHT_NORMAL);
+  cairo_rotate (cr, watermark->rotation);
+  cairo_move_to (cr, watermark->size, watermark->size);
+  cairo_show_text (cr, watermark->text);
+  cairo_surface_flush (surface);
+
+  if (cairo_surface_status (surface) == CAIRO_STATUS_SUCCESS &&
+      cairo_status (cr) == CAIRO_STATUS_SUCCESS)
+    texture = cogl_texture_2d_new_from_data (context, width, height,
+                                            COGL_PIXEL_FORMAT_ARGB_8888,
+                                            cairo_image_surface_get_stride (surface),
+                                            cairo_image_surface_get_data (surface),
+                                            NULL);
+
+  cairo_font_options_destroy (font);
+  cairo_destroy (cr);
+  cairo_surface_destroy (surface);
+  return texture;
+}
+
+static void
+paint_watermark (MetaWindowActorX11   *actor_x11,
+                 MetaWindow          *window,
+                 ClutterPaintContext *paint_context)
+{
+  MetaWindowWatermark *watermark = window->watermark;
+  if (watermark == NULL || watermark->text == NULL)
+    return;
+
+  cairo_rectangle_int_t bounds;
+  if (window->has_custom_frame_extents && window->frame_bounds)
+    cairo_region_get_extents (window->frame_bounds, &bounds);
+  else if (actor_x11->shape_region)
+    get_shape_bounds (actor_x11, &bounds);
+  else
+    return;
+
+  CoglFramebuffer *framebuffer = clutter_paint_context_get_framebuffer (paint_context);
+  CoglContext *context = cogl_framebuffer_get_context (framebuffer);
+  CoglPipeline *pipeline = cogl_pipeline_new (context);
+  CoglColor color;
+  cogl_color_init_from_4ub (&color, watermark->color[0], watermark->color[1],
+                           watermark->color[2], watermark->color[3]);
+  cogl_pipeline_set_color (pipeline, &color);
+
+  const float left = bounds.x;
+  const float top = bounds.y;
+  const float right = bounds.x + bounds.width;
+  const float bottom = bounds.y + bounds.height;
+  const float border = watermark->border;
+  const float rectangles[] = {
+    left, top, right, top + border,
+    left, top, left + border, bottom,
+    left, bottom - border, right, bottom,
+    right - border, top, right, bottom,
+  };
+  cogl_framebuffer_draw_rectangles (framebuffer, pipeline, rectangles, 4);
+
+  int tile_width = bounds.width / watermark->density;
+  int tile_height = bounds.height / watermark->density;
+  if (tile_width > 0 && tile_height > 0 && *watermark->text != '\0')
+    {
+      CoglTexture2D *texture = create_watermark_texture (context, watermark,
+                                                       tile_width, tile_height);
+      if (texture != NULL)
+        {
+          cogl_pipeline_set_layer_texture (pipeline, 0, COGL_TEXTURE (texture));
+          cogl_pipeline_set_layer_filters (pipeline, 0,
+                                           COGL_PIPELINE_FILTER_LINEAR,
+                                           COGL_PIPELINE_FILTER_LINEAR);
+          cogl_pipeline_set_layer_wrap_mode (pipeline, 0, COGL_PIPELINE_WRAP_MODE_REPEAT);
+          cogl_framebuffer_draw_textured_rectangle (framebuffer, pipeline,
+                                                    left, top, right, bottom, 0, 0,
+                                                    watermark->density, watermark->density);
+          cogl_object_unref (texture);
+        }
+    }
+
+  cogl_object_unref (pipeline);
+}
+
 static void
 meta_window_actor_x11_paint (ClutterActor        *actor,
                              ClutterPaintContext *paint_context)
@@ -1297,6 +1396,7 @@ meta_window_actor_x11_paint (ClutterActor        *actor,
 
   CLUTTER_ACTOR_CLASS (meta_window_actor_x11_parent_class)->paint (actor,
                                                                    paint_context);
+  paint_watermark (actor_x11, window, paint_context);
 }
 
 static void

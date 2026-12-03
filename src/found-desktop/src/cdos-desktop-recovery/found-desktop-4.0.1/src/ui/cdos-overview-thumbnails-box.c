@@ -1,6 +1,8 @@
 #define CLUTTER_DISABLE_DEPRECATION_WARNINGS
 
 #include <math.h>
+#include <stddef.h>
+#include <glib/gi18n.h>
 #include <meta/window.h>
 #include <meta/workspace.h>
 
@@ -41,6 +43,7 @@ enum
 
 // The maximum size of a thumbnail is 1/8 the width and height of the screen
 #define MAX_THUMBNAIL_SCALE 0.9
+#define MAX_WORKSPACE_THUMBNAILS 4
 
 #define POINTER_LEAVE_MILLISECONDS_GRACE 500
 #define POINTER_ENTER_MILLISECONDS_GRACE 150
@@ -54,6 +57,10 @@ struct _CdosOverviewThumbnailsBox
     GPtrArray *thumbnails;        //类型為CdosOverviewWorkspaceThumbnail
     ClutterActorBox box;
     MetaRectangle porthole;
+    ClutterActor *add_workspace_box;
+    StButton *add_workspace_button;
+    ClutterActor *add_caption_box;
+    StLabel *add_caption;
     CdosOverviewWorkspaceThumbnail *lastActiveWorkspace;
 
     CdosOverviewWorkspaceThumbnail *lastHovered;
@@ -72,6 +79,58 @@ struct _CdosOverviewThumbnailsBoxClass
 };
 
 G_DEFINE_TYPE  (CdosOverviewThumbnailsBox, cdos_overview_thumbnails_box, ST_TYPE_WIDGET);
+G_STATIC_ASSERT (offsetof (CdosOverviewThumbnailsBox, add_workspace_box) == 0x50);
+G_STATIC_ASSERT (offsetof (CdosOverviewThumbnailsBox, add_caption) == 0x68);
+G_STATIC_ASSERT (offsetof (CdosOverviewThumbnailsBox, kb_thumbnail_index) == 0x80);
+G_STATIC_ASSERT (offsetof (CdosOverviewThumbnailsBox, switchWorkspaceNotifyId) == 0x88);
+G_STATIC_ASSERT (sizeof (CdosOverviewThumbnailsBox) == 160);
+
+static void
+request_new_workspace (StButton *button, gint mouse_button, CdosOverviewThumbnailsBox *self)
+{
+    CdosGlobal *shell = cdos_global_get ();
+    MetaWorkspaceManager *manager = cdos_global_get_workspace_manager (shell);
+    if (meta_workspace_manager_get_n_workspaces (manager) < MAX_WORKSPACE_THUMBNAILS)
+        meta_workspace_manager_append_new_workspace (manager, FALSE, cdos_global_get_current_time (shell));
+}
+
+static void
+allocate_caption (ClutterActor *caption, gfloat x, gfloat y, gfloat width, ClutterAllocationFlags flags)
+{
+    gfloat height = 0;
+    clutter_actor_get_preferred_height (caption, width, NULL, &height);
+    ClutterActorBox bounds = { x, y - height, x + width, y };
+    clutter_actor_allocate (caption, &bounds, flags);
+}
+
+static void
+refresh_workspace_controls (CdosOverviewThumbnailsBox *self)
+{
+    guint count = self->thumbnails->len;
+    for (guint i = 0; i < count; i++)
+    {
+        CdosOverviewWorkspaceThumbnail *thumbnail = self->thumbnails->pdata[i];
+        g_autofree gchar *name = g_strdup_printf ("%s%u", _("Workspace"), i + 1);
+        st_label_set_text (thumbnail->caption, name);
+        if (count > 1)
+            clutter_actor_show (CLUTTER_ACTOR (thumbnail->close_button));
+        else
+            clutter_actor_hide (CLUTTER_ACTOR (thumbnail->close_button));
+    }
+
+    if (count < MAX_WORKSPACE_THUMBNAILS)
+    {
+        clutter_actor_show (self->add_workspace_box);
+        clutter_actor_show (self->add_caption_box);
+    }
+    else
+    {
+        clutter_actor_hide (self->add_workspace_box);
+        clutter_actor_hide (self->add_caption_box);
+    }
+
+    clutter_actor_queue_relayout (CLUTTER_ACTOR (self));
+}
 
 static void
 getPreferredWidth (CdosOverviewThumbnailsBox *self,
@@ -88,7 +147,9 @@ getPreferredWidth (CdosOverviewThumbnailsBox *self,
     guint nWorkspaces;
     MetaDisplay *display = cdos_global_get_display (cdos_global_get());
     MetaWorkspaceManager *wsm = meta_display_get_workspace_manager (display);
-    nWorkspaces = meta_workspace_manager_get_n_workspaces (wsm);
+    nWorkspaces = MAX (1, meta_workspace_manager_get_n_workspaces (wsm));
+    if (nWorkspaces < MAX_WORKSPACE_THUMBNAILS)
+        nWorkspaces++;
     gfloat totalSpacing;
     totalSpacing = (nWorkspaces - 1) * spacing;
 
@@ -117,7 +178,9 @@ getPreferredHeight (CdosOverviewThumbnailsBox *self,
     guint nWorkspaces;
     MetaDisplay *display = cdos_global_get_display (cdos_global_get());
     MetaWorkspaceManager *wsm = meta_display_get_workspace_manager (display);
-    nWorkspaces = meta_workspace_manager_get_n_workspaces (wsm);
+    nWorkspaces = MAX (1, meta_workspace_manager_get_n_workspaces (wsm));
+    if (nWorkspaces < MAX_WORKSPACE_THUMBNAILS)
+        nWorkspaces++;
     gfloat totalSpacing;
     totalSpacing = (nWorkspaces - 1) * spacing;
 
@@ -131,7 +194,9 @@ getPreferredHeight (CdosOverviewThumbnailsBox *self,
     scale = (avail / nWorkspaces) / rect->width;
     scale = min (scale, thumbnail_box_scale);
 
-    gfloat height = rect->height * scale;
+    gfloat caption_height = 0;
+    clutter_actor_get_preferred_height (self->add_caption_box, -1, NULL, &caption_height);
+    gfloat height = rect->height * scale + caption_height;
 
     *min_size = height;
     *natural_size = height;
@@ -152,41 +217,41 @@ allocate (CdosOverviewThumbnailsBox *self, ClutterActorBox *box, ClutterAllocati
     spacing = max (spacing, 5.0);
 
     guint nWorkspaces = self->thumbnails->len;
+    guint columns = nWorkspaces + (nWorkspaces < MAX_WORKSPACE_THUMBNAILS);
+    gfloat total_spacing = (columns + 1) * spacing;
+    gfloat available_width = MAX (0, clutter_actor_box_get_width (box) - total_spacing);
+    gfloat scale = MIN (thumbnail_box_scale, available_width / (columns * primary->width));
+    gfloat width = primary->width * scale;
+    gfloat height = primary->height * scale;
+    gfloat caption_height = 0;
+    clutter_actor_get_preferred_height (self->add_caption_box, width, NULL, &caption_height);
+    gfloat x = (clutter_actor_box_get_width (box) - (columns * width + (columns - 1) * spacing)) / 2;
+    gfloat y = MAX (caption_height, (clutter_actor_box_get_height (box) - height + caption_height) / 2);
 
-    guint nColumns = nWorkspaces;
-
-    gfloat totalSpacingX = (nColumns - 1) * spacing;
-    gfloat availX = (self->box.x2 - self->box.x1) - totalSpacingX - spacing * 2 ;
-    gfloat availY = (self->box.y2 - self->box.y1) - 2 * spacing;
-    //gfloat scaleY = availY / (box->y2 - box->y1);
-    //gfloat thumbnailHeight = box->y2 - box->y1 - 2 * spacing; //availY * thumbnail_box_scale;
-
-    gfloat scale = 1.0 / nWorkspaces;
-    if (thumbnail_box_scale > scale)
-        thumbnail_box_scale = scale;
-
-    gfloat thumbnailWidth  = availX * thumbnail_box_scale;
-
-    gfloat x = 0.f;//spacing + (availX - nColumns * thumbnailHeight) / 2.0;
-    gfloat y = (box->y2 - box->y1 - availY) / 2.0;
-    gfloat neededX = (thumbnailWidth * nColumns) + totalSpacingX + (spacing * 2);
-    gfloat extraSpaceX = (self->box.x2 - self->box.x1) - neededX;
-    x = spacing + extraSpaceX / 2.0;
-    for (int i = 0; i < nWorkspaces; i++)
+    for (guint i = 0; i < nWorkspaces; i++)
     {
         CdosOverviewWorkspaceThumbnail *thumbnail = self->thumbnails->pdata[i];
+        ClutterActorBox thumbnail_box = { x, y, x + primary->width, y + primary->height };
+        clutter_actor_set_scale (CLUTTER_ACTOR (thumbnail), scale, scale);
+        clutter_actor_allocate (CLUTTER_ACTOR (thumbnail), &thumbnail_box, flags);
+        allocate_caption (thumbnail->caption_box, x, y, width, flags);
 
-        ClutterActorBox childBox;
-        childBox.x1 = x;
-        childBox.x2 = x + primary->width;
-        childBox.y1 = y;
-        childBox.y2 = y + primary->height;
-
-        clutter_actor_set_scale (CLUTTER_ACTOR (thumbnail), thumbnail_box_scale, thumbnail_box_scale);
-
-        clutter_actor_allocate (CLUTTER_ACTOR (thumbnail), &childBox, flags);
-        //y = y + spacing + thumbnailHeight;
-        x = x + spacing + thumbnailWidth;
+        if (nWorkspaces > 1)
+        {
+            gfloat size = 0;
+            ClutterActor *button = CLUTTER_ACTOR (thumbnail->close_button);
+            clutter_actor_get_preferred_width (button, -1, NULL, &size);
+            ClutterActorBox close_box = { x + width - size / 2, y - size / 2,
+                                          x + width + size / 2, y + size / 2 };
+            clutter_actor_allocate (button, &close_box, flags);
+        }
+        x += spacing + width;
+    }
+    if (nWorkspaces < MAX_WORKSPACE_THUMBNAILS)
+    {
+        ClutterActorBox add_box = { x, y, x + width, y + height };
+        clutter_actor_allocate (self->add_workspace_box, &add_box, flags);
+        allocate_caption (self->add_caption_box, x, y, width, flags);
     }
 }
 
@@ -422,6 +487,8 @@ addThumbnails (CdosOverviewThumbnailsBox *self, gint start, gint count)
         }
 
         _add_actor (self, thumbnail);
+        clutter_actor_add_child (CLUTTER_ACTOR (self), thumbnail->caption_box);
+        clutter_actor_add_child (CLUTTER_ACTOR (self), CLUTTER_ACTOR (thumbnail->close_button));
 
         //        g_signal_connect (thumbnail, "drag-over", G_CALLBACK (onThumbnailDragOver), self);
 
@@ -434,19 +501,29 @@ addThumbnails (CdosOverviewThumbnailsBox *self, gint start, gint count)
         g_signal_connect (thumbnail, "key-focus-in", G_CALLBACK (on_thumbnail_key_focus_in), self);
         g_signal_connect (thumbnail, "key-focus-out", G_CALLBACK (on_thumbnail_key_focus_out), self);
     }
+    refresh_workspace_controls (self);
 }
 
 static void
-onWorkspaceAdded (CdosBaseWM *cdos_base_wm, gint screen, gint index, CdosOverviewThumbnailsBox *self)
+onWorkspaceAdded (MetaWorkspaceManager *manager, gint index, CdosOverviewThumbnailsBox *self)
 {
     addThumbnails (self, index, 1);
 }
 
 static void
-onWorkspaceRemoved (CdosBaseWM *wm, gint index, CdosOverviewThumbnailsBox *self)
+onWorkspaceRemoved (MetaWorkspaceManager *manager, gint index, CdosOverviewThumbnailsBox *self)
 {
-    clutter_actor_destroy (self->thumbnails->pdata[index]);
+    if (index < 0 || (guint) index >= self->thumbnails->len)
+        return;
+    CdosOverviewWorkspaceThumbnail *thumbnail = self->thumbnails->pdata[index];
+    if (self->lastActiveWorkspace == thumbnail)
+        self->lastActiveWorkspace = NULL;
+    if (self->lastHovered == thumbnail)
+        self->lastHovered = NULL;
     g_ptr_array_remove_index (self->thumbnails, index);
+    clutter_actor_destroy (CLUTTER_ACTOR (thumbnail));
+    self->kb_thumbnail_index = meta_workspace_manager_get_active_workspace_index (manager);
+    refresh_workspace_controls (self);
 }
 
 static void
@@ -536,6 +613,11 @@ cdos_overview_thumbnails_box_show (ClutterActor *actor)
     CdosBaseWM *cdos_base_wm = cdos_global_get_window_manager (cdos_global_get ());
     MetaDisplay *display = cdos_global_get_display (cdos_global_get());
     MetaWorkspaceManager *wsm = meta_display_get_workspace_manager (display);
+    if (self->switchWorkspaceNotifyId)
+    {
+        CLUTTER_ACTOR_CLASS (cdos_overview_thumbnails_box_parent_class)->show (actor);
+        return;
+    }
     self->switchWorkspaceNotifyId = g_signal_connect (cdos_base_wm, "switch-workspace", G_CALLBACK (activeWorkspaceChanged), self);
     self->workspaceAddedId = g_signal_connect (wsm, "workspace-added", G_CALLBACK (onWorkspaceAdded), self);
     self->workspaceRemovedId = g_signal_connect (wsm, "workspace-removed", G_CALLBACK (onWorkspaceRemoved), self);
@@ -627,6 +709,23 @@ cdos_overview_thumbnails_box_post_init (CdosOverviewThumbnailsBox *self)
     clutter_actor_set_request_mode ((ClutterActor *)self, CLUTTER_REQUEST_HEIGHT_FOR_WIDTH /* 横向排列工作区缩略图 */);
 
     g_signal_connect (self, "scroll-event", G_CALLBACK (onScrollEvent), self);
+
+    self->add_workspace_box = CLUTTER_ACTOR (st_box_layout_new ());
+    self->add_workspace_button = g_object_new (ST_TYPE_BUTTON,
+        "style-class", "workspace-thumbnail-background", "can-focus", TRUE,
+        "x-expand", TRUE, "y-expand", TRUE, NULL);
+    ClutterActor *icon = g_object_new (ST_TYPE_ICON, "icon-name", "workspace-add-button", NULL);
+    st_bin_set_child (ST_BIN (self->add_workspace_button), icon);
+    clutter_actor_add_child (self->add_workspace_box, CLUTTER_ACTOR (self->add_workspace_button));
+    clutter_actor_add_child (CLUTTER_ACTOR (self), self->add_workspace_box);
+    g_signal_connect_object (self->add_workspace_button, "clicked", G_CALLBACK (request_new_workspace), self, 0);
+
+    self->add_caption_box = CLUTTER_ACTOR (st_box_layout_new ());
+    self->add_caption = g_object_new (ST_TYPE_LABEL, "text", _("New Workspace"),
+        "x-expand", TRUE, "x-align", CLUTTER_ACTOR_ALIGN_CENTER, NULL);
+    st_widget_add_style_class_name (ST_WIDGET (self->add_caption), "window-caption");
+    clutter_actor_add_child (self->add_caption_box, CLUTTER_ACTOR (self->add_caption));
+    clutter_actor_add_child (CLUTTER_ACTOR (self), self->add_caption_box);
 }
 
 CdosOverviewThumbnailsBox *
@@ -638,4 +737,3 @@ cdos_overview_thumbnails_box_new (void)
 
     return instance;
 }
-

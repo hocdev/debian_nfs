@@ -21,9 +21,8 @@
 #include "applet-menu.h"
 
 #define APPLET_MENU_BUTTON_BASE_GET_PRIVATE(obj)      \
-(G_TYPE_INSTANCE_GET_PRIVATE((obj), APPLET_TYPE_MENU_BUTTON_BASE, AppletMenuButtonBasePrivate))
+(applet_menu_button_base_get_instance_private ((obj)))
 
-G_DEFINE_TYPE(AppletMenuButtonBase, applet_menu_button_base, ST_TYPE_BOX_LAYOUT);
 
 struct _AppletMenuButtonBasePrivate
 {
@@ -35,6 +34,8 @@ struct _AppletMenuButtonBasePrivate
     AppletButtonLayoutMode  layout_mode; 
     gboolean                sensitive;
 };
+
+G_DEFINE_TYPE_WITH_PRIVATE(AppletMenuButtonBase, applet_menu_button_base, ST_TYPE_BOX_LAYOUT);
 enum
 {
     ACTIVATE,
@@ -91,7 +92,6 @@ applet_menu_button_base_class_init (AppletMenuButtonBaseClass *klass)
 {
 
     GObjectClass *gobject_class = G_OBJECT_CLASS (klass);
-    g_type_class_add_private (klass, sizeof (AppletMenuButtonBasePrivate));
     ClutterActorClass *actor_class = CLUTTER_ACTOR_CLASS (klass);
 
     gobject_class->dispose = applet_menu_button_base_dispose;
@@ -211,12 +211,12 @@ applet_menu_button_base_set_child_meta (AppletMenuButtonBase *self)
     AppletMenuButtonBasePrivate *priv = self->priv;
     if (priv->layout_mode == BUTTON_LAYOUT_V)
     {
-        menu_container_set_layout_child ((ClutterActor *)self, (ClutterActor *)priv->icon, 
+        menu_container_set_layout_child (CLUTTER_CONTAINER (self), (ClutterActor *)priv->icon,
                     "x-fill", FALSE, 
                     "y-fill", FALSE, 
                     //"x-align", ST_ALIGN_MIDDLE,
                     NULL);
-        menu_container_set_layout_child ((ClutterActor *)self, (ClutterActor *)priv->label,
+        menu_container_set_layout_child (CLUTTER_CONTAINER (self), (ClutterActor *)priv->label,
                     "x-fill", FALSE, 
                     "y-fill", FALSE, 
                     "x-align", ST_ALIGN_MIDDLE,
@@ -225,13 +225,13 @@ applet_menu_button_base_set_child_meta (AppletMenuButtonBase *self)
     }
     else if (priv->layout_mode == BUTTON_LAYOUT_H)
     {
-        menu_container_set_layout_child ((ClutterActor *)self, (ClutterActor *)priv->icon, 
+        menu_container_set_layout_child (CLUTTER_CONTAINER (self), (ClutterActor *)priv->icon,
                     "x-fill", FALSE, 
                     "y-fill", FALSE, 
                     //"x-align", ST_ALIGN_START,
                     NULL);
         clutter_actor_set_x_expand (priv->icon, FALSE);
-        menu_container_set_layout_child ((ClutterActor *)self, (ClutterActor *)priv->label, 
+        menu_container_set_layout_child (CLUTTER_CONTAINER (self), (ClutterActor *)priv->label,
                     "expand", TRUE,
                     "x-fill", TRUE, 
                     "y-fill", FALSE, 

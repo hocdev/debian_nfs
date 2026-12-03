@@ -204,6 +204,7 @@ enum
   PROP_APPEARS_FOCUSED,
   PROP_RESIZEABLE,
   PROP_ABOVE,
+  PROP_BELOW,
   PROP_WM_CLASS,
   PROP_GTK_APPLICATION_ID,
   PROP_GTK_UNIQUE_BUS_NAME,
@@ -303,6 +304,13 @@ meta_window_real_get_client_pid (MetaWindow *window)
   return 0;
 }
 
+void
+meta_window_free_watermark (MetaWindowWatermark *watermark)
+{
+  g_free (watermark->text);
+  g_free (watermark);
+}
+
 static void
 meta_window_finalize (GObject *object)
 {
@@ -337,6 +345,7 @@ meta_window_finalize (GObject *object)
   g_free (window->res_name);
   g_free (window->title);
   g_free (window->desc);
+  g_clear_pointer (&window->watermark, meta_window_free_watermark);
   g_free (window->sandboxed_app_id);
   g_free (window->gtk_theme_variant);
   g_free (window->gtk_application_id);
@@ -410,6 +419,9 @@ meta_window_get_property(GObject         *object,
       break;
     case PROP_RESIZEABLE:
       g_value_set_boolean (value, win->has_resize_func);
+      break;
+    case PROP_BELOW:
+      g_value_set_boolean (value, win->wm_state_below);
       break;
     case PROP_ABOVE:
       g_value_set_boolean (value, win->wm_state_above);
@@ -568,6 +580,12 @@ meta_window_class_init (MetaWindowClass *klass)
     g_param_spec_boolean ("resizeable",
                           "Resizeable",
                           "Whether the window can be resized",
+                          FALSE,
+                          G_PARAM_READABLE | G_PARAM_STATIC_STRINGS);
+  obj_props[PROP_BELOW] =
+    g_param_spec_boolean ("below",
+                          "Below",
+                          "Whether the window is kept below other windows",
                           FALSE,
                           G_PARAM_READABLE | G_PARAM_STATIC_STRINGS);
   obj_props[PROP_ABOVE] =
@@ -3473,6 +3491,44 @@ meta_window_set_above (MetaWindow *window,
   set_net_wm_state (window);
   meta_window_frame_size_changed (window);
   g_object_notify_by_pspec (G_OBJECT (window), obj_props[PROP_ABOVE]);
+}
+
+META_EXPORT gboolean
+meta_window_is_below (MetaWindow *window)
+{
+  return window->wm_state_below;
+}
+
+static void
+meta_window_set_below (MetaWindow *window,
+                       gboolean    below)
+{
+  if (below == window->wm_state_below)
+    return;
+
+  window->wm_state_below = below;
+  meta_window_update_layer (window);
+  set_net_wm_state (window);
+  meta_window_frame_size_changed (window);
+  g_object_notify_by_pspec (G_OBJECT (window), obj_props[PROP_BELOW]);
+}
+
+META_EXPORT void
+meta_window_make_below (MetaWindow *window)
+{
+  g_return_if_fail (!window->override_redirect);
+
+  meta_window_set_below (window, TRUE);
+  meta_window_raise (window);
+}
+
+META_EXPORT void
+meta_window_unmake_below (MetaWindow *window)
+{
+  g_return_if_fail (!window->override_redirect);
+
+  meta_window_set_below (window, FALSE);
+  meta_window_raise (window);
 }
 
 void

@@ -383,6 +383,56 @@ derive_scale_from_crtc (MetaMonitorManager *manager,
   return FALSE;
 }
 
+static MetaMonitor *
+select_remembered_primary (MetaMonitorManager *manager)
+{
+  MetaMonitor *first_active = NULL;
+  MetaMonitor *hardware_primary = NULL;
+  MetaMonitor *laptop_panel = NULL;
+
+  for (GList *link = manager->monitors; link != NULL; link = link->next)
+    {
+      MetaMonitor *monitor = link->data;
+      MetaMonitorSpec *spec = meta_monitor_get_spec (monitor);
+
+      if (manager->last_as_primary_monitor_spec != NULL &&
+          meta_monitor_spec_equals (manager->last_as_primary_monitor_spec, spec))
+        return monitor;
+
+      if (!laptop_panel && meta_monitor_is_laptop_panel (monitor))
+        laptop_panel = monitor;
+      if (!hardware_primary && meta_monitor_is_primary (monitor))
+        hardware_primary = monitor;
+      if (!first_active && meta_monitor_is_active (monitor))
+        first_active = monitor;
+    }
+
+  if (hardware_primary)
+    return hardware_primary;
+  if (laptop_panel)
+    return laptop_panel;
+  if (first_active)
+    return first_active;
+  return g_list_nth_data (manager->monitors, 0);
+}
+
+static void
+update_primary_monitor_marker (MetaMonitorManager *manager)
+{
+  MetaMonitor *primary = select_remembered_primary (manager);
+
+  g_clear_pointer (&manager->last_as_primary_monitor_spec, meta_monitor_spec_free);
+  if (primary)
+    {
+      manager->last_as_primary_monitor_spec =
+        meta_monitor_spec_clone (meta_monitor_get_spec (primary));
+      manager->last_as_primary_monitor_spec->as_primary = TRUE;
+    }
+
+  for (GList *link = manager->monitors; link != NULL; link = link->next)
+    meta_monitor_set_as_primary (link->data, link->data == primary);
+}
+
 static void
 meta_monitor_manager_rebuild_logical_monitors_derived (MetaMonitorManager *manager,
                                                        MetaMonitorsConfig *config)
@@ -453,7 +503,8 @@ meta_monitor_manager_rebuild_logical_monitors_derived (MetaMonitorManager *manag
           monitor_number++;
         }
 
-      if (meta_monitor_is_primary (monitor))
+      if (meta_monitor_get_as_primary (monitor) ||
+          (primary_logical_monitor == NULL && meta_monitor_is_primary (monitor)))
         primary_logical_monitor = logical_monitor;
     }
 
@@ -1006,11 +1057,10 @@ meta_monitor_manager_constructed (GObject *object)
 
   manager->display_config = meta_dbus_display_config_skeleton_new ();
 
-  manager->experimental_features_changed_handler_id =
-    g_signal_connect (settings,
-                      "experimental-features-changed",
-                      G_CALLBACK (experimental_features_changed),
-                      manager);
+  g_signal_connect_object (settings,
+                           "experimental-features-changed",
+                           G_CALLBACK (experimental_features_changed),
+                           manager, 0);
 
   monitor_manager_setup_dbus_config_handlers (manager);
 
@@ -1039,9 +1089,7 @@ meta_monitor_manager_finalize (GObject *object)
   MetaMonitorManager *manager = META_MONITOR_MANAGER (object);
 
   g_list_free_full (manager->logical_monitors, g_object_unref);
-
-  g_clear_signal_handler (&manager->experimental_features_changed_handler_id,
-                          manager->backend);
+  g_clear_pointer (&manager->last_as_primary_monitor_spec, meta_monitor_spec_free);
 
   G_OBJECT_CLASS (meta_monitor_manager_parent_class)->finalize (object);
 }
@@ -1452,13 +1500,15 @@ restore_previous_experimental_config (MetaMonitorManager *manager,
         META_EXPERIMENTAL_FEATURE_X11_RANDR_FRACTIONAL_SCALING) == was_fractional)
     return;
 
-  g_signal_handler_block (settings,
-                          manager->experimental_features_changed_handler_id);
+  g_signal_handlers_block_by_func (settings,
+                                     G_CALLBACK (experimental_features_changed),
+                                     manager);
 
   meta_settings_enable_x11_fractional_scaling (settings, was_fractional);
 
-  g_signal_handler_unblock (settings,
-                            manager->experimental_features_changed_handler_id);
+  g_signal_handlers_unblock_by_func (settings,
+                                     G_CALLBACK (experimental_features_changed),
+                                     manager);
 }
 
 static void
@@ -2692,9 +2742,160 @@ meta_monitor_manager_handle_set_crtc_gamma  (MetaDBusDisplayConfig *skeleton,
   return TRUE;
 }
 
+static MetaMonitor *
+get_monitor_by_display_index (MetaMonitorManager *manager,
+                              int                 monitor_index)
+{
+  int secondary_index = 0;
+
+  if (monitor_index < 0)
+    return NULL;
+
+  for (GList *link = manager->monitors; link != NULL; link = link->next)
+    {
+      MetaMonitor *monitor = link->data;
+      gboolean primary = (meta_monitor_get_as_primary (monitor) ||
+                          meta_monitor_is_primary (monitor));
+
+      if (monitor_index == 0 && primary)
+        return monitor;
+
+      if (monitor_index != 0 && !primary && monitor_index == ++secondary_index)
+        return monitor;
+    }
+
+  return g_list_nth_data (manager->monitors, monitor_index);
+}
+
+META_EXPORT const char *
+meta_monitor_manager_get_monitor_display_name (MetaMonitorManager *manager,
+                                               int                 monitor_index)
+{
+  MetaMonitor *monitor = get_monitor_by_display_index (manager, monitor_index);
+
+  return monitor ? meta_monitor_get_display_name (monitor) : NULL;
+}
+
+static gboolean
+handle_get_monitor_resolution (MetaDBusDisplayConfig *skeleton,
+                               GDBusMethodInvocation *invocation,
+                               int                    index,
+                               MetaMonitorManager    *manager)
+{
+  MetaMonitor *monitor = get_monitor_by_display_index (manager, index);
+  MetaMonitorMode *mode = monitor ? meta_monitor_get_current_mode (monitor) : NULL;
+  int width = 0;
+  int height = 0;
+
+  if (mode)
+    meta_monitor_mode_get_resolution (mode, &width, &height);
+  meta_dbus_display_config_complete_get_monitor_resolution (skeleton, invocation,
+                                                           width, height);
+  return TRUE;
+}
+
+static gboolean
+handle_get_monitor_scale (MetaDBusDisplayConfig *skeleton,
+                          GDBusMethodInvocation *invocation,
+                          int                    index,
+                          MetaMonitorManager    *manager)
+{
+  MetaMonitor *monitor = get_monitor_by_display_index (manager, index);
+  MetaLogicalMonitor *logical = monitor ? meta_monitor_get_logical_monitor (monitor) : NULL;
+
+  meta_dbus_display_config_complete_get_monitor_scale (skeleton, invocation,
+                                                       logical ? logical->scale : 1.0);
+  return TRUE;
+}
+
+static gboolean
+handle_get_monitor_physical_dimensions (MetaDBusDisplayConfig *skeleton,
+                                        GDBusMethodInvocation *invocation,
+                                        int                    index,
+                                        MetaMonitorManager    *manager)
+{
+  MetaMonitor *monitor = get_monitor_by_display_index (manager, index);
+  int width = 0;
+  int height = 0;
+
+  if (monitor)
+    meta_monitor_get_physical_dimensions (monitor, &width, &height);
+  meta_dbus_display_config_complete_get_monitor_physical_dimensions (skeleton,
+                                                                    invocation,
+                                                                    width, height);
+  return TRUE;
+}
+
+static gboolean
+handle_get_primary_monitor_connector (MetaDBusDisplayConfig *skeleton,
+                                      GDBusMethodInvocation *invocation,
+                                      MetaMonitorManager    *manager)
+{
+  MetaMonitor *monitor = NULL;
+
+  for (GList *link = manager->monitors; link != NULL; link = link->next)
+    {
+      MetaMonitor *candidate = link->data;
+      MetaLogicalMonitor *logical = meta_monitor_get_logical_monitor (candidate);
+
+      if (meta_monitor_is_active (candidate) && logical != NULL &&
+          logical == manager->primary_logical_monitor)
+        {
+          monitor = candidate;
+          break;
+        }
+    }
+
+  const char *connector = monitor ? meta_monitor_get_connector (monitor) : "";
+  meta_dbus_display_config_complete_get_primary_monitor_connector (skeleton,
+                                                                   invocation,
+                                                                   connector);
+  return TRUE;
+}
+
+static gboolean
+handle_get_as_primary_monitor_connector (MetaDBusDisplayConfig *skeleton,
+                                         GDBusMethodInvocation *invocation,
+                                         MetaMonitorManager    *manager)
+{
+  const char *connector = "";
+
+  for (GList *link = manager->monitors; link != NULL; link = link->next)
+    {
+      MetaMonitor *monitor = link->data;
+
+      if (meta_monitor_get_as_primary (monitor))
+        {
+          connector = meta_monitor_get_connector (monitor);
+          break;
+        }
+    }
+
+  meta_dbus_display_config_complete_get_as_primary_monitor_connector (skeleton,
+                                                                      invocation,
+                                                                      connector);
+  return TRUE;
+}
+
 static void
 monitor_manager_setup_dbus_config_handlers (MetaMonitorManager *manager)
 {
+  g_signal_connect_object (manager->display_config, "handle-get-monitor-resolution",
+                           G_CALLBACK (handle_get_monitor_resolution),
+                           manager, 0);
+  g_signal_connect_object (manager->display_config, "handle-get-monitor-scale",
+                           G_CALLBACK (handle_get_monitor_scale),
+                           manager, 0);
+  g_signal_connect_object (manager->display_config, "handle-get-monitor-physical-dimensions",
+                           G_CALLBACK (handle_get_monitor_physical_dimensions),
+                           manager, 0);
+  g_signal_connect_object (manager->display_config, "handle-get-as-primary-monitor-connector",
+                           G_CALLBACK (handle_get_as_primary_monitor_connector),
+                           manager, 0);
+  g_signal_connect_object (manager->display_config, "handle-get-primary-monitor-connector",
+                           G_CALLBACK (handle_get_primary_monitor_connector),
+                           manager, 0);
+
   g_signal_connect_object (manager->display_config, "handle-get-resources",
                            G_CALLBACK (meta_monitor_manager_handle_get_resources),
                            manager, 0);
@@ -3238,6 +3439,7 @@ meta_monitor_manager_update_logical_state (MetaMonitorManager *manager,
       manager->current_switch_config = META_MONITOR_SWITCH_CONFIG_UNKNOWN;
     }
 
+  update_primary_monitor_marker (manager);
   meta_monitor_manager_rebuild_logical_monitors (manager, config);
 }
 
@@ -3286,6 +3488,7 @@ meta_monitor_manager_update_logical_state_derived (MetaMonitorManager *manager,
 
   manager->layout_mode = meta_monitor_manager_get_default_layout_mode (manager);
 
+  update_primary_monitor_marker (manager);
   meta_monitor_manager_rebuild_logical_monitors_derived (manager, config);
 }
 
@@ -3311,6 +3514,15 @@ meta_monitor_manager_rebuild_derived (MetaMonitorManager *manager,
   meta_monitor_manager_notify_monitors_changed (manager);
 
   g_list_free_full (old_logical_monitors, g_object_unref);
+}
+
+META_EXPORT void
+meta_monitor_manager_rebuild_derived_from_current (MetaMonitorManager *manager)
+{
+  MetaMonitorsConfig *current;
+
+  current = meta_monitor_config_manager_get_current (manager->config_manager);
+  meta_monitor_manager_rebuild_derived (manager, current);
 }
 
 void

@@ -12,7 +12,10 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <libupower-glib/upower.h>
+#include <act/act.h>
 #include "cdos-util.h"
+#include "st.h"
+#include <math.h>
 
 struct _MatchedUrl
 {
@@ -442,8 +445,11 @@ cdos_util_is_laptop (void)
 
     if (!up_client)
         up_client = up_client_new ();
-    if (up_client)
+    if (up_client) {
+        G_GNUC_BEGIN_IGNORE_DEPRECATIONS
         lid_is_present = up_client_get_lid_is_present (up_client);
+        G_GNUC_END_IGNORE_DEPRECATIONS
+    }
 
     return lid_is_present;
 }
@@ -490,47 +496,19 @@ can_suspend_or_hibernate (const gchar *method_name)
 gboolean
 check_acpi_supports (const gchar *action)
 {
-    gboolean has = TRUE;
-    const char *file = "/etc/acpi/supports";
-    char *check_content;
-    FILE *stream = NULL;
-    char buff[1024] = {0};
     const gchar *dbus_method;
-    if (!g_file_test (file, G_FILE_TEST_EXISTS) || !action)
-    {
-        g_warning ("ACPI supports file is not found.");
-        goto out;
-    }
-    check_content = g_strconcat ("head ", file, NULL);
-    stream = popen (check_content, "r");
-    g_free (check_content);
-    if (stream == NULL)
-    {
-        goto out;
-    }
-    fread (buff, 1, sizeof (buff), stream);
-    pclose (stream);
- //   if (buff != NULL)
-    {
-        if (strlen (buff) == 0 || strlen (buff) < strlen (action))
-        {
-            goto out;
-        }
-        if (strstr (buff, action) == NULL)
-        {
-            has = FALSE;
-        }
-    }
-out:
+    g_autofree gchar *contents = NULL;
+    gsize length = 0;
 
     if (g_strcmp0 (action, "S3") == 0)
-    {
         dbus_method = "CanSuspend";
-    } 
     else if (g_strcmp0 (action, "S4") == 0)
-    {
         dbus_method = "CanHibernate";
-    }
+    else
+        return FALSE;
+
+    gboolean has = !g_file_get_contents ("/etc/acpi/supports", &contents, &length, NULL) ||
+                   length < strlen (action) || strstr (contents, action) != NULL;
     gboolean check_dbus = can_suspend_or_hibernate (dbus_method);
     g_message ("Check acpi action: %s = %d, acpi_support = %d.", dbus_method, check_dbus, has);
     return has && check_dbus;
@@ -567,4 +545,139 @@ can_switch_user (void)
         g_object_unref (can_switch_user);
     }
     return cans_available;
+}
+
+gboolean
+cdos_boot_is_live (void)
+{
+    static gsize state;
+
+    if (g_once_init_enter (&state))
+    {
+        g_autofree gchar *arguments = NULL;
+        gboolean live = g_file_get_contents ("/proc/cmdline", &arguments, NULL, NULL) &&
+                        g_strrstr (arguments, "boot=live") != NULL;
+        g_once_init_leave (&state, live ? 2 : 1);
+    }
+    return state == 2;
+}
+
+const gchar *
+cdos_get_time_format (void)
+{
+    g_autoptr(GSettings) settings = g_settings_new ("org.cdos.desktop.interface");
+    return g_settings_get_boolean (settings, "clock-use-24h") ? "%H:%M" : "%p %l:%M";
+}
+
+gboolean
+g_settings_has_key (GSettings   *gsettings,
+                    const gchar *key)
+{
+    g_autoptr(GSettingsSchema) schema = NULL;
+
+    g_return_val_if_fail (G_IS_SETTINGS (gsettings), FALSE);
+    g_return_val_if_fail (key != NULL, FALSE);
+
+    g_object_get (gsettings, "settings-schema", &schema, NULL);
+    return g_settings_schema_has_key (schema, key);
+}
+
+gboolean
+cdos_util_spawn_command_line_with_flags (const gchar *command_line,
+                                        GSpawnFlags  flags)
+{
+    g_auto(GStrv) argv = NULL;
+    g_autoptr(GError) error = NULL;
+
+    if (g_shell_parse_argv (command_line, NULL, &argv, &error) &&
+        g_spawn_async (NULL, argv, NULL, flags, NULL, NULL, NULL, &error))
+        return TRUE;
+
+    g_warning ("Warnings:%s-->%s", G_STRFUNC, error->message);
+    return FALSE;
+}
+
+const gchar *
+cdos_user_get_display_name (ActUser *act_user)
+{
+    g_return_val_if_fail (act_user != NULL, g_get_user_name ());
+
+    if (act_user_is_loaded (act_user))
+    {
+        const gchar *name = act_user_get_real_name (act_user);
+        return name ? name : act_user_get_user_name (act_user);
+    }
+    return g_get_user_name ();
+}
+
+gboolean
+cdos_is_valid_action (gint action)
+{
+    extern gboolean fd_action_is_disabled (gint action_id);
+    extern const gchar *fd_action_get_name (gint action_id);
+    const gboolean disabled = fd_action_is_disabled (action);
+    g_debug ("%s::action: %d(%s), disabled: %d",
+             G_STRFUNC, action, fd_action_get_name (action), disabled);
+    if (disabled)
+        return FALSE;
+
+    switch (action)
+    {
+    case 2:
+        return can_switch_user ();
+    case 3:
+        return check_acpi_supports ("S3");
+    case 4:
+        return check_acpi_supports ("S4");
+    default:
+        return TRUE;
+    }
+}
+
+static void
+draw_user_face (StDrawingArea *area, cairo_surface_t *image)
+{
+    gfloat width, height;
+    clutter_actor_get_size (CLUTTER_ACTOR (area), &width, &height);
+    const gfloat diameter = MIN (width, height);
+    const gint image_width = cairo_image_surface_get_width (image);
+    const gint image_height = cairo_image_surface_get_height (image);
+    if (!image_width || !image_height)
+        return;
+
+    cairo_t *cr = st_drawing_area_get_context (area);
+    cairo_save (cr);
+    cairo_arc (cr, diameter / 2, diameter / 2, diameter / 2, 0, 2 * M_PI);
+    cairo_clip (cr);
+    cairo_scale (cr, diameter / image_width, diameter / image_height);
+    cairo_set_source_surface (cr, image, 0, 0);
+    cairo_paint (cr);
+    cairo_restore (cr);
+}
+
+ClutterActor *
+cdos_get_user_face_icon (ActUser *user, gint size)
+{
+    const gchar *icon_path = act_user_get_icon_file (user);
+    if (icon_path == NULL || !g_file_test (icon_path, G_FILE_TEST_EXISTS))
+        return NULL;
+
+    g_autoptr(GFile) file = g_file_new_for_path (icon_path);
+    g_autoptr(GIcon) icon = g_file_icon_new (file);
+    GtkIconTheme *theme = gtk_icon_theme_get_default ();
+    g_autoptr(GtkIconInfo) info = gtk_icon_theme_lookup_by_gicon (
+        theme, icon, -1, GTK_ICON_LOOKUP_USE_BUILTIN);
+    if (info == NULL)
+        return NULL;
+
+    cairo_surface_t *image = gtk_icon_info_load_surface (info, NULL, NULL);
+    if (image == NULL)
+        return NULL;
+
+    ClutterActor *drawing_area = g_object_new (ST_TYPE_DRAWING_AREA, NULL);
+    g_object_set_data_full (G_OBJECT (drawing_area), "cdos-user-face", image,
+                            (GDestroyNotify) cairo_surface_destroy);
+    g_signal_connect (drawing_area, "repaint", G_CALLBACK (draw_user_face), image);
+    clutter_actor_set_size (drawing_area, size, size);
+    return drawing_area;
 }

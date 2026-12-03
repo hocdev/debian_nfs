@@ -69,6 +69,8 @@ struct _MetaX11Display
 #include "x11/atomnames.h"
 #undef item
 
+  Atom atom__NET_WM_WATERMARK;
+
   Window leader_window;
   Window timestamp_pinging_window;
 

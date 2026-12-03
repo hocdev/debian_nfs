@@ -37,7 +37,7 @@
 #include "st-enum-types.h"
 #include "st-private.h"
 
-#define ST_BINA_GET_PRIVATE(obj)       (G_TYPE_INSTANCE_GET_PRIVATE ((obj), ST_TYPE_BINA, StBinaPrivate))
+#define ST_BINA_GET_PRIVATE(obj)       (st_bina_get_instance_private ((obj)))
 
 struct _StBinaPrivate
 {
@@ -63,6 +63,7 @@ enum
 static void clutter_container_iface_init (ClutterContainerIface *iface);
 
 G_DEFINE_TYPE_WITH_CODE (StBina, st_bina, ST_TYPE_WIDGET,
+                         G_ADD_PRIVATE (StBina)
                          G_ADD_PRIVATE (StBina)
                          G_IMPLEMENT_INTERFACE (CLUTTER_TYPE_CONTAINER,
                                                 clutter_container_iface_init));

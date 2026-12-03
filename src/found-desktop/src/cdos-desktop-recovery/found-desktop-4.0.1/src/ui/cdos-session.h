@@ -63,4 +63,9 @@ guint32 cdos_session_get_inhibited_actions (void);
 
 G_END_DECLS
 
+gchar *cdos_session_inhibitor_get_app_id (CdosSessionInhibitor *self);
+gchar *cdos_session_inhibitor_get_reason (CdosSessionInhibitor *self);
+void cdos_session_suspend (void);
+void cdos_session_hibernate (void);
+
 #endif

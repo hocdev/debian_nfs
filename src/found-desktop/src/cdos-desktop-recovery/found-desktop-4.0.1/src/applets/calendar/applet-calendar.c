@@ -17,6 +17,7 @@
 
 #include "applet-calendar.h"
 #include "applet-calendar-item.h"
+#include "applet-calendar-rest.h"
 
 #define CALENDAR_PARAM_COMMON (G_PARAM_STATIC_NAME | G_PARAM_STATIC_NICK | G_PARAM_STATIC_BLURB)
 #define CALENDAR_PARAM_READWRITE (G_PARAM_READWRITE | CALENDAR_PARAM_COMMON)
@@ -826,6 +827,13 @@ update_day_view (AppletCalendar *calendar, gboolean isForceLoad, GTimeSpan chang
     int selected_year = priv->selected_year;
     int selected_month = priv->selected_month;
     GDateTime *nowDate = g_date_time_new_now_local ();
+    g_autoptr(GDateTime) first_day = g_date_time_new_local (selected_year, selected_month, 1, 12, 0, 0);
+    AppletCalendarRest *rest_days = g_object_get_data (G_OBJECT (calendar), "calendar-rest-days");
+    if (!rest_days)
+    {
+        rest_days = g_object_new (APPLET_TYPE_CALENDAR_REST, NULL);
+        g_object_set_data_full (G_OBJECT (calendar), "calendar-rest-days", rest_days, g_object_unref);
+    }
 
     priv->view_type = VIEWTYPE_DAY;
 
@@ -913,15 +921,21 @@ update_day_view (AppletCalendar *calendar, gboolean isForceLoad, GTimeSpan chang
                 }
                 else
                 {
-                    g_snprintf (buffer, sizeof (buffer), "%d", priv->day[row - 1][col - offsetCols]);
-                    StWidget *daybtn =
-                        applet_calendar_item_new_with_label_day_and_lunar (buffer,
-                                priv->day[row - 1][col - offsetCols],
-                                priv->lunar_day[row - 1][col - offsetCols]);
+                    gint day = priv->day[row - 1][col - offsetCols];
+                    gint month_offset = priv->day_month[row - 1][col - offsetCols] - MONTH_CURRENT;
+                    const gchar *lunar = priv->lunar_day[row - 1][col - offsetCols];
+                    g_autoptr(GDateTime) month_start = g_date_time_add_months (first_day, month_offset);
+                    g_autoptr(GDateTime) date = g_date_time_add_days (month_start, day - 1);
+                    gint rest = applet_calendar_rest_is_rest_day (rest_days, date);
+
+                    g_snprintf (buffer, sizeof (buffer), "%d", day);
+                    StWidget *daybtn = rest == -1 ?
+                        applet_calendar_item_new_with_label_day_and_lunar (buffer, day, lunar) :
+                        applet_calendar_item_new_with_label_day_and_lunar_and_rest (buffer, day, lunar, rest);
 
                     st_widget_add_style_class_name (ST_WIDGET (daybtn), "calendar-day-base");
                     st_widget_add_style_class_name (ST_WIDGET (daybtn), "calendar-day");
-                    if (is_work_day (col - offsetCols + priv->week_start))
+                    if (rest == 0 || (rest == -1 && is_work_day (col - offsetCols + priv->week_start)))
                     {
                         st_widget_add_style_class_name (ST_WIDGET (daybtn), "calendar-work-day");
                     }

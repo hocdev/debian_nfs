@@ -14,7 +14,7 @@ ClutterActor * cdos_panel_get_rightbox (CdosPanel *panel);
 
 void cdos_panel_enable (CdosPanel  *self);
 void cdos_panel_disable (CdosPanel *self, gint delay);
-gboolean cdos_panel_get_disabled (CdosPanel  *self);
+G_GNUC_INTERNAL gboolean cdos_panel_get_disabled (CdosPanel *self);
 
 gboolean cdos_panel_get_bottom_position (CdosPanel *self);
 
@@ -44,5 +44,7 @@ void cdos_panel_add_separator_item (CdosPanel *self);
 
 typedef struct _CdosPopupBaseMenuItem CdosPopupBaseMenuItem;
 void cdos_panel_add_menu_item (CdosPanel *self, CdosPopupBaseMenuItem *item);
+
+gboolean cdos_panel_get_hidden (CdosPanel *self);
 
 #endif /* __CDOS_PANEL_H__ */

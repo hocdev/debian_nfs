@@ -1,5 +1,6 @@
 #include <string.h>
 #include <stdio.h>
+#include <glib/gstdio.h>
 #include <gio/gdesktopappinfo.h>
 #include <clutter/clutter.h>
 #include "applet-panel-launchers-manager.h"
@@ -32,16 +33,8 @@ build_filename_path (const gchar *app_id)
 static GDesktopAppInfo *
 create_launcher_app_info (const gchar *app_id)
 {
-    GDesktopAppInfo *desktop_info;
-    gchar *filename;
-
-    filename = build_filename_path (app_id);
-    if (g_file_test (filename, G_FILE_TEST_EXISTS))
-    {
-        desktop_info = g_desktop_app_info_new_from_filename (filename);
-    }
-    g_free (filename);
-    return desktop_info;
+    g_autofree gchar *filename = build_filename_path (app_id);
+    return g_desktop_app_info_new_from_filename (filename);
 }
 
 static gboolean
@@ -78,7 +71,6 @@ launchers_file_operation (const gchar *app_id, LauncherFileOperation oper)
         }
     }
 
-out:
     if (error)
     {
         g_warning ("launcher oper failed:%s", error->message);
@@ -210,12 +202,13 @@ applet_panel_launchers_create_icon_texture (CdosApp *app, int size)
     ret = st_icon_new ();
     st_icon_set_icon_size (ST_ICON (ret), size);
     st_icon_set_fallback_icon_name (ST_ICON (ret), "application-x-executable");
-    icon = g_app_info_get_icon ((GAppInfo *)desktop_info);
-    if (icon != NULL)
-        st_icon_set_gicon (ST_ICON (ret), icon);
-
     if (desktop_info)
+    {
+        icon = g_app_info_get_icon (G_APP_INFO (desktop_info));
+        if (icon)
+            st_icon_set_gicon (ST_ICON (ret), icon);
         g_object_unref (desktop_info);
+    }
 
     return ret;
 }
@@ -259,55 +252,24 @@ applet_panel_launchers_get_uri (const gchar *app_id)
 void
 applet_panel_launchers_edit_properties (const gchar *app_id)
 {
-    GDBusProxy *nemo_proxy = NULL;
-    gchar    *uri;
-    GVariant *var, *param;
-    GError   *error = NULL;
-    gchar **uris = NULL;
+    g_autofree gchar *uri = applet_panel_launchers_get_uri (app_id);
+    if (uri == NULL)
+        return;
 
-    nemo_proxy = g_dbus_proxy_new_for_bus_sync (G_BUS_TYPE_SESSION, 
-                                                G_DBUS_PROXY_FLAGS_NONE,
-                                                NULL,
-                                                FILE_MANAGER_NAME,
-                                                FILE_MANAGER_PATH,
-                                                FILE_MANAGER_INTERFACE,
-                                                NULL, &error);
-    if (!nemo_proxy)
+    const gchar *uris[] = { uri, NULL };
+    g_autoptr(GError) error = NULL;
+    g_autoptr(GDBusConnection) connection = g_bus_get_sync (G_BUS_TYPE_SESSION, NULL, &error);
+    if (connection == NULL)
     {
-        g_message ("Connect nemo dbus failed: %s.", error->message);
-        g_error_free (error);
-        goto out;
+        g_warning ("Could not connect to the file manager: %s", error->message);
+        return;
     }
 
-    uri = applet_panel_launchers_get_uri (app_id);
-    if (!uri)
-    {
-        goto out;
-    }
-
-    uris = (gchar *)malloc (2 * sizeof (gchar *));
-    uris[0] = uri;
-    uris[1] = NULL;
-
-    param = g_variant_new ("(^ass)", uris, "panel-launchers");
-    var = g_dbus_proxy_call_sync (nemo_proxy, 
-                                  "ShowItemProperties", 
-                                  param, 
-                                  G_DBUS_CALL_FLAGS_NONE, 
-                                  -1, 
-                                  NULL, 
-                                  &error);
-    if (error)
-    {
-        g_warning ("call nemo dbus method ShowItemProperties failed:%s.", error->message);
-        g_error_free (error);
-    }
-
-out:
-    if (uris)
-        g_strfreev (uris);
-    if (nemo_proxy)
-        g_object_unref (nemo_proxy);
-    if (var)
-        g_variant_unref(var);
+    g_autoptr(GVariant) reply =
+        g_dbus_connection_call_sync (connection, FILE_MANAGER_NAME, FILE_MANAGER_PATH,
+                                     FILE_MANAGER_INTERFACE, "ShowItemProperties",
+                                     g_variant_new ("(^ass)", uris, "panel-launchers"),
+                                     NULL, G_DBUS_CALL_FLAGS_NONE, 5000, NULL, &error);
+    if (reply == NULL)
+        g_warning ("Could not show launcher properties: %s", error->message);
 }

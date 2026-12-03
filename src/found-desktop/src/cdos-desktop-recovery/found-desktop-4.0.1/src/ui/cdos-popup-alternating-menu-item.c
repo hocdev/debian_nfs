@@ -47,14 +47,14 @@ static gboolean
 cdos_popup_alternating_menu_item_can_alternate(CdosPopupAlternatingMenuItem *item);
 
 #define CDOS_POPUP_ALTERNATING_MENU_ITEM_GET_PRIVATE(obj) 	\
-	(G_TYPE_INSTANCE_GET_PRIVATE((obj), CDOS_TYPE_POPUP_ALTERNATING_MENU_ITEM, CdosPopupAlternatingMenuItemPrivate))
+	(cdos_popup_alternating_menu_item_get_instance_private ((obj)))
 
 enum {
 	DEFAULT,
 	ALTERNATIVE,
 };
 
-G_DEFINE_TYPE (CdosPopupAlternatingMenuItem, cdos_popup_alternating_menu_item, CDOS_TYPE_POPUP_BASE_MENU_ITEM);
+G_DEFINE_TYPE_WITH_PRIVATE (CdosPopupAlternatingMenuItem, cdos_popup_alternating_menu_item, CDOS_TYPE_POPUP_BASE_MENU_ITEM);
 
 struct _CdosPopupAlternatingMenuItemPrivate
 {
@@ -127,7 +127,6 @@ cdos_popup_alternating_menu_item_class_init(CdosPopupAlternatingMenuItemClass *k
 {
 	GObjectClass *gobject_class = G_OBJECT_CLASS(klass);
 
-	g_type_class_add_private(klass, sizeof(CdosPopupAlternatingMenuItemPrivate));
 
 	gobject_class->finalize = cdos_popup_alternating_menu_item_finalize;
 	gobject_class->dispose = cdos_popup_alternating_menu_item_dispose;

@@ -866,3 +866,22 @@ cdos_window_tracker_get_default (void)
 
     return instance;
 }
+
+GSList *
+cdos_window_tracker_get_windows_by_wm_class (CdosWindowTracker *tracker,
+                                            const gchar       *wm_class)
+{
+    GHashTableIter windows;
+    gpointer key;
+    GSList *matching = NULL;
+
+    if (wm_class == NULL)
+        return NULL;
+
+    g_hash_table_iter_init (&windows, tracker->window_to_app);
+    while (g_hash_table_iter_next (&windows, &key, NULL))
+        if (g_strcmp0 (meta_window_get_wm_class (key), wm_class) == 0)
+            matching = g_slist_prepend (matching, key);
+
+    return g_slist_reverse (matching);
+}

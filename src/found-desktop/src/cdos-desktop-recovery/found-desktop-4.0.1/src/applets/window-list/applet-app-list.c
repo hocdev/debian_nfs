@@ -1503,3 +1503,9 @@ applet_app_list_set_orientation (AppletAppList *self, StSide orientation)
 {
     g_tree_foreach (self->priv->app_to_app_group, (GTraverseFunc)set_app_group_orientation, GUINT_TO_POINTER(orientation));
 }
+
+AppletAppGroup *
+applet_app_list_get_group_by_app (AppletAppList *self, CdosApp *app)
+{
+    return g_tree_lookup (self->priv->app_to_app_group, app);
+}

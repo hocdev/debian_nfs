@@ -66,6 +66,8 @@ struct _ModalDialog{
     StWidget *button_layout;
     GList *buttons;
     StWidget *close_button;
+    gboolean hide_close_button;
+    ClutterConstraint *close_constraint;
 
     /* <private> */
     StWidget *initial_key_focus;
@@ -76,6 +78,8 @@ struct _ModalDialog{
     void     *action_data[MAX_KEY_SYM];
 };
 
+ModalDialog *cdos_modal_dialog_new (gboolean cdos_reactive,
+                                    gboolean hide_close_button);
 ModalDialog *cdos_modal_dialog_init (ModalDialog *modal,
                                      gboolean cdos_reactive,
                                      const gchar    *style_class);

@@ -1,5 +1,8 @@
 #include "config.h"
+#include <stddef.h>
 #include <meta/display.h>
+#include <meta/meta-workspace-manager.h>
+#include <meta/workspace.h>
 #include "cdos-panel.h"
 #include "cdos-window-manager.h"
 
@@ -74,6 +77,7 @@ struct _CdosPanel
     gint         show_delay;
     guint        hide_timer;
     guint        show_timer;
+    guint        autohide_timer;
     guint        loop_timer;
     gboolean     hidden;
     gboolean     disabled;
@@ -83,10 +87,12 @@ struct _CdosPanel
     GList *settings_launchers;
     GSettings *settings;
     gint         monitor;
-    gboolean     showing_desktop;
 };
 
 G_DEFINE_TYPE (CdosPanel, cdos_panel, ST_TYPE_WIDGET);
+G_STATIC_ASSERT (offsetof (CdosPanel, autohide_timer) == 0x58);
+G_STATIC_ASSERT (offsetof (CdosPanel, monitor) == 0x90);
+G_STATIC_ASSERT (sizeof (CdosPanel) == 152);
 
 enum {
   PROP_NUM = 0,
@@ -574,15 +580,16 @@ show_desktop (CdosPanel *self)
 {
     CdosGlobal *global = cdos_global_get ();
     MetaWorkspaceManager *wsm = cdos_global_get_workspace_manager (global);
-    if (!self->showing_desktop)
+
+    MetaWorkspace *workspace = meta_workspace_manager_get_active_workspace (wsm);
+    gboolean is_showing_desktop = meta_workspace_get_showing_desktop (workspace);
+    if (!is_showing_desktop)
     {
         meta_workspace_manager_show_desktop (wsm, cdos_global_get_current_time (global));
-        self->showing_desktop = TRUE;
     }
     else
     {
         meta_workspace_manager_unshow_desktop (wsm);
-        self->showing_desktop = FALSE;
     }
 }
 #endif
@@ -626,7 +633,6 @@ panel_new_settings_launcher (CdosPanel *self,
                              GCallback callback,
                              gpointer user_data)
 {
-    ClutterActor *icon = NULL;
     SettingsLauncher *launcher = g_new0 (SettingsLauncher, 1);
     CdosPopupBaseMenuItem *settings_launcher = cdos_popup_base_menu_item_new ();
     launcher->laucher = settings_launcher;
@@ -867,6 +873,8 @@ cdos_panel_init (CdosPanel *self)
 static void
 cdos_panel_clear_timers (CdosPanel *self)
 {
+    g_clear_handle_id (&self->autohide_timer, g_source_remove);
+
     if(self->show_timer)
     {
         g_source_remove (self->show_timer);
@@ -1242,4 +1250,10 @@ cdos_panel_set_monitor (CdosPanel *self, gint monitor)
 {
     self->monitor = monitor;
     clutter_actor_queue_relayout (CLUTTER_ACTOR (self));
+}
+
+gboolean
+cdos_panel_get_hidden (CdosPanel *self)
+{
+    return self->hidden;
 }

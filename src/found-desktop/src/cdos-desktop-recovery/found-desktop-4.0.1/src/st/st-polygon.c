@@ -33,7 +33,7 @@
 
 #include <cairo.h>
 
-G_DEFINE_TYPE(StPolygon, st_polygon, CLUTTER_TYPE_ACTOR);
+G_DEFINE_TYPE_WITH_PRIVATE(StPolygon, st_polygon, CLUTTER_TYPE_ACTOR);
 
 struct _StPolygonPrivate {
   CoglHandle texture;
@@ -350,14 +350,12 @@ st_polygon_class_init (StPolygonClass *klass)
                           G_PARAM_CONSTRUCT);
   g_object_class_install_property (gobject_class, PROP_DEBUG, obj_props[PROP_DEBUG]);
 
-  g_type_class_add_private (gobject_class, sizeof (StPolygonPrivate));
 }
 
 static void
 st_polygon_init (StPolygon *area)
 {
-  area->priv = G_TYPE_INSTANCE_GET_PRIVATE (area, ST_TYPE_POLYGON,
-                                            StPolygonPrivate);
+  area->priv = st_polygon_get_instance_private (area);
   area->priv->texture = COGL_INVALID_HANDLE;
   area->priv->debug = FALSE;
 }

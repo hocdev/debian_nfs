@@ -36,7 +36,6 @@ struct _CdosMonitorSwitcher
     StWidget parent;
 
     MetaDisplay *display;
-    MetaMonitorManager *monitor_manager;
 
     ClutterActor *stage;
     StWidget *box;
@@ -66,7 +65,7 @@ static const gchar *config_desc[META_MONITOR_SWITCH_CONFIG_UNKNOWN + 1] =
     "Unknown"
 };
 
-static const gchar *config_icons[META_MONITOR_SWITCH_CONFIG_UNKNOWN] =
+static const gchar *config_icons[META_MONITOR_SWITCH_CONFIG_UNKNOWN + 1] =
 {
     "view-mirror-symbolic",
     "video-joined-displays-symbolic",
@@ -75,16 +74,16 @@ static const gchar *config_icons[META_MONITOR_SWITCH_CONFIG_UNKNOWN] =
     NULL
 };
 
-static void
-close_monitor_switcher (CdosMonitorSwitcher *self)
+void
+cdos_monitor_switcher_close (CdosMonitorSwitcher *self)
 {
     CdosLayoutManager *layout_manager;
     ClutterActor *actor = CLUTTER_ACTOR (self);
-    if (self->event_capture_id)
-    {
-        g_signal_handler_disconnect (self->stage, self->event_capture_id);
-        self->event_capture_id = 0;
-    }
+    if (!self->event_capture_id)
+        return;
+
+    g_signal_handler_disconnect (self->stage, self->event_capture_id);
+    self->event_capture_id = 0;
     st_focus_manager_remove_group (st_focus_manager_get_for_stage ((ClutterStage *)self->stage), ST_WIDGET (actor));
     layout_manager = cdos_layout_manager_get_default ();
     cdos_layout_manager_remove_chrome (layout_manager, actor);
@@ -95,13 +94,14 @@ close_monitor_switcher (CdosMonitorSwitcher *self)
 static void
 cdos_monitor_switcher_apply_config (CdosMonitorSwitcher *self)
 {
-    if (meta_monitor_manager_can_switch_config (self->monitor_manager) && self->focus != -1)
+    MetaMonitorManager *monitor_manager = meta_monitor_manager_get ();
+    if (meta_monitor_manager_can_switch_config (monitor_manager) && self->focus != -1)
     {
         g_debug ("%s Apply config: %s", __func__, config_desc[config_types[self->focus]]);
-        meta_monitor_manager_switch_config (self->monitor_manager,
+        meta_monitor_manager_switch_config (monitor_manager,
                                             config_types[self->focus]);
     }
-    close_monitor_switcher (self);
+    cdos_monitor_switcher_close (self);
 }
 
 static void
@@ -179,7 +179,7 @@ static void
 cdos_monitor_switcher_dispose (GObject *gobject)
 {
     CdosMonitorSwitcher *self = CDOS_MONITOR_SWITCHER (gobject);
-    close_monitor_switcher (self);
+    cdos_monitor_switcher_close (self);
     if (self->mouse)
     {
         clutter_input_device_ungrab (self->mouse);
@@ -256,7 +256,7 @@ response_key_release_event (ClutterActor *actor,
     gboolean is_escape = key == CLUTTER_KEY_Escape;
     if (is_escape)
     {
-        close_monitor_switcher ((CdosMonitorSwitcher *)actor);
+        cdos_monitor_switcher_close ((CdosMonitorSwitcher *)actor);
     } 
     if (is_enter)
     {
@@ -292,7 +292,7 @@ cdos_monitor_switcher_on_key_release (ClutterActor *actor,
 
     if (is_escape)
     {
-        close_monitor_switcher ((CdosMonitorSwitcher *)actor);
+        cdos_monitor_switcher_close ((CdosMonitorSwitcher *)actor);
     }
     else if (is_enter)
     {
@@ -353,7 +353,7 @@ on_button_event (ClutterActor *actor,
         ey < y || ey > y + h)
     {
         if (is_release)
-            close_monitor_switcher ((CdosMonitorSwitcher *)actor);
+            cdos_monitor_switcher_close ((CdosMonitorSwitcher *)actor);
         //return TRUE;
     }
     return FALSE;
@@ -413,7 +413,6 @@ cdos_monitor_switcher_init (CdosMonitorSwitcher *self)
 
     CdosGlobal *global = cdos_global_get ();
     self->display = cdos_global_get_display (global);
-    self->monitor_manager = meta_monitor_manager_get ();
     /*
     ClutterSeat *seat = clutter_backend_get_default_seat (clutter_get_default_backend ());
     ClutterInputDevice *mouse = clutter_seat_get_pointer (seat);
@@ -451,7 +450,7 @@ cdos_monitor_switcher_class_init (CdosMonitorSwitcherClass *klass)
     actor_class->motion_event = cdos_monitor_switcher_on_motion;
 }
 
-static void
+void
 cdos_monitor_switcher_show (CdosMonitorSwitcher *self)
 {
     gfloat width, height;
@@ -463,17 +462,17 @@ cdos_monitor_switcher_show (CdosMonitorSwitcher *self)
     MetaMonitorSwitchConfigType config;
 
     actor = CLUTTER_ACTOR (self);
-
-    if (meta_monitor_manager_can_switch_config (self->monitor_manager) == FALSE)
+    MetaMonitorManager *monitor_manager = meta_monitor_manager_get ();
+    if (meta_monitor_manager_can_switch_config (monitor_manager) == FALSE)
     {
-        close_monitor_switcher (self);
+        cdos_monitor_switcher_close (self);
         return;
     }
 
     ui_group = cdos_ui_plugin_get_ui_group ();
     clutter_actor_set_child_above_sibling (ui_group, actor, NULL);
 
-    if (meta_monitor_manager_has_laptop_panel (self->monitor_manager)) 
+    if (meta_monitor_manager_has_laptop_panel (monitor_manager))
     {
         clutter_actor_show (self->buttons[META_MONITOR_SWITCH_CONFIG_EXTERNAL]);
         clutter_actor_show (self->buttons[META_MONITOR_SWITCH_CONFIG_BUILTIN]);
@@ -506,7 +505,7 @@ cdos_monitor_switcher_show (CdosMonitorSwitcher *self)
                                                self);
     self->stage = stage;
 
-    config = meta_monitor_manager_get_switch_config (self->monitor_manager);
+    config = meta_monitor_manager_get_switch_config (monitor_manager);
     g_debug ("%s current config: %d %s", __func__, config, config_desc[config]);
     self->focus = -1;
     for (guint i = 0; i < G_N_ELEMENTS (config_types) - 1; i++)

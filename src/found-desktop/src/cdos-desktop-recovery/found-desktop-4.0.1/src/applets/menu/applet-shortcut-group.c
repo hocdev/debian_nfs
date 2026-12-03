@@ -16,15 +16,16 @@
 #include "applet-shortcut-group.h"
 
 #define APPLET_SHORTCUT_GROUP_GET_PRIVATE(obj)      \
-(G_TYPE_INSTANCE_GET_PRIVATE((obj), APPLET_TYPE_SHORTCUT_GROUP, AppletShortcutGroupPrivate))
+(applet_shortcut_group_get_instance_private ((obj)))
 
-G_DEFINE_TYPE(AppletShortcutGroup, applet_shortcut_group, G_TYPE_OBJECT);
 
 struct _AppletShortcutGroupPrivate
 {
     gboolean     expand;
     GList        *buttons;
 };
+
+G_DEFINE_TYPE_WITH_PRIVATE(AppletShortcutGroup, applet_shortcut_group, G_TYPE_OBJECT);
 
 static void applet_shortcut_group_dispose (GObject *object);
 static void applet_shortcut_group_finalize (GObject *object);
@@ -42,7 +43,6 @@ applet_shortcut_group_class_init (AppletShortcutGroupClass *klass)
 {
 
     GObjectClass *gobject_class = G_OBJECT_CLASS (klass);
-    g_type_class_add_private (klass, sizeof (AppletShortcutGroupPrivate));
 
     gobject_class->dispose = applet_shortcut_group_dispose;
     gobject_class->finalize = applet_shortcut_group_finalize;

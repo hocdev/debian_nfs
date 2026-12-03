@@ -61,4 +61,7 @@ AppletButtonBox *applet_app_group_get_window_button_box (AppletAppGroup *self);
 
 void applet_app_group_set_orientation (AppletAppGroup *self, StSide orientation);
 
+AppletAppButton *applet_app_group_get_app_button (AppletAppGroup *self);
+AppletAppSwitcherItem *applet_app_group_get_app_switcher_item (AppletAppGroup *self);
+
 #endif //__APPLET_APP_GROUP_H__

@@ -39,4 +39,6 @@ cdos_drive_menu_item_new(GMount *mount, MountAction action);
 
 GMount *cdos_drive_menu_item_get_mount (CdosDriveMenuItem *self);
 
+void cdos_drive_menu_item_eject (CdosDriveMenuItem *self);
+
 #endif /* __CDOS_DRIVE_MENU_ITEM_H__ */

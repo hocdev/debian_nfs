@@ -878,3 +878,16 @@ applet_app_group_set_orientation (AppletAppGroup *self, StSide orientation)
         cdos_popup_menu_set_arrow_side ((CdosPopupMenu *)priv->right_click_menu, orientation);
     }
 }
+
+AppletAppButton *
+applet_app_group_get_app_button (AppletAppGroup *self)
+{
+    return self->priv->app_button;
+}
+
+AppletAppSwitcherItem *
+applet_app_group_get_app_switcher_item (AppletAppGroup *self)
+{
+    g_return_val_if_fail (APPLET_IS_APP_GROUP (self), NULL);
+    return applet_app_thumbnail_hover_menu_get_app_switcher_item (self->priv->hover_menu);
+}

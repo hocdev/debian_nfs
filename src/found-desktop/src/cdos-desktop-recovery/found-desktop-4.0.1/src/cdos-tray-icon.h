@@ -38,6 +38,7 @@ struct _CdosTrayIconClass
 ClutterActor *cdos_tray_icon_new (CdosEmbeddedWindow *window);
 
 void cdos_tray_icon_click (CdosTrayIcon *icon, ClutterEvent *event);
+void cdos_tray_icon_motion (CdosTrayIcon *icon, ClutterEvent *event);
 void cdos_tray_icon_enter (CdosTrayIcon *icon, ClutterEvent *event);
 void cdos_tray_icon_leave (CdosTrayIcon *icon, ClutterEvent *event);
 

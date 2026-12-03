@@ -7,18 +7,27 @@
  */
 #include "common.h"
 #include <sys/fcntl.h>
+#include <stddef.h>
 #include <glib.h>
 #include <glib/gstdio.h>
 #include <pulse/volume.h>
 #include "applet-sound.h"
+#include "applet-sound-radio-item.h"
 #include <math.h>
 #include "ui/cdos-util.h"
 #include "ui/cdos-systray.h"
 #include "ui/cdos-sound-manager.h"
 
 G_DEFINE_TYPE (AppletSound, applet_sound, CDOS_TYPE_ICONAPPLET);
+G_STATIC_ASSERT (offsetof (AppletSound, sync_settings) == 0x158);
+G_STATIC_ASSERT (offsetof (AppletSound, output_devices) == 0x168);
+G_STATIC_ASSERT (offsetof (AppletSound, input_devices) == 0x188);
+G_STATIC_ASSERT (offsetof (AppletSound, input_sync_icon) == 0x198);
+G_STATIC_ASSERT (sizeof (AppletSound) == 416);
 
 #define ANALOG_STEREO_NOT_MUTED (g_strconcat ("", g_get_home_dir (), "/.cdos/configs/analog_stereo_not_muted", NULL))
+#define KEY_SOUNDS_SCHEMA "org.gnome.desktop.sound"
+#define KEY_SOUND "allow-volume-above-100-percent"
 
 /* 全局变量 */
 // static PopupBaseMenuItemInit *params_for_new_item;
@@ -331,16 +340,16 @@ applet_sound_out_button_on_state (GObject *obj, GParamSpec *pspec, gpointer user
     is_active = st_widget_has_style_pseudo_class (ST_WIDGET (self->mute_out_switch), "active");
     if (is_hover)
     {
-        g_free (icon_str_sta);
+        g_free ((gchar *) icon_str_sta);
         icon_str_sta = g_strconcat (self->p_icon_name, "-hover", NULL);
     } 
     if (is_active)
     {
-        g_free (icon_str_sta);
+        g_free ((gchar *) icon_str_sta);
         icon_str_sta = g_strconcat (self->p_icon_name, "-active", NULL);
     }
     st_icon_set_icon_name (self->output_icon, icon_str_sta);
-    g_free (icon_str_sta);
+    g_free ((gchar *) icon_str_sta);
 }
 
 static void 
@@ -493,10 +502,33 @@ applet_sound_muted_changed_cb (GObject *obj, GParamSpec *param_spec, paramsInCha
 }
 
 static void
+sync_device_volumes (AppletSound *self, gboolean output)
+{
+    const gchar *key = output ? "output-sync-control" : "input-sync-control";
+    GvcMixerStream *active = output ? self->p_output : self->p_input;
+    if (!active || !self->sync_settings || !g_settings_get_boolean (self->sync_settings, key) ||
+        gvc_mixer_control_get_state (self->p_control) != GVC_STATE_READY)
+        return;
+
+    g_autoptr(GSList) streams = output ? gvc_mixer_control_get_sinks (self->p_control)
+                                     : gvc_mixer_control_get_sources (self->p_control);
+    guint volume = gvc_mixer_stream_get_volume (active);
+    for (GSList *link = streams; link; link = link->next)
+    {
+        GvcMixerStream *stream = link->data;
+        if (stream != active && !gvc_mixer_stream_get_is_muted (stream) &&
+            gvc_mixer_stream_set_volume (stream, volume))
+            gvc_mixer_stream_push_volume (stream);
+    }
+}
+
+static void
 applet_sound_volume_changed_cb (GObject *obj, GParamSpec *param_spec, paramsInChanged *params)
 {
     gboolean is_output = params->is_output;
     AppletSound *self = params->self;
+    if (obj)
+        sync_device_volumes (self, is_output);
     gfloat tmp;
     if (is_output)
     {
@@ -749,10 +781,199 @@ applet_sound_on_click_sound_settings_cb (GObject *obj, ClutterEvent *event, gpoi
 }
 
 static void
+applet_sound_settings_changed (GSettings *settings, gchar *settings_key, gpointer user_data)
+{
+    AppletSound *self = APPLET_SOUND (user_data);
+    if (g_strcmp0 (settings_key, KEY_SOUND) == 0)
+    {
+        gboolean state = g_settings_get_boolean (settings, KEY_SOUND);
+        if (state)
+            cdos_scale_set_range (self->output_slider, 0, 1.2, 0);
+        else
+            cdos_scale_set_range (self->output_slider, 0, 1, 0);
+    }
+}
+
+static void
+activate_device (AppletSoundRadioItem *item, ClutterEvent *event, gboolean keep, AppletSound *self)
+{
+    guint id = GPOINTER_TO_UINT (g_object_get_data (G_OBJECT (item), "device-id"));
+    if (clutter_actor_get_parent (CLUTTER_ACTOR (item)) == self->output_devices)
+    {
+        GvcMixerUIDevice *device = gvc_mixer_control_lookup_output_id (self->p_control, id);
+        if (device)
+            gvc_mixer_control_change_output (self->p_control, device);
+    }
+    else
+    {
+        GvcMixerUIDevice *device = gvc_mixer_control_lookup_input_id (self->p_control, id);
+        if (device)
+            gvc_mixer_control_change_input (self->p_control, device);
+    }
+}
+
+static void
+update_device_selection (ClutterActor *list, StLabel *label, guint id)
+{
+    AppletSoundRadioItem *selected = find_item_from_id (list, id);
+    ClutterActorIter iter;
+    ClutterActor *child;
+    clutter_actor_iter_init (&iter, list);
+    while (clutter_actor_iter_next (&iter, &child))
+        applet_sound_radio_item_set_selected (APPLET_SOUND_RADIO_ITEM (child),
+                                             child == CLUTTER_ACTOR (selected));
+    const gchar *name = selected ? g_object_get_data (G_OBJECT (selected), "device-label") : NULL;
+    st_label_set_text (label, name ? name : "");
+}
+
+static void
+add_device (AppletSound *self, guint id, gboolean output)
+{
+    GvcMixerUIDevice *device = output ? gvc_mixer_control_lookup_output_id (self->p_control, id)
+                                     : gvc_mixer_control_lookup_input_id (self->p_control, id);
+    ClutterActor *list = output ? self->output_devices : self->input_devices;
+    if (!device || find_item_from_id (list, id))
+        return;
+
+    const gchar *description = gvc_mixer_ui_device_get_description (device);
+    const gchar *origin = gvc_mixer_ui_device_get_origin (device);
+    const gchar *icon_name = gvc_mixer_ui_device_get_icon_name (device);
+    g_autofree gchar *label = origin && *origin ? g_strdup_printf ("%s (%s)", description, origin)
+                                               : g_strdup (description);
+    g_autofree gchar *icon = g_strdup_printf ("found-%s-symbolic", icon_name ? icon_name : "audio-card-pci");
+    AppletSoundRadioItem *item = applet_sound_radio_item_new (label, icon, id);
+    g_object_set_data (G_OBJECT (item), "device-id", GUINT_TO_POINTER (id));
+    g_object_set_data_full (G_OBJECT (item), "device-label", g_steal_pointer (&label), g_free);
+    g_signal_connect_object (item, "activate", G_CALLBACK (activate_device), self, 0);
+    clutter_actor_add_child (list, CLUTTER_ACTOR (item));
+}
+
+static void
+output_device_added (GvcMixerControl *control, guint id, AppletSound *self)
+{
+    add_device (self, id, TRUE);
+}
+
+static void
+input_device_added (GvcMixerControl *control, guint id, AppletSound *self)
+{
+    add_device (self, id, FALSE);
+}
+
+static void
+remove_device (ClutterActor *list, guint id)
+{
+    AppletSoundRadioItem *item = find_item_from_id (list, id);
+    if (item)
+        clutter_actor_destroy (CLUTTER_ACTOR (item));
+}
+
+static void
+output_device_removed (GvcMixerControl *control, guint id, AppletSound *self)
+{
+    remove_device (self->output_devices, id);
+}
+
+static void
+input_device_removed (GvcMixerControl *control, guint id, AppletSound *self)
+{
+    remove_device (self->input_devices, id);
+}
+
+static void
+output_device_selected (GvcMixerControl *control, guint id, AppletSound *self)
+{
+    update_device_selection (self->output_devices, self->output_device_label, id);
+}
+
+static void
+input_device_selected (GvcMixerControl *control, guint id, AppletSound *self)
+{
+    update_device_selection (self->input_devices, self->input_device_label, id);
+}
+
+static void
+sync_setting_changed (GSettings *settings, gchar *key, AppletSound *self)
+{
+    for (guint i = 0; i < 2; i++)
+    {
+        gboolean output = i == 0;
+        const gchar *setting = output ? "output-sync-control" : "input-sync-control";
+        StIcon *icon = output ? self->output_sync_icon : self->input_sync_icon;
+        if (!key || g_str_equal (key, setting))
+        {
+            gboolean enabled = g_settings_get_boolean (settings, setting);
+            st_icon_set_icon_name (icon, enabled ? "sync-control-button-on" : "sync-control-button-off");
+            if (key && enabled)
+                sync_device_volumes (self, output);
+        }
+    }
+}
+
+static void
+add_device_controls (AppletSound *self, gboolean output)
+{
+    StWidget *container = output ? self->output_box : self->input_box;
+    StLabel *label = ST_LABEL (st_label_new (""));
+    st_widget_set_style_class_name (ST_WIDGET (label), "sound-subtitle");
+    clutter_actor_set_x_expand (CLUTTER_ACTOR (label), TRUE);
+    clutter_actor_add_child (CLUTTER_ACTOR (container), CLUTTER_ACTOR (label));
+
+    StScrollView *scroll = ST_SCROLL_VIEW (st_scroll_view_new ());
+    st_scroll_view_set_policy (scroll, GTK_POLICY_NEVER, GTK_POLICY_AUTOMATIC);
+    StBoxLayout *list = ST_BOX_LAYOUT (st_box_layout_new ());
+    st_box_layout_set_vertical (list, TRUE);
+    st_scroll_view_add_child (scroll, CLUTTER_ACTOR (list));
+    clutter_actor_add_child (CLUTTER_ACTOR (container), CLUTTER_ACTOR (scroll));
+
+    StButton *button = ST_BUTTON (st_button_new ());
+    StIcon *icon = ST_ICON (st_icon_new ());
+    st_widget_set_style_class_name (ST_WIDGET (button), "sound-switch-button");
+    st_button_set_toggle_mode (button, TRUE);
+    st_bin_set_child (ST_BIN (button), CLUTTER_ACTOR (icon));
+    clutter_actor_set_x_align (CLUTTER_ACTOR (button), CLUTTER_ACTOR_ALIGN_END);
+    clutter_actor_add_child (CLUTTER_ACTOR (container), CLUTTER_ACTOR (button));
+
+    if (output)
+    {
+        self->output_device_label = label;
+        self->output_devices = CLUTTER_ACTOR (list);
+        self->output_sync_button = button;
+        self->output_sync_icon = icon;
+    }
+    else
+    {
+        self->input_device_label = label;
+        self->input_devices = CLUTTER_ACTOR (list);
+        self->input_sync_button = button;
+        self->input_sync_icon = icon;
+    }
+    if (self->sync_settings)
+        g_settings_bind (self->sync_settings, output ? "output-sync-control" : "input-sync-control",
+                         button, "checked", G_SETTINGS_BIND_DEFAULT);
+    else
+        clutter_actor_hide (CLUTTER_ACTOR (button));
+}
+
+static void
 applet_sound_dispose (GObject *obj)
 {
     AppletSound *self = APPLET_SOUND (obj);
 
+    if (self->p_output)
+    {
+        g_clear_signal_handler (&self->p_output_muted_id, self->p_output);
+        g_clear_signal_handler (&self->p_output_volume_id, self->p_output);
+        g_clear_signal_handler (&self->p_output_notify_id, self->p_output);
+        self->p_output = NULL;
+    }
+    if (self->p_input)
+    {
+        g_clear_signal_handler (&self->p_input_muted_id, self->p_input);
+        g_clear_signal_handler (&self->p_input_volume_id, self->p_input);
+        self->p_input = NULL;
+    }
+    g_clear_object (&self->sync_settings);
     g_clear_object (&self->p_control);
 
     G_OBJECT_CLASS (applet_sound_parent_class)->dispose (obj);
@@ -861,10 +1082,30 @@ applet_sound_main (MetaData *metadata, StSide orientation, guint panel_height, g
     applet_sound_create_output_ui_frame (self, menu_box);
     applet_sound_create_input_ui_frame (self, menu_box);
 
+    GSettingsSchemaSource *source = g_settings_schema_source_get_default ();
+    g_autoptr(GSettingsSchema) schema = source ? g_settings_schema_source_lookup (source, "org.cdos.sounds", TRUE) : NULL;
+    if (schema && g_settings_schema_has_key (schema, "output-sync-control") &&
+        g_settings_schema_has_key (schema, "input-sync-control"))
+        self->sync_settings = g_settings_new_full (schema, NULL, NULL);
+
+    add_device_controls (self, TRUE);
+    add_device_controls (self, FALSE);
+    if (self->sync_settings)
+    {
+        g_signal_connect_object (self->sync_settings, "changed", G_CALLBACK (sync_setting_changed), self, 0);
+        sync_setting_changed (self->sync_settings, NULL, self);
+    }
+
+    g_signal_connect_object (self->p_control, "output-added", G_CALLBACK (output_device_added), self, 0);
+    g_signal_connect_object (self->p_control, "input-added", G_CALLBACK (input_device_added), self, 0);
+    g_signal_connect_object (self->p_control, "output-removed", G_CALLBACK (output_device_removed), self, 0);
+    g_signal_connect_object (self->p_control, "input-removed", G_CALLBACK (input_device_removed), self, 0);
+    g_signal_connect_object (self->p_control, "active-output-update", G_CALLBACK (output_device_selected), self, 0);
+    g_signal_connect_object (self->p_control, "active-input-update", G_CALLBACK (input_device_selected), self, 0);
+
     applet_sound_show_fixed_elements (self);
 
-    gboolean result = gvc_mixer_control_open (self->p_control);
-    if (result)
+    if (!gvc_mixer_control_open (self->p_control))
     {
         g_warning ("gvc_mixer_control_open error!");
     }
@@ -975,7 +1216,13 @@ applet_sound_show_fixed_elements (AppletSound *self)
                       G_CALLBACK (applet_sound_out_button_on_state), 
                       self);
 
-    self->output_slider = cdos_scale_new_with_range (CLUTTER_ORIENTATION_HORIZONTAL, 0, 1, 0);
+    GSettings *settings = g_settings_new (KEY_SOUNDS_SCHEMA);
+    g_signal_connect (settings, "changed::allow-volume-above-100-percent", G_CALLBACK (applet_sound_settings_changed), self);
+    gboolean status = g_settings_get_boolean (settings, KEY_SOUND);
+    gfloat max_slider = 1.0;
+    if (status)
+        max_slider = 1.2;
+    self->output_slider = cdos_scale_new_with_range (CLUTTER_ORIENTATION_HORIZONTAL, 0, max_slider, 0);
     cdos_scale_set_direction (self->output_slider, CLUTTER_TEXT_DIRECTION_LTR);
     st_widget_add_style_class_name ((StWidget *)self->output_slider, "sound-scale");
     //track-hover指针是否悬浮在部件上，只在为TRUE时跟踪
@@ -988,7 +1235,6 @@ applet_sound_show_fixed_elements (AppletSound *self)
     _add_actor (output_item, self->output_slider);
     clutter_actor_set_x_expand (CLUTTER_ACTOR (self->output_slider), prop.expand);
     clutter_actor_set_x_align (CLUTTER_ACTOR (self->output_slider), prop.align);
-    StWidget *output_item_1 = output_item;
 
     paramsInChanged *params_out = g_new0 (paramsInChanged, 1);
     params_out->self = self;
@@ -1018,7 +1264,6 @@ applet_sound_show_fixed_elements (AppletSound *self)
     _add_actor (input_item, self->input_slider);
     clutter_actor_set_x_expand (CLUTTER_ACTOR (self->input_slider), prop.expand);
     clutter_actor_set_x_align (CLUTTER_ACTOR (self->input_slider), prop.align);
-    StWidget *input_item_1 = input_item;
 
     paramsInChanged *params_in = g_new0(paramsInChanged, 1);
     params_in->is_output = FALSE;

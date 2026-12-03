@@ -198,14 +198,14 @@ finish:
         res_y = priv->pos->y;
     }
     ClutterActor *parent = clutter_actor_get_parent (CLUTTER_ACTOR (self));
-    gboolean success = FALSE;
-
     gfloat x, y;
-    while (!success)
-    {
-        success = clutter_actor_transform_stage_point (parent, res_x, res_y, &x, &y);
+
+    while (parent && !clutter_actor_transform_stage_point (parent, res_x, res_y, &x, &y))
         parent = clutter_actor_get_parent (parent);
-    }
+
+    if (!parent)
+        return;
+
     priv->x_position = floor(x);
     priv->y_position = floor(y);
 

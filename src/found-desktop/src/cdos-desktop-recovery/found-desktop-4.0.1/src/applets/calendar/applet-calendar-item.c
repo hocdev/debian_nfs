@@ -1,3 +1,4 @@
+#include <glib/gi18n.h>
 /**
  * SECTION:applet-calendar-item
  * @short_description: 日历项显示
@@ -17,6 +18,7 @@ struct _AppletCalendarItemPrivate
 
     StLabel *label;
     StLabel *lunar_label;
+    StLabel *rest_label;
 };
 
 G_DEFINE_TYPE_WITH_PRIVATE (AppletCalendarItem, applet_calendar_item, ST_TYPE_WIDGET)
@@ -31,25 +33,17 @@ applet_calendar_item_get_preferred_width (ClutterActor *actor,
     st_theme_node_adjust_for_height (theme_node, &for_height);
 
     gfloat min_label_width, nat_label_width;
-    gfloat min_lunar_width, nat_lunar_width = 0;
 
     AppletCalendarItem *self = APPLET_CALENDAR_ITEM (actor);
     clutter_actor_get_preferred_width ((ClutterActor *)self->priv->label,
                                        for_height,
                                        &min_label_width,
                                        &nat_label_width);
-    if (self->priv->option == OPT_DAY_WITH_LUNAR)
-    {
-        clutter_actor_get_preferred_width ((ClutterActor *)self->priv->lunar_label,
-                                           for_height,
-                                           &min_lunar_width,
-                                           &nat_lunar_width);
-    }
 
     if (min_width)
-        *min_width = MAX(min_label_width, min_lunar_width);
+        *min_width = min_label_width;
     if (nat_width)
-        *nat_width = MAX(nat_label_width, nat_lunar_width);
+        *nat_width = nat_label_width;
 
     st_theme_node_adjust_preferred_width (theme_node, min_width, nat_width);
 }
@@ -132,11 +126,24 @@ applet_calendar_item_allocate (ClutterActor *actor,
 
     if (self->priv->option == OPT_DAY_WITH_LUNAR)
     {
-        child_box.x1 = (int)(0.5 + (avail_width - nat_lunar_width) / 2);
-        child_box.x2 = child_box.x1 + nat_lunar_width;
+        gfloat lunar_width = MIN (nat_lunar_width, avail_width);
+        child_box.x1 = content_box.x1 + (int)(0.5 + (avail_width - lunar_width) / 2);
+        child_box.x2 = child_box.x1 + lunar_width;
         child_box.y1 = child_box.y2;
-        child_box.y2 = child_box.y1 + nat_lunar_height;
+        child_box.y2 = MIN (content_box.y2, child_box.y1 + nat_lunar_height);
         clutter_actor_allocate ((ClutterActor *)self->priv->lunar_label, &child_box, flags);
+    }
+
+    if (self->priv->rest_label)
+    {
+        gfloat badge_width, badge_height;
+        ClutterActor *badge = CLUTTER_ACTOR (self->priv->rest_label);
+        clutter_actor_get_preferred_size (badge, NULL, NULL, &badge_width, &badge_height);
+        child_box.x2 = content_box.x2;
+        child_box.x1 = MAX (content_box.x1, child_box.x2 - badge_width);
+        child_box.y1 = content_box.y1;
+        child_box.y2 = MIN (content_box.y2, child_box.y1 + badge_height);
+        clutter_actor_allocate (badge, &child_box, flags);
     }
 }
 
@@ -220,6 +227,9 @@ applet_calendar_item_new_with_label_day_and_lunar (const gchar *text,
     st_label_set_text (priv->label, text);
     priv->lunar_label = (StLabel *)st_label_new (lunar);
     st_widget_set_style_class_name ((StWidget *)priv->lunar_label, "calendar-lunar");
+    ClutterText *lunar_text = CLUTTER_TEXT (st_label_get_clutter_text (priv->lunar_label));
+    clutter_text_set_ellipsize (lunar_text, PANGO_ELLIPSIZE_END);
+    clutter_text_set_line_alignment (lunar_text, PANGO_ALIGN_CENTER);
     _add_actor (item, priv->lunar_label);
     return item;
 }
@@ -248,4 +258,21 @@ applet_calendar_item_get_item_data (AppletCalendarItem *item)
 {
     AppletCalendarItemPrivate *priv = item->priv;
     return priv->data;
+}
+
+StWidget *
+applet_calendar_item_new_with_label_day_and_lunar_and_rest (const gchar *text,
+                                                          int          day_of_month,
+                                                          const gchar *lunar,
+                                                          int          rest)
+{
+    StWidget *item = applet_calendar_item_new_with_label_day_and_lunar (text, day_of_month, lunar);
+    AppletCalendarItemPrivate *priv = APPLET_CALENDAR_ITEM (item)->priv;
+    const gchar *label = rest ? _("R") : _("W");
+    const gchar *style = rest ? "calendar-rest-r" : "calendar-rest-w";
+
+    priv->rest_label = ST_LABEL (st_label_new (label));
+    st_widget_set_style_class_name (ST_WIDGET (priv->rest_label), style);
+    _add_actor (item, priv->rest_label);
+    return item;
 }

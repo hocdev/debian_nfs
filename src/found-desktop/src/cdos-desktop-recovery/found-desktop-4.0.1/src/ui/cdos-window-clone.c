@@ -63,10 +63,10 @@ on_meta_window_size_changed (MetaWindow *window, CdosWindowClone *self)
 }
 
 static void
-on_workspace_changed (MetaWindow *w, gint oldws, gpointer user_data)
+on_workspace_changed (MetaWindow *w, gpointer user_data)
 {
     CdosWindowClone *self = CDOS_WINDOW_CLONE (user_data);
-    g_signal_emit (self, cdos_window_clone_signals[WORKSPACE_CHANGED], 0, oldws);
+    g_signal_emit (self, cdos_window_clone_signals[WORKSPACE_CHANGED], 0);
 }
 
 static void
@@ -408,10 +408,9 @@ cdos_window_clone_class_init (CdosWindowCloneClass *klass)
                                                                  0,
                                                                  NULL,
                                                                  NULL,
-                                                                 g_cclosure_marshal_VOID__POINTER,
+                                                                 g_cclosure_marshal_VOID__VOID,
                                                                  G_TYPE_NONE,
-                                                                 1,
-                                                                 G_TYPE_INT);
+                                                                 0);
 
     cdos_window_clone_signals[SELECTED] = g_signal_new ("selected",
                                                         G_TYPE_FROM_CLASS (klass),

@@ -3,6 +3,9 @@
 #include "cdos-appswitcher.h"
 #include "cdos-appswitcher-private.h"
 
+static gboolean switcher_enabled = TRUE;
+static gboolean switcher_running;
+
 #define INITIAL_DELAY_TIMEOUT 150
 #define CHECK_DESTROYED_TIMEOUT 150
 #define DISABLE_HOVER_TIMEOUT 150
@@ -157,7 +160,8 @@ cdos_get_windows_for_binding (MetaKeyBinding *binding)
         if (cdos_is_interesting (window))
             all_windows = g_list_prepend (all_windows, window);
     }
-    const char *name = meta_key_binding_get_name (binding);
+    g_list_free (window_actors);
+    const char *name = binding ? meta_key_binding_get_name (binding) : "switch-windows";
     if (strcmp (name, "switch-panels") == 0)
     {
         windows = g_list_filter (all_windows, (FilterFunc)match_skip_taskbar);
@@ -201,7 +205,7 @@ appswitcher_init (AppSwitcher *switcher, MetaKeyBinding *binding)
     switcher->current_index = g_list_find (switcher->windows, focused);
     if (switcher->current_index == 0)
         switcher->current_index = switcher->windows;
-    switcher->modifier_mask = primary_modifier (meta_key_binding_get_mask (binding));
+    switcher->modifier_mask = binding ? primary_modifier (meta_key_binding_get_mask (binding)) : 0;
 
     switcher->tracker = cdos_window_tracker_get_default ();
     switcher->window_manager = cdos_global_get_window_manager (global);
@@ -254,12 +258,19 @@ static void remove_destroyed_window (AppSwitcher *switcher, MetaWindow *window);
 gboolean
 appswitcher_setup_modal (AppSwitcher *switcher)
 {
+    if (!switcher->current_index)
+    {
+        appswitcher_destroy (NULL, NULL, switcher);
+        return FALSE;
+    }
+
     switcher->have_modal = cdos_push_modal (switcher->actor, 0, 0, 0);
     if (switcher->have_modal == 0)
         switcher->have_modal = cdos_push_modal (switcher->actor, 0, META_MODAL_POINTER_ALREADY_GRABBED, 0);
     if (switcher->have_modal == 0)
     {
         appswitcher_activate_selected (NULL, NULL, switcher);
+        return FALSE;
     }
     else
     {
@@ -277,7 +288,7 @@ appswitcher_setup_modal (AppSwitcher *switcher)
         int x, y;
         ClutterModifierType mod;
         cdos_global_get_pointer (global, &x, &y, &mod);
-        if (!(mod & switcher->modifier_mask))
+        if (switcher->binding && !(mod & switcher->modifier_mask))
         {
             appswitcher_activate_selected (NULL, NULL, switcher);
             return false;
@@ -306,10 +317,10 @@ pop_modal (AppSwitcher *switcher)
 static gboolean
 appswitcher_show (AppSwitcher *switcher)
 {
-    if (switcher->show)
-        return switcher->show (switcher);
-    else
-        return 0;
+    if (!switcher->show)
+        return FALSE;
+    switcher_running = TRUE;
+    return switcher->show (switcher);
 }
 
 /*
@@ -705,6 +716,7 @@ gboolean
 appswitcher_destroy (ClutterActor *actor, ClutterEvent *event, AppSwitcher *switcher)
 {
     pop_modal (switcher);
+    switcher_running = FALSE;
     /* FIXME initial_delay_timeout_id 不懂 */
     // if (switcher->initial_delay_timeout_id != 0)
 
@@ -732,4 +744,22 @@ appswitcher_destroy (ClutterActor *actor, ClutterEvent *event, AppSwitcher *swit
 
     g_free (switcher);
     return 0;
+}
+
+gboolean
+appswitcher_is_running (void)
+{
+    return switcher_running;
+}
+
+gboolean
+cdos_appswitcher_get_enable (void)
+{
+    return switcher_enabled;
+}
+
+void
+cdos_appswitcher_set_enable (gboolean enabled)
+{
+    switcher_enabled = enabled;
 }

@@ -18,10 +18,10 @@ struct _CdosPlaceInfoPrivate
         gpointer     launch;            //回调函数用来打开一个书签或者目录等　
 };
 
-G_DEFINE_TYPE(CdosPlaceInfo, cdos_place_info, G_TYPE_OBJECT);
+G_DEFINE_TYPE_WITH_PRIVATE(CdosPlaceInfo, cdos_place_info, G_TYPE_OBJECT);
 
 #define CDOS_PLACE_INFO_GET_PRIVATE(obj)    \
-        (G_TYPE_INSTANCE_GET_PRIVATE((obj), CDOS_TYPE_PLACE_INFO, CdosPlaceInfoPrivate))
+        (cdos_place_info_get_instance_private ((obj)))
 
 static void 
 cdos_place_info_init(CdosPlaceInfo *info);
@@ -53,7 +53,6 @@ cdos_place_info_class_init(CdosPlaceInfoClass *klass)
         GObjectClass *gobject_class = G_OBJECT_CLASS(klass);
         GParamSpec *psec;
 
-        g_type_class_add_private(klass, sizeof(CdosPlaceInfoPrivate));
         gobject_class->finalize = cdos_place_info_finalize;
 }
 

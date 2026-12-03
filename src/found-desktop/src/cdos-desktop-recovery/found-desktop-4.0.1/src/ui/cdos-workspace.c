@@ -270,7 +270,7 @@ cdos_workspace_monitor_do_window_added (CdosWorkspaceMonitor *obj, MetaWindow *w
 }
 
 static void
-clone_on_workspace_changed (CdosWindowClone *clone, guint oldws, gpointer data)
+clone_on_workspace_changed (CdosWindowClone *clone, gpointer data)
 {
     CdosWorkspaceMonitor *cwm = (CdosWorkspaceMonitor *)data;
 
@@ -908,6 +908,7 @@ cdos_workspace_dispose (GObject *gobject)
     }
 
     G_OBJECT_CLASS (cdos_workspace_parent_class)->dispose (gobject);
+    g_clear_object (&self->meta_workspace);
 }
 
 static void
@@ -1095,7 +1096,7 @@ cdos_workspace_new (MetaWorkspace *meta_workspace, CdosWorkspacesView *view)
 {
     CdosWorkspace *self = g_object_new (CDOS_TYPE_WORKSPACE, NULL);
     CdosWorkspacePrivate *priv = self->priv;
-    self->meta_workspace = meta_workspace;
+    self->meta_workspace = g_object_ref (meta_workspace);
 
     CdosLayoutManager *layout = cdos_layout_manager_get_default ();
     priv->currentMonitorIndex = cdos_layout_manager_get_index ();

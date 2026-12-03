@@ -37,4 +37,7 @@ AppletAppButton *applet_app_button_new (CdosApp *app, gboolean is_favorite, Meta
 
 void applet_app_button_update_actor_style (AppletAppButton *self);
 
+gboolean applet_app_button_highlight_start (AppletAppButton *self);
+gboolean applet_app_button_highlight_stop (AppletAppButton *self);
+
 #endif //__APPLET_APP_BUTTON_H__

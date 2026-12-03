@@ -17,6 +17,7 @@
  **/
 
 #include <time.h>
+#include <stddef.h>
 #include <langinfo.h>
 #include <fcntl.h>
 
@@ -64,11 +65,27 @@ typedef enum
     CS_SHOWN,
 }ContentsState;
 
+typedef enum
+{
+    SCREEN_REQUEST_LOCK,
+    SCREEN_REQUEST_PROTECTION,
+    SCREEN_REQUEST_NONE
+} ScreenRequest;
+
 enum
 {
     ACTIVE_CHANGED,
+    PROTECT_ACTIVE_CHANGED,
     LAST_SIGNAL
 };
+
+typedef enum
+{
+    UNLOCK_ACCEPTED = 0,
+    UNLOCK_ALREADY_INACTIVE = 1,
+    UNLOCK_EMPTY_PASSWORD = 2,
+    UNLOCK_UNAVAILABLE = 3
+} UnlockResult;
 
 static guint signals[LAST_SIGNAL] = {0};
 
@@ -158,9 +175,25 @@ struct _CdosScreenSaver
 
     gint fprint_status;
     gboolean auto_unlock;
+
+    ClutterActor *protection_overlay;
+    gint64 active_since;
+    guint bus_owner_id;
+    guint bus_registration_id;
+    gulong protection_event_id;
+    ScreenRequest screen_request;
+    gboolean protect_active;
+
+    /* Reserved instance storage for the 4.0.5 ABI. */
+    guint8 reserved_405[208];
 };
 
+G_STATIC_ASSERT (offsetof (CdosScreenSaver, is_active) == 0x28);
+G_STATIC_ASSERT (offsetof (CdosScreenSaver, protect_active) == 0x224);
+G_STATIC_ASSERT (sizeof (CdosScreenSaver) == 760);
+
 G_DEFINE_TYPE (CdosScreenSaver, cdos_screen_saver, ST_TYPE_WIDGET);
+G_DEFINE_AUTOPTR_CLEANUP_FUNC (CdosScreenSaver, g_object_unref)
 
 static CdosScreenSaver *global_screensaver = NULL;
 
@@ -181,6 +214,13 @@ static const char *screensaver_dbus_xml =
 "    <interface name=\"org.freedesktop.ScreenSaver\">"
 "        <method name=\"Lock\">"
 "        </method>"
+"        <method name=\"Unlock\">"
+"            <arg type=\"s\" name=\"password\" direction=\"in\" />"
+"            <arg type=\"i\" name=\"result\" direction=\"out\" />"
+"        </method>"
+"        <method name=\"UnlockReady\">"
+"            <arg type=\"b\" name=\"result\" direction=\"out\" />"
+"        </method>"
 "        <method name=\"GetActive\">"
 "            <arg type=\"b\" name=\"active\" direction=\"out\" />"
 "        </method>"
@@ -190,6 +230,13 @@ static const char *screensaver_dbus_xml =
 "        <method name=\"GetActiveTime\">"
 "            <arg type=\"u\" name=\"value\" direction=\"out\" />"
 "        </method>"
+"        <method name=\"ProtectScreen\"/>"
+"        <method name=\"GetProtectActive\">"
+"            <arg type=\"b\" name=\"active\" direction=\"out\" />"
+"        </method>"
+"        <signal name=\"ProtectActiveChanged\">"
+"            <arg type=\"b\" name=\"new_value\" />"
+"        </signal>"
 "        <signal name=\"ActiveChanged\">"
 "            <arg type=\"b\" name=\"new_value\" />"
 "        </signal>"
@@ -207,9 +254,12 @@ static void handle_method_call (GDBusConnection *connection G_GNUC_UNUSED,
                                 CdosScreenSaver *self);
 
 static void active_changed (CdosScreenSaver *self, gboolean active);
+static void protect_active_changed (CdosScreenSaver *self, gboolean active);
+static void disarm_protection_events (CdosScreenSaver *self);
 static void verification_complete (CdosScreenSaver *self);
 static void verification_failed (CdosScreenSaver *self);
 static void answer_query (CdosScreenSaver *self);
+static void show_password_prompt (CdosScreenSaver *self);
 
 static void show_calendar (CdosScreenSaver *self, gboolean animate);
 static void hide_calendar (CdosScreenSaver *self);
@@ -391,12 +441,17 @@ on_verify_signal (GDBusProxy      *proxy,
                   GVariant        *variant,
                   CdosScreenSaver *self)
 {
+    if (proxy != self->proxy || !self->is_active || self->state == VERIFY_END)
+        return;
+
     g_debug ("%s: sender(%s) signal(%s)", __func__, sender, signal);
     self->verify_success = FALSE;
     if (g_strcmp0 (signal, "Message") == 0)
     {
-        char *service, *message = NULL;
-        g_variant_get (variant, "(ss)", &service, &message);
+        const char *message;
+        if (!g_variant_is_of_type (variant, G_VARIANT_TYPE ("(s)")))
+            return;
+        g_variant_get (variant, "(&s)", &message);
         st_label_set_text ((StLabel *)self->text_info_label, _(message));
         st_button_set_label ((StButton *)self->unlock_button, _("OK"));
         clutter_actor_show (self->text_info_label);
@@ -407,8 +462,10 @@ on_verify_signal (GDBusProxy      *proxy,
     }
     else if (g_strcmp0 (signal, "Error") == 0)
     {
-        char *service, *message = NULL;
-        g_variant_get (variant, "(ss)", &service, &message);
+        const char *message;
+        if (!g_variant_is_of_type (variant, G_VARIANT_TYPE ("(s)")))
+            return;
+        g_variant_get (variant, "(&s)", &message);
         st_label_set_text ((StLabel *)self->text_info_label, _(message));
         st_button_set_label ((StButton *)self->unlock_button, _("OK"));
         clutter_actor_show (self->text_info_label);
@@ -423,8 +480,10 @@ on_verify_signal (GDBusProxy      *proxy,
         self->skip_unlock = FALSE;
         clutter_actor_hide (self->text_info_label);
         clutter_actor_show (self->prompt_entry);
-        gchar *service, *query = NULL;
-        g_variant_get (variant, "(ss)", &service, &query);
+        const char *query;
+        if (!g_variant_is_of_type (variant, G_VARIANT_TYPE ("(s)")))
+            return;
+        g_variant_get (variant, "(&s)", &query);
         if (g_str_has_prefix (query, "Password:"))
             st_entry_set_hint_text ((StEntry *)self->prompt_entry, _("Password"));
         else
@@ -438,8 +497,10 @@ on_verify_signal (GDBusProxy      *proxy,
     }
     else if (g_strcmp0 (signal, "VerificationFailed") == 0)
     {
-        char *service, *message = NULL;
-        g_variant_get (variant, "(ss)", &service, &message);
+        const char *message;
+        if (!g_variant_is_of_type (variant, G_VARIANT_TYPE ("(s)")))
+            return;
+        g_variant_get (variant, "(&s)", &message);
         g_debug ("%s", message);
         gboolean is_message = (g_strcmp0 (message, "Timeout") == 0 ||
                                g_strcmp0 (message, "Canceled") == 0);
@@ -492,7 +553,12 @@ on_verify_signal (GDBusProxy      *proxy,
 
         verification_failed (self);
     }
-    else if (g_strcmp0 (signal, "VerificationComplete") == 0)
+    else if (g_strcmp0 (signal, "VerificationAbort") == 0)
+    {
+        verification_failed (self);
+    }
+    else if (g_strcmp0 (signal, "VerificationComplete") == 0 &&
+             g_variant_is_of_type (variant, G_VARIANT_TYPE_UNIT))
     {
         if (self->skip_unlock)
         {
@@ -544,6 +610,10 @@ verification_complete (CdosScreenSaver *self)
         self->source_added_id = 0;
     }
     active_changed (self, FALSE);
+    protect_active_changed (self, FALSE);
+    disarm_protection_events (self);
+    self->screen_request = SCREEN_REQUEST_NONE;
+    self->active_since = 0;
 
     //meta_cursor_tracker_set_pointer_visible (meta_cursor_tracker_get_for_display (NULL), TRUE);
 
@@ -618,65 +688,73 @@ cancel_done (GDBusProxy *proxy,
     if (v)
         g_variant_unref (v);
 
-    g_clear_object (&self->proxy);
-    self->state = VERIFY_END;
+    if (proxy == self->proxy)
+        verification_failed (self);
+    g_object_unref (self);
+}
+
+static gboolean
+verifier_reply_succeeded (GDBusProxy *proxy, GAsyncResult *result)
+{
+    g_autoptr(GError) error = NULL;
+    g_autoptr(GVariant) reply = g_dbus_proxy_call_finish (proxy, result, &error);
+    gboolean accepted = FALSE;
+
+    if (reply && g_variant_is_of_type (reply, G_VARIANT_TYPE ("(b)")))
+        g_variant_get (reply, "(b)", &accepted);
+    else if (error)
+        g_debug ("Screen verifier: %s", error->message);
+
+    return accepted;
 }
 
 static void
 begin_verification_done (GDBusProxy *proxy,
-                         GAsyncResult *res,
-                         CdosScreenSaver *self)
+                         GAsyncResult *result,
+                         gpointer user_data)
 {
-    GVariant *v;
-    GError *error = NULL;
+    g_autoptr(CdosScreenSaver) self = user_data;
+    gboolean accepted = verifier_reply_succeeded (proxy, result);
 
-    v = g_dbus_proxy_call_finish (proxy, res, &error);
-    if (error)
-    {
-        g_warning ("%s %s", __func__, error->message);
-        st_label_set_text ((StLabel *)self->text_info_label, error->message);
-        clutter_actor_show (self->text_info_label);
-        g_clear_error (&error);
-    }
-    if (v)
-        g_variant_unref (v);
+    if (proxy == self->proxy && !accepted)
+        verification_failed (self);
 }
 
 static void
-answer_query_done (GDBusProxy *proxy,
-                   GAsyncResult *res,
-                   CdosScreenSaver *self)
+register_verification_done (GDBusProxy *proxy,
+                            GAsyncResult *result,
+                            gpointer user_data)
 {
-    GVariant *v;
-    GError *error = NULL;
+    g_autoptr(CdosScreenSaver) self = user_data;
+    gboolean accepted = verifier_reply_succeeded (proxy, result);
 
-    v = g_dbus_proxy_call_finish (proxy, res, &error);
-    if (error)
+    if (proxy != self->proxy || self->state != VERIFY_BEGIN)
+        return;
+
+    if (!accepted)
     {
-        g_warning ("%s %s", __func__, error->message);
-        g_clear_error (&error);
-        g_clear_object (&self->proxy);
-        self->state = VERIFY_END;
+        verification_failed (self);
+        return;
     }
-    else
-        self->state = VERIFYING;
-    if (v)
-        g_variant_unref (v);
+
+    g_dbus_proxy_call (proxy, "BeginVerification", NULL, G_DBUS_CALL_FLAGS_NONE,
+                       -1, NULL, (GAsyncReadyCallback) begin_verification_done,
+                       g_object_ref (self));
 }
 
 static void
 answer_query (CdosScreenSaver *self)
 {
-    g_dbus_proxy_call (self->proxy,
-                       "AnswerQuery",
-                       g_variant_new ("(ss)",
-                                      self->service,
-                                      self->cached_password),
-                       G_DBUS_CALL_FLAGS_NONE,
-                       -1,
-                       NULL,
-                       (GAsyncReadyCallback) answer_query_done,
-                       self);
+    if (!self->proxy || self->state != ANSWER_QUERY || !self->cached_password)
+        return;
+
+    self->state = VERIFYING;
+    g_dbus_proxy_call (self->proxy, "AnswerQuery",
+                       g_variant_new ("(s)", self->cached_password),
+                       G_DBUS_CALL_FLAGS_NONE, -1, NULL,
+                       (GAsyncReadyCallback) begin_verification_done,
+                       g_object_ref (self));
+    g_clear_pointer (&self->cached_password, g_free);
 }
 
 /*
@@ -770,10 +848,71 @@ send_escape_event (CdosScreenSaver *self)
 }
 
 static void
-cs_lock_screen (CdosScreenSaver *self)
+disarm_protection_events (CdosScreenSaver *self)
 {
-    if (self->is_active)
+    g_clear_signal_handler (&self->protection_event_id, self->stage);
+}
+
+static void
+show_lock_view (CdosScreenSaver *self)
+{
+    disarm_protection_events (self);
+    if (self->protection_overlay)
+        clutter_actor_hide (self->protection_overlay);
+
+    show_calendar (self, FALSE);
+    active_changed (self, TRUE);
+    protect_active_changed (self, FALSE);
+    self->screen_request = SCREEN_REQUEST_LOCK;
+}
+
+static gboolean
+on_protected_input (ClutterActor *stage, ClutterEvent *event, CdosScreenSaver *self)
+{
+    if (self->screen_request != SCREEN_REQUEST_PROTECTION || !self->protect_active)
+        return CLUTTER_EVENT_PROPAGATE;
+
+    switch (clutter_event_type (event))
+    {
+    case CLUTTER_KEY_PRESS:
+    case CLUTTER_BUTTON_PRESS:
+    case CLUTTER_MOTION:
+    case CLUTTER_TOUCH_BEGIN:
+        show_lock_view (self);
+        return CLUTTER_EVENT_STOP;
+    default:
+        return CLUTTER_EVENT_PROPAGATE;
+    }
+}
+
+static void
+show_protection_view (CdosScreenSaver *self)
+{
+    if (self->contents_state != CS_HIDE || self->protect_active)
         return;
+
+    clutter_actor_hide (self->calendar);
+    clutter_actor_show (self->protection_overlay);
+    self->screen_request = SCREEN_REQUEST_PROTECTION;
+    self->protection_event_id = g_signal_connect (
+        self->stage, "captured-event", G_CALLBACK (on_protected_input), self);
+    protect_active_changed (self, TRUE);
+}
+
+static gboolean
+activate_screen (CdosScreenSaver *self, ScreenRequest request)
+{
+    if (!self->stage || !self->protection_overlay)
+        return FALSE;
+
+    if (self->is_modal)
+    {
+        if (request == SCREEN_REQUEST_PROTECTION)
+            show_protection_view (self);
+        else if (self->protect_active)
+            show_lock_view (self);
+        return TRUE;
+    }
 
     ClutterActor *actor = CLUTTER_ACTOR (self);
     CdosLayoutManager *layout;
@@ -799,19 +938,23 @@ cs_lock_screen (CdosScreenSaver *self)
                            _("Lock was blocked by another application."));
         */
         if (!self->is_modal)
-            return;
+            return FALSE;
     }
     //meta_cursor_tracker_set_pointer_visible (meta_cursor_tracker_get_for_display (NULL), FALSE);
 
     clutter_actor_show (actor);
     layout = cdos_layout_manager_get_default ();
     cdos_layout_manager_add_chrome (layout, actor, AFFECT_INPUT_REGION | ABOVE_TOP_WINDOW_GROUP);
-    show_calendar (self, FALSE);
 
     if (!clutter_actor_has_key_focus (actor))
-        clutter_stage_set_key_focus ((ClutterStage *)self->stage, actor);
+        clutter_stage_set_key_focus (CLUTTER_STAGE (self->stage), actor);
 
-    active_changed (self, TRUE);
+    self->active_since = g_get_monotonic_time ();
+    if (request == SCREEN_REQUEST_PROTECTION)
+        show_protection_view (self);
+    else
+        show_lock_view (self);
+
     StClipboard *clipboard;
     clipboard = st_clipboard_get_default ();
     st_clipboard_get_text (clipboard, ST_CLIPBOARD_TYPE_CLIPBOARD, (StClipboardCallbackFunc) cache_clipboard_text, self);
@@ -822,6 +965,13 @@ cs_lock_screen (CdosScreenSaver *self)
                                               "source-added",
                                               G_CALLBACK (on_source_added),
                                               self);
+    return TRUE;
+}
+
+static void
+cs_lock_screen (CdosScreenSaver *self)
+{
+    activate_screen (self, SCREEN_REQUEST_LOCK);
 }
 
 static gboolean
@@ -835,39 +985,33 @@ cs_unlock_screen (CdosScreenSaver *self)
     if (self->prompt_lock_id)
         return FALSE;
 
-    if (!self->proxy)
-    {
-        self->proxy = g_dbus_proxy_new_for_bus_sync (G_BUS_TYPE_SESSION,
-                                                     0,
-                                                     NULL,
-                                                     "org.cdos.ScreenSaver.UserVerifier",
-                                                     "/org/cdos/ScreenSaver/UserVerifier",
-                                                     "org.cdos.ScreenSaver.UserVerifier",
-                                                     NULL,
-                                                     &error);
-    }
+    if (self->proxy)
+        return TRUE;
+
+    self->proxy = g_dbus_proxy_new_for_bus_sync (G_BUS_TYPE_SESSION,
+                                                 G_DBUS_PROXY_FLAGS_NONE,
+                                                 NULL,
+                                                 "org.cdos.ScreenSaver.UserVerifier",
+                                                 "/org/cdos/ScreenSaver/UserVerifier",
+                                                 "org.cdos.ScreenSaver.UserVerifier",
+                                                 NULL,
+                                                 &error);
 
     if (self->proxy == NULL)
     {
         g_warning ("Couldn't create org.cdos.ScreenSaver.UserVerifier proxy: %s", error->message);
         g_error_free (error);
-
-        return TRUE;
+        return FALSE;
     }
     g_signal_connect (self->proxy, "g-signal", G_CALLBACK(on_verify_signal), self);
 
     self->state = VERIFY_BEGIN;
     st_label_set_text ((StLabel *)self->message_label, "");
-    g_dbus_proxy_call (self->proxy,
-                       "BeginVerification",
-                       g_variant_new ("(ss)",
-                                      self->service,
-                                      self->username),
-                       G_DBUS_CALL_FLAGS_NONE,
-                       -1,
-                       NULL,
-                       (GAsyncReadyCallback) begin_verification_done,
-                       self);
+    g_dbus_proxy_call (self->proxy, "RegistVerifyInfo",
+                       g_variant_new ("(s)", self->service),
+                       G_DBUS_CALL_FLAGS_NONE, -1, NULL,
+                       (GAsyncReadyCallback) register_verification_done,
+                       g_object_ref (self));
     if (self->cached_password)
         return TRUE;
 
@@ -909,6 +1053,32 @@ cs_unlock_screen (CdosScreenSaver *self)
     return TRUE;
 }
 
+static UnlockResult
+request_password_unlock (CdosScreenSaver *self, const char *password)
+{
+    if (!self->is_active)
+        return UNLOCK_ALREADY_INACTIVE;
+    if (self->prompt_lock_id || !self->is_modal)
+        return UNLOCK_UNAVAILABLE;
+    if (password[0] == '\0')
+        return UNLOCK_EMPTY_PASSWORD;
+    if (self->state == VERIFYING || self->cached_password ||
+        (self->proxy && self->state == VERIFY_END))
+        return UNLOCK_UNAVAILABLE;
+
+    self->cached_password = g_strdup (password);
+
+    if (self->state == ANSWER_QUERY)
+        answer_query (self);
+    else if (!cs_unlock_screen (self))
+    {
+        g_clear_pointer (&self->cached_password, g_free);
+        return UNLOCK_UNAVAILABLE;
+    }
+
+    return UNLOCK_ACCEPTED;
+}
+
 static void
 handle_method_call (GDBusConnection *connection G_GNUC_UNUSED,
                     const gchar *sender,
@@ -923,19 +1093,47 @@ handle_method_call (GDBusConnection *connection G_GNUC_UNUSED,
 
     if (g_strcmp0 (method, "Lock") == 0)
     {
-        g_dbus_method_invocation_return_value (invocation, NULL);
         cs_lock_screen (self);
+        g_dbus_method_invocation_return_value (invocation, NULL);
+    }
+    else if (g_strcmp0 (method, "Unlock") == 0)
+    {
+        const char *password;
+        g_variant_get (parameters, "(&s)", &password);
+        g_dbus_method_invocation_return_value (invocation,
+            g_variant_new ("(i)", request_password_unlock (self, password)));
+    }
+    else if (g_strcmp0 (method, "UnlockReady") == 0)
+    {
+        if (self->is_active && self->contents_state == CS_HIDE)
+            show_password_prompt (self);
+        g_dbus_method_invocation_return_value (invocation, g_variant_new ("(b)", self->is_active));
     }
     else if (g_strcmp0 (method, "GetActive") == 0)
     {
         g_dbus_method_invocation_return_value (invocation, g_variant_new ("(b)", self->is_active));
     }
+    else if (g_strcmp0 (method, "GetProtectActive") == 0)
+    {
+        g_dbus_method_invocation_return_value (invocation, g_variant_new ("(b)", self->protect_active));
+    }
+    else if (g_strcmp0 (method, "GetActiveTime") == 0)
+    {
+        guint32 elapsed = self->active_since == 0 ? 0 :
+            (guint32) ((g_get_monotonic_time () - self->active_since) / G_USEC_PER_SEC);
+        g_dbus_method_invocation_return_value (invocation, g_variant_new ("(u)", elapsed));
+    }
+    else if (g_strcmp0 (method, "ProtectScreen") == 0)
+    {
+        if (activate_screen (self, SCREEN_REQUEST_PROTECTION))
+            g_dbus_method_invocation_return_value (invocation, NULL);
+        else
+            g_dbus_method_invocation_return_error (invocation, G_DBUS_ERROR, G_DBUS_ERROR_FAILED,
+                                                    "Unable to protect the screen");
+    }
     else if (g_strcmp0 (method, "SetActive") == 0)
     {
         g_dbus_method_invocation_return_value (invocation, NULL);
-        gboolean is_active;
-        g_variant_get (parameters, "(b)", &is_active);
-        active_changed (self, is_active);
     }
 }
 
@@ -963,18 +1161,29 @@ active_changed (CdosScreenSaver *self, gboolean active)
 }
 
 static void
+protect_active_changed (CdosScreenSaver *self, gboolean active)
+{
+    if (self->protect_active == active)
+        return;
+
+    self->protect_active = active;
+    g_signal_emit (self, signals[PROTECT_ACTIVE_CHANGED], 0, active);
+    if (self->connection)
+        g_dbus_connection_emit_signal (self->connection, NULL, SCREESAVER_PATH,
+                                       SCREESAVER_INTERFACE, "ProtectActiveChanged",
+                                       g_variant_new ("(b)", active), NULL);
+}
+
+static void
 on_screensaver_dbus_acquried (GDBusConnection *conn,
                               const gchar *name,
                               CdosScreenSaver *self)
 {
     GError *error = NULL;
-    if (!g_dbus_connection_register_object (conn,
-                                            SCREESAVER_PATH,
-                                            self->dbus_node_info->interfaces[0],
-                                            &interface_vtable,
-                                            self,
-                                            NULL,
-                                            &error))
+    self->bus_registration_id = g_dbus_connection_register_object (
+        conn, SCREESAVER_PATH, self->dbus_node_info->interfaces[0],
+        &interface_vtable, self, NULL, &error);
+    if (!self->bus_registration_id)
     {
         g_warning ("%s: %s", __func__, error->message);
         g_error_free (error);
@@ -1359,14 +1568,16 @@ on_cancel_clicked (StButton *btn,
 {
     if (self->proxy)
     {
+        self->state = VERIFY_END;
+        g_clear_pointer (&self->cached_password, g_free);
         g_dbus_proxy_call (self->proxy,
                            "Cancel",
-                           NULL,
+                           g_variant_new ("(b)", FALSE),
                            G_DBUS_CALL_FLAGS_NONE,
                            -1,
                            NULL,
                            (GAsyncReadyCallback) cancel_done,
-                           self);
+                           g_object_ref (self));
     }
     g_clear_object (&self->fp_proxy);
 
@@ -1536,16 +1747,16 @@ entry_on_primary_icon_clicked (StEntry *entry, CdosScreenSaver *self)
 {
     ClutterText *clutter_text;
     gunichar pw_char;
-    clutter_text = st_entry_get_clutter_text (entry);
+    clutter_text = CLUTTER_TEXT (st_entry_get_clutter_text (entry));
     pw_char = clutter_text_get_password_char (clutter_text);
 
     if (pw_char != 0)
     {
         clutter_text_set_password_char (clutter_text, 0);
-        st_icon_set_icon_name (self->entry_primary_icon, "password-show");
+        st_icon_set_icon_name (ST_ICON (self->entry_primary_icon), "password-show");
     } else {
         clutter_text_set_password_char (clutter_text, 0x25cf);
-        st_icon_set_icon_name (self->entry_primary_icon, "password-hide"); 
+        st_icon_set_icon_name (ST_ICON (self->entry_primary_icon), "password-hide");
     }
 }
 
@@ -1553,6 +1764,12 @@ static void
 entry_on_secondary_icon_clicked (StEntry *entry, CdosScreenSaver *self)
 {
     on_unlock_clicked (NULL, 0, self);
+}
+
+static void
+entry_on_key_focus_in (ClutterActor *actor, CdosScreenSaver *self)
+{
+    st_entry_set_text ((StEntry *)self->prompt_entry, NULL);
 }
 
 static gboolean 
@@ -1685,15 +1902,15 @@ init_ui (CdosScreenSaver *self)
     StIcon *primary_icon = ST_ICON (st_icon_new ());
     st_icon_set_icon_size (primary_icon, 16); 
     st_icon_set_icon_name (primary_icon, "password-hide"); 
-    st_entry_set_primary_icon (self->prompt_entry, (ClutterActor *)primary_icon); 
+    st_entry_set_primary_icon (ST_ENTRY (self->prompt_entry), (ClutterActor *)primary_icon);
     st_widget_set_style_class_name ((StWidget *)primary_icon, "cs-prompt-primary-icon");
     st_widget_set_track_hover ((StWidget *)primary_icon, TRUE);
-    self->entry_primary_icon = primary_icon;
+    self->entry_primary_icon = ST_WIDGET (primary_icon);
 
     StIcon *secondary_icon = ST_ICON (st_icon_new ());
     st_icon_set_icon_size (secondary_icon, 16); 
     st_icon_set_icon_name (secondary_icon, "go-enter"); 
-    st_entry_set_secondary_icon (self->prompt_entry, (ClutterActor *)secondary_icon); 
+    st_entry_set_secondary_icon (ST_ENTRY (self->prompt_entry), (ClutterActor *)secondary_icon);
     st_widget_set_style_class_name ((StWidget *)secondary_icon, "cs-prompt-secondary-icon");
     st_widget_set_track_hover ((StWidget *)secondary_icon, TRUE);
 
@@ -1749,6 +1966,7 @@ init_ui (CdosScreenSaver *self)
     g_signal_connect (self->unlock_button, "clicked", G_CALLBACK (on_unlock_clicked), self);
     g_signal_connect (prompt_clutter_text, "key-release-event", G_CALLBACK (on_prompt_key_released), self);
     g_signal_connect (prompt_clutter_text, "text-changed", G_CALLBACK (on_prompt_text_changed), self);
+    g_signal_connect (prompt_clutter_text, "key-focus-in", G_CALLBACK (entry_on_key_focus_in), self);
     g_signal_connect (self->prompt_entry, 
                      "primary-icon-clicked", 
                      G_CALLBACK (entry_on_primary_icon_clicked), 
@@ -1804,6 +2022,12 @@ init_ui (CdosScreenSaver *self)
 
     clutter_actor_add_child (actor, self->calendar);
     clutter_actor_set_child_above_sibling (actor, self->calendar, self->mask_actor);
+
+    const ClutterColor black = { 0, 0, 0, 255 };
+    self->protection_overlay = clutter_actor_new ();
+    clutter_actor_set_background_color (self->protection_overlay, &black);
+    clutter_actor_add_child (actor, self->protection_overlay);
+    clutter_actor_hide (self->protection_overlay);
 }
 
 static void
@@ -1811,7 +2035,7 @@ user_loaded (ActUser *user,
              GParamSpec *spec,
              CdosScreenSaver *self)
 {
-    if (act_user_is_loaded (user))
+    if (act_user_is_loaded (user) && !self->background)
         init_ui (self);
 }
 
@@ -1839,6 +2063,24 @@ on_contents_shown (ClutterTimeline *tml,
         //meta_cursor_tracker_set_pointer_visible (meta_cursor_tracker_get_for_display (NULL), TRUE);
         cs_unlock_screen (self);
     }
+}
+
+static void
+show_password_prompt (CdosScreenSaver *self)
+{
+    if (!self->contents || self->contents_state != CS_HIDE)
+        return;
+
+    self->contents_state = CS_SHOWING;
+    hide_calendar (self);
+    clutter_actor_set_opacity (self->contents, 0);
+    clutter_actor_show (self->contents);
+    ClutterTransition *transition = cdos_transition_simple (self->contents,
+                                                            CLUTTER_EASE_IN,
+                                                            250,
+                                                            "opacity", 255,
+                                                            NULL);
+    g_signal_connect (transition, "completed", G_CALLBACK (on_contents_shown), self);
 }
 
 static gboolean
@@ -1875,26 +2117,7 @@ emulate_key_release_event (ClutterActor *actor,
                 cs_unlock_screen(self);
             }
             else 
-            {
-                self->contents_state = CS_SHOWING;
-
-                /* ClutterColor color = {0, 0, 0, 100};
-                cdos_transition_simple (self->mask_actor,
-                                        CLUTTER_EASE_OUT,
-                                        250,
-                                        "background-color", &color,
-                                        NULL); */
-                hide_calendar (self);
-
-                clutter_actor_set_opacity (self->contents, 0);
-                clutter_actor_show (self->contents);
-                ClutterTransition *transition = cdos_transition_simple (self->contents,
-                                                                        CLUTTER_EASE_IN,
-                                                                        250,
-                                                                        "opacity", 255,
-                                                                        NULL);
-                g_signal_connect (transition, "completed", G_CALLBACK (on_contents_shown), self);
-            }
+                show_password_prompt (self);
         }
         else if (is_enter)
         {
@@ -1995,6 +2218,13 @@ cdos_screen_saver_allocate (ClutterActor *actor,
                                        &geometry);
     ClutterActorBox child_box;
 
+    if (self->protection_overlay && self->protect_active)
+    {
+        ClutterActorBox stage_box;
+        clutter_actor_get_allocation_box (self->stage, &stage_box);
+        clutter_actor_allocate (self->protection_overlay, &stage_box, flags);
+    }
+
     if (self->mask_actor)
     {
         ClutterActorBox stage_box;
@@ -2041,6 +2271,17 @@ cdos_screen_saver_dispose (GObject *gobject)
     CdosScreenSaver *self = CDOS_SCREEN_SAVER (gobject);
     ActUserManager *act_manager = act_user_manager_get_default ();
     g_signal_handlers_disconnect_by_data (act_manager, self);
+
+    disarm_protection_events (self);
+    g_clear_handle_id (&self->bus_owner_id, g_bus_unown_name);
+    if (self->bus_registration_id)
+    {
+        g_dbus_connection_unregister_object (self->connection, self->bus_registration_id);
+        self->bus_registration_id = 0;
+    }
+    g_clear_pointer (&self->dbus_node_info, g_dbus_node_info_unref);
+    g_clear_object (&self->connection);
+    g_clear_object (&self->system_connection);
 
     g_clear_object (&self->proxy);
     g_clear_object (&self->session_proxy);
@@ -2089,6 +2330,10 @@ cdos_screen_saver_class_init (CdosScreenSaverClass *klass)
                                             G_TYPE_NONE,
                                             1,
                                             G_TYPE_BOOLEAN);
+    signals[PROTECT_ACTIVE_CHANGED] =
+        g_signal_new ("protect-active-changed", G_TYPE_FROM_CLASS (klass),
+                      G_SIGNAL_RUN_LAST, 0, NULL, NULL, NULL,
+                      G_TYPE_NONE, 1, G_TYPE_BOOLEAN);
 }
 
 /*
@@ -2136,6 +2381,7 @@ cdos_screen_saver_init (CdosScreenSaver *self)
 {
     GError *error = NULL;
     self->is_active = FALSE;
+    self->screen_request = SCREEN_REQUEST_NONE;
     self->proxy = NULL;
     self->watch_id = 0;
 
@@ -2162,7 +2408,7 @@ cdos_screen_saver_init (CdosScreenSaver *self)
     }
     else
     {
-        self->service = g_strdup ("cdos-screensaver");
+        self->service = g_strdup ("cdos-screensaver-mix");
         self->retry_count = error_time;
     }
     self->over_retry = 0;
@@ -2184,22 +2430,19 @@ cdos_screen_saver_init (CdosScreenSaver *self)
     {
         g_warning ("%s", error->message);
         g_error_free (error);
-        g_object_unref (conn);
+        g_clear_object (&self->connection);
         return;
     }
 
-    if (0 == g_bus_own_name (G_BUS_TYPE_SESSION,
-                             SCREESAVER_DBUS_NAME,
-                             G_BUS_NAME_OWNER_FLAGS_REPLACE | G_BUS_NAME_OWNER_FLAGS_ALLOW_REPLACEMENT,
-                             (GBusAcquiredCallback )on_screensaver_dbus_acquried,
-                             NULL,
-                             NULL,
-                             self,
-                             NULL))
+    self->bus_owner_id = g_bus_own_name (
+        G_BUS_TYPE_SESSION, SCREESAVER_DBUS_NAME,
+        G_BUS_NAME_OWNER_FLAGS_REPLACE | G_BUS_NAME_OWNER_FLAGS_ALLOW_REPLACEMENT,
+        (GBusAcquiredCallback) on_screensaver_dbus_acquried, NULL, NULL, self, NULL);
+    if (!self->bus_owner_id)
     {
         g_warning ("Failed to call g_bus_own_name()");
-        g_dbus_node_info_unref (self->dbus_node_info);
-        g_object_unref (conn);
+        g_clear_pointer (&self->dbus_node_info, g_dbus_node_info_unref);
+        g_clear_object (&self->connection);
         return;
     }
 
@@ -2223,7 +2466,7 @@ cdos_screen_saver_init (CdosScreenSaver *self)
     g_signal_connect (self->presence, "status-changed", G_CALLBACK (on_presence_status_changed), self);
 
     ActUserManager *act_manager = act_user_manager_get_default ();
-    self->user = act_user_manager_get_user (act_manager, self->username);
+    self->user = g_object_ref (act_user_manager_get_user (act_manager, self->username));
 
     self->global = cdos_global_get ();
     self->stage = (ClutterActor *)cdos_global_get_stage (self->global);
@@ -2236,6 +2479,7 @@ cdos_screen_saver_init (CdosScreenSaver *self)
 
     clutter_actor_hide ((ClutterActor *)self);
     clutter_actor_set_reactive ((ClutterActor *)self, TRUE);
+    user_loaded (self->user, NULL, self);
 }
 
 CdosScreenSaver *
@@ -2254,6 +2498,13 @@ CdosScreenSaver *
 cdos_screen_saver_get (void)
 {
     return global_screensaver;
+}
+
+gboolean
+cdos_screen_saver_get_active (void)
+{
+    CdosScreenSaver *self = cdos_screen_saver_get ();
+    return self && (self->is_active || self->protect_active);
 }
 
 void

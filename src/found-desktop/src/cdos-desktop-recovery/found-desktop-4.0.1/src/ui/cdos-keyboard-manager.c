@@ -291,3 +291,32 @@ cdos_keyboard_manager_keyval_release (CdosKeyboardManager *self, guint keyval)
                                                 keyval,
                                                 CLUTTER_KEY_STATE_RELEASED);
 }
+
+void
+cdos_keyboard_manager_toggle_keyboard (void)
+{
+    CdosKeyboard *keyboard = cdos_keyboard_manager_get ()->keyboard;
+
+    if (cdos_keyboard_is_showing (keyboard))
+        cdos_keyboard_hide (keyboard);
+    else
+        cdos_keyboard_show (keyboard);
+}
+
+void
+cdos_keyboard_manager_show_keyboard (void)
+{
+    CdosKeyboard *keyboard = cdos_keyboard_manager_get ()->keyboard;
+
+    if (!cdos_keyboard_is_showing (keyboard))
+        cdos_keyboard_show (keyboard);
+}
+
+void
+cdos_keyboard_manager_hide_keyboard (void)
+{
+    CdosKeyboard *keyboard = cdos_keyboard_manager_get ()->keyboard;
+
+    if (cdos_keyboard_is_showing (keyboard))
+        cdos_keyboard_hide (keyboard);
+}

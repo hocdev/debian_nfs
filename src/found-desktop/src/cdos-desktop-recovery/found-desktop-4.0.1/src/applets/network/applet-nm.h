@@ -150,7 +150,11 @@ struct _AppletNM
     gboolean                     inited;
     gboolean                     devices_hidden;
 
-    gulong                      wireless_active_ap_changed;
+    CdosPopupMenuItem            *network_settings_item;
+    CdosPopupMenuItem            *wireless_settings_item;
+    CdosPopupMenuItem            *forget_wireless_item;
+    CdosPopupMenuItem            *hidden_network_item;
+    gulong                       wireless_active_ap_changed;
 };
 
 struct _AppletNMClass
@@ -165,4 +169,6 @@ gint nm_g_ptr_array_find (const GPtrArray *array, gpointer element);
 GSList *applet_nm_get_all_connections (AppletNM *applet);
 
 void applet_nm_state_changed (AppletNM *applet, AppletNMDevice *device);
+gboolean applet_nm_device_connection_is_hotspot (NMConnection *connection);
+
 #endif

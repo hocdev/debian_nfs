@@ -24,6 +24,7 @@ struct _CdosGtkEmbedPrivate
     CdosEmbeddedWindow *window;
 
     ClutterActor *window_actor;
+    gchar *name;
     gulong window_actor_destroyed_handler;
 
     gulong window_created_handler;
@@ -297,6 +298,7 @@ cdos_gtk_embed_dispose (GObject *object)
 {
     CdosGtkEmbed *embed = CDOS_GTK_EMBED (object);
 
+    g_clear_pointer (&embed->priv->name, g_free);
     G_OBJECT_CLASS (cdos_gtk_embed_parent_class)->dispose (object);
 
     cdos_gtk_embed_set_window (embed, NULL);
@@ -342,4 +344,12 @@ cdos_gtk_embed_new (CdosEmbeddedWindow *window)
     g_return_val_if_fail (CDOS_IS_EMBEDDED_WINDOW (window), NULL);
 
     return g_object_new (CDOS_TYPE_GTK_EMBED, "window", window, NULL);
+}
+
+void
+cdos_gtk_embed_set_name (CdosGtkEmbed *embed, const gchar *name)
+{
+    gchar *copy = g_strdup (name);
+    g_free (embed->priv->name);
+    embed->priv->name = copy;
 }

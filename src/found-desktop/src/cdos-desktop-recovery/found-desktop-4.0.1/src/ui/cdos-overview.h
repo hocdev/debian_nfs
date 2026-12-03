@@ -44,4 +44,7 @@ void cdos_overview_toggle (CdosOverview *self);
 
 CdosOverview *cdos_overview_get (void);
 
+gboolean cdos_overview_get_enable (CdosOverview *self);
+void cdos_overview_set_enable (CdosOverview *self, gboolean enabled);
+
 #endif //__CDOS_OVERVIEW_H__

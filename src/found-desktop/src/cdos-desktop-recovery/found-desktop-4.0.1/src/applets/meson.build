@@ -1,6 +1,6 @@
 applets_sound_h = ['applets/sound/applet-sound.h']
 
-applets_sound_c = ['applets/sound/applet-sound.c']
+applets_sound_c = ['applets/sound/applet-sound.c', 'applets/sound/applet-sound-radio-item.c']
 
 applets_notification_h = ['applets/notifications/applet-notifications.h']
 applets_notification_c = ['applets/notifications/applet-notifications.c']
@@ -41,6 +41,7 @@ applets_calendar_c = [
     'applets/calendar/applet-calendar-main.c',
     'applets/calendar/applet-calendar.c',
     'applets/calendar/applet-calendar-item.c',
+    'applets/calendar/applet-calendar-rest.c',
     'applets/calendar/applet-calendar-clock.c',
 ]
 
@@ -175,6 +176,7 @@ applets_headers = [
     applets_notification2_h,
     applets_network_h,
     applets_power_h,
+    ['applets/applet-feedback.h'],
     applets_removable_drives_h,
     applets_scale_h,
     applets_sound_h,
@@ -187,11 +189,12 @@ applets_headers = [
 applets_sources = [
     applets_calendar_c,
     applets_group_c,
-#    applets_keyboard_c,
+    applets_keyboard_c,
     applets_network_c,
     applets_notification_c,
     applets_notification2_c,
     applets_power_c,
+    ['applets/applet-feedback.c'],
     applets_removable_drives_c,
     applets_scale_c,
     applets_sound_c,

@@ -1,3 +1,4 @@
+#include <stddef.h>
 /**
  * Copyright (c) 2016-2018 CPU and Fundamental Software Research Center, CAS
  *
@@ -116,8 +117,16 @@ expand_notification (ClutterActor *button,
     return TRUE;
 }
 
+G_STATIC_ASSERT (offsetof (CdosNotification, timeout_seconds) == 0x40);
+G_STATIC_ASSERT (offsetof (CdosNotification, app_name_label) == 0x90);
+G_STATIC_ASSERT (offsetof (CdosNotification, priv) == 0xb8);
+G_STATIC_ASSERT (sizeof (CdosNotification) == 192);
+G_STATIC_ASSERT (offsetof (CdosNotificationParams, timeout_seconds) == 0x28);
+G_STATIC_ASSERT (sizeof (CdosNotificationParams) == 56);
+
 #define compute_child_size(SIZE) gfloat image_min_##SIZE = 0, image_nat_##SIZE = 0; \
     gfloat title_min_##SIZE, title_nat_##SIZE; \
+    gfloat app_min_##SIZE = 0, app_nat_##SIZE = 0; \
     gfloat body_min_##SIZE = 0, body_nat_##SIZE = 0; \
     gfloat time_min_##SIZE = 0, time_nat_##SIZE = 0; \
     gfloat close_min_##SIZE, close_nat_##SIZE; \
@@ -126,6 +135,8 @@ expand_notification (ClutterActor *button,
     if (self->image) \
       clutter_actor_get_preferred_##SIZE (self->image, -1, &image_min_##SIZE, &image_nat_##SIZE); \
     clutter_actor_get_preferred_##SIZE ((ClutterActor *)self->title_label, -1, &title_min_##SIZE, &title_nat_##SIZE); \
+    if (clutter_actor_is_visible (CLUTTER_ACTOR (self->app_name_label))) \
+      clutter_actor_get_preferred_##SIZE (CLUTTER_ACTOR (self->app_name_label), -1, &app_min_##SIZE, &app_nat_##SIZE); \
     if (self->body_label) \
       clutter_actor_get_preferred_##SIZE ((ClutterActor *)self->body_label, -1, &body_min_##SIZE, &body_nat_##SIZE); \
     if (clutter_actor_is_visible ((ClutterActor *)self->time_label)) \
@@ -157,14 +168,14 @@ cdos_notification_get_preferred_width (ClutterActor *actor,
     else
         center_min_width = MAX (MAX (title_min_width, body_min_width), time_min_width);
     right_min_width = MAX (close_min_width, expand_min_width);
-    top_min_width = image_min_width + center_min_width + right_min_width;
+    top_min_width = image_min_width + MAX (center_min_width, app_min_width) + right_min_width;
 
     if (priv->compact)
         center_nat_width = MAX (title_nat_width + time_nat_width, body_nat_width);
     else
         center_nat_width = MAX (MAX (title_nat_width, body_nat_width), time_nat_width);
     right_nat_width = MAX (close_nat_width, expand_nat_width);
-    top_nat_width = image_nat_width + center_nat_width + right_nat_width + priv->spacing;
+    top_nat_width = image_nat_width + MAX (center_nat_width, app_nat_width) + right_nat_width + priv->spacing;
 
     *min_width_p = MAX (top_min_width, action_min_width);
     *natural_width_p = MAX (top_nat_width, action_nat_width);
@@ -194,14 +205,14 @@ cdos_notification_get_preferred_height (ClutterActor *actor,
     else
         center_min_height = title_min_height + body_min_height + time_min_height;
     right_min_height = close_min_height + expand_min_height;
-    top_min_height = MAX (MAX (image_min_height, center_min_height), right_min_height);
+    top_min_height = MAX (MAX (image_min_height, center_min_height + app_min_height), right_min_height);
 
     if (priv->compact)
         center_nat_height = title_nat_height + body_nat_height;
     else
         center_nat_height = title_nat_height + body_nat_height + time_nat_height;
     right_nat_height = close_nat_height + expand_nat_height;
-    top_nat_height = MAX (MAX (image_nat_height, center_nat_height), right_nat_height);
+    top_nat_height = MAX (MAX (image_nat_height, center_nat_height + app_nat_height), right_nat_height);
 
     *min_height_p = top_min_height + action_min_height;
     *natural_height_p = top_nat_height + action_nat_height;
@@ -265,12 +276,22 @@ cdos_notification_allocate (ClutterActor *actor,
 
     priv->avail_width = avail_width;
 
+    if (clutter_actor_is_visible (CLUTTER_ACTOR (self->app_name_label)))
+    {
+        child_box.x1 = x;
+        child_box.x2 = x + MAX (0, MIN (avail_width, app_nat_width));
+        child_box.y1 = y;
+        child_box.y2 = y + app_nat_height;
+        clutter_actor_allocate (CLUTTER_ACTOR (self->app_name_label), &child_box, flags);
+        y = child_box.y2;
+    }
+
     {
         child_box.x1 = x;
         gfloat tnw = priv->compact ? time_nat_width : 0;
         gfloat w = MIN (avail_width - tnw, title_nat_width);
         child_box.x2 = child_box.x1 +w;
-        child_box.y1 = content_box.y1;
+        child_box.y1 = y;
         child_box.y2 = child_box.y1 + title_nat_height;
         clutter_actor_allocate ((ClutterActor *)self->title_label, &child_box, flags);
         y = child_box.y2;
@@ -279,7 +300,7 @@ cdos_notification_allocate (ClutterActor *actor,
     {
         child_box.x1 = child_box.x2;
         child_box.x2 = child_box.x1 + time_nat_width;
-        child_box.y1 = (int)(0.5 + content_box.y1 + (title_nat_height - time_nat_height) / 2);
+        child_box.y1 = (int)(0.5 + y - (title_nat_height + time_nat_height) / 2);
         child_box.y2 = child_box.y1 + time_nat_height;
         clutter_actor_allocate ((ClutterActor *)self->time_label, &child_box, flags);
     }
@@ -518,6 +539,11 @@ cdos_notification_init (CdosNotification *self)
     st_widget_set_style_class_name ((StWidget *)self, "notification");
     clutter_actor_set_name (actor, "notification");
 
+    self->app_name_label = ST_LABEL (st_label_new (NULL));
+    st_widget_add_style_class_name (ST_WIDGET (self->app_name_label), "notification-app-name");
+    clutter_actor_hide (CLUTTER_ACTOR (self->app_name_label));
+    clutter_actor_add_child (actor, CLUTTER_ACTOR (self->app_name_label));
+
     self->title_label = (StLabel *)st_label_new (NULL);
     st_widget_add_style_class_name ((StWidget *)self->title_label, "notification-title");
     clutter_actor_add_child (actor, (ClutterActor *)self->title_label);
@@ -588,6 +614,17 @@ cdos_notification_update (CdosNotification *self, const gchar *title, const gcha
     self->category = g_strdup (params->category);
     self->sound_file = g_strdup (params->sound_file);
     self->sound_name = g_strdup (params->sound_name);
+    self->timeout_seconds = params->timeout_seconds;
+
+    const gchar *app_name = self->source ? cdos_source_get_app_name (self->source) : NULL;
+    if (app_name && !g_str_equal (app_name, "notify-send"))
+    {
+        g_autofree gchar *markup = g_markup_printf_escaped ("<b>%s</b>", app_name);
+        clutter_text_set_markup (CLUTTER_TEXT (st_label_get_clutter_text (self->app_name_label)), markup);
+        clutter_actor_show (CLUTTER_ACTOR (self->app_name_label));
+    }
+    else
+        clutter_actor_hide (CLUTTER_ACTOR (self->app_name_label));
 
     self->timestamp = g_date_time_new_now_local ();
     if (self->image && (params->icon || params->clear))
@@ -674,6 +711,7 @@ cdos_notification_invoke_action (ClutterActor *actor, guint button, CdosNotifica
 {
     const gchar *action = clutter_actor_get_name (actor);
     g_signal_emit (self, cdos_notification_signals[ACTION_INVOKED], 0, self->replaces_id, action);
+    cdos_notification_destroy(self, CDOS_NOTIFICATION_UNDEFINED_RESERVED);
 }
 
 static void

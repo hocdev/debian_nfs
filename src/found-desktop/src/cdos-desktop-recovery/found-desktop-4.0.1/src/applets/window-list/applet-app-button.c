@@ -8,6 +8,10 @@
 
 struct _AppletAppButtonPrivate
 {
+    guint highlight_timeout;
+    guint highlight_flashes;
+    gboolean highlight_visible;
+
     MetaWorkspace *meta_workspace;
     CdosWindowTracker *tracker;
 };
@@ -21,6 +25,8 @@ applet_app_button_dispose (GObject *object)
 {
     AppletAppButton *self = APPLET_APP_BUTTON (object);
     AppletAppButtonPrivate *priv = self->priv;
+
+    g_clear_handle_id (&priv->highlight_timeout, g_source_remove);
 
     if (priv->tracker)
     {
@@ -145,4 +151,53 @@ applet_app_button_update_actor_style (AppletAppButton *self)
     {
         st_widget_remove_style_pseudo_class (actor, "focus");
     }
+}
+
+static gboolean
+update_highlight (gpointer data)
+{
+    AppletAppButton *self = APPLET_APP_BUTTON (data);
+    AppletAppButtonPrivate *priv = self->priv;
+    StWidget *widget = ST_WIDGET (self);
+
+    if (priv->highlight_flashes > 3)
+    {
+        st_widget_add_style_class_name (widget, "window-list-item-box-highlight");
+        priv->highlight_timeout = 0;
+        return G_SOURCE_REMOVE;
+    }
+
+    priv->highlight_visible = !priv->highlight_visible;
+    if (priv->highlight_visible)
+    {
+        priv->highlight_flashes++;
+        st_widget_add_style_class_name (widget, "window-list-item-box-highlight");
+    }
+    else
+        st_widget_remove_style_class_name (widget, "window-list-item-box-highlight");
+
+    return G_SOURCE_CONTINUE;
+}
+
+gboolean
+applet_app_button_highlight_start (AppletAppButton *self)
+{
+    g_return_val_if_fail (APPLET_IS_APP_BUTTON (self), FALSE);
+
+    AppletAppButtonPrivate *priv = self->priv;
+    g_clear_handle_id (&priv->highlight_timeout, g_source_remove);
+    priv->highlight_flashes = 1;
+    priv->highlight_visible = FALSE;
+    priv->highlight_timeout = g_timeout_add (500, update_highlight, self);
+    return FALSE;
+}
+
+gboolean
+applet_app_button_highlight_stop (AppletAppButton *self)
+{
+    g_return_val_if_fail (APPLET_IS_APP_BUTTON (self), FALSE);
+
+    g_clear_handle_id (&self->priv->highlight_timeout, g_source_remove);
+    st_widget_remove_style_class_name (ST_WIDGET (self), "window-list-item-box-highlight");
+    return FALSE;
 }

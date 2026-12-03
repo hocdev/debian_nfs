@@ -12,9 +12,9 @@
  */
 
 #define CDOS_APPLET_SETTINGS_GET_PRIVATE(obj)    \
-        (G_TYPE_INSTANCE_GET_PRIVATE((obj), CDOS_TYPE_APPLET_SETTINGS, CdosAppletSettingsPrivate))
+        (cdos_applet_settings_get_instance_private ((obj)))
 
-G_DEFINE_TYPE(CdosAppletSettings, cdos_applet_settings, CDOS_TYPE_PROVIDER);
+G_DEFINE_TYPE_WITH_PRIVATE(CdosAppletSettings, cdos_applet_settings, CDOS_TYPE_PROVIDER);
 
 static void
 cdos_applet_settings_class_init(CdosAppletSettingsClass *klass)

@@ -34,6 +34,7 @@ typedef struct _MetaMonitorSpec
   char *vendor;
   char *product;
   char *serial;
+  gboolean as_primary;
 } MetaMonitorSpec;
 
 typedef struct _MetaMonitorModeSpec
@@ -108,6 +109,9 @@ MetaMonitorNormal * meta_monitor_normal_new (MetaGpu            *gpu,
 
 META_EXPORT_TEST
 MetaMonitorSpec * meta_monitor_get_spec (MetaMonitor *monitor);
+gboolean meta_monitor_get_as_primary (MetaMonitor *monitor);
+void meta_monitor_set_as_primary (MetaMonitor *monitor,
+                                  gboolean     as_primary);
 
 META_EXPORT_TEST
 MetaGpu * meta_monitor_get_gpu (MetaMonitor *monitor);

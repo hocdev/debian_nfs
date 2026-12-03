@@ -231,7 +231,6 @@ applet_app_thumbnail_hover_menu_open (AppletAppThumbnailHoverMenu *self, gboolea
     {
         priv->should_open = TRUE;
     }
-    applet_app_switcher_item_refresh (APPLET_APP_SWITCHER_ITEM (priv->app_switcher_item));
     ClutterActor *actor = CLUTTER_ACTOR (priv->app_switcher_item);
     StBoxLayout *box = cdos_popup_menu_base_get_box (CDOS_POPUP_MENU_BASE (self));
     clutter_actor_show (actor);

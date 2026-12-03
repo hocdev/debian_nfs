@@ -9,6 +9,7 @@
 #include "cdos-debug.h"
 #include "cdos-popup-separator-menu-item.h"
 #include "cdos-util.h"
+#include "cdos-power-dialog.h"
 
 #include "applet-power-private.h"
 
@@ -180,7 +181,7 @@ proxy_refresh_cb (GObject *source_object,
 {
     GVariant *v;
     v = g_dbus_proxy_call_finish ((GDBusProxy *)source_object, res, NULL);
-    g_debug ("power refresh done = %x", v);
+    g_debug ("power refresh done = %p", (void *) v);
     if (v)
     {
         g_variant_unref (v);
@@ -262,13 +263,13 @@ refresh_all_devices (AppletPower *self)
         g_variant_get (v, "(^ao)", &paths);
         if (paths)
         {
-            len = g_strv_length (paths);
+            len = g_strv_length ((gchar **) paths);
             for (i = 0; i < len; i++)
             {
                 g_debug ("upower device path[%d] = %s", i, paths[i]);
                 refresh_device (self, paths[i]);
             }
-            g_strfreev (paths);
+            g_strfreev ((gchar **) paths);
             //拔出电源线之后的一小段时间内，“EnergyRate”很不稳定，因此，需要重复刷新几次。
             priv->refresh_times++;
         }
@@ -704,7 +705,7 @@ power_devices_changed (GDBusProxy *proxy,
                     priv->refresh_id = 0;
                 }
                 priv->refresh_times = 0;
-                priv->refresh_id = g_timeout_add_seconds (2, refresh_all_devices, self);
+                priv->refresh_id = g_timeout_add_seconds (2, (GSourceFunc) refresh_all_devices, self);
                 break;
             }
         }
@@ -981,4 +982,53 @@ applets_power_main (MetaData *meta, guint orientation, guint panel_height, gchar
         power = applet_power_new (meta, orientation);
     }
     return power;
+}
+
+typedef struct _AppletPowerMenu
+{
+    CdosIconApplet parent_instance;
+    gpointer priv;
+} AppletPowerMenu;
+
+typedef struct _AppletPowerMenuClass
+{
+    CdosIconAppletClass parent_class;
+} AppletPowerMenuClass;
+
+G_DEFINE_TYPE (AppletPowerMenu, applet_power_menu, CDOS_TYPE_ICONAPPLET)
+
+static void
+applet_power_menu_class_init (AppletPowerMenuClass *klass)
+{
+}
+
+static void
+applet_power_menu_init (AppletPowerMenu *self)
+{
+}
+
+static gboolean
+show_power_dialog (gpointer data)
+{
+    cdos_power_dialog_run (0);
+    return G_SOURCE_REMOVE;
+}
+
+static gboolean
+power_menu_released (ClutterActor *actor, ClutterEvent *event, gpointer data)
+{
+    if (clutter_event_get_button (event) == 1)
+        g_idle_add (show_power_dialog, NULL);
+    return CLUTTER_EVENT_STOP;
+}
+
+CdosApplet *
+applet_power_menu_new (MetaData *meta, StSide orientation)
+{
+    CdosApplet *applet = g_object_new (applet_power_menu_get_type (), "orientation", orientation, NULL);
+    cdos_iconapplet_set_icon_name (CDOS_ICONAPPLET (applet), "found-menu-power");
+    cdos_iconapplet_set_icon_size (CDOS_ICONAPPLET (applet), 16);
+    cdos_applet_set_applet_tooltip (applet, _("Power"));
+    g_signal_connect (applet, "button-release-event", G_CALLBACK (power_menu_released), NULL);
+    return applet;
 }

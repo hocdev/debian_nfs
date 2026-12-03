@@ -26,6 +26,7 @@
 #include "x11/window-x11-private.h"
 
 #include <string.h>
+#include <json-glib/json-glib.h>
 #include <X11/Xatom.h>
 #include <X11/Xlibint.h>
 #include <X11/Xlib-xcb.h>
@@ -43,6 +44,7 @@
 #include "meta/common.h"
 #include "meta/meta-cursor-tracker.h"
 #include "meta/meta-x11-errors.h"
+#include "meta/meta-window-actor.h"
 #include "meta/prefs.h"
 #include "x11/meta-x11-display-private.h"
 #include "x11/session.h"
@@ -2742,6 +2744,101 @@ meta_window_x11_configure_request (MetaWindow *window,
   return TRUE;
 }
 
+static char *
+read_watermark_property (MetaWindow *window)
+{
+  MetaX11Display *x11_display = window->display->x11_display;
+  Atom type;
+  int format;
+  unsigned long length;
+  unsigned long remaining;
+  unsigned char *property = NULL;
+  char *json = NULL;
+
+  if (x11_display->atom__NET_WM_WATERMARK == None)
+    return NULL;
+
+  meta_x11_error_trap_push (x11_display);
+  int status = XGetWindowProperty (x11_display->xdisplay, window->xwindow,
+                                   x11_display->atom__NET_WM_WATERMARK,
+                                   0, 262144, False, AnyPropertyType,
+                                   &type, &format, &length, &remaining, &property);
+  meta_x11_error_trap_pop (x11_display);
+
+  if (status == Success && format == 8 && length != 0 && remaining == 0 &&
+      (type == XA_STRING || type == x11_display->atom_UTF8_STRING))
+    json = g_strndup ((char *) property, length);
+
+  if (property != NULL)
+    XFree (property);
+
+  return json;
+}
+
+static int
+get_watermark_int (JsonObject *object,
+                   const char *name,
+                   int         default_value,
+                   int         minimum,
+                   int         maximum)
+{
+  if (!json_object_has_member (object, name))
+    return default_value;
+
+  gint64 value = json_object_get_int_member (object, name);
+  return CLAMP (value, minimum, maximum);
+}
+
+static void
+update_watermark (MetaWindow *window)
+{
+  g_autofree char *json = read_watermark_property (window);
+
+  if (json == NULL || *json == '\0')
+    {
+      g_clear_pointer (&window->watermark, meta_window_free_watermark);
+      return;
+    }
+
+  g_autoptr (JsonNode) node = json_from_string (json, NULL);
+  if (node == NULL || !JSON_NODE_HOLDS_OBJECT (node))
+    return;
+
+  JsonObject *object = json_node_get_object (node);
+  MetaWindowWatermark *watermark = g_new0 (MetaWindowWatermark, 1);
+  watermark->type = get_watermark_int (object, "type", 2, 1, 7);
+  watermark->size = get_watermark_int (object, "size", 16, 1, 100);
+  watermark->density = get_watermark_int (object, "density", 3, 2, 4);
+  watermark->border = get_watermark_int (object, "border", 2, 0, 20);
+  watermark->rotation = 0.5236f;
+  watermark->color[0] = 36;
+  watermark->color[1] = 109;
+  watermark->color[2] = 255;
+  watermark->color[3] = 204;
+
+  if (json_object_has_member (object, "rotate"))
+    {
+      int degrees = json_object_get_int_member (object, "rotate");
+      watermark->rotation = ((degrees % 90) / 360.0f) * (2 * G_PI);
+    }
+  if (json_object_has_member (object, "text"))
+    watermark->text = g_strdup (json_object_get_string_member (object, "text"));
+  if (json_object_has_member (object, "color"))
+    {
+      const char *color = json_object_get_string_member (object, "color");
+      if (color != NULL)
+        {
+          g_auto (GStrv) channels = g_strsplit (color, ",", 4);
+          if (g_strv_length (channels) == G_N_ELEMENTS (watermark->color))
+            for (guint i = 0; i < G_N_ELEMENTS (watermark->color); i++)
+              watermark->color[i] = g_ascii_strtoll (channels[i], NULL, 10);
+        }
+    }
+
+  g_clear_pointer (&window->watermark, meta_window_free_watermark);
+  window->watermark = watermark;
+}
+
 static gboolean
 process_property_notify (MetaWindow     *window,
                          XPropertyEvent *event)
@@ -2762,6 +2859,14 @@ process_property_notify (MetaWindow     *window,
       window->user_time_window)
     {
         xid = window->user_time_window;
+    }
+
+  if (event->atom == window->display->x11_display->atom__NET_WM_WATERMARK)
+    {
+      update_watermark (window);
+      MetaWindowActor *actor = META_WINDOW_ACTOR (meta_window_get_compositor_private (window));
+      if (actor != NULL)
+        clutter_actor_queue_redraw (CLUTTER_ACTOR (actor));
     }
 
   meta_window_reload_property_from_xwindow (window, xid, event->atom, FALSE);
@@ -3664,6 +3769,7 @@ meta_window_x11_new (MetaDisplay       *display,
       meta_display_grab_focus_window_button (window->display, window);
     }
 
+  update_watermark (window);
   meta_x11_error_trap_pop (x11_display); /* pop the XSync()-reducing trap */
   return window;
 

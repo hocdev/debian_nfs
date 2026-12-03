@@ -36,6 +36,9 @@ struct _CdosOverviewWorkspaceThumbnail
     CdosBackground *background;
     ClutterActor *contents;
     StWidget *shader; /* StBin */
+    ClutterActor *caption_box;
+    StLabel *caption;
+    StButton *close_button;
 
     gint count;
     GList *windows;

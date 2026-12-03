@@ -78,4 +78,6 @@ void cdos_layout_manager_hide_keyboard (CdosLayoutManager *self, gboolean animat
 
 CdosLayoutManager *cdos_layout_manager_get_default (void);
 
+void cdos_start_center_pointer_on_screen (CdosLayoutManager *layout);
+
 #endif

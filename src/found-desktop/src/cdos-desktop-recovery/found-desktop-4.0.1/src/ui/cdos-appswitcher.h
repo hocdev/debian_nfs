@@ -41,4 +41,8 @@ GList *g_list_filter_p (const GList *list, FilterFunc_p filter_func, const void 
 
 GList *cdos_get_windows_for_binding (MetaKeyBinding *binding);
 
+gboolean appswitcher_is_running (void);
+gboolean cdos_appswitcher_get_enable (void);
+void cdos_appswitcher_set_enable (gboolean enabled);
+
 #endif // __UI_APPSWITCHER_H__

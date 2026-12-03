@@ -4,6 +4,10 @@
 
 #include "applet-nm-wireless-section-menu-item.h"
 
+G_GNUC_BEGIN_IGNORE_DEPRECATIONS
+
+G_GNUC_BEGIN_IGNORE_DEPRECATIONS
+
 enum AppletNMWirelessSectionMenuItemSignals
 {
     ENABLED_CHANGED,
@@ -143,3 +147,7 @@ applet_nm_wireless_section_menu_item_update_for_device (CdosPopupSwitchMenuItem 
         g_message ("%s: %s", nm_device_get_description (device->device), text);
     }
 }
+
+G_GNUC_END_IGNORE_DEPRECATIONS
+
+G_GNUC_END_IGNORE_DEPRECATIONS

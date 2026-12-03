@@ -2,6 +2,7 @@
 #include <clutter/clutter.h>
 #include <gio/gio.h>
 #include <meta/meta-workspace-manager.h>
+#include <meta/workspace.h>
 
 #include "cdos-icon-applet.h"
 #include "cdos-showdesktop.h"

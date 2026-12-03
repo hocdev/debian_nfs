@@ -20,15 +20,16 @@
 #include "applet-favorites.h"
 
 #define APPLET_FAVORITES_CATEGORY_GET_PRIVATE(obj)      \
-(G_TYPE_INSTANCE_GET_PRIVATE((obj), APPLET_TYPE_FAVORITES_CATEGORY, AppletFavoritesCategoryPrivate))
+(applet_favorites_category_get_instance_private ((obj)))
 
-G_DEFINE_TYPE(AppletFavoritesCategory, applet_favorites_category, APPLET_TYPE_CATEGORY_BASE);
 
 struct _AppletFavoritesCategoryPrivate
 {
     ClutterDropAction   *drop_action;
     ClutterDragAction   *dragging_action;
 };
+
+G_DEFINE_TYPE_WITH_PRIVATE(AppletFavoritesCategory, applet_favorites_category, APPLET_TYPE_CATEGORY_BASE);
 
 static void applet_favorites_category_dispose (GObject *object);
 static void applet_favorites_category_finalize (GObject *object);
@@ -45,11 +46,11 @@ action_on_drop (ClutterDropAction *action,
                gfloat             event_x,
                gfloat             event_y,
                gpointer           user_data);
-static void
+G_GNUC_UNUSED static void
 action_on_over_in (ClutterDropAction *action,
                   ClutterActor      *actor,
                   gpointer           user_data);
-static void
+G_GNUC_UNUSED static void
 action_on_over_out (ClutterDropAction *action,
                     ClutterActor      *actor,
                     gpointer           user_data);
@@ -101,7 +102,6 @@ applet_favorites_category_class_init (AppletFavoritesCategoryClass *klass)
 {
 
     GObjectClass *gobject_class = G_OBJECT_CLASS (klass);
-    g_type_class_add_private (klass, sizeof (AppletFavoritesCategoryPrivate));
 
     gobject_class->dispose = applet_favorites_category_dispose;
     gobject_class->finalize = applet_favorites_category_finalize;
@@ -150,7 +150,7 @@ action_on_can_drop (ClutterDropAction *action,
     {
         source_data = g_object_get_data ((GObject *)dragging_action, "desktop-id");
         clutter_drag_action_get_motion_coords (dragging_action, &mx, &my);
-        accept = applet_category_base_is_accept_button_drop (self, mx, my);
+        accept = applet_category_base_is_accept_button_drop (APPLET_CATEGORY_BASE (self), mx, my);
     }
     if (source_data && accept)
     {
@@ -228,7 +228,7 @@ action_on_drop (ClutterDropAction *action,
     priv->dragging_action = NULL;
 }
 
-static void
+G_GNUC_UNUSED static void
 action_on_over_in (ClutterDropAction *action,
                   ClutterActor      *actor,
                   gpointer           user_data)
@@ -248,10 +248,10 @@ action_on_over_in (ClutterDropAction *action,
     if (desktop_id)
     {
         clutter_drag_action_get_motion_coords (dragging_action, &mx, &my);
-        accept = applet_category_base_is_accept_button_drop (self, mx, my);
+        accept = applet_category_base_is_accept_button_drop (APPLET_CATEGORY_BASE (self), mx, my);
         if (accept)
         {
-            applet_category_base_show_button_preview_holder (self, NULL);
+            applet_category_base_show_button_preview_holder (APPLET_CATEGORY_BASE (self), NULL);
         }
         g_signal_connect (dragging_action,
                         "drag-end",
@@ -260,7 +260,7 @@ action_on_over_in (ClutterDropAction *action,
     }
 }
 
-static void
+G_GNUC_UNUSED static void
 action_on_over_out (ClutterDropAction *action,
                     ClutterActor      *actor,
                     gpointer           user_data)

@@ -995,3 +995,14 @@ cdos_layout_manager_get_focus_monitor (CdosLayoutManager *self)
     }
     return NULL;
 }
+
+void
+cdos_start_center_pointer_on_screen (CdosLayoutManager *layout)
+{
+    const MetaRectangle *monitor = cdos_layout_manager_get_primary_monitor (layout);
+    ClutterSeat *seat = clutter_backend_get_default_seat (clutter_get_default_backend ());
+
+    if (monitor && seat)
+        clutter_seat_warp_pointer (seat, monitor->x + monitor->width / 2,
+                                       monitor->y + monitor->height / 2);
+}

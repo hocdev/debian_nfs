@@ -265,8 +265,14 @@ na_tray_child_new (GdkScreen *screen,
    */
 
   gdk_x11_display_error_trap_push (display);
+  XSelectInput (xdisplay, icon_window, StructureNotifyMask | PropertyChangeMask | ResizeRedirectMask);
   result = XGetWindowAttributes (xdisplay, icon_window,
                                  &window_attributes);
+  XSetWindowAttributes set_attr;
+  set_attr.override_redirect = TRUE;
+  XChangeWindowAttributes (xdisplay, icon_window,
+                           CWOverrideRedirect,
+                           &set_attr);
   gdk_x11_display_error_trap_pop_ignored (display);
 
   if (!result) /* Window already gone */

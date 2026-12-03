@@ -35,21 +35,9 @@
 #include "cdos-global.h"
 #include "cdos-start.h"
 #include "cdos-background.h"
-#include "cdos-monitor-switcher.h"
 
 #define ANIMATION_TIME 200
 #define BACKGROUND_SCHEMA "org.cdos.desktop.background"
-
-static const gchar cdos_overview_xml[] =
-"<node>"
-"  <interface name='org.freedesktop.Desktop'>"
-"    <method name='OverviewToggle'>"
-"    </method>"
-"    <method name='RunMonitorSwitchDialog'>"
-"    </method>"
-"  </interface>"
-"</node>";
-#define CDOS_DBUS_PATH "/org/freedesktop/Desktop"
 
 enum
 {
@@ -74,6 +62,7 @@ struct _CdosOverviewPrivate
     gboolean show_temporarily;
     gboolean modal;
     gboolean hide_in_progress;
+    gboolean enabled;
 
     gfloat drag_start_x;
     gfloat drag_start_y;
@@ -95,16 +84,11 @@ struct _CdosOverviewPrivate
     guint last_active_workspace_index;
     MetaWindow *last_hovered_window;
 
-    GDBusNodeInfo   *introspection_data;
-    GDBusConnection *connection;
-    GCancellable    *bus_cancellable;
-
     gint result; // 为了传递动画complete 回调参数
 };
 
 G_DEFINE_TYPE_WITH_PRIVATE (CdosOverview, cdos_overview, ST_TYPE_WIDGET);
 
-static void cdos_overview_dispose (GObject *object);
 static void cdos_overview_finalize (GObject *object);
 
 static gint cdos_overview_signals[LAST_SIGNAL] = {0};
@@ -122,76 +106,13 @@ static void cdos_overview_hide_done (ClutterTimeline *tml, CdosOverview *self);
 static gboolean cdos_overview_cover_pane_event_callback (ClutterActor *actor, ClutterEvent *event, CdosOverview *self);
 
 static void
-handle_method_call (GDBusConnection       *connection,
-                    const gchar           *sender,
-                    const gchar           *object_path,
-                    const gchar           *interface_name,
-                    const gchar           *method_name,
-                    GVariant              *parameters,
-                    GDBusMethodInvocation *invocation,
-                    gpointer               user_data)
-{
-    CdosOverview *self = CDOS_OVERVIEW (user_data);
-    CdosOverviewPrivate *priv = self->priv;
-
-    if (g_strcmp0 (method_name, "OverviewToggle") == 0) 
-    {
-        cdos_overview_toggle (self);
-        g_dbus_method_invocation_return_value (invocation, NULL);
-    }
-    if (g_strcmp0 (method_name, "RunMonitorSwitchDialog") == 0) 
-    {
-        cdos_monitor_switcher_get_default ();
-        g_dbus_method_invocation_return_value (invocation, NULL);
-    }
-}
-
-static const GDBusInterfaceVTable interface_vtable =
-{
-        handle_method_call,
-        NULL, /* Get Property */
-        NULL, /* Set Property */
-};
-
-static void
-on_bus_gotten (GObject          *source_object,
-               GAsyncResult     *res,
-               gpointer         *user_data)
-{
-    CdosOverview *self = CDOS_OVERVIEW (user_data);
-    CdosOverviewPrivate *priv = self->priv;
-    GDBusConnection *connection;
-    GError *error = NULL;
-
-    if (priv->bus_cancellable == NULL ||
-        g_cancellable_is_cancelled (priv->bus_cancellable)) {
-            g_warning ("Operation has been cancelled, so not retrieving session bus");
-            return;
-    }
-
-    connection = g_bus_get_finish (res, &error);
-    if (connection == NULL) {
-            g_warning ("Could not get session bus: %s", error->message);
-            g_error_free (error);
-            return;
-    }
-    priv->connection = connection;
-    g_dbus_connection_register_object (connection,
-                                      CDOS_DBUS_PATH,
-                                      priv->introspection_data->interfaces[0],
-                                      &interface_vtable,
-                                      self,
-                                      NULL,
-                                      NULL);
-}
-
-static void
 cdos_overview_init (CdosOverview *self)
 {
     CdosOverviewPrivate *priv;
     priv = self->priv = cdos_overview_get_instance_private (self);
 
     priv->spacing = 0;
+    priv->enabled = TRUE;
     priv->button_press_id = 0;
     priv->button_release_id = 0;
 
@@ -205,12 +126,6 @@ cdos_overview_init (CdosOverview *self)
     priv->window_switch_timestamp = 0;
     priv->last_hovered_window = NULL;
 
-    priv->introspection_data = g_dbus_node_info_new_for_xml (cdos_overview_xml, NULL);
-    priv->bus_cancellable = g_cancellable_new ();
-    g_bus_get (G_BUS_TYPE_SESSION,
-               priv->bus_cancellable,
-               (GAsyncReadyCallback) on_bus_gotten,
-               self);
 }
 
 static void
@@ -565,6 +480,10 @@ cdos_overview_toggle (CdosOverview *self)
     g_return_if_fail (CDOS_IS_OVERVIEW (self));
     CdosOverviewPrivate *priv;
     priv = self->priv;
+    if (self->animation_in_progress)
+    {
+        return;
+    }
 
     if (priv->shown)
     {
@@ -582,7 +501,7 @@ cdos_overview_show (ClutterActor *actor)
     CdosOverview *self = (CdosOverview *)actor;
     CdosOverviewPrivate *priv;
     priv = self->priv;
-    if (priv->shown)
+    if (priv->shown || !priv->enabled)
     {
         return;
     }
@@ -612,30 +531,6 @@ cdos_overview_hide (ClutterActor *actor)
     priv->shown = FALSE;
     cdos_overview_animate_not_visible (self);
     cdos_overview_sync_input_mode (self);
-}
-
-static void
-cdos_overview_dispose (GObject *object)
-{
-    CdosOverview *self = CDOS_OVERVIEW(object);
-    CdosOverviewPrivate *priv = self->priv;
-    if (priv->bus_cancellable != NULL)
-    {
-        g_cancellable_cancel (priv->bus_cancellable);
-        g_object_unref (priv->bus_cancellable);
-        priv->bus_cancellable = NULL;
-    }
-    if (priv->introspection_data) 
-    {
-        g_dbus_node_info_unref (priv->introspection_data);
-        priv->introspection_data = NULL;
-    }
-    if (priv->connection != NULL) 
-    {
-        g_object_unref (priv->connection);
-        priv->connection = NULL;
-    }
-    G_OBJECT_CLASS (cdos_overview_parent_class)->dispose (object);
 }
 
 static void
@@ -688,7 +583,6 @@ static void
 cdos_overview_class_init (CdosOverviewClass *klass)
 {
     GObjectClass *gobject_class = G_OBJECT_CLASS (klass);
-    gobject_class->dispose = cdos_overview_dispose;
     gobject_class->finalize = cdos_overview_finalize;
 
     ClutterActorClass *actor_class = CLUTTER_ACTOR_CLASS (klass);
@@ -765,4 +659,18 @@ cdos_overview_class_init (CdosOverviewClass *klass)
                                                           g_cclosure_marshal_VOID__VOID,
                                                           G_TYPE_NONE,
                                                           0);
+}
+
+gboolean
+cdos_overview_get_enable (CdosOverview *self)
+{
+    g_return_val_if_fail (CDOS_IS_OVERVIEW (self), TRUE);
+    return self->priv->enabled;
+}
+
+void
+cdos_overview_set_enable (CdosOverview *self, gboolean enabled)
+{
+    g_return_if_fail (CDOS_IS_OVERVIEW (self));
+    self->priv->enabled = enabled;
 }

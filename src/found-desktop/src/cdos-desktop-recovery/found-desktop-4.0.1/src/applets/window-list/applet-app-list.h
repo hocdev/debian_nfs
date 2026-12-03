@@ -38,4 +38,7 @@ void applet_app_list_set_max_width (AppletAppList *self, gfloat max_width);
 ClutterActor *applet_app_list_get_placeholder (AppletAppList *self);
 void applet_app_list_set_orientation (AppletAppList *self, StSide orientation);
 
+struct _AppletAppGroup;
+struct _AppletAppGroup *applet_app_list_get_group_by_app (AppletAppList *self, CdosApp *app);
+
 #endif //__APPLET_APP_LIST_H__

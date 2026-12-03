@@ -4,6 +4,8 @@
 #include <meta/main.h>
 
 #include "cdos-debug.h"
+#include "cdos-dbus.h"
+#include "cdos-power-dialog.h"
 #include "cdos-start.h"
 #include "cdos-window-manager.h"
 #include "cdos-layout-manager.h"
@@ -37,7 +39,7 @@ static ClutterStage *stage = NULL;
 static unsigned int modal_count = 0;
 static GList *modal_actor_focus_stack = NULL;
 static gchar *css_style_sheet = NULL;
-static const gchar *default_css_style_sheet = "resource:///org/cdos/desktop/theme/cdos.css";
+static const gchar *default_css_style_sheet = "resource:///org/cdos/desktop/theme/style.css";
 static GSettings *cdos_settings = NULL;
 static GSettings *desktop_settings = NULL;
 
@@ -427,8 +429,12 @@ cdos_load_theme (void)
         {
             g_resources_register (theme_resource);
         }
-        GFile *css_file = g_file_new_for_uri (default_css_style_sheet);
-        st_theme_load_stylesheet (theme, css_file, NULL);
+        g_autoptr(GFile) css_file = g_file_new_for_uri (default_css_style_sheet);
+        if (!st_theme_load_stylesheet (theme, css_file, &err))
+        {
+            g_warning ("Could not load the default desktop theme: %s", err->message);
+            g_clear_error (&err);
+        }
     }
     st_theme_context_set_theme (context, theme);
 }
@@ -910,6 +916,103 @@ cdos_start_init_user_session (void)
     cdos_ui_plugin_set_systray_manager (systray_manager);
 }
 
+static gboolean
+window_can_cover_panel (MetaWindow *window, gint primary_height)
+{
+    static const gchar *const excluded_classes[] = {
+        "weixunclientApp", "HDPClient", "QRDClient",
+        "vos-vdviewer", "Vos-vdviewer", "CloudDesktopClient", NULL
+    };
+    const gchar *wm_class = meta_window_get_wm_class (window);
+    MetaRectangle frame;
+
+    if (meta_window_get_window_type (window) != META_WINDOW_NORMAL ||
+        (wm_class && g_strv_contains (excluded_classes, wm_class)))
+        return FALSE;
+
+    meta_window_get_frame_rect (window, &frame);
+    return meta_window_is_fullscreen (window) || frame.height >= primary_height - 1;
+}
+
+gboolean
+check_is_remote_viewer_in_fullscreen_windows (void)
+{
+    CdosGlobal *shell = cdos_global_get ();
+    if (!shell)
+        return FALSE;
+
+    MetaDisplay *display = cdos_global_get_display (shell);
+    gint primary = meta_display_get_primary_monitor (display);
+    if (primary < 0)
+        return FALSE;
+
+    MetaRectangle geometry;
+    meta_display_get_monitor_geometry (display, primary, &geometry);
+    g_autoptr(GList) actors = cdos_global_get_window_actors (shell);
+    for (GList *link = actors; link; link = link->next)
+    {
+        MetaWindow *window = meta_window_actor_get_meta_window (link->data);
+        if (window && g_strcmp0 (meta_window_get_wm_class (window), "Remote-viewer") == 0 &&
+            window_can_cover_panel (window, geometry.height))
+            return TRUE;
+    }
+
+    return FALSE;
+}
+
+gboolean
+cdos_display_is_in_fullscreen (gint monitor)
+{
+    CdosGlobal *shell = cdos_global_get ();
+    if (!shell)
+        return FALSE;
+
+    MetaDisplay *display = cdos_global_get_display (shell);
+    gint primary = meta_display_get_primary_monitor (display);
+    if (monitor < 0)
+        monitor = primary;
+    if (monitor >= 0 && monitor < meta_display_get_n_monitors (display) &&
+        meta_display_get_monitor_in_fullscreen (display, monitor))
+        return TRUE;
+    if (primary < 0)
+        return FALSE;
+
+    MetaRectangle primary_geometry;
+    meta_display_get_monitor_geometry (display, primary, &primary_geometry);
+    MetaWorkspaceManager *manager = meta_display_get_workspace_manager (display);
+    MetaWorkspace *active = meta_workspace_manager_get_active_workspace (manager);
+    g_autoptr(GList) actors = cdos_global_get_window_actors (shell);
+    for (GList *link = actors; link; link = link->next)
+    {
+        MetaWindow *window = meta_window_actor_get_meta_window (link->data);
+        if (!window || !window_can_cover_panel (window, primary_geometry.height))
+            continue;
+
+        if (!meta_window_is_on_primary_monitor (window))
+        {
+            gint window_monitor = meta_window_get_monitor (window);
+            MetaRectangle frame, monitor_geometry;
+            if (window_monitor < 0)
+                continue;
+            meta_window_get_frame_rect (window, &frame);
+            meta_display_get_monitor_geometry (display, window_monitor, &monitor_geometry);
+            if (frame.width > monitor_geometry.width)
+                return TRUE;
+            continue;
+        }
+
+        gboolean minimized;
+        g_object_get (window, "minimized", &minimized, NULL);
+        if ((meta_window_is_on_all_workspaces (window) || meta_window_get_workspace (window) == active) &&
+            !minimized && !meta_window_is_hidden (window) &&
+            (!(meta_window_get_maximized (window) & META_MAXIMIZE_VERTICAL) ||
+             meta_window_is_fullscreen (window)))
+            return TRUE;
+    }
+
+    return FALSE;
+}
+
 static void
 hide_panel_in_fullscreen (MetaDisplay *display, gpointer data)
 {
@@ -975,6 +1078,48 @@ center_pointer_on_screen (CdosLayoutManager *layout)
         clutter_seat_warp_pointer (seat, primary->x + primary->width / 2, primary->y + primary->height / 2);
 }
 
+void
+cdos_plugin_start_ui_group (void)
+{
+    display_current_time ("UI group start");
+
+    global = cdos_global_get ();
+    stage = cdos_global_get_stage (global);
+    MetaDisplay *display = cdos_global_get_display (global);
+
+    ClutterActor *ui_group = g_object_new (CDOS_TYPE_UI_GROUP, NULL);
+    clutter_actor_set_flags (ui_group, CLUTTER_ACTOR_NO_LAYOUT);
+    st_set_ui_root ((ClutterStage *)stage, ui_group);
+    cdos_ui_plugin_set_ui_group (ui_group);
+    clutter_actor_add_child ((ClutterActor *)stage, (ClutterActor *)ui_group);
+    clutter_actor_set_child_above_sibling ((ClutterActor *)stage, ui_group, NULL);
+
+    ClutterActor *window_group = cdos_global_get_window_group (global);
+    g_object_ref (window_group);
+    clutter_actor_remove_child (CLUTTER_ACTOR (stage), window_group);
+    clutter_actor_add_child (ui_group, window_group);
+    g_object_unref (window_group);
+
+    ClutterActor *background_group = meta_background_group_new ();
+    clutter_actor_add_child (window_group, background_group);
+    clutter_actor_set_child_below_sibling (window_group, background_group, NULL);
+    cdos_background_manager_new (background_group, 0, 0, BACKGROUND_SCHEMA);
+
+    ClutterActor *feedback_group = meta_get_feedback_group_for_display (display);
+    g_object_ref (feedback_group);
+    clutter_actor_remove_child (CLUTTER_ACTOR (stage), feedback_group);
+    clutter_actor_add_child (ui_group, feedback_group);
+    g_object_unref (feedback_group);
+
+    ClutterActor *top_window_group = cdos_global_get_top_window_group (global);
+    g_object_ref (top_window_group);
+    clutter_actor_remove_child (CLUTTER_ACTOR (stage), top_window_group);
+    clutter_actor_add_child (ui_group, top_window_group);
+    g_object_unref (top_window_group);
+
+    clutter_actor_show (CLUTTER_ACTOR (stage));
+}
+
 int
 cdos_plugin_start (CdosGlobal *main_plugin_global)
 {
@@ -990,9 +1135,6 @@ cdos_plugin_start (CdosGlobal *main_plugin_global)
 
     global = cdos_global_get ();
 
-    stage = cdos_global_get_stage (global);
-    clutter_actor_show ((ClutterActor *)stage);
-
     g_setenv ("XDG_CURRENT_DESKTOP", "CDOS", TRUE);
 
     MetaDisplay *display = cdos_global_get_display (global);
@@ -1005,24 +1147,7 @@ cdos_plugin_start (CdosGlobal *main_plugin_global)
 
     cdos_sound_manager_new ();
 
-    //stage 各层
-    ClutterActor *ui_group = g_object_new (CDOS_TYPE_UI_GROUP, NULL);
-    clutter_actor_set_flags (ui_group, CLUTTER_ACTOR_NO_LAYOUT);
-    st_set_ui_root ((ClutterStage *)stage, ui_group);
-    cdos_ui_plugin_set_ui_group (ui_group);
-    clutter_actor_add_child ((ClutterActor *)stage, (ClutterActor *)ui_group);
-    clutter_actor_set_child_above_sibling ((ClutterActor *)stage, ui_group, NULL);
-
-    ClutterActor *window_group = NULL;
-    window_group = cdos_global_get_window_group (global);
-    g_object_ref (window_group);
-    clutter_actor_remove_child ((ClutterActor *)stage, window_group);
-    clutter_actor_add_child (ui_group, window_group);
-
-    ClutterActor *background_group = meta_background_group_new ();
-    clutter_actor_add_child (window_group, background_group);
-    clutter_actor_set_child_below_sibling (window_group, background_group, NULL);
-    cdos_background_manager_new (background_group, 0, 0, BACKGROUND_SCHEMA);
+    cdos_plugin_start_ui_group ();
 
     CdosLayoutManager *layout_manager = cdos_layout_manager_get_default ();
 
@@ -1049,19 +1174,6 @@ cdos_plugin_start (CdosGlobal *main_plugin_global)
     g_signal_connect (gtk_settings_get_default (), "notify::gtk-xft-dpi",
                       G_CALLBACK (update_scale_factor), global);
 
-    ClutterActor *feedback_group = NULL;
-    feedback_group = meta_get_feedback_group_for_display (display);
-    g_object_ref (feedback_group);
-    clutter_actor_remove_child ((ClutterActor *)stage, feedback_group);
-    clutter_actor_add_child (ui_group, feedback_group);
-
-    //右键菜单，包括输入法菜单等位于 top window group
-    ClutterActor *top_window_group = NULL;
-    top_window_group = cdos_global_get_top_window_group (global);
-    g_object_ref (top_window_group);
-    clutter_actor_remove_child ((ClutterActor *)stage, top_window_group);
-    clutter_actor_add_child (ui_group, top_window_group);
-
     cdos_message_tray_get_default ();
 
     //cdos_indicator_manager_get_default ();
@@ -1070,6 +1182,8 @@ cdos_plugin_start (CdosGlobal *main_plugin_global)
     cdos_icon_dispatcher_get ();
 
     cdos_overview_new ();
+    cdos_dbus_get_default ();
+    cdos_power_dialog_new ();
 
     g_object_new (CDOS_TYPE_NOTIFICATION_DAEMON, NULL);
 
@@ -1197,4 +1311,24 @@ cdos_get_desktop_settings (void)
         desktop_settings = g_settings_new ("org.cdos.desktop");
     }
     return desktop_settings;
+}
+
+gint
+cdos_get_desktop_mode (void)
+{
+    return g_settings_get_int (cdos_get_cdos_settings (), "desktop-mode");
+}
+
+gboolean
+cdos_set_desktop_mode (gint mode)
+{
+    return g_settings_set_int (cdos_get_cdos_settings (), "desktop-mode", mode);
+}
+
+gboolean
+cdos_enable_blur_effect (void)
+{
+    CdosGlobal *shell = cdos_global_get ();
+    GSettings *settings = shell ? cdos_global_get_settings (shell) : NULL;
+    return settings && g_settings_get_boolean (settings, "desktop-effects-blur");
 }

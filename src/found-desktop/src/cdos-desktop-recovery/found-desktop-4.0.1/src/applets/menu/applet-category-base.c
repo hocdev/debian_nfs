@@ -17,6 +17,7 @@
 #include <meta/meta-cursor-tracker.h>
 
 #include "common.h"
+#include "cdos-drag-drop.h"
 #include "applet-category-base.h"
 #include "applet-menu-helper.h"
 #include "applet-menu.h"
@@ -24,9 +25,8 @@
 #include "applet-menu-private.h"
 
 #define APPLET_CATEGORY_BASE_GET_PRIVATE(obj)      \
-(G_TYPE_INSTANCE_GET_PRIVATE((obj), APPLET_TYPE_CATEGORY_BASE, AppletCategoryBasePrivate))
+(applet_category_base_get_instance_private ((obj)))
 
-G_DEFINE_TYPE(AppletCategoryBase, applet_category_base, ST_TYPE_BOX_LAYOUT);
 
 struct _AppletCategoryBasePrivate
 {
@@ -57,6 +57,8 @@ struct _AppletCategoryBasePrivate
     guint               idle_id;
 };
 
+G_DEFINE_TYPE_WITH_PRIVATE(AppletCategoryBase, applet_category_base, ST_TYPE_BOX_LAYOUT);
+
 enum {
     TITLE_CHANGED,
     DELETE,
@@ -84,12 +86,12 @@ static gboolean
 category_on_key_release_event (ClutterActor *actor, ClutterKeyEvent *event);
 static void
 applet_category_base_add_app_button (AppletCategoryBase *self, ClutterActor *button, gint index);
-static void
+G_GNUC_UNUSED static void
 applet_category_base_get_button_pos (AppletCategoryBase *self,
                                      ClutterActor *button,
                                      gint *col,
                                      gint *row);
-static void
+G_GNUC_UNUSED static void
 applet_category_base_set_button_pos (AppletCategoryBase *self,
                                      ClutterActor *button,
                                      gint col,
@@ -97,7 +99,7 @@ applet_category_base_set_button_pos (AppletCategoryBase *self,
 static gboolean
 applet_category_base_is_child (AppletCategoryBase *self,
                               ClutterActor *button);
-static MoveMode
+G_GNUC_UNUSED static MoveMode
 applet_category_base_get_move_direction (AppletCategoryBase *self, ClutterActor *target, ClutterActor *handle);
 static void
 expand_button_on_click (StButton *button, gint clicked_button, gpointer user_data);
@@ -114,11 +116,11 @@ head_on_clicked (ClutterClickAction   *action,
 static gboolean
 main_box_on_key_press (ClutterActor *actor, ClutterEvent *event, gpointer user_data);
 
-static void
+G_GNUC_UNUSED static void
 button_drop_action_on_over_in (ClutterDropAction *action,
                               ClutterActor      *actor,
                               gpointer           user_data);
-static void
+G_GNUC_UNUSED static void
 button_drop_action_on_over_out (ClutterDropAction *action,
                                 ClutterActor      *actor,
                                 gpointer           user_data);
@@ -311,7 +313,6 @@ applet_category_base_class_init (AppletCategoryBaseClass *klass)
 {
 
     GObjectClass *gobject_class = G_OBJECT_CLASS (klass);
-    g_type_class_add_private (klass, sizeof (AppletCategoryBasePrivate));
     ClutterActorClass *actor_class = CLUTTER_ACTOR_CLASS (klass);
 
     gobject_class->dispose = applet_category_base_dispose;
@@ -357,7 +358,7 @@ applet_category_base_dispose (GObject *object)
 {
     AppletCategoryBase *self = APPLET_CATEGORY_BASE (object);
     AppletCategoryBasePrivate *priv = self->priv;
-    ClutterActor *handle = NULL;
+    (void) NULL;
     CdosGlobal *global = cdos_global_get();
     ClutterStage *global_stage = cdos_global_get_stage (global);
     g_signal_handlers_disconnect_by_data ((ClutterActor *)global_stage, self);
@@ -617,7 +618,7 @@ applet_category_base_add_app_button (AppletCategoryBase *self, ClutterActor *but
     }
 }
 
-static void
+G_GNUC_UNUSED static void
 applet_category_base_get_button_pos (AppletCategoryBase *self,
                                      ClutterActor *button,
                                      gint *col,
@@ -629,7 +630,7 @@ applet_category_base_get_button_pos (AppletCategoryBase *self,
     */
 }
 
-static void
+G_GNUC_UNUSED static void
 applet_category_base_set_button_pos (AppletCategoryBase *self,
                                      ClutterActor *button,
                                      gint col,
@@ -659,7 +660,7 @@ applet_category_base_is_child (AppletCategoryBase *self,
     return FALSE;
 }
 
-static MoveMode
+G_GNUC_UNUSED static MoveMode
 applet_category_base_get_move_direction (AppletCategoryBase *self, ClutterActor *target, ClutterActor *handle)
 {
     AppletCategoryBasePrivate *priv = self->priv;
@@ -889,7 +890,7 @@ main_box_on_key_press (ClutterActor *actor, ClutterEvent *event, gpointer user_d
     return FALSE;
 }
 
-static void
+G_GNUC_UNUSED static void
 button_drop_action_on_over_in (ClutterDropAction *action,
                                ClutterActor      *actor,
                                gpointer           user_data)
@@ -912,7 +913,7 @@ button_drop_action_on_over_in (ClutterDropAction *action,
     }
 }
 
-static void
+G_GNUC_UNUSED static void
 button_drop_action_on_over_out (ClutterDropAction *action,
                                 ClutterActor      *actor,
                                 gpointer           user_data)
@@ -1251,37 +1252,8 @@ applet_category_base_buttons_navigate_focus (AppletCategoryBase *self, gint inde
 void
 applet_category_base_show_button_preview_holder (AppletCategoryBase *self,  ClutterActor *before_button)
 {
-    g_warn_if_reached ();
     g_return_if_fail (APPLET_IS_CATEGORY_BASE (self));
-
-    AppletCategoryBasePrivate *priv = self->priv;
-    GList *children = priv->children;
-
-    if (!children)
-    {
-        return ;
-    }
-
-    children = g_list_reverse (priv->children);
-    while (children != NULL)
-    {
-        AppletApplicationButton *button =  children->data;
-        gint col, row;
-        //applet_category_base_get_button_pos (self, button, &col, &row);
-        if ((ClutterActor *)button == before_button)
-        {
-            break ;
-        } else {
-            col ++;
-            if (col >= priv->default_column_num)
-            {
-                col = 0;
-                row ++;
-            }
-            //applet_category_base_set_button_pos (self, button, col, row);
-        }
-        children = children->next;
-    }
+    (void) before_button;
 }
 
 void
@@ -1392,11 +1364,10 @@ applet_category_base_set_icon_name (AppletCategoryBase *self, const gchar *icon_
 {
     g_return_if_fail (APPLET_IS_CATEGORY_BASE (self));
     AppletCategoryBasePrivate *priv = self->priv;
-    GIcon *icon;
 
     if (priv->title_icon && icon_name == NULL)
     {
-        clutter_actor_destroy (priv->title_icon);
+        clutter_actor_destroy (CLUTTER_ACTOR (priv->title_icon));
         priv->title_icon = NULL;
         return ;
     }

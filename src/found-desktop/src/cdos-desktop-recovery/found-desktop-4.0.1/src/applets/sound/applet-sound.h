@@ -82,6 +82,15 @@ struct _AppletSound
     CdosPopupSubmenuMenuItem *p_select_device_item;
     gboolean p_show_input;
     CdosPopupMenu *applet_context_menu_p;
+    GSettings *sync_settings;
+    StLabel *output_device_label;
+    ClutterActor *output_devices;
+    StButton *output_sync_button;
+    StIcon *output_sync_icon;
+    StLabel *input_device_label;
+    ClutterActor *input_devices;
+    StButton *input_sync_button;
+    StIcon *input_sync_icon;
 };
 
 /* class structure */

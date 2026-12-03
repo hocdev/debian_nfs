@@ -82,6 +82,7 @@ struct _MetaBackendX11Private
 
   struct xkb_keymap *keymap;
   xkb_layout_index_t keymap_layout_group;
+  guint keymap_changed_id;
 
   MetaLogicalMonitor *cached_current_logical_monitor;
 };
@@ -348,6 +349,16 @@ meta_backend_x11_handle_host_xevent (MetaBackendX11 *backend_x11,
   return backend_x11_class->handle_host_xevent (backend_x11, event);
 }
 
+static gboolean
+notify_keymap_layout_group_changed_delay (MetaBackend *backend)
+{
+  MetaBackendX11 *x11 = META_BACKEND_X11 (backend);
+  MetaBackendX11Private *priv = meta_backend_x11_get_instance_private (x11);
+  meta_backend_notify_keymap_layout_group_changed (backend, priv->keymap_layout_group);
+  priv->keymap_changed_id = 0;
+  return FALSE;
+}
+
 static void
 handle_host_xevent (MetaBackend *backend,
                     XEvent      *event)
@@ -410,9 +421,17 @@ handle_host_xevent (MetaBackend *backend,
                     (int) priv->keymap_layout_group != layout_group;
                   priv->keymap_layout_group = layout_group;
 
+                  if (priv->keymap_changed_id > 0)
+                  {
+                    g_source_remove (priv->keymap_changed_id);
+                    priv->keymap_changed_id = 0;
+                  }
+
                   if (layout_group_changed)
-                    meta_backend_notify_keymap_layout_group_changed (backend,
-                                                                     layout_group);
+                  {
+                    priv->keymap_changed_id = \
+                       g_timeout_add (500, (GSourceFunc)notify_keymap_layout_group_changed_delay, backend);
+                  }
                 }
               break;
             default:
@@ -831,6 +850,11 @@ meta_backend_x11_finalize (GObject *object)
 {
   MetaBackendX11 *x11 = META_BACKEND_X11 (object);
   MetaBackendX11Private *priv = meta_backend_x11_get_instance_private (x11);
+  if (priv->keymap_changed_id > 0)
+  {
+    g_source_remove (priv->keymap_changed_id);
+    priv->keymap_changed_id = 0;
+  }
 
   if (priv->user_active_alarm != None)
     {

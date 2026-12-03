@@ -1376,6 +1376,7 @@ static void keyboard_proxy_iface_init (KeyboardIface *iface);
 #if GLIB_VERSION_MAX_ALLOWED >= GLIB_VERSION_2_38
 G_DEFINE_TYPE_WITH_CODE (KeyboardProxy, keyboard_proxy, G_TYPE_DBUS_PROXY,
                          G_ADD_PRIVATE (KeyboardProxy)
+                         G_ADD_PRIVATE (KeyboardProxy)
                          G_IMPLEMENT_INTERFACE (TYPE_KEYBOARD, keyboard_proxy_iface_init));
 
 #else
@@ -1579,7 +1580,7 @@ keyboard_proxy_init (KeyboardProxy *proxy)
 #if GLIB_VERSION_MAX_ALLOWED >= GLIB_VERSION_2_38
   proxy->priv = keyboard_proxy_get_instance_private (proxy);
 #else
-  proxy->priv = G_TYPE_INSTANCE_GET_PRIVATE (proxy, TYPE_KEYBOARD_PROXY, KeyboardProxyPrivate);
+  proxy->priv = keyboard_proxy_get_instance_private (proxy);
 #endif
 
   g_dbus_proxy_set_interface_info (G_DBUS_PROXY (proxy), keyboard_interface_info ());
@@ -1603,7 +1604,6 @@ keyboard_proxy_class_init (KeyboardProxyClass *klass)
   keyboard_override_properties (gobject_class, 1);
 
 #if GLIB_VERSION_MAX_ALLOWED < GLIB_VERSION_2_38
-  g_type_class_add_private (klass, sizeof (KeyboardProxyPrivate));
 #endif
 }
 
@@ -2195,7 +2195,7 @@ keyboard_skeleton_init (KeyboardSkeleton *skeleton)
 #if GLIB_VERSION_MAX_ALLOWED >= GLIB_VERSION_2_38
   skeleton->priv = keyboard_skeleton_get_instance_private (skeleton);
 #else
-  skeleton->priv = G_TYPE_INSTANCE_GET_PRIVATE (skeleton, TYPE_KEYBOARD_SKELETON, KeyboardSkeletonPrivate);
+  skeleton->priv = keyboard_proxy_get_instance_private (skeleton);
 #endif
 
   g_mutex_init (&skeleton->priv->lock);
@@ -2261,7 +2261,6 @@ keyboard_skeleton_class_init (KeyboardSkeletonClass *klass)
   skeleton_class->get_vtable = keyboard_skeleton_dbus_interface_get_vtable;
 
 #if GLIB_VERSION_MAX_ALLOWED < GLIB_VERSION_2_38
-  g_type_class_add_private (klass, sizeof (KeyboardSkeletonPrivate));
 #endif
 }
 

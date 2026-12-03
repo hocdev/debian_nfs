@@ -10,6 +10,7 @@
 #include "applet-drive-menu-item.h"
 #include "cdos-popup-menu-section.h"
 #include "cdos-app-system.h"
+#include "cdos-util.h"
 #include "cdos-popup-separator-menu-item.h"
 
 struct _AppletRemovableDrivesPrivate

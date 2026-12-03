@@ -27,7 +27,7 @@
 struct _AppletCalendarMainPrivate
 {
     ClutterActor *actor;
-    CdosPopupMenu *popupMenu;
+    CdosPopupMenu *popup_menu;
     GSettings *settings;
     gboolean need_show_seconds;
     gboolean is_use_24h;
@@ -53,6 +53,8 @@ struct _AppletCalendarMainPrivate
     CdosPopupMenuItem *scheduleManageBtn;
     CdosPopupMenuItem *timeSettingBtn;
     CdosPopupSeparatorMenuItem *separatorItem;
+
+    GDBusProxy *vc_proxy;
 };
 
 static const gchar *calendar_background[] =
@@ -105,6 +107,55 @@ onCurrentDateClicked (StWidget *button, ClutterEvent *event, gpointer user_data)
 }
 
 static void
+vc_proxy_on_response_cb (GDBusProxy *proxy,
+                        char       *sender_name,
+                        char       *signal_name,
+                        GVariant   *parameters,
+                        gpointer    user_data)
+{
+    AppletCalendarMain *self = APPLET_CALENDAR_MAIN (user_data);
+    AppletCalendarMainPrivate *priv = self->priv;
+    gchar *action_name, *operation;
+    GVariant *v;
+
+    if (g_strcmp0 (signal_name, "Request") == 0)
+    {
+        g_variant_get (parameters, "(ssv)", &action_name, &operation, &v);
+
+        if (g_strcmp0 (action_name, "open-calender") == 0)
+        {
+            cdos_popup_menu_open ((CdosPopupMenuBase *)priv->popup_menu, 0);
+        }
+        g_free (action_name);
+        g_free (operation);
+        g_variant_unref (v);
+    }
+}
+
+static void
+vc_proxy_ready_cb (GObject *source_object,
+                   GAsyncResult *res,
+                   gpointer user_data)
+{
+    AppletCalendarMain *self = APPLET_CALENDAR_MAIN (user_data);
+    AppletCalendarMainPrivate *priv = self->priv;
+    GError *error = NULL;
+
+    priv->vc_proxy = g_dbus_proxy_new_for_bus_finish (res, &error);
+    if (error)
+    {
+        g_warning ("Connect ai assistant failed: %s", error->message);
+        g_error_free (error);
+        return;
+    }
+    if (priv->vc_proxy)
+        g_signal_connect (priv->vc_proxy,
+                        "g-signal",
+                        G_CALLBACK (vc_proxy_on_response_cb),
+                        self);
+}
+
+static void
 applet_calendar_main_dispose (GObject *gobject)
 {
     AppletCalendarMain *self = APPLET_CALENDAR_MAIN (gobject);
@@ -117,6 +168,11 @@ applet_calendar_main_dispose (GObject *gobject)
     {
         g_object_unref (self->priv->settings);
         self->priv->settings = NULL;
+    }
+    if (self->priv->vc_proxy)
+    {
+        g_object_unref (self->priv->vc_proxy);
+        self->priv->vc_proxy = NULL;
     }
     G_OBJECT_CLASS (applet_calendar_main_parent_class)->dispose (gobject);
 }
@@ -177,9 +233,9 @@ applet_calendar_main_init (AppletCalendarMain *self)
     clutter_text = (ClutterText *)st_label_get_clutter_text ((StLabel *)priv->actordatelabel);
     clutter_text_set_ellipsize (clutter_text, PANGO_ELLIPSIZE_NONE);
 
-    priv->popupMenu = cdos_applet_get_popup_menu (CDOS_APPLET (self));
+    priv->popup_menu = cdos_applet_get_popup_menu (CDOS_APPLET (self));
 
-    StBoxLayout *calendarbox = cdos_popup_menu_base_get_box (CDOS_POPUP_MENU_BASE (priv->popupMenu));
+    StBoxLayout *calendarbox = cdos_popup_menu_base_get_box (CDOS_POPUP_MENU_BASE (priv->popup_menu));
 
     StWidget *mainLayout = st_box_layout_new ();
     st_box_layout_set_vertical (ST_BOX_LAYOUT (mainLayout), TRUE);
@@ -241,7 +297,7 @@ applet_calendar_main_init (AppletCalendarMain *self)
     /* priv->separatorItem = cdos_popup_separator_menu_item_new ();
     st_widget_add_style_class_name (ST_WIDGET (priv->separatorItem), "calendar-h-separator");
     cdos_popup_menu_base_add_menu_item (
-        CDOS_POPUP_MENU_BASE (priv->popupMenu), CDOS_POPUP_BASE_MENU_ITEM (priv->separatorItem), -1); */
+        CDOS_POPUP_MENU_BASE (priv->popup_menu), CDOS_POPUP_BASE_MENU_ITEM (priv->separatorItem), -1); */
 
     priv->timeSettingBtn = cdos_popup_menu_item_new ();
     cdos_popup_menu_item_set_label_align (priv->timeSettingBtn, ST_ALIGN_MIDDLE, 0);
@@ -282,6 +338,17 @@ applet_calendar_main_init (AppletCalendarMain *self)
     update_hover_background (self, NULL);
 
     apply_settings (self);
+
+
+    g_dbus_proxy_new_for_bus (G_BUS_TYPE_SESSION,
+                          G_DBUS_PROXY_FLAGS_NONE,
+                          NULL,
+                          "org.freedesktop.AIAssistant",
+                          "/org/freedesktop/AIAssistant",
+                          "org.freedesktop.AIAssistant",
+                          NULL,
+                          (GAsyncReadyCallback)vc_proxy_ready_cb,
+                          self);
 }
 
 /**

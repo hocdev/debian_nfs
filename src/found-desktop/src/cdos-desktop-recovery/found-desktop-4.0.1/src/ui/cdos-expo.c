@@ -71,9 +71,9 @@ struct _CdosExpoPrivate
 };
 
 
-G_DEFINE_TYPE (CdosExpo, cdos_expo, G_TYPE_OBJECT);
+G_DEFINE_TYPE_WITH_PRIVATE (CdosExpo, cdos_expo, G_TYPE_OBJECT);
 
-#define CDOS_EXPO_GET_PRIVATE(obj) (G_TYPE_INSTANCE_GET_PRIVATE ((obj), CDOS_TYPE_EXPO, CdosExpoPrivate))
+#define CDOS_EXPO_GET_PRIVATE(obj) (cdos_expo_get_instance_private ((obj)))
 
 
 
@@ -331,7 +331,6 @@ cdos_expo_class_init (CdosExpoClass *klass)
 {
     GObjectClass *gobject_class = G_OBJECT_CLASS (klass);
 
-    g_type_class_add_private (klass, sizeof (CdosExpoPrivate));
 
     gobject_class->dispose = cdos_expo_dispose;
     gobject_class->finalize = cdos_expo_finalize;

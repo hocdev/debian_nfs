@@ -21,9 +21,9 @@ enum
     PROP_APPLET_VAR,
 };
 
-#define CDOS_SETTING_GET_PRIVATE(obj) (G_TYPE_INSTANCE_GET_PRIVATE ((obj), CDOS_TYPE_SETTING, CdosSettingPrivate))
+#define CDOS_SETTING_GET_PRIVATE(obj) (cdos_setting_get_instance_private ((obj)))
 
-G_DEFINE_TYPE (CdosSetting, cdos_setting, G_TYPE_OBJECT);
+G_DEFINE_TYPE_WITH_PRIVATE (CdosSetting, cdos_setting, G_TYPE_OBJECT);
 
 static void cdos_setting_file_changed (CdosSetting *setting);
 
@@ -96,7 +96,6 @@ cdos_setting_class_init (CdosSettingClass *klass)
     GObjectClass *gobject_class = G_OBJECT_CLASS (klass);
     GParamSpec *pspec;
 
-    g_type_class_add_private (klass, sizeof (CdosSettingPrivate));
 
     gobject_class->dispose = cdos_setting_dispose;
     gobject_class->finalize = cdos_setting_finalize;

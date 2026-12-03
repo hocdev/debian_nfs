@@ -13,6 +13,10 @@
 // Email: zhangtao@cpu-os.ac.cn
 //
 #include <gio/gio.h>
+#include <meta/meta-workspace-manager.h>
+#include <meta/workspace.h>
+#include "cdos-base-util.h"
+#include "cdos-start.h"
 #include "applet-application-button.h"
 #include "applet-menu-private.h"
 #include "applet-menu.h"
@@ -29,9 +33,8 @@
 #include "applet-menu-types.h"
 
 #define APPLET_APPLICATION_BUTTON_GET_PRIVATE(obj)      \
-(G_TYPE_INSTANCE_GET_PRIVATE((obj), APPLET_TYPE_APPLICATION_BUTTON, AppletApplicationButtonPrivate))
+(applet_application_button_get_instance_private ((obj)))
 
-G_DEFINE_TYPE(AppletApplicationButton, applet_application_button, APPLET_TYPE_MENU_BUTTON_BASE);
 
 struct _AppletApplicationButtonPrivate
 {
@@ -53,6 +56,8 @@ struct _AppletApplicationButtonPrivate
     guint                   context_menu_close_id;
     gulong                  applet_menu_id;
 };
+
+G_DEFINE_TYPE_WITH_PRIVATE(AppletApplicationButton, applet_application_button, APPLET_TYPE_MENU_BUTTON_BASE);
 
 static void applet_application_button_set_app (AppletApplicationButton *self, CdosApp *app, gint icon_size);
 static void button_on_activate (AppletApplicationButton *self, gpointer user_data);
@@ -116,7 +121,7 @@ action_on_drag_begin (ClutterDragAction  *action,
                     ClutterModifierType modifiers,
                     gpointer user_data);
 
-static void
+G_GNUC_UNUSED static void
 action_on_drag_motion (ClutterDragAction  *action,
                     ClutterActor *actor,
                     gfloat motion_x,
@@ -181,7 +186,7 @@ applet_application_button_init (AppletApplicationButton *self)
                       "key-focus-out",
                       G_CALLBACK (button_on_focus_out),
                       self);
-    priv->drag_action = cdos_drag_action_new ((ClutterActor *)self);
+    priv->drag_action = CLUTTER_DRAG_ACTION (cdos_drag_action_new ((ClutterActor *)self));
     g_signal_connect (priv->drag_action,
                      "drag-begin",
                      G_CALLBACK (action_on_drag_begin),
@@ -283,7 +288,6 @@ static void
 applet_application_button_class_init (AppletApplicationButtonClass *klass)
 {
     GObjectClass *gobject_class = G_OBJECT_CLASS (klass);
-    g_type_class_add_private (klass, sizeof (AppletApplicationButtonPrivate));
 
     gobject_class->dispose = applet_application_button_dispose;
     gobject_class->finalize = applet_application_button_finalize;
@@ -471,7 +475,7 @@ button_on_context_menu_open_state_changed (CdosPopupMenuBase *popup_menu_base,
         gfloat px, py, menu_box_h;
         gfloat popup_menu_h, context_h;
         ClutterActorBox context_box;
-        StBoxLayout *context_menu_box = cdos_popup_menu_base_get_box (priv->context_menu);
+        StBoxLayout *context_menu_box = cdos_popup_menu_base_get_box (CDOS_POPUP_MENU_BASE (priv->context_menu));
     	CdosGlobal *global = cdos_global_get();
         MetaDisplay *display = cdos_global_get_display (global);
         MetaCursorTracker *cursor_tracker = meta_cursor_tracker_get_for_display (display);
@@ -512,7 +516,7 @@ button_on_context_menu_open_state_changed (CdosPopupMenuBase *popup_menu_base,
     priv->enter_context_menu = FALSE;
 }
 
-static void
+G_GNUC_UNUSED static void
 context_menu_item_on_favorite_activate (CdosPopupBaseMenuItem *item,
                                         ClutterEvent          *event,
                                         gboolean               keepMenu,
@@ -521,7 +525,7 @@ context_menu_item_on_favorite_activate (CdosPopupBaseMenuItem *item,
     AppletApplicationButtonPrivate *priv = self->priv;
     AppletFavorites *favorites = applet_favorites_get_default ();
     gboolean is_exisit;
-    gboolean result;
+    G_GNUC_UNUSED gboolean result;
     GroupData *group;
     const gchar *app_id = cdos_app_get_id (priv->app);
     is_exisit = applet_favorites_app_query_exists (favorites, priv->app);
@@ -547,7 +551,7 @@ context_menu_item_on_desktop_activate (CdosPopupBaseMenuItem *item,
     const gchar *app_id;
     gchar *app_path;
     GFile *app_file;
-    gboolean result;
+    G_GNUC_UNUSED gboolean result;
     gchar *chmod;
     gboolean is_exist;
     desktop_dir = applet_helper_get_xdg_desktop_dir ();
@@ -622,7 +626,7 @@ context_menu_item_on_panel_activate (CdosPopupBaseMenuItem *item,
     g_strfreev (desktop_files);
 }
 
-static void
+G_GNUC_UNUSED static void
 context_menu_update_favorite_item (AppletApplicationButton *self, CdosPopupImageMenuItem *item)
 {
     AppletApplicationButtonPrivate *priv = self->priv;
@@ -791,7 +795,7 @@ context_menu_close_delay (AppletApplicationButton *self)
     return FALSE;
 }
 
-static gboolean
+G_GNUC_UNUSED static gboolean
 button_on_leave (ClutterActor *actor, ClutterEvent *event, gpointer user_data)
 {
     AppletApplicationButton *self = APPLET_APPLICATION_BUTTON (user_data);
@@ -801,11 +805,11 @@ button_on_leave (ClutterActor *actor, ClutterEvent *event, gpointer user_data)
         g_source_remove (priv->context_menu_close_id);
         priv->context_menu_close_id = 0;
     }
-    priv->context_menu_close_id = g_timeout_add (300, context_menu_close_delay, self);
+    priv->context_menu_close_id = g_timeout_add (300, (GSourceFunc) context_menu_close_delay, self);
     return FALSE;
 }
 
-static gboolean
+G_GNUC_UNUSED static gboolean
 context_menu_on_enter (ClutterActor *actor, ClutterEvent *event, gpointer user_data)
 {
     AppletApplicationButton *self = APPLET_APPLICATION_BUTTON (user_data);
@@ -814,7 +818,7 @@ context_menu_on_enter (ClutterActor *actor, ClutterEvent *event, gpointer user_d
     return FALSE;
 }
 
-static gboolean
+G_GNUC_UNUSED static gboolean
 context_menu_on_leave (ClutterActor *actor, ClutterEvent *event, gpointer user_data)
 {
     AppletApplicationButton *self = APPLET_APPLICATION_BUTTON (user_data);
@@ -852,7 +856,7 @@ copy_app_to_desktop (AppletApplicationButton *self)
     const gchar *app_id;
     gchar *app_path;
     GFile *app_file;
-    gboolean result;
+    G_GNUC_UNUSED gboolean result;
     gchar *chmod;
     gboolean is_exist;
     desktop_dir = applet_helper_get_xdg_desktop_dir ();
@@ -896,7 +900,7 @@ is_showing_desktop (void)
     return meta_workspace_get_showing_desktop (current_workspace);
 }
 
-static void
+G_GNUC_UNUSED static void
 action_on_drag_motion (ClutterDragAction *action,
                     ClutterActor *actor,
                     gfloat delta_x,
@@ -913,7 +917,7 @@ action_on_drag_motion (ClutterDragAction *action,
     guint32 time = cdos_global_get_current_time (global);
     MetaDisplay *display = cdos_global_get_display (global);
     workspace_manager = meta_display_get_workspace_manager (display);
-    meta_display_get_size (display, &screen_width, &screen_height);
+    meta_display_get_size (display, (int *) &screen_width, (int *) &screen_height);
 
     StBoxLayout  *menu_box = applet_menu_get_main_box ();
     guint menu_box_w = clutter_actor_get_width ((ClutterActor *)menu_box);
@@ -945,7 +949,7 @@ action_on_drag_end (ClutterDragAction  *action,
     guint screen_width, screen_height;
     CdosGlobal *global = cdos_global_get ();
     MetaDisplay *display = cdos_global_get_display (global);
-    meta_display_get_size (display, &screen_width, &screen_height);
+    meta_display_get_size (display, (int *) &screen_width, (int *) &screen_height);
 
     StBoxLayout  *menu_box = applet_menu_get_main_box ();
     guint menu_box_w = clutter_actor_get_width ((ClutterActor *)menu_box);

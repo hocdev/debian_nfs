@@ -20,9 +20,8 @@
 #include "applet-application-button.h"
 
 #define APPLET_APPLICATIONS_CATEGORY_GET_PRIVATE(obj)      \
-(G_TYPE_INSTANCE_GET_PRIVATE((obj), APPLET_TYPE_APPLICATIONS_CATEGORY, AppletApplicationsCategoryPrivate))
+(applet_applications_category_get_instance_private ((obj)))
 
-G_DEFINE_TYPE(AppletApplicationsCategory, applet_applications_category, APPLET_TYPE_CATEGORY_BASE);
 
 #define DEFAULT_COLUMN_NUM 6
 
@@ -31,12 +30,14 @@ struct _AppletApplicationsCategoryPrivate
     GSettings       *settings;
 };
 
+G_DEFINE_TYPE_WITH_PRIVATE(AppletApplicationsCategory, applet_applications_category, APPLET_TYPE_CATEGORY_BASE);
+
 static void applet_applications_category_dispose (GObject *object);
 static void applet_applications_category_finalize (GObject *object);
 static void menu_settings_on_changed (GSettings *settings,
                                      gchar *key,
                                      AppletApplicationsCategory *self);
-static gboolean
+G_GNUC_UNUSED static gboolean
 main_box_on_key_press (ClutterActor *actor, ClutterEvent *event, gpointer user_data);
 
 static void
@@ -61,7 +62,6 @@ applet_applications_category_class_init (AppletApplicationsCategoryClass *klass)
 {
 
     GObjectClass *gobject_class = G_OBJECT_CLASS (klass);
-    g_type_class_add_private (klass, sizeof (AppletApplicationsCategoryPrivate));
 
     gobject_class->dispose = applet_applications_category_dispose;
     gobject_class->finalize = applet_applications_category_finalize;
@@ -94,7 +94,7 @@ menu_settings_on_changed (GSettings *settings,
 {
 }
 
-static gboolean
+G_GNUC_UNUSED static gboolean
 main_box_on_key_press (ClutterActor *actor, ClutterEvent *event, gpointer user_data)
 {
     AppletApplicationsCategory *self = APPLET_APPLICATIONS_CATEGORY (user_data);

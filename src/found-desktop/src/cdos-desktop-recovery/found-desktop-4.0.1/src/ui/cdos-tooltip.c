@@ -43,7 +43,7 @@ cdos_tooltip_item_on_leave (ClutterActor *gobject, ClutterEvent *event, gpointer
     return FALSE;
 }
 
-static gboolean
+G_GNUC_UNUSED G_GNUC_UNUSED static gboolean
 cdos_tooltip_item_on_motion (ClutterActor *gobject, ClutterEvent *event, gpointer user_data)
 {
     CdosTooltip *self = CDOS_TOOLTIP (user_data);
@@ -248,7 +248,7 @@ cdos_tooltip_init (CdosTooltip *self)
 {
     // CdosTooltipPrivate *priv;
     self->priv = cdos_tooltip_get_instance_private (self);
-    st_widget_set_style_class_name (CLUTTER_ACTOR(self),"tooltip");
+    st_widget_set_style_class_name (ST_WIDGET (self), "tooltip");
     // this._tooltip.show_on_set_parent = false;
     // st_container_add_actor (CLUTTER_CONTAINER(ui_group), CLUTTER_ACTOR (self));
     self->visible = FALSE;

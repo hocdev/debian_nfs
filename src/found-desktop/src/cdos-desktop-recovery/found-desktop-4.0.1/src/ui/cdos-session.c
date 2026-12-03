@@ -8,6 +8,7 @@
  */
 #include "cdos-global.h"
 #include "cdos-session.h"
+#include "cdos-util.h"
 
 #define SESSION_BUS_NAME "org.gnome.SessionManager"
 
@@ -588,4 +589,45 @@ cdos_session_get_inhibited_actions (void)
     cdos_session_manager->inhibited_actions = g_variant_get_uint32 (v);
     g_variant_unref (v);
     return cdos_session_manager->inhibited_actions;
+}
+
+static gchar *
+query_inhibitor (CdosSessionInhibitor *self, const gchar *method)
+{
+    if (self->proxy == NULL)
+        return NULL;
+
+    g_autoptr(GVariant) reply = g_dbus_proxy_call_sync (self->proxy, method, NULL,
+                                                        G_DBUS_CALL_FLAGS_NONE, -1,
+                                                        NULL, NULL);
+    gchar *value = NULL;
+    if (reply != NULL && g_variant_is_of_type (reply, G_VARIANT_TYPE ("(s)")))
+        g_variant_get (reply, "(s)", &value);
+    return value;
+}
+
+gchar *
+cdos_session_inhibitor_get_app_id (CdosSessionInhibitor *self)
+{
+    return query_inhibitor (self, "GetAppId");
+}
+
+gchar *
+cdos_session_inhibitor_get_reason (CdosSessionInhibitor *self)
+{
+    return query_inhibitor (self, "GetReason");
+}
+
+void
+cdos_session_suspend (void)
+{
+    cdos_util_spawn_command_line ("dbus-send --system --print-reply --dest=org.freedesktop.login1 "
+                                 "/org/freedesktop/login1 org.freedesktop.login1.Manager.Suspend boolean:true");
+}
+
+void
+cdos_session_hibernate (void)
+{
+    cdos_util_spawn_command_line ("dbus-send --system --print-reply --dest=org.freedesktop.login1 "
+                                 "/org/freedesktop/login1 org.freedesktop.login1.Manager.Hibernate boolean:true");
 }

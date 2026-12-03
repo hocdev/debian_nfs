@@ -33,9 +33,9 @@ struct _CdosSettingObjPrivate
 };
 
 #define CDOS_SETTING_OBJ_GET_PRIVATE(obj)                                                                              \
-    (G_TYPE_INSTANCE_GET_PRIVATE ((obj), CDOS_TYPE_SETTING_OBJ, CdosSettingObjPrivate))
+    (cdos_setting_obj_get_instance_private ((obj)))
 
-G_DEFINE_TYPE (CdosSettingObj, cdos_setting_obj, G_TYPE_OBJECT);
+G_DEFINE_TYPE_WITH_PRIVATE (CdosSettingObj, cdos_setting_obj, G_TYPE_OBJECT);
 
 /**
  * cdos_setting_obj_new:
@@ -111,7 +111,6 @@ cdos_setting_obj_class_init (CdosSettingObjClass *klass)
     GObjectClass *gobject_class = G_OBJECT_CLASS (klass);
     //     GParamSpec *pspec;
 
-    g_type_class_add_private (klass, sizeof (CdosSettingObjPrivate));
 
     gobject_class->dispose = cdos_setting_obj_dispose;
     gobject_class->finalize = cdos_setting_obj_finalize;

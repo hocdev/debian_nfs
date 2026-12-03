@@ -19,9 +19,8 @@
 #include "applet-menu-private.h"
 
 #define APPLET_SHORTCUT_BUTTON_GET_PRIVATE(obj)      \
-(G_TYPE_INSTANCE_GET_PRIVATE((obj), APPLET_TYPE_SHORTCUT_BUTTON, AppletShortcutButtonPrivate))
+(applet_shortcut_button_get_instance_private ((obj)))
 
-G_DEFINE_TYPE(AppletShortcutButton, applet_shortcut_button, APPLET_TYPE_MENU_BUTTON_BASE);
 
 struct _AppletShortcutButtonPrivate
 {
@@ -34,6 +33,8 @@ struct _AppletShortcutButtonPrivate
     CdosPopupMenuManager    *popup_menu_manager;
 
 };
+
+G_DEFINE_TYPE_WITH_PRIVATE(AppletShortcutButton, applet_shortcut_button, APPLET_TYPE_MENU_BUTTON_BASE);
 
 static void applet_shortcut_button_dispose (GObject *object);
 static void applet_shortcut_button_finalize (GObject *object);
@@ -67,12 +68,11 @@ applet_shortcut_button_class_init (AppletShortcutButtonClass *klass)
 {
 
     GObjectClass *gobject_class = G_OBJECT_CLASS (klass);
-    g_type_class_add_private (klass, sizeof (AppletShortcutButtonPrivate));
     AppletMenuButtonBaseClass *base_class = APPLET_MENU_BUTTON_BASE_CLASS(klass);
 
     gobject_class->dispose = applet_shortcut_button_dispose;
     gobject_class->finalize = applet_shortcut_button_finalize;
-    base_class->cancel = button_cancel;
+    base_class->cancel = (void (*) (AppletMenuButtonBase *)) button_cancel;
 }
 
 static void

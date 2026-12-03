@@ -224,23 +224,29 @@ applet_icon_label_button_allocate (ClutterActor *actor,
     gfloat spacing = 0;
     ClutterActor *label;
 
-    avail_height = content_box.y2 - content_box.y1;
+    avail_height = MAX (0, content_box.y2 - content_box.y1);
+    gfloat avail_width = MAX (0, content_box.x2 - content_box.x1);
+    gboolean icon_visible = priv->icon && clutter_actor_is_visible (priv->icon);
 
-    if (clutter_actor_is_visible (priv->icon))
+    label = CLUTTER_ACTOR (priv->label);
+    child_box.x2 = content_box.x1;
+    if (icon_visible)
     {
+        gfloat icon_size = MIN (priv->icon_size, MIN (avail_width, avail_height));
         child_box.x1 = content_box.x1;
-        child_box.x2 = child_box.x1 + priv->icon_size;
-        child_box.y1 = content_box.y1 + (avail_height - priv->icon_size) / 2;
-        child_box.y2 = child_box.y1 + priv->icon_size;
+        if (!clutter_actor_is_visible (label))
+            child_box.x1 += (avail_width - icon_size) / 2;
+        child_box.x2 = child_box.x1 + icon_size;
+        child_box.y1 = content_box.y1 + (avail_height - icon_size) / 2;
+        child_box.y2 = child_box.y1 + icon_size;
 
         clutter_actor_allocate (priv->icon, &child_box, flags);
     }
-    label = CLUTTER_ACTOR (priv->label);
     if (clutter_actor_is_visible (label))
     {
-        if (clutter_actor_is_visible (priv->icon))
+        if (icon_visible)
             spacing = priv->spacing;
-        child_box.x1 = (int)(0.5 + child_box.x2 + spacing);
+        child_box.x1 = MIN (content_box.x2, (int)(0.5 + child_box.x2 + spacing));
         child_box.x2 = content_box.x2;
         clutter_actor_get_preferred_height (label, child_box.x2 - child_box.x1, NULL, &label_height);
         child_box.y1 = (int)(0.5 + content_box.y1 + (avail_height - label_height) / 2);

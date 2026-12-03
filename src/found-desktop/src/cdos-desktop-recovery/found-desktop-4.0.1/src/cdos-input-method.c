@@ -158,7 +158,8 @@ cdos_input_method_new (void)
         g_warning ("CLUTTER_IM_MODULE or GTK_IM_MODULE is empty. Fallback to fcitx");
         im_module = "fcitx";
     }
-    im = g_object_new (CDOS_TYPE_INPUT_METHOD, NULL);
+    im = g_str_equal (im_module, "fcitx") ? cdos_input_method_fcitx_new ()
+                                        : g_object_new (CDOS_TYPE_INPUT_METHOD, NULL);
     g_object_add_weak_pointer ((GObject *)im, (gpointer *)&im);
     return im;
 }

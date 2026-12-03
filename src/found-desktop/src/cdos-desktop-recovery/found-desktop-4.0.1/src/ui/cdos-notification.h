@@ -68,6 +68,7 @@ struct _CdosNotification
     gchar *category;
     gchar *sound_file;
     gchar *sound_name;
+    guint timeout_seconds;
     gchar *title;
     gchar *body;
     CdosNotificationUrgency urgency;
@@ -78,6 +79,7 @@ struct _CdosNotification
     StLabel *time_label;
     StLabel *title_label;
     StLabel *body_label;
+    StLabel *app_name_label;
     ClutterActor *image;
     ClutterActor *action_area;
     gboolean unshown;
@@ -114,6 +116,7 @@ struct _CdosNotificationParams
     const char *category;
     const char *sound_file;
     const char *sound_name;
+    guint timeout_seconds;
     GDateTime *timestamp;
 };
 

@@ -9,6 +9,8 @@
 #include <stdarg.h>
 #include <stdlib.h>
 #include <string.h>
+#include <stddef.h>
+#include <glib/gi18n.h>
 #include <unistd.h>
 #ifdef HAVE_SYS_RESOURCE_H
 #include <sys/resource.h>
@@ -46,10 +48,12 @@
 #endif
 
 #include "cdos-enum-types.h"
+#include <meta/meta-monitor-manager.h>
 #include "cdos-global-private.h"
 #include "cdos-window-tracker.h"
 #include "cdos-wm.h"
 #include "cdos-debug.h"
+#include "cdos-message-tray.h"
 #include "st.h"
 
 static CdosGlobal *the_object = NULL;
@@ -95,7 +99,11 @@ struct _CdosGlobal
   gboolean has_modal;
   gboolean frame_timestamps;
   gboolean frame_finish_timestamp;
+  guint scale_notification_id;
 };
+
+G_STATIC_ASSERT (offsetof (CdosGlobal, scale_notification_id) == 0xd8);
+G_STATIC_ASSERT (sizeof (CdosGlobal) == 224);
 
 enum {
   PROP_0,
@@ -284,6 +292,7 @@ cdos_global_finalize (GObject *object)
 {
   CdosGlobal *global = CDOS_GLOBAL (object);
 
+  g_clear_handle_id (&global->scale_notification_id, g_source_remove);
   g_object_unref (global->settings);
 
   the_object = NULL;
@@ -854,7 +863,7 @@ update_scale_factor (MetaSettings *settings,
   ClutterStage *stage = CLUTTER_STAGE (global->stage);
   StThemeContext *context = st_theme_context_get_for_stage (stage);
   int scaling_factor;
-  char *s;
+  g_autofree char *s = NULL;
 
   scaling_factor = meta_settings_get_ui_scaling_factor (settings);
   g_object_set (context, "scale-factor", scaling_factor, NULL);
@@ -865,6 +874,37 @@ update_scale_factor (MetaSettings *settings,
   cdos_global_setenv ("QT_FONT_DPI", "96");
 
   g_debug ("%s scale_factor: %d", __func__, scaling_factor);
+}
+
+static gboolean
+notify_scale_change (gpointer data)
+{
+  CdosGlobal *global = data;
+  global->scale_notification_id = 0;
+
+  CdosSource *source = cdos_source_new (_("Desktop"));
+  StIcon *icon = ST_ICON (st_icon_new ());
+  st_icon_set_icon_name (icon, "preferences-desktop-display");
+  st_icon_set_icon_size (icon, 32);
+  CdosNotificationParams params = { .icon = CLUTTER_ACTOR (icon), .timeout_seconds = 12 };
+
+  cdos_message_tray_add (cdos_message_tray_get_default (), source);
+  CdosNotification *notification = cdos_notification_new (source,
+      _("Display settings have been updated"),
+      _("To ensure the best display effect, please log out and log in again"), &params);
+  cdos_notification_set_transient (notification, FALSE);
+  cdos_notification_set_urgency (notification, CDOS_NOTIFICATION_NORMAL);
+  cdos_source_notify (source, notification);
+
+  return G_SOURCE_REMOVE;
+}
+
+static void
+ui_scale_changed (MetaSettings *settings, CdosGlobal *global)
+{
+  update_scale_factor (settings, global);
+  g_clear_handle_id (&global->scale_notification_id, g_source_remove);
+  global->scale_notification_id = g_timeout_add (3000, notify_scale_change, global);
 }
 
 /* This is an IBus workaround. The flow of events with IBus is that every time
@@ -1032,7 +1072,7 @@ _cdos_global_set_plugin (CdosGlobal *global,
   backend = meta_get_backend ();
   settings = meta_backend_get_settings (backend);
   g_signal_connect (settings, "ui-scaling-factor-changed",
-                    G_CALLBACK (update_scale_factor), global);
+                    G_CALLBACK (ui_scale_changed), global);
 
   //gdk_event_handler_set (gnome_cdos_gdk_event_handler, global, NULL);
 
@@ -2001,3 +2041,26 @@ cdos_global_get_im_window (CdosGlobal *global)
   return global->im_window;
 }
 
+gboolean
+cdos_global_has_modal (CdosGlobal *global)
+{
+  return global->has_modal;
+}
+
+float
+cdos_global_get_primary_monitor_scale (void)
+{
+  MetaDisplay *display = cdos_global_get_display (cdos_global_get ());
+  MetaMonitorManager *manager = meta_monitor_manager_get ();
+  int monitor;
+
+  if (meta_display_get_n_monitors (display) == 0)
+    return 1.0f;
+
+  if (meta_monitor_manager_get_switch_config (manager) == META_MONITOR_SWITCH_CONFIG_ALL_LINEAR)
+    monitor = meta_display_get_primary_monitor (display);
+  else
+    monitor = meta_display_get_current_monitor (display);
+
+  return meta_display_get_monitor_scale (display, monitor);
+}

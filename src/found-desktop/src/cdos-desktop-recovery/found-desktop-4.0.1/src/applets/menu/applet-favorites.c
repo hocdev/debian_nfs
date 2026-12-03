@@ -17,9 +17,8 @@
 #include "applet-favorites.h"
 #include "applet-menu-private.h"
 
-G_DEFINE_TYPE (AppletFavorites, applet_favorites, G_TYPE_OBJECT)
 
-#define APPLET_FAVORITES_GET_PRIVATE(obj) (G_TYPE_INSTANCE_GET_PRIVATE ((obj), APPLET_TYPE_FAVORITES, AppletFavoritesPrivate))
+#define APPLET_FAVORITES_GET_PRIVATE(obj) (applet_favorites_get_instance_private (APPLET_FAVORITES (obj)))
 
 struct _AppletFavoritesPrivate {
     AppletParser    *parser;
@@ -27,6 +26,8 @@ struct _AppletFavoritesPrivate {
     CdosAppSystem   *app_system;
     GHashTable      *group_apps;
 };
+
+G_DEFINE_TYPE_WITH_PRIVATE (AppletFavorites, applet_favorites, G_TYPE_OBJECT)
 
 enum {
     APP_ADDED,
@@ -132,7 +133,6 @@ static void
 applet_favorites_class_init (AppletFavoritesClass *klass)
 {
     GObjectClass *gobject_class = G_OBJECT_CLASS (klass);
-    g_type_class_add_private (klass, sizeof (AppletFavoritesPrivate));
     gobject_class->dispose = applet_favorites_dispose;
 
     signals[APP_ADDED] =

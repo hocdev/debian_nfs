@@ -12,4 +12,7 @@ G_DECLARE_FINAL_TYPE (CdosMonitorSwitcher, cdos_monitor_switcher, CDOS, MONITOR_
 CdosMonitorSwitcher *cdos_monitor_switcher_get_default (void);
 
 G_END_DECLS
+void cdos_monitor_switcher_show (CdosMonitorSwitcher *self);
+void cdos_monitor_switcher_close (CdosMonitorSwitcher *self);
+
 #endif // __CDOS_MONITOR_SWITCHER_H__

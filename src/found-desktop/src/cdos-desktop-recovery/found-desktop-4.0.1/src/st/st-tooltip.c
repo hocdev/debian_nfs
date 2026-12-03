@@ -293,7 +293,9 @@ st_tooltip_update_position (StTooltip *tooltip)
   tooltip_y = adjusted_geometry.origin.y;
 
   /* FIXME */
+  G_GNUC_BEGIN_IGNORE_DEPRECATIONS
   clutter_actor_set_anchor_point ((ClutterActor*) tooltip, -tooltip_x, -tooltip_y);
+  G_GNUC_END_IGNORE_DEPRECATIONS
 }
 
 /**

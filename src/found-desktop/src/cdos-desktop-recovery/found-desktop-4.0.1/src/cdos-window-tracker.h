@@ -47,4 +47,6 @@ CdosApp *cdos_window_tracker_get_focus_app (CdosWindowTracker *tracker);
 
 G_END_DECLS
 
+GSList *cdos_window_tracker_get_windows_by_wm_class (CdosWindowTracker *tracker, const gchar *wm_class);
+
 #endif /* __CDOS_WINDOW_TRACKER_H__ */

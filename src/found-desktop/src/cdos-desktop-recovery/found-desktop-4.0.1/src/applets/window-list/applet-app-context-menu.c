@@ -34,6 +34,7 @@ struct _AppletAppContextMenuItems
     CdosPopupMenuItem *close_window;
     CdosPopupMenuItem *close_all_windows;
     CdosPopupMenuItem *make_above;
+    CdosPopupMenuItem *make_below;
     CdosPopupMenuItem *minimize_window;
     CdosPopupMenuItem *maximize_window;
     CdosPopupMenuItem *move_to_left_workspace;
@@ -57,6 +58,7 @@ struct _AppletAppContextMenuSignalIds
     gulong close_window_activate_id;
     gulong close_all_windows_activate_id;
     gulong make_above_activate_id;
+    gulong make_below_activate_id;
     gulong minimize_window_activate_id;
     gulong maximize_window_activate_id;
     gulong move_to_left_workspace_activate_id;
@@ -174,7 +176,7 @@ applet_app_context_menu_init (AppletAppContextMenu *self)
 
     priv->global_settings = cdos_get_cdos_settings ();
 
-    CdosBoxPointer *bp = cdos_popup_menu_get_box_pointer (self);
+    CdosBoxPointer *bp = cdos_popup_menu_get_box_pointer (CDOS_POPUP_MENU (self));
     st_widget_add_style_class_name ((StWidget *)bp, "window-list-context-menu");
 
     /*
@@ -260,19 +262,21 @@ applet_app_context_menu_add_items (AppletAppContextMenu *self)
 
     cdos_popup_menu_base_add_menu_item (menu, CDOS_POPUP_BASE_MENU_ITEM (items->separator), -1);
     // cdos_popup_menu_base_add_menu_item (menu, CDOS_POPUP_BASE_MENU_ITEM (items->on_all_workspaces), -1);
-    // cdos_popup_menu_base_add_menu_item (menu, CDOS_POPUP_BASE_MENU_ITEM (items->move_to_left_workspace), -1);
-    // cdos_popup_menu_base_add_menu_item (menu, CDOS_POPUP_BASE_MENU_ITEM (items->move_to_right_workspace), -1);
+    cdos_popup_menu_base_add_menu_item (menu, CDOS_POPUP_BASE_MENU_ITEM (items->move_to_left_workspace), -1);
+    cdos_popup_menu_base_add_menu_item (menu, CDOS_POPUP_BASE_MENU_ITEM (items->move_to_right_workspace), -1);
 
-    // cdos_popup_menu_base_add_menu_item (menu, CDOS_POPUP_BASE_MENU_ITEM (items->separator1), -1);
+    cdos_popup_menu_base_add_menu_item (menu, CDOS_POPUP_BASE_MENU_ITEM (items->separator1), -1);
 
-    // cdos_popup_menu_base_add_menu_item (menu, CDOS_POPUP_BASE_MENU_ITEM (items->make_above), -1);
-    // cdos_popup_menu_base_add_menu_item (menu, CDOS_POPUP_BASE_MENU_ITEM (items->minimize_window), -1);
-    // cdos_popup_menu_base_add_menu_item (menu, CDOS_POPUP_BASE_MENU_ITEM (items->maximize_window), -1);
+    cdos_popup_menu_base_add_menu_item (menu, CDOS_POPUP_BASE_MENU_ITEM (items->make_above), -1);
+    cdos_popup_menu_base_add_menu_item (menu, CDOS_POPUP_BASE_MENU_ITEM (items->make_below), -1);
+    cdos_popup_menu_base_add_menu_item (menu, CDOS_POPUP_BASE_MENU_ITEM (items->minimize_window), -1);
+    cdos_popup_menu_base_add_menu_item (menu, CDOS_POPUP_BASE_MENU_ITEM (items->maximize_window), -1);
     // cdos_popup_menu_base_add_menu_item (menu, CDOS_POPUP_BASE_MENU_ITEM (items->move_window), -1);
+    cdos_popup_menu_base_add_menu_item (menu, CDOS_POPUP_BASE_MENU_ITEM (items->nemo_property), -1);
     cdos_popup_menu_base_add_menu_item (menu, CDOS_POPUP_BASE_MENU_ITEM (items->force_quit), -1);
     cdos_popup_menu_base_add_menu_item (menu, CDOS_POPUP_BASE_MENU_ITEM (items->close_window), -1);
     cdos_popup_menu_base_add_menu_item (menu, CDOS_POPUP_BASE_MENU_ITEM (items->close_all_windows), -1);
-    // cdos_popup_menu_base_add_menu_item (menu, CDOS_POPUP_BASE_MENU_ITEM (items->nemo_property), -1);
+
 }
 
 static void
@@ -371,7 +375,10 @@ menu_on_open_state_changed (CdosPopupMenuBase *popup_menu, gboolean state, gpoin
         if (is_above)
             cdos_popup_menu_item_set_label (items->make_above, _("Unmake above"));
         else
-            cdos_popup_menu_item_set_label (items->make_above, _("Make above"));
+            cdos_popup_menu_item_set_label (items->make_above, _("Set top"));
+        cdos_popup_menu_item_set_label (items->make_below,
+                                        meta_window_is_below (priv->meta_window) ?
+                                        _("Unmake below") : _("Set bottom"));
     }
 }
 
@@ -418,7 +425,7 @@ applet_app_context_menu_item_on_dialog (GPid pid, gint status, gpointer user_dat
     AppletAppContextMenu *self = (AppletAppContextMenu *)user_data;
     AppletAppContextMenuPrivate *priv = self->priv;
     gboolean ok;
-    ok = g_spawn_check_exit_status (status, NULL);
+    ok = g_spawn_check_wait_status (status, NULL);
     if (ok)
     {
         GSList *app_id = cdos_app_get_pids (priv->app);
@@ -465,10 +472,44 @@ applet_app_context_menu_item_on_make_above (CdosPopupBaseMenuItem *item,
                                             AppletAppContextMenu *self)
 {
     AppletAppContextMenuPrivate *priv = self->priv;
+    MetaWindow *focus_window;
+    MetaDisplay *display;
+
     if (meta_window_is_above (priv->meta_window))
         meta_window_unmake_above (priv->meta_window);
     else
+    {
+        if (meta_window_is_below (priv->meta_window))
+            meta_window_unmake_below (priv->meta_window);
         meta_window_make_above (priv->meta_window);
+    }
+
+    display = cdos_global_get_display (cdos_global_get ());
+    focus_window = meta_display_get_focus_window (display);
+    if (focus_window)
+    {
+       meta_window_raise (focus_window);
+    }
+}
+
+static void
+applet_app_context_menu_item_on_make_below (CdosPopupBaseMenuItem *item,
+                                            ClutterEvent *event,
+                                            gboolean keep_menu,
+                                            AppletAppContextMenu *self)
+{
+    MetaWindow *window = self->priv->meta_window;
+    if (window == NULL)
+        return;
+
+    if (meta_window_is_below (window))
+        meta_window_unmake_below (window);
+    else
+    {
+        if (meta_window_is_above (window))
+            meta_window_unmake_above (window);
+        meta_window_make_below (window);
+    }
 }
 
 static void
@@ -713,13 +754,14 @@ applet_app_context_menu_refresh (AppletAppContextMenu *self)
     {
         clutter_actor_show (CLUTTER_ACTOR (items->separator));
         // clutter_actor_show (CDOS_POPUP_BASE_MENU_ITEM (items->on_all_workspaces));
-        // clutter_actor_show (CLUTTER_ACTOR (items->move_to_left_workspace));
-        // clutter_actor_show (CLUTTER_ACTOR (items->move_to_right_workspace));
+        clutter_actor_show (CLUTTER_ACTOR (items->move_to_left_workspace));
+        clutter_actor_show (CLUTTER_ACTOR (items->move_to_right_workspace));
 
-        // clutter_actor_show (CLUTTER_ACTOR (items->separator1));
-        // clutter_actor_show (CLUTTER_ACTOR (items->make_above));
-        // clutter_actor_show (CLUTTER_ACTOR (items->minimize_window));
-        // clutter_actor_show (CLUTTER_ACTOR (items->maximize_window));
+        clutter_actor_show (CLUTTER_ACTOR (items->separator1));
+        clutter_actor_show (CLUTTER_ACTOR (items->make_above));
+        clutter_actor_show (CLUTTER_ACTOR (items->make_below));
+        clutter_actor_show (CLUTTER_ACTOR (items->minimize_window));
+        clutter_actor_show (CLUTTER_ACTOR (items->maximize_window));
         clutter_actor_show (CLUTTER_ACTOR (items->force_quit));
         clutter_actor_show (CLUTTER_ACTOR (items->close_window));
         clutter_actor_show (CLUTTER_ACTOR (items->close_all_windows));
@@ -728,19 +770,20 @@ applet_app_context_menu_refresh (AppletAppContextMenu *self)
     {
         clutter_actor_hide (CLUTTER_ACTOR (items->separator));
         // cdos_popup_base_menu_item_hide (CDOS_POPUP_BASE_MENU_ITEM (items->on_all_workspaces));
-        // clutter_actor_hide (CLUTTER_ACTOR (items->move_to_left_workspace));
-        // clutter_actor_hide (CLUTTER_ACTOR (items->move_to_right_workspace));
+        clutter_actor_hide (CLUTTER_ACTOR (items->move_to_left_workspace));
+        clutter_actor_hide (CLUTTER_ACTOR (items->move_to_right_workspace));
 
-        // clutter_actor_hide (CLUTTER_ACTOR (items->separator1));
-        // clutter_actor_hide (CLUTTER_ACTOR (items->make_above));
-        // clutter_actor_hide (CLUTTER_ACTOR (items->minimize_window));
-        // clutter_actor_hide (CLUTTER_ACTOR (items->maximize_window));
+        clutter_actor_hide (CLUTTER_ACTOR (items->separator1));
+        clutter_actor_hide (CLUTTER_ACTOR (items->make_above));
+        clutter_actor_hide (CLUTTER_ACTOR (items->make_below));
+        clutter_actor_hide (CLUTTER_ACTOR (items->minimize_window));
+        clutter_actor_hide (CLUTTER_ACTOR (items->maximize_window));
         clutter_actor_hide (CLUTTER_ACTOR (items->force_quit));
         clutter_actor_hide (CLUTTER_ACTOR (items->close_window));
         clutter_actor_hide (CLUTTER_ACTOR (items->close_all_windows));
     }
 
-    if (priv->is_favorite_app)
+    if (priv->is_favorite_app && priv->app_id != NULL)
     {
         clutter_actor_show (CLUTTER_ACTOR (items->nemo_property));
     } else {
@@ -832,6 +875,7 @@ applet_app_context_menu_setup (AppletAppContextMenu *self)
     ADD_NEW_ITEM (close_all_windows, "Close all");
     ADD_NEW_ITEM (force_quit, "Force quit");
     ADD_NEW_ITEM (make_above, "Set top");
+    ADD_NEW_ITEM (make_below, "Set bottom");
     ADD_NEW_ITEM (minimize_window, "Minimize");
     ADD_NEW_ITEM (maximize_window, "Maximize");
     ADD_NEW_ITEM (move_to_left_workspace, "Move to left workspace");

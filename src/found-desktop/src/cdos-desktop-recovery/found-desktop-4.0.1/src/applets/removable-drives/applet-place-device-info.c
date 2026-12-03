@@ -14,10 +14,10 @@ struct _CdosPlaceDeviceInfoPrivate
         GMount *mount;
 };
 
-G_DEFINE_TYPE(CdosPlaceDeviceInfo, cdos_place_device_info, CDOS_TYPE_PLACE_INFO);
+G_DEFINE_TYPE_WITH_PRIVATE(CdosPlaceDeviceInfo, cdos_place_device_info, CDOS_TYPE_PLACE_INFO);
 
 #define CDOS_PLACE_DEVICE_INFO_GET_PRIVATE(obj)    \
-        (G_TYPE_INSTANCE_GET_PRIVATE((obj), CDOS_TYPE_PLACE_DEVICE_INFO, CdosPlaceDeviceInfoPrivate))
+        (cdos_place_device_info_get_instance_private ((obj)))
 
 static void
 cdos_place_device_info_remove_finish(GObject *object,
@@ -45,7 +45,6 @@ cdos_place_device_info_class_init(CdosPlaceDeviceInfoClass *klass)
 {
         GObjectClass *gobject_class = G_OBJECT_CLASS(klass);
 
-        g_type_class_add_private(klass, sizeof(CdosPlaceDeviceInfoPrivate));
 
         gobject_class->finalize = cdos_place_device_info_finalize;
 }

@@ -736,7 +736,7 @@ on_dialog_closed (GPid pid, gint status, gpointer user_data)
     MetaPlugin *plugin = cdos_base_wm_get_plugin (self->cdos_wm);
     gboolean ok;
 
-    ok = g_spawn_check_exit_status (status, NULL);
+    ok = g_spawn_check_wait_status (status, NULL);
     self->monitor_watch_id = 0;
     meta_plugin_complete_display_change (plugin, ok);
 }
@@ -745,7 +745,7 @@ static guint
 xunli_confirm_display_change (CdosBaseWM *cdos_wm, CdosWM *self)
 {
     GPid pid;
-    MetaPlugin *plugin;
+    G_GNUC_UNUSED MetaPlugin *plugin;
     //关闭窗口管理器内的倒计时。
     GMainContext *main_context;
     MetaMonitorManager *monitor_manager;
@@ -1231,7 +1231,7 @@ start_appswitcher (MetaDisplay      *display,
                     MetaKeyBinding  *binding,
                     gpointer         user_data)
 {
-    if (cdos_get_windows_for_binding (binding) == NULL)
+    if (!cdos_appswitcher_get_enable () || cdos_get_windows_for_binding (binding) == NULL)
         return;
     cdos_coverflow_switcher_new (binding);
 }

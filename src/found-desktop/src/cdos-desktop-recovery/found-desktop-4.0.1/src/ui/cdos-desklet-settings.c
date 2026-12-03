@@ -4,9 +4,9 @@
 
 
 #define CDOS_DESKLRY_SETTINGS_GET_PRIVATE(obj)                                                                         \
-    (G_TYPE_INSTANCE_GET_PRIVATE ((obj), CDOS_TYPE_DESKLET_SETTINGS, CdosDeskletSettingsPrivate))
+    (cdos_desklet_settings_get_instance_private ((obj)))
 
-G_DEFINE_TYPE (CdosDeskletSettings, cdos_desklet_settings, CDOS_TYPE_PROVIDER);
+G_DEFINE_TYPE_WITH_PRIVATE (CdosDeskletSettings, cdos_desklet_settings, CDOS_TYPE_PROVIDER);
 
 static void
 cdos_desklet_settings_class_init (CdosDeskletSettingsClass *klass)

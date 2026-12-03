@@ -13,10 +13,10 @@
 #define SLIDER_SCROLL_STEP  0.05  /* Slider scrolling step in %*/
 
 #define CDOS_POPUP_SLIDER_MENU_ITEM_GET_PRIVATE(obj)    \
-	(G_TYPE_INSTANCE_GET_PRIVATE((obj), CDOS_TYPE_POPUP_SLIDER_MENU_ITEM, CdosPopupSliderMenuItemPrivate))
+	(cdos_popup_slider_menu_item_get_instance_private ((obj)))
 
 
-G_DEFINE_TYPE(CdosPopupSliderMenuItem, cdos_popup_slider_menu_item, ST_TYPE_WIDGET);
+G_DEFINE_TYPE_WITH_PRIVATE(CdosPopupSliderMenuItem, cdos_popup_slider_menu_item, ST_TYPE_WIDGET);
 
 static void 
 cdos_popup_slider_menu_item_init(CdosPopupSliderMenuItem *item);
@@ -174,7 +174,6 @@ cdos_popup_slider_menu_item_class_init(CdosPopupSliderMenuItemClass *klass)
 	GObjectClass *gobject_class = G_OBJECT_CLASS(klass);
 	GParamSpec *pspec;
 
-	g_type_class_add_private(klass, sizeof(CdosPopupSliderMenuItemPrivate));
 
 	gobject_class->finalize = cdos_popup_slider_menu_item_finalize;
 	gobject_class->dispose = cdos_popup_slider_menu_item_dispose;

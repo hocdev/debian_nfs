@@ -21,9 +21,8 @@
 #include "applet-menu-helper.h"
 
 #define APPLET_MENU_SEARCH_GET_PRIVATE(obj)      \
-(G_TYPE_INSTANCE_GET_PRIVATE((obj), APPLET_TYPE_MENU_SEARCH, AppletMenuSearchPrivate))
+(applet_menu_search_get_instance_private ((obj)))
 
-G_DEFINE_TYPE(AppletMenuSearch, applet_menu_search, G_TYPE_OBJECT);
 
 struct _AppletMenuSearchPrivate
 {
@@ -34,6 +33,8 @@ struct _AppletMenuSearchPrivate
     StIcon          *primary_icon;
     StIcon          *secondary_icon;
 };
+
+G_DEFINE_TYPE_WITH_PRIVATE(AppletMenuSearch, applet_menu_search, G_TYPE_OBJECT);
 enum {
     SEARCH, 
     SEARCH_FINISHED,
@@ -169,7 +170,6 @@ applet_menu_search_class_init (AppletMenuSearchClass *klass)
 {
 
     GObjectClass *gobject_class = G_OBJECT_CLASS (klass);
-    g_type_class_add_private (klass, sizeof (AppletMenuSearchPrivate));
 
     gobject_class->dispose = applet_menu_search_dispose;
     gobject_class->finalize = applet_menu_search_finalize;
@@ -309,7 +309,7 @@ menu_search_add_list_item (AppletMenuSearch *self, AppletApplicationButton *butt
                               NULL);
 }
 
-static void 
+G_GNUC_UNUSED static void
 menu_search_on_text_changed (GObject    *object,
                             GParamSpec *pspec,
                             AppletMenuSearch *self)
@@ -459,7 +459,7 @@ applet_menu_search_start_key_focus (AppletMenuSearch *self)
 {
     g_return_if_fail (APPLET_IS_MENU_SEARCH (self));
     AppletMenuSearchPrivate *priv = self->priv;
-    GList *children = clutter_actor_get_children (priv->results_list);
+    GList *children = clutter_actor_get_children (CLUTTER_ACTOR (priv->results_list));
     if (children && children->data != priv->results_none)
     {
         clutter_actor_grab_key_focus ((ClutterActor *)children->data);

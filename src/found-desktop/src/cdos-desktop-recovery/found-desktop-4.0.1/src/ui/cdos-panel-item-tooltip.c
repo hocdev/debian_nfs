@@ -4,7 +4,7 @@
 
 G_DEFINE_TYPE (CdosPanelItemTooltip, cdos_panel_item_tooltip, CDOS_TYPE_TOOLTIP);
 
-static void
+void
 panel_item_tooltip_set_position (CdosTooltip *tooltip)
 {
     CdosPanelItemTooltip *self = CDOS_PANEL_ITEM_TOOLTIP (tooltip);

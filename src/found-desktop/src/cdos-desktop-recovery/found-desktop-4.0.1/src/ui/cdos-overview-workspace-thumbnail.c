@@ -9,6 +9,8 @@
 #include "cdos-base-util.h"
 
 #include <math.h>
+#include <stddef.h>
+#include <glib/gi18n.h>
 
 /**
  * SECTION:cdos-overview-workspace-thumbnail
@@ -35,6 +37,11 @@ static gboolean isMyWindow (CdosOverviewWorkspaceThumbnail *self, MetaWindowActo
 static gboolean isOverviewWindow (CdosOverviewWorkspaceThumbnail *self, MetaWindow *win);
 
 G_DEFINE_TYPE (CdosOverviewWorkspaceThumbnail, cdos_overview_workspace_thumbnail, CLUTTER_TYPE_ACTOR);
+G_STATIC_ASSERT (offsetof (CdosOverviewWorkspaceThumbnail, caption_box) == 0x60);
+G_STATIC_ASSERT (offsetof (CdosOverviewWorkspaceThumbnail, close_button) == 0x70);
+G_STATIC_ASSERT (offsetof (CdosOverviewWorkspaceThumbnail, windows) == 0x80);
+G_STATIC_ASSERT (offsetof (CdosOverviewWorkspaceThumbnail, windowAddedId) == 0x90);
+G_STATIC_ASSERT (sizeof (CdosOverviewWorkspaceThumbnail) == 216);
 
 static void do_add_window (CdosOverviewWorkspaceThumbnail *self, MetaWindow *metaWin);
 static void doRemoveWindow (CdosOverviewWorkspaceThumbnail *self, MetaWindow *metaWin);
@@ -403,6 +410,20 @@ static void
 cdos_overview_workspace_thumbnail_dispose (GObject *object)
 {
     CdosOverviewWorkspaceThumbnail *self = CDOS_OVERVIEW_WORKSPACE_THUMBNAIL (object);
+    on_overview_hidding (NULL, self);
+    g_clear_object (&self->metaWorkspace);
+
+    if (self->caption_box)
+    {
+        clutter_actor_destroy (self->caption_box);
+        g_clear_object (&self->caption_box);
+        self->caption = NULL;
+    }
+    if (self->close_button)
+    {
+        clutter_actor_destroy (CLUTTER_ACTOR (self->close_button));
+        g_clear_object (&self->close_button);
+    }
     if (self->background)
     {
         cdos_background_destroy (self->background);
@@ -415,8 +436,6 @@ static void
 cdos_overview_workspace_thumbnail_finalize (GObject *object)
 {
     CdosOverviewWorkspaceThumbnail *self = CDOS_OVERVIEW_WORKSPACE_THUMBNAIL (object);
-    on_overview_hidding (NULL, self);
-
     if (self->windows)
     {
         g_list_free (self->windows);
@@ -506,12 +525,22 @@ cdos_overview_workspace_thumbnail_show (CdosOverviewWorkspaceThumbnail *self, gb
 }
 
 static void
+close_workspace (StButton *button, gint mouse_button, CdosOverviewWorkspaceThumbnail *self)
+{
+    CdosGlobal *shell = cdos_global_get ();
+    MetaWorkspaceManager *manager = cdos_global_get_workspace_manager (shell);
+    if (meta_workspace_manager_get_n_workspaces (manager) > 1)
+        meta_workspace_manager_remove_workspace (manager, self->metaWorkspace,
+                                                 cdos_global_get_current_time (shell));
+}
+
+static void
 cdos_overview_workspace_thumbnail_post_init (CdosOverviewWorkspaceThumbnail *self, MetaWorkspace *metaWorkspace)
 {
     MetaDisplay *display = cdos_global_get_display (global);
     MetaWorkspaceManager *wsm = meta_display_get_workspace_manager (display);
 
-    self->metaWorkspace = metaWorkspace;
+    self->metaWorkspace = g_object_ref (metaWorkspace);
 
     clutter_actor_set_reactive ((ClutterActor *)self, TRUE);
     clutter_actor_set_clip_to_allocation ((ClutterActor *)self, TRUE);
@@ -542,6 +571,19 @@ cdos_overview_workspace_thumbnail_post_init (CdosOverviewWorkspaceThumbnail *sel
 
     if (metaWorkspace == meta_workspace_manager_get_active_workspace (wsm))
         clutter_actor_set_opacity ((ClutterActor *)self->shader, 0);
+
+    self->caption_box = CLUTTER_ACTOR (g_object_ref_sink (st_box_layout_new ()));
+    self->caption = g_object_new (ST_TYPE_LABEL, "text", _("Workspace"),
+                                  "x-expand", TRUE, "y-expand", TRUE,
+                                  "x-align", CLUTTER_ACTOR_ALIGN_CENTER,
+                                  "y-align", CLUTTER_ACTOR_ALIGN_CENTER, NULL);
+    st_widget_add_style_class_name (ST_WIDGET (self->caption), "window-caption");
+    clutter_actor_add_child (self->caption_box, CLUTTER_ACTOR (self->caption));
+    self->close_button = g_object_ref_sink (g_object_new (ST_TYPE_BUTTON,
+        "style-class", "workspace-close-button", "can-focus", TRUE, NULL));
+    ClutterActor *close_icon = g_object_new (ST_TYPE_ICON, "icon-name", "close-window", NULL);
+    st_bin_set_child (ST_BIN (self->close_button), close_icon);
+    g_signal_connect_object (self->close_button, "clicked", G_CALLBACK (close_workspace), self, 0);
 
     GList *windows = cdos_global_get_window_actors (cdos_global_get ()); // filter(self->isMyWindow, self);
     GList *window_filters = NULL;

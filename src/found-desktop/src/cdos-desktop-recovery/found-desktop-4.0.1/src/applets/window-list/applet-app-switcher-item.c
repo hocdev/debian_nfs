@@ -702,9 +702,9 @@ applet_app_switcher_item_add_windows_loop (AppletAppSwitcherItem *self,
 
         if (window == priv->meta_window && win_length > 1)
         {
-            st_widget_add_style_class_name (thumb->thumbnail, "item-box-last-focused");
+            st_widget_add_style_class_name (ST_WIDGET (thumb->thumbnail), "item-box-last-focused");
         } else {
-            st_widget_remove_style_class_name (thumb->thumbnail, "item-box-last-focused");
+            st_widget_remove_style_class_name (ST_WIDGET (thumb->thumbnail), "item-box-last-focused");
         }
 
 
@@ -915,4 +915,47 @@ applet_app_switcher_item_show_one (AppletAppSwitcherItem *self, MetaWindow *meta
         priv->show_window = meta_window;
         applet_app_switcher_item_refresh (self);
     }
+}
+
+void
+applet_app_switcher_item_highlight_app_thumbnail_with_window_id (AppletAppSwitcherItem *self,
+                                                               guint64 window_id,
+                                                               gboolean highlight)
+{
+    g_return_if_fail (APPLET_IS_APP_SWITCHER_ITEM (self));
+
+    g_autoptr(GSList) windows = applet_app_switcher_item_get_app_windows (self);
+    for (GSList *item = windows; item; item = item->next)
+    {
+        MetaWindow *window = item->data;
+        if (meta_window_get_id (window) != window_id &&
+            meta_window_get_xwindow (window) != window_id)
+            continue;
+
+        AppletAppSwitcherItemAppThumbnail *thumbnail =
+            applet_app_switcher_item_get_app_thumbnail_with_window (self->priv->app_thumbnails, window);
+        if (thumbnail == NULL)
+            continue;
+
+        if (highlight)
+            st_widget_add_style_class_name (ST_WIDGET (thumbnail->thumbnail), "item-box-highlight");
+        else
+            st_widget_remove_style_class_name (ST_WIDGET (thumbnail->thumbnail), "item-box-highlight");
+    }
+}
+
+gboolean
+applet_app_switcher_item_have_app_thumbnail_highlight (AppletAppSwitcherItem *self)
+{
+    g_return_val_if_fail (APPLET_IS_APP_SWITCHER_ITEM (self), FALSE);
+
+    g_autoptr(GSList) windows = applet_app_switcher_item_get_app_windows (self);
+    for (GSList *item = windows; item; item = item->next)
+    {
+        AppletAppSwitcherItemAppThumbnail *thumbnail =
+            applet_app_switcher_item_get_app_thumbnail_with_window (self->priv->app_thumbnails, item->data);
+        if (thumbnail && st_widget_has_style_class_name (ST_WIDGET (thumbnail->thumbnail), "item-box-highlight"))
+            return TRUE;
+    }
+    return FALSE;
 }

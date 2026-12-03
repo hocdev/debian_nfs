@@ -108,8 +108,7 @@ cdos_coverflow_switcher_new (MetaKeyBinding *binding)
     /* setup_modal() 由 cdos_appswitcher3d_init() 移到这里，
      * offset 设置完成后再显示动画
      */
-    appswitcher_setup_modal (switcher);
-    return switcher;
+    return appswitcher_setup_modal (switcher) ? switcher : NULL;
 }
 
 static void

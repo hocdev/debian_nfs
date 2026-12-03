@@ -40,4 +40,8 @@ void cdos_keyboard_manager_keyval_release (CdosKeyboardManager *self, guint keyv
 
 G_END_DECLS
 
+void cdos_keyboard_manager_toggle_keyboard (void);
+void cdos_keyboard_manager_show_keyboard (void);
+void cdos_keyboard_manager_hide_keyboard (void);
+
 #endif // __CDOS_KEYBOARD_MANAGER_H__

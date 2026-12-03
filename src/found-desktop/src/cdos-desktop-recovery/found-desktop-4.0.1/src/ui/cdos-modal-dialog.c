@@ -1,3 +1,4 @@
+#include <stddef.h>
 #include <meta/boxes.h>
 #include <meta/display.h>
 
@@ -92,7 +93,10 @@ on_fade_open_completed (ClutterTimeline *tml, ModalDialog *modal)
     close_width = clutter_actor_get_width ((ClutterActor *)modal->close_button);
     clutter_actor_get_transformed_position ((ClutterActor *)modal->dialog_layout, &x, &y);
     clutter_actor_set_x ((ClutterActor *)modal->close_button, x + width - close_width / 2);
-    clutter_actor_show ((ClutterActor *)modal->close_button);
+    if (modal->hide_close_button)
+        clutter_actor_hide (CLUTTER_ACTOR (modal->close_button));
+    else
+        clutter_actor_show (CLUTTER_ACTOR (modal->close_button));
     /* TODO */
 }
 
@@ -433,8 +437,8 @@ cdos_modal_dialog_init (ModalDialog *modal,
                             (ClutterActor *)button_layout);
 
     modal->close_button = st_button_new();
-    ClutterConstraint *y_align = clutter_bind_constraint_new ((ClutterActor *)dialog_layout, CLUTTER_BIND_Y, -15);
-    clutter_actor_add_constraint ((ClutterActor *)modal->close_button, y_align);
+    modal->close_constraint = clutter_bind_constraint_new ((ClutterActor *)dialog_layout, CLUTTER_BIND_Y, -15);
+    clutter_actor_add_constraint ((ClutterActor *)modal->close_button, modal->close_constraint);
     st_widget_set_style_class_name (modal->close_button, "window-close");
     close_icon = g_object_new (ST_TYPE_ICON,
                                "icon-name", "close-window",
@@ -449,5 +453,21 @@ cdos_modal_dialog_init (ModalDialog *modal,
 
     modal->initial_key_focus = dialog_layout;
     modal->saved_key_focus = NULL;
+    return modal;
+}
+
+
+G_STATIC_ASSERT (offsetof (ModalDialog, hide_close_button) == 0x60);
+G_STATIC_ASSERT (offsetof (ModalDialog, stack) == 0x80);
+G_STATIC_ASSERT (sizeof (ModalDialog) == 0x1088);
+
+ModalDialog *
+cdos_modal_dialog_new (gboolean cdos_reactive, gboolean hide_close_button)
+{
+    ModalDialog *modal = g_new0 (ModalDialog, 1);
+
+    cdos_modal_dialog_init (modal, cdos_reactive, NULL);
+    modal->hide_close_button = hide_close_button;
+
     return modal;
 }

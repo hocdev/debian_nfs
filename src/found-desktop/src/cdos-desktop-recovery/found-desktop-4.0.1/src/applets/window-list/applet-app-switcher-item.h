@@ -50,4 +50,7 @@ StWidget *applet_app_switcher_item_get_box (AppletAppSwitcherItem *self);
 
 void applet_app_switcher_item_show_one (AppletAppSwitcherItem *self, MetaWindow *meta_window);
 
+void applet_app_switcher_item_highlight_app_thumbnail_with_window_id (AppletAppSwitcherItem *self, guint64 window_id, gboolean highlight);
+gboolean applet_app_switcher_item_have_app_thumbnail_highlight (AppletAppSwitcherItem *self);
+
 #endif //__APPLET_APP_SWITCHER_ITEM_H__

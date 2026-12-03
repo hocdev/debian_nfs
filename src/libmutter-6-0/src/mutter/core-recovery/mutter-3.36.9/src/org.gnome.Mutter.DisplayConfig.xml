@@ -454,5 +454,30 @@
       <arg name="logical_monitors" direction="in" type="a(iiduba(ssa{sv}))" />
       <arg name="properties" direction="in" type="a{sv}" />
     </method>
+
+    <method name="GetMonitorResolution">
+      <arg name="index" direction="in" type="i" />
+      <arg name="width" direction="out" type="i" />
+      <arg name="height" direction="out" type="i" />
+    </method>
+
+    <method name="GetMonitorScale">
+      <arg name="index" direction="in" type="i" />
+      <arg name="scale" direction="out" type="d" />
+    </method>
+
+    <method name="GetMonitorPhysicalDimensions">
+      <arg name="index" direction="in" type="i" />
+      <arg name="width_mm" direction="out" type="i" />
+      <arg name="height_mm" direction="out" type="i" />
+    </method>
+
+    <method name="GetAsPrimaryMonitorConnector">
+      <arg name="connector" direction="out" type="s" />
+    </method>
+
+    <method name="GetPrimaryMonitorConnector">
+      <arg name="connector" direction="out" type="s" />
+    </method>
   </interface>
 </node>

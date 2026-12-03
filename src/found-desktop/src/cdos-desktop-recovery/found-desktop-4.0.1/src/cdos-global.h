@@ -144,4 +144,7 @@ GdkWindow *cdos_global_get_im_window (CdosGlobal *global);
 
 G_END_DECLS
 
+gboolean cdos_global_has_modal (CdosGlobal *global);
+float cdos_global_get_primary_monitor_scale (void);
+
 #endif /* __CDOS_GLOBAL_H__ */

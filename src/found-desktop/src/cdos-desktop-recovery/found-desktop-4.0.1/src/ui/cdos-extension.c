@@ -1,3 +1,4 @@
+#include "applets/keyboard/applet-keyboard.h"
 #include "config.h"
 #include <gio/gio.h>
 #include <time.h>
@@ -362,7 +363,7 @@ cdos_extension_module_main (CdosExtension *extension,
             break;
         case CDOS_EXTENSION_MODULE_KEYBOARD:
             TIME_START;
-            //applet = (CdosApplet *) applet_keyboard_main(NULL,orientation,panel_height,applet_id);
+            applet = applet_keyboard_main ();
             TIME_END(keyboard);
             break;
         case CDOS_EXTENSION_MODULE_BLUETOOTH:

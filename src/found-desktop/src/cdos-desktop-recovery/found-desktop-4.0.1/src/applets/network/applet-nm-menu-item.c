@@ -87,7 +87,7 @@ update_title (AppletNMMenuItem *item, const char *title)
 
     if (item->label)
     {
-        st_label_set_text (item->label, _title);
+        st_label_set_text (ST_LABEL (item->label), _title);
     } else {
         item->label = st_label_new (_title);
     }
