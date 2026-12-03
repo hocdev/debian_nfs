@@ -461,4 +461,19 @@ uint64_t meta_window_get_id (MetaWindow *window);
 META_EXPORT
 MetaWindowClientType meta_window_get_client_type (MetaWindow *window);
 
+typedef enum
+{
+  META_TILE_NONE,
+  META_TILE_LEFT,
+  META_TILE_RIGHT,
+  META_TILE_MAXIMIZED
+} MetaTileMode;
+
+META_EXPORT
+void     meta_window_tile                    (MetaWindow   *window,
+                                              MetaTileMode  mode);
+
+META_EXPORT
+gboolean meta_window_can_tile_side_by_side   (MetaWindow   *window);
+
 #endif

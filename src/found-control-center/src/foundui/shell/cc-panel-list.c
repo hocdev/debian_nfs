@@ -396,12 +396,12 @@ filter_func (GtkListBoxRow *row,
            g_strstr_len (panel_description, -1, search_text) != NULL;
 
   if (retval)
-    gtk_widget_show (row);
+    gtk_widget_show (GTK_WIDGET (row));
   else
-    gtk_widget_hide (row);
+    gtk_widget_hide (GTK_WIDGET (row));
 
   /* 主列表不出现的设置项也不会出现在搜索列表中 */
-  gtk_widget_set_visible (row, data->visibility == CC_PANEL_VISIBLE);
+  gtk_widget_set_visible (GTK_WIDGET (row), data->visibility == CC_PANEL_VISIBLE);
 
   return retval;
 }
