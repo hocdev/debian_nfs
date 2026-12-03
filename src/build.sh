@@ -320,7 +320,7 @@ build_pkg_from_src "nemo"                       "nemo_4.8.6-m262+1vos5_amd64.deb
 build_pkg_from_src "found-icon-theme-dark"      "found-icon-theme-dark_4.0.6-m10+1vos5_all.deb"
 build_pkg_from_src "vos-installer"              "vos-installer_1.0.0+1vos5_amd64.deb"
 
-bash "$SRC_ROOT/fcitx5-lotus/build.sh" "$OUT_DIR"
+bash "$SRC_ROOT/fcitx5-pinyin/build.sh" "$OUT_DIR"
 
 echo "=== 3. Built packages in $OUT_DIR ==="
 ls -lh "$OUT_DIR"

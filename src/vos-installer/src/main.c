@@ -17,6 +17,7 @@ typedef struct {
     /* Page 1: Welcome */
     GtkWidget *welcome_checks;
     GtkWidget *btn_welcome_next;
+    GtkWidget *image_check_status;
 
     /* Page 2: Disk & User */
     GtkWidget *combo_disk;
@@ -215,6 +216,37 @@ static void on_welcome_next(GtkButton *btn, gpointer user_data) {
     gtk_stack_set_visible_child_name(GTK_STACK(app->stack), "setup");
 }
 
+static void verify_image_worker(GTask *task, gpointer source, gpointer data, GCancellable *cancellable) {
+    (void)source;
+    (void)data;
+    (void)cancellable;
+    GError *error = NULL;
+    if (vos_installer_verify_image(SQUASHFS_PATH, LIVE_CHECKSUM_PATH, &error))
+        g_task_return_boolean(task, TRUE);
+    else
+        g_task_return_error(task, error);
+}
+
+static void on_image_verified(GObject *source, GAsyncResult *result, gpointer user_data) {
+    AppState *app = user_data;
+    g_autoptr(GError) error = NULL;
+    gboolean verified = g_task_propagate_boolean(G_TASK(result), &error);
+    gtk_label_set_text(GTK_LABEL(app->image_check_status),
+                       verified ? "Installation image verified." : error->message);
+    gtk_widget_set_sensitive(GTK_WIDGET(source), TRUE);
+    gtk_widget_set_sensitive(app->btn_welcome_next, TRUE);
+}
+
+static void on_verify_image_clicked(GtkButton *button, gpointer user_data) {
+    AppState *app = user_data;
+    gtk_label_set_text(GTK_LABEL(app->image_check_status), "Checking the installation image…");
+    gtk_widget_set_sensitive(GTK_WIDGET(button), FALSE);
+    gtk_widget_set_sensitive(app->btn_welcome_next, FALSE);
+
+    g_autoptr(GTask) task = g_task_new(button, NULL, on_image_verified, app);
+    g_task_run_in_thread(task, verify_image_worker);
+}
+
 static void on_setup_back(GtkButton *btn, gpointer user_data) {
     (void)btn;
     AppState *app = (AppState *)user_data;
@@ -376,7 +408,16 @@ static GtkWidget *build_welcome_page(AppState *app) {
     gtk_widget_set_halign(app->welcome_checks, GTK_ALIGN_START);
     gtk_box_pack_start(GTK_BOX(box), app->welcome_checks, TRUE, TRUE, 0);
 
+    app->image_check_status = gtk_label_new(NULL);
+    gtk_label_set_line_wrap(GTK_LABEL(app->image_check_status), TRUE);
+    gtk_widget_set_halign(app->image_check_status, GTK_ALIGN_START);
+    gtk_box_pack_start(GTK_BOX(box), app->image_check_status, FALSE, FALSE, 0);
+
     GtkWidget *btns = gtk_box_new(GTK_ORIENTATION_HORIZONTAL, 10);
+    GtkWidget *verify_button = gtk_button_new_with_label("Verify installation image");
+    gtk_widget_set_sensitive(verify_button, has_squashfs);
+    g_signal_connect(verify_button, "clicked", G_CALLBACK(on_verify_image_clicked), app);
+    gtk_box_pack_start(GTK_BOX(btns), verify_button, FALSE, FALSE, 0);
     app->btn_welcome_next = gtk_button_new_with_label("Next");
     gtk_style_context_add_class(gtk_widget_get_style_context(app->btn_welcome_next), "suggested-action");
     g_signal_connect(app->btn_welcome_next, "clicked", G_CALLBACK(on_welcome_next), app);

@@ -1,0 +1,11 @@
+.font-panel-box list{
+    border-radius: 8px;
+}
+
+.font-panel-box list row:hover,
+.font-panel-box list row:selected,
+.font-panel-box list row:selected:hover,
+.font-panel-box list row:selected:hover:active,
+.font-panel-box list row:selected switch:backdrop {
+    background-color: transparent;
+}

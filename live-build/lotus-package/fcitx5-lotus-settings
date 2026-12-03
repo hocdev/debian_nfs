@@ -1,3 +1,0 @@
-#!/bin/sh
-. /usr/lib/vos/lotus/fcitx-config-language
-exec /usr/lib/vos/lotus/fcitx5-lotus-settings "$@"

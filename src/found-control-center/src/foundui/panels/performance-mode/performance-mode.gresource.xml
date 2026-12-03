@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<gresources>
+  <gresource prefix="/org/gnome/control-center/performance-mode">
+    <file preprocess="xml-stripblanks">cc-performance-mode-panel.ui</file>
+    <file >performance-mode.png</file>
+    <file >standard-mode.png</file>
+    <file >perf.css</file>
+  </gresource>
+</gresources>

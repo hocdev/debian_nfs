@@ -5,7 +5,10 @@
 #include <gtk/gtk.h>
 
 #define ASSETS_DIR "/usr/share/vos-installer/assets"
-#define SQUASHFS_PATH "/run/live/medium/live/filesystem.squashfs"
+#define LIVE_MEDIUM "/run/live/medium"
+#define SQUASHFS_RELATIVE_PATH "live/filesystem.squashfs"
+#define SQUASHFS_PATH LIVE_MEDIUM "/" SQUASHFS_RELATIVE_PATH
+#define LIVE_CHECKSUM_PATH LIVE_MEDIUM "/sha256sum.txt"
 #define INSTALLER_RUN_DIR "/run/vos-installer"
 #define TARGET_MOUNT INSTALLER_RUN_DIR "/target"
 
@@ -32,6 +35,7 @@ void vos_installer_free_disks(GList *disks);
 gboolean vos_installer_is_uefi(void);
 guint64 vos_installer_get_ram_mb(void);
 const char *vos_installer_account_error(const char *username, const char *password, const char *hostname);
+gboolean vos_installer_verify_image(const char *image_path, const char *manifest_path, GError **error);
 
 gboolean vos_installer_run(const InstallConfig *cfg,
                            ProgressCallback cb,
