@@ -1,0 +1,5 @@
+use in notificationDaemon.js
+
+gdbus-codegen --generate-c-code=cdos-generate-from-dbus-xml DBus.xml
+
+gdbus-codegen --generate-c-code=cdos-generate-from-notification-daemon-iface-xml NotificationDaemonIface.xml

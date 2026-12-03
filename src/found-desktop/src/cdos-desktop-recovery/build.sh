@@ -4,8 +4,6 @@ set -euo pipefail
 sources=$(cd "$(dirname "$0")" && pwd)
 src_root=$(cd "$sources/../../.." && pwd)
 output=$1
-archive="$sources/found-desktop-4.0.1.tar.gz"
-archive_sha256=dcefb58f1b75fa052b1f970183f5ae31b2c40af94e9c097a70b04074b30b5567
 mutter_libdir=$2
 mutter_headers="$sources/../st/mutter-6"
 croco_sources="$src_root/vos-compat-libs/src/libcroco"
@@ -13,14 +11,7 @@ desktop_libdir="${3:-$src_root/libfound-desktop-4/usr/lib/x86_64-linux-gnu}"
 work=$(mktemp -d)
 trap 'rm -rf -- "$work"' EXIT
 
-printf '%s  %s\n' "$archive_sha256" "$archive" | sha256sum --check --status
-mkdir -p "$work/source" "$work/pc" "$work/lib"
-tar -xzf "$archive" -C "$work/source" --strip-components=1
-git -C "$work/source" apply --whitespace=error "$sources/found-desktop-4.0.5.patch"
-git -C "$work/source" apply --whitespace=error "$sources/desktop-api-declarations.patch"
-git -C "$work/source" apply --whitespace=error "$sources/desktop-theme-and-taskbar.patch"
-git -C "$work/source" apply --whitespace=error "$sources/desktop-context-menus.patch"
-git -C "$work/source" apply --whitespace=error "$sources/desktop-runtime-fixes.patch"
+mkdir -p "$work/pc" "$work/lib"
 
 ln -s "$mutter_libdir/libmutter-6.so.0.0.0" "$work/lib/"
 ln -s "$mutter_libdir/mutter-6/libmutter-clutter-6.so.0.0.0" "$work/lib/"
@@ -64,7 +55,7 @@ Libs: -L"$desktop_libdir" -Wl,--allow-shlib-undefined -l:libfound-desktop-4.so.0
 EOF
 
 export PKG_CONFIG_PATH="$work/pc${PKG_CONFIG_PATH:+:$PKG_CONFIG_PATH}"
-meson setup "$work/build" "$work/source" --prefix=/usr --libdir=lib/x86_64-linux-gnu \
+meson setup "$work/build" "$sources/found-desktop-4.0.1" --prefix=/usr --libdir=lib/x86_64-linux-gnu \
     --libexecdir=libexec --buildtype=plain -Dtests=false -Dgtk_doc=false -Dintrospection=false -Dalsa=false
 ninja -C "$work/build" -j 4 src/libcdos-desktop.so
 

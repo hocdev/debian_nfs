@@ -1,0 +1,29 @@
+<node name="/org/cdos/Caribou/Keyboard">
+    <interface name="org.cdos.Caribou.Keyboard">
+        <method name="Show">
+            <arg type="u" name="timestamp" direction="in"/>
+            <arg type="b" name="result" direction="out"/>
+        </method>
+        <method name="Hide">
+            <arg type="u" name="timestamp" direction="in"/>
+            <arg type="b" name="result" direction="out"/>
+        </method>
+        <method name="SetCursorLocation">
+            <arg type="i" name="x" direction="in"/>
+            <arg type="i" name="y" direction="in"/>
+            <arg type="i" name="width" direction="in"/>
+            <arg type="i" name="height" direction="in"/>
+            <arg type="b" name="result" direction="out"/>
+        </method>
+        <method name="SetEntryLocation">
+            <arg type="i" name="x" direction="in"/>
+            <arg type="i" name="y" direction="in"/>
+            <arg type="i" name="width" direction="in"/>
+            <arg type="i" name="height" direction="in"/>
+            <arg type="b" name="result" direction="out"/>
+        </method>
+        <property name="Name" access="read" type="s"/>
+        <property name="Icon" access="read" type="s"/>
+        <property name="Enabled" access="read" type="b"/>
+    </interface>
+</node>

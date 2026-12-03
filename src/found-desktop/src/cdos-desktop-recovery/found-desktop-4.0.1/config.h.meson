@@ -1,0 +1,149 @@
+/* Path to installed GnomeBluetooth typelib and library */
+#mesondefine BLUETOOTH_DIR
+
+/* The system TLS CA list */
+#mesondefine CDOS_SYSTEM_CA_FILE
+
+/* Define to 1 if translation of program messages to the user's native
+   language is requested. */
+#mesondefine ENABLE_NLS
+
+/* The prefix for our gettext translation domains. */
+#mesondefine GETTEXT_PACKAGE
+
+/* Define if you have libgnome-bluetooth-applet */
+#mesondefine HAVE_BLUETOOTH
+
+/* Define to 1 if you have the Mac OS X function CFLocaleCopyCurrent in the
+   CoreFoundation framework. */
+#mesondefine HAVE_CFLOCALECOPYCURRENT
+
+/* Define to 1 if you have the Mac OS X function CFPreferencesCopyAppValue in
+   the CoreFoundation framework. */
+#mesondefine HAVE_CFPREFERENCESCOPYAPPVALUE
+
+/* Define if the GNU dcgettext() function is already present or preinstalled.
+   */
+#mesondefine HAVE_DCGETTEXT
+
+/* Define to 1 if you have the <dlfcn.h> header file. */
+#mesondefine HAVE_DLFCN_H
+
+/* Define to 1 if you have the `fdwalk' function. */
+#mesondefine HAVE_FDWALK
+
+/* Define if the GNU gettext() function is already present or preinstalled. */
+#mesondefine HAVE_GETTEXT
+
+/* "GL texture upload support" */
+#mesondefine HAVE_GL_TEXTURE_UPLOAD
+
+/* "Defined if gudev is available" */
+#mesondefine HAVE_GUDEV
+
+/* Define if you have the iconv() function and it works. */
+#mesondefine HAVE_ICONV
+
+/* Define to 1 if you have the <inttypes.h> header file. */
+#mesondefine HAVE_INTTYPES_H
+
+/* Define to 1 if you have the `JS_NewGlobalObject' function. */
+#mesondefine HAVE_JS_NEWGLOBALOBJECT
+
+/* Define to 1 if you have the `png' library (-lpng). */
+#mesondefine HAVE_LIBPNG
+
+/* Define to 1 if you have the `mallinfo' function. */
+#mesondefine HAVE_MALLINFO
+
+/* Define to 1 if you have the <memory.h> header file. */
+#mesondefine HAVE_MEMORY_H
+
+/* Define to 1 if you have the <stdint.h> header file. */
+#mesondefine HAVE_STDINT_H
+
+/* Define to 1 if you have the <stdlib.h> header file. */
+#mesondefine HAVE_STDLIB_H
+
+/* Define to 1 if you have the <strings.h> header file. */
+#mesondefine HAVE_STRINGS_H
+
+/* Define to 1 if you have the <string.h> header file. */
+#mesondefine HAVE_STRING_H
+
+/* Define to 1 if you have the <sys/resource.h> header file. */
+#mesondefine HAVE_SYS_RESOURCE_H
+
+/* Define to 1 if you have the <sys/stat.h> header file. */
+#mesondefine HAVE_SYS_STAT_H
+
+/* Define to 1 if you have the <sys/types.h> header file. */
+#mesondefine HAVE_SYS_TYPES_H
+
+/* Define to 1 if you have the <unistd.h> header file. */
+#mesondefine HAVE_UNISTD_H
+
+/* Define to 1 if you have the `XFixesCreatePointerBarrier' function. */
+#mesondefine HAVE_XFIXESCREATEPOINTERBARRIER
+
+/* Define if _NL_TIME_FIRST_WEEKDAY is available */
+#mesondefine HAVE__NL_TIME_FIRST_WEEKDAY
+
+/* Define to the sub-directory where libtool stores uninstalled libraries. */
+#mesondefine LT_OBJDIR
+
+/* Name of package */
+#mesondefine PACKAGE
+
+/* Define to the address where bug reports for this package should be sent. */
+#mesondefine PACKAGE_BUGREPORT
+
+/* Define to the full name of this package. */
+#mesondefine PACKAGE_NAME
+
+/* Define to the full name and version of this package. */
+#mesondefine PACKAGE_STRING
+
+/* Define to the one symbol short name of this package. */
+#mesondefine PACKAGE_TARNAME
+
+/* Define to the home page for this package. */
+#mesondefine PACKAGE_URL
+
+/* Define to the version of this package. */
+#mesondefine PACKAGE_VERSION
+
+/* Define to 1 if you have the ANSI C header files. */
+#mesondefine STDC_HEADERS
+
+/* Define if we have systemd */
+#mesondefine HAVE_SYSTEMD
+
+/* Define if we have networkmanager */
+#mesondefine HAVE_NETWORKMANAGER
+
+/* Define if mutter have the `meta_workspace_manager_show_desktop()` function */
+#mesondefine HAVE_META_WORKSPACE_MANAGER_SHOW_DESKTOP
+
+/* Define if mutter's header files have the `meta_window_tile()` function */
+#mesondefine HAVE_META_WINDOW_TILE
+
+/* Define if mutter have the `meta_window_tile()` function */
+#mesondefine HAVE_META_WINDOW_TILE_SYMBOL
+
+/* Define if mutter's header files have the `meta_window_can_tile_side_by_side()` function */
+#mesondefine HAVE_META_WINDOW_CAN_TILE_SIDE_BY_SIDE
+
+/* Define if mutter have the `meta_window_can_tile_side_by_side()` function */
+#mesondefine HAVE_META_WINDOW_CAN_TILE_SIDE_BY_SIDE_SYMBOL
+
+/* Define if mutter's header files have the `meta_monitor_manager_has_laptop_panel()` function */
+#mesondefine HAVE_META_MONITOR_MANAGER_HAS_LAPTOP_PANEL
+
+/* Version number of package */
+#mesondefine VERSION
+
+/* Define if the cpu family is sw_64 */
+#mesondefine __SW64__
+
+#include "glib-2.62.h"

@@ -1,0 +1,32 @@
+<ui>
+<popup name="background">
+    <placeholder name="Before Zoom Items">
+        <placeholder name="View Items">
+            <!-- <menuitem name="Desktop Overlay" action="Show Desktop Overlay"/> -->
+            <!-- 排序方式 -->
+            <menu action="Desktop Arrange Items">
+                <menuitem name="Desktop Sort by Name" action="Desktop Sort by Name"/>
+                <menuitem name="Desktop Sort by Size" action="Desktop Sort by Size"/>
+                <menuitem name="Desktop Sort by Type" action="Desktop Sort by Type"/>
+                <menuitem name="Desktop Sort by Date" action="Desktop Sort by Date"/>
+            </menu>
+        </placeholder>
+        <placeholder name="New Window Items">
+        </placeholder>
+        <placeholder name="New Object Items">
+        </placeholder>
+        <!--查看-->
+        <placeholder name="View Placeholder">
+        </placeholder>
+    </placeholder>
+    <placeholder name="After Zoom Items">
+        <placeholder name="Background Items">
+        </placeholder>
+    </placeholder>
+</popup>
+<popup name="selection">
+    <placeholder name="Empty Trash Holder">
+        <menuitem name="Empty Trash" action="Empty Trash Conditional"/>
+    </placeholder>
+</popup>
+</ui>

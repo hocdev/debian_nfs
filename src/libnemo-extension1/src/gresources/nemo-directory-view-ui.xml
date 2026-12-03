@@ -136,8 +136,8 @@
 		<separator name="View items separator"/>
 		<placeholder name="View Items"/>
 			<menuitem name="Show Hidden Files" action="Show Hidden Files"/>
-		<placeholder name="Reload Placeholder"/>
-		<menuitem name="Reload" action="Reload"/>
+		<placeholder name="Refresh Placeholder"/>
+		<menuitem name="Refresh" action="Refresh"/>
 		<separator name="Clipboard separator"/>
 		<placeholder name="File Clipboard Actions">
 			<menuitem name="Paste" action="Paste"/>

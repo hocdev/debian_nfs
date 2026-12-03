@@ -8,7 +8,8 @@ static void
 reorder_desktop_background_menu(GtkMenu *menu)
 {
     GtkWidget *arrange = NULL;
-    GtkWidget *reload = NULL;
+    GtkWidget *refresh = NULL;
+    GtkAction *refresh_action = NULL;
     GtkWidget *paste = NULL;
     GtkWidget *background = NULL;
     GtkWidget *resolution = NULL;
@@ -30,9 +31,10 @@ reorder_desktop_background_menu(GtkMenu *menu)
             view_position = position;
         else if (g_str_equal(name, "Desktop Arrange Items"))
             arrange = item;
-        else if (g_str_equal(name, "Reload"))
-            reload = item;
-        else if (g_str_equal(name, "Paste"))
+        else if (g_str_equal(name, "Refresh")) {
+            refresh = item;
+            refresh_action = action;
+        } else if (g_str_equal(name, "Paste"))
             paste = item;
         else if (g_str_has_suffix(name, "\\schange-background.nemo_action"))
             background = item;
@@ -41,14 +43,18 @@ reorder_desktop_background_menu(GtkMenu *menu)
     }
     g_list_free(children);
 
-    if (view_position < 0 || reload == NULL || paste == NULL)
+    if (view_position < 0 || refresh == NULL || paste == NULL)
         return;
+
+    if (refresh_action != NULL &&
+        g_strcmp0(gtk_action_get_label(refresh_action), "_Refresh") != 0)
+        gtk_action_set_label(refresh_action, "_Refresh");
 
     /* Leave the GtkUIManager paths intact for Nemo's action updates. */
     position = view_position + 1;
     if (arrange != NULL)
         gtk_menu_reorder_child(menu, arrange, position++);
-    gtk_menu_reorder_child(menu, reload, position++);
+    gtk_menu_reorder_child(menu, refresh, position++);
     gtk_menu_reorder_child(menu, paste, position);
     if (background != NULL)
         gtk_menu_reorder_child(menu, background, -1);
@@ -90,4 +96,21 @@ gtk_menu_popup(GtkMenu *menu, GtkWidget *parent_menu_shell,
     void (*popup)(GtkMenu *, GtkWidget *, GtkWidget *, GtkMenuPositionFunc,
                   gpointer, guint, guint32) = original;
     popup(menu, parent_menu_shell, parent_menu_item, func, data, button, activate_time);
+}
+
+void
+gtk_menu_popup_at_pointer(GtkMenu *menu, const GdkEvent *trigger_event)
+{
+    static gpointer original;
+
+    if (g_once_init_enter(&original)) {
+        gpointer function = dlsym(RTLD_NEXT, "gtk_menu_popup_at_pointer");
+        g_assert(function != NULL);
+        g_once_init_leave(&original, function);
+    }
+
+    reorder_desktop_background_menu(menu);
+
+    void (*popup)(GtkMenu *, const GdkEvent *) = original;
+    popup(menu, trigger_event);
 }

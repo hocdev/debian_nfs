@@ -55,7 +55,7 @@
 	</menu>
 	<menu action="View">
 		<menuitem name="Stop" action="Stop"/>
-		<menuitem name="Reload" action="Reload"/>
+		<menuitem name="Refresh" action="Refresh"/>
 		<separator/>
 		<placeholder name="Show Hide Placeholder">
 			<menu action="Sidebar List">

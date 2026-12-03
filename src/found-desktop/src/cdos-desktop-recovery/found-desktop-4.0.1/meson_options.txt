@@ -1,0 +1,41 @@
+option('alsa',
+  type: 'boolean',
+  value: true,
+  description: 'Build ALSA support.'
+)
+
+option('static_gvc',
+  type: 'boolean',
+  value: false,
+  description: 'Build GVC as a static library.'
+)
+
+option('static_st',
+  type: 'boolean',
+  value: false,
+  description: 'Build St as a static library.'
+)
+
+option('introspection',
+  type: 'boolean',
+  value: false,
+  description: 'Build gobject-introspection support'
+)
+
+option('gtk_doc',
+  type: 'boolean',
+  value: false,
+  description: 'Build API reference.'
+)
+
+option('enable_recorder',
+  type: 'boolean',
+  value: false,
+  description: 'Enable screen recorder.'
+)
+
+option('tests',
+  type: 'boolean',
+  value: true,
+  description: 'Enable tests globally.'
+)
