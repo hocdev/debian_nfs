@@ -254,8 +254,6 @@ if get_option('gtk_doc')
   subdir('docs/reference')
 endif
 
-meson.add_install_script('data/meson-postinstall.sh')
-
 #summary_build = {
 #  'buildtype': get_option('buildtype'),
 #  'debug': get_option('debug'),
