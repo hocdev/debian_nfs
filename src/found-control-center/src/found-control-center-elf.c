@@ -11,15 +11,6 @@ typedef struct {
     gsize entry_size;
 } PanelTable;
 
-typedef gboolean (*Patch)(guint8 *elf, const char *resources, GError **error);
-
-typedef struct {
-    const char *path;
-    const char *original_sha256;
-    const char *patched_sha256;
-    Patch patch;
-} Executable;
-
 static gboolean
 check_sha256(const char *path, const guint8 *data, gsize size,
              const char *expected, GError **error)
@@ -161,77 +152,44 @@ patch_control_center(guint8 *elf, const char *resources, GError **error)
 }
 
 static gboolean
-patch_search_provider(guint8 *elf, const char *resources G_GNUC_UNUSED,
-                      GError **error G_GNUC_UNUSED)
-{
-    static const PanelTable tables[] = { { 0x16108, 0x17108, 20, 8 } };
-    static const gsize brand_offsets[] = { 0xb958, 0xb9b4 };
-
-    elf[0x16048] = 28;
-    memset(elf + 0xb621, 0, sizeof("info-contact") - 1);
-    remove_contact_panel(elf, tables, G_N_ELEMENTS(tables), 0x2950, 0xb28, 0x15960);
-    replace_brand(elf, brand_offsets, G_N_ELEMENTS(brand_offsets));
-    return TRUE;
-}
-
-static gboolean
 rebuild(const char *original, const char *output, const char *resources, GError **error)
 {
-    static const Executable executables[] = {
-        {
-            "usr/bin/found-control-center",
-            "ea8f8332488e31be7cebf52e698073a8d0c2081f4154fd99059872e592f66a90",
-            "d65ab34d0a404ec482d8fffd6303355f8d5480b486a2b08667540aa01e23409f",
-            patch_control_center,
-        },
-        {
-            "usr/libexec/gnome-control-center-search-provider",
-            "16707e8d090baed2bdf3b72b804001301f3d20ec46ca7ac128205e3850de267b",
-            "b693f02923353f0018f8c7353c3048a3adc8394c3e3e8e57995045c38e061ff0",
-            patch_search_provider,
-        },
-    };
-    g_autoptr(GPtrArray) images = g_ptr_array_new_with_free_func(g_free);
-    gsize sizes[G_N_ELEMENTS(executables)];
+    static const char relative[] = "usr/bin/found-control-center";
+    static const char original_sha256[] =
+        "ea8f8332488e31be7cebf52e698073a8d0c2081f4154fd99059872e592f66a90";
+    static const char patched_sha256[] =
+        "d65ab34d0a404ec482d8fffd6303355f8d5480b486a2b08667540aa01e23409f";
+    g_autofree char *source = g_build_filename(original, relative, NULL);
+    g_autofree char *target = g_build_filename(output, relative, NULL);
+    g_autofree char *directory = g_path_get_dirname(target);
+    g_autofree char *data = NULL;
+    gsize size;
+    GStatBuf source_stat, target_stat;
 
-    /* Validate both inputs and results before writing either executable. */
-    for (gsize i = 0; i < G_N_ELEMENTS(executables); i++) {
-        const Executable *executable = &executables[i];
-        g_autofree char *source = g_build_filename(original, executable->path, NULL);
-        g_autofree char *target = g_build_filename(output, executable->path, NULL);
-        g_autofree char *data = NULL;
-        GStatBuf source_stat, target_stat;
-        if (g_stat(source, &source_stat) == 0 && g_stat(target, &target_stat) == 0 &&
-            source_stat.st_dev == target_stat.st_dev && source_stat.st_ino == target_stat.st_ino) {
-            g_set_error(error, G_FILE_ERROR, G_FILE_ERROR_INVAL,
-                        "%s: use a separate output directory", target);
-            return FALSE;
-        }
-        if (!g_file_get_contents(source, &data, &sizes[i], error) ||
-            !check_sha256(source, (guint8 *) data, sizes[i], executable->original_sha256, error) ||
-            !executable->patch((guint8 *) data, resources, error) ||
-            !check_sha256(target, (guint8 *) data, sizes[i], executable->patched_sha256, error))
-            return FALSE;
-
-        g_ptr_array_add(images, g_steal_pointer(&data));
+    if (g_stat(source, &source_stat) == 0 && g_stat(target, &target_stat) == 0 &&
+        source_stat.st_dev == target_stat.st_dev && source_stat.st_ino == target_stat.st_ino) {
+        g_set_error(error, G_FILE_ERROR, G_FILE_ERROR_INVAL,
+                    "%s: use a separate output directory", target);
+        return FALSE;
     }
 
-    for (gsize i = 0; i < G_N_ELEMENTS(executables); i++) {
-        g_autofree char *target = g_build_filename(output, executables[i].path, NULL);
-        g_autofree char *directory = g_path_get_dirname(target);
-        if (g_mkdir_with_parents(directory, 0755) != 0) {
-            g_set_error(error, G_FILE_ERROR, g_file_error_from_errno(errno),
-                        "%s: %s", directory, g_strerror(errno));
-            return FALSE;
-        }
-        if (!g_file_set_contents_full(target, g_ptr_array_index(images, i), sizes[i],
-                                      G_FILE_SET_CONTENTS_CONSISTENT, 0755, error))
-            return FALSE;
-        if (g_chmod(target, 0755) != 0) {
-            g_set_error(error, G_FILE_ERROR, g_file_error_from_errno(errno),
-                        "%s: %s", target, g_strerror(errno));
-            return FALSE;
-        }
+    if (!g_file_get_contents(source, &data, &size, error) ||
+        !check_sha256(source, (guint8 *) data, size, original_sha256, error) ||
+        !patch_control_center((guint8 *) data, resources, error) ||
+        !check_sha256(target, (guint8 *) data, size, patched_sha256, error))
+        return FALSE;
+
+    if (g_mkdir_with_parents(directory, 0755) != 0) {
+        g_set_error(error, G_FILE_ERROR, g_file_error_from_errno(errno),
+                    "%s: %s", directory, g_strerror(errno));
+        return FALSE;
+    }
+    if (!g_file_set_contents_full(target, data, size, G_FILE_SET_CONTENTS_CONSISTENT, 0755, error))
+        return FALSE;
+    if (g_chmod(target, 0755) != 0) {
+        g_set_error(error, G_FILE_ERROR, g_file_error_from_errno(errno),
+                    "%s: %s", target, g_strerror(errno));
+        return FALSE;
     }
     return TRUE;
 }
