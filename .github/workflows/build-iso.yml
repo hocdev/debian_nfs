@@ -32,9 +32,6 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v6
 
-      - name: Fetch original Found Control Center package revision
-        run: git fetch --no-tags --depth=1 origin edc53ec75e2f4a5703fed53580c298d933f3673b
-
       - name: Restore cached VOS base and APT packages
         uses: actions/cache@v5
         with:
@@ -75,7 +72,9 @@ jobs:
               g++ gettext binutils-dev libaccountsservice-dev libcaribou-dev libgnome-menu-3-dev libpolkit-agent-1-dev libsecret-1-dev libstartup-notification0-dev \
               gnome-settings-daemon-dev libgnome-desktop-3-dev libcanberra-dev libdrm-dev libgbm-dev libinput-dev libwayland-dev wayland-protocols \
               libx11-xcb-dev libxcb-res0-dev libxcb-xkb-dev libxinerama-dev libxkbcommon-x11-dev libxkbfile-dev xcvt xwayland \
-              libgail-3-dev libexif-dev libexempi-dev libselinux1-dev
+              libgail-3-dev libexif-dev libexempi-dev libselinux1-dev libffmpegthumbnailer-dev libpoppler-glib-dev gtk-update-icon-cache \
+              debhelper cmake extra-cmake-modules fcitx5-modules-dev libfcitx5config-dev libfcitx5utils-dev libevdev-dev libdbus-1-dev libxcb-xtest0-dev qt6-base-dev qt6-declarative-dev libqt6opengl6-dev libwayland-bin libfcitx5core-dev curl \
+              libhandy-1-dev libgoa-1.0-dev libgoa-backend-1.0-dev libgnome-bluetooth-dev libcolord-gtk-dev libgrilo-0.3-dev libgsound-dev libgtop2-dev libibus-1.0-dev libkrb5-dev libmate-desktop-dev libmm-glib-dev libpwquality-dev libsmbclient-dev libudisks2-dev
             chmod +x src/build.sh
             ./src/build.sh
             count=0
@@ -200,6 +199,37 @@ jobs:
                 libgail-3-dev \
                 libexif-dev \
                 libexempi-dev \
+                libffmpegthumbnailer-dev \
+                libpoppler-glib-dev \
+                gtk-update-icon-cache \
+                debhelper \
+                cmake \
+                extra-cmake-modules \
+                fcitx5-modules-dev \
+                libfcitx5config-dev \
+                libfcitx5utils-dev \
+                libevdev-dev \
+                libdbus-1-dev \
+                libxcb-xtest0-dev \
+                qt6-base-dev \
+                qt6-declarative-dev \
+                libqt6opengl6-dev \
+                libwayland-bin \
+                libhandy-1-dev \
+                libgoa-1.0-dev \
+                libgoa-backend-1.0-dev \
+                libgnome-bluetooth-dev \
+                libcolord-gtk-dev \
+                libgrilo-0.3-dev \
+                libgsound-dev \
+                libgtop2-dev \
+                libibus-1.0-dev \
+                libkrb5-dev \
+                libmate-desktop-dev \
+                libmm-glib-dev \
+                libpwquality-dev \
+                libsmbclient-dev \
+                libudisks2-dev \
                 libselinux1-dev \
                 gettext \
                 curl \

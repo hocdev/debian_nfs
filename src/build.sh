@@ -10,31 +10,6 @@ OUT_DIR="$REPO_ROOT/build/debs"
 source "$SCRIPT_DIR/branding.env"
 mkdir -p "$OUT_DIR"
 
-build_found_control_center() (
-  local source_dir="$1/src"
-  local stage="$2"
-  local work
-  work=$(mktemp -d)
-  trap 'rm -rf -- "$work"' EXIT
-
-  local original="${FOUND_CONTROL_CENTER_ORIGINAL_DIR:-$work/original}"
-  if [ -z "${FOUND_CONTROL_CENTER_ORIGINAL_DIR:-}" ]; then
-    local original_commit="edc53ec75e2f4a5703fed53580c298d933f3673b"
-    local relative=usr/bin/found-control-center
-    mkdir -p "$original/$(dirname "$relative")"
-    if ! git -c safe.directory="$REPO_ROOT" -C "$REPO_ROOT" cat-file blob \
-      "$original_commit:src/found-control-center/$relative" > "$original/$relative"; then
-      echo "Found Control Center requires Git commit $original_commit or FOUND_CONTROL_CENTER_ORIGINAL_DIR." >&2
-      exit 1
-    fi
-  fi
-
-  gcc -std=c11 -O2 -Wall -Wextra -Werror \
-    $(pkg-config --cflags glib-2.0) "$source_dir/found-control-center-elf.c" \
-    $(pkg-config --libs glib-2.0) -o "$work/found-control-center-elf" || exit 1
-  "$work/found-control-center-elf" "$original" "$stage" "$source_dir"
-)
-
 build_c_executable() {
   local source_file="$1"
   local executable="$2"
@@ -79,7 +54,8 @@ build_pkg_from_src() (
   rm -f "$stage"/usr/share/locale/zh{,_*}/LC_MESSAGES/*.mo
   case "$name" in
     found-control-center)
-      build_found_control_center "$src_dir" "$stage"
+      bash "$src_dir/src/build.sh" "$stage/usr/bin/found-control-center" \
+        "$desktop_compat_libdir" "$desktop_compat_libdir" || return 1
       bash "$src_dir/src/search-provider/build.sh" \
         "$stage/usr/libexec/gnome-control-center-search-provider"
       build_c_executable "$src_dir/src/cc-remote-login-helper.c" \
@@ -151,7 +127,8 @@ build_pkg_from_src() (
       local hover_lib="libvos-nemo-desktop-style.so.0"
       local nemo_libdir="$stage/usr/lib/x86_64-linux-gnu"
       mkdir -p "$nemo_libdir" || return 1
-      bash "$src_dir/src/dialogs/build.sh" "$stage/usr/bin" "$nemo_dependency_libdir" || return 1
+      bash "$src_dir/src/dialogs/build.sh" "$stage/usr/bin" "$desktop_compat_libdir" \
+        nemo nemo-desktop nemo-open-with nemo-connect-server || return 1
       gcc -O2 -Wall -Wextra -fPIC -shared -Wl,-z,defs -Wl,-soname,"$hover_lib" \
         $(pkg-config --cflags gtk+-3.0) "$src_dir/src/nemo-desktop-hover.c" "$src_dir/src/nemo-desktop-menu.c" \
         $(pkg-config --libs gtk+-3.0) -ldl -o "$nemo_libdir/$hover_lib" || return 1
@@ -166,6 +143,13 @@ build_pkg_from_src() (
       build_c_executable "$src_dir/src/mount-smb.c" "$stage/usr/bin/mount-smb" gio-2.0 || return 1
       build_c_executable "$src_dir/src/nemo-convert-metadata.c" \
         "$stage/usr/lib/x86_64-linux-gnu/nemo/nemo-convert-metadata" gio-2.0 libxml-2.0 || return 1
+      ;;
+    nemo-print)
+      bash "$src_dir/src/build.sh" "$stage/usr/bin" || return 1
+      strip --strip-unneeded "$stage/usr/bin/nemo-print" || return 1
+      ;;
+    found-icon-theme-dark)
+      gtk-update-icon-cache --force --index-only "$stage/usr/share/icons/FoundDark" || return 1
       ;;
     libmutter-6-0)
       bash "$src_dir/src/mutter/build.sh" "$stage/usr/lib/x86_64-linux-gnu/mutter-6" || return 1
@@ -326,15 +310,17 @@ build_pkg_from_src "libnemo-extension1"         "libnemo-extension1_4.8.6-m262+1
 build_pkg_from_src "found-session"              "found-session_3.22.7-m5+1vos5_amd64.deb"
 build_pkg_from_src "found-tools"                "found-tools_4.0.0-m18+1vos5_amd64.deb"
 build_pkg_from_src "found-settings-daemon"      "found-settings-daemon_4.0.4-m19+1vos5_amd64.deb"
-build_pkg_from_src "found-control-center"       "found-control-center_1_3.38.5-m120+1vos5_amd64.deb"
 build_pkg_from_src "vos-compat-libs"            "vos-compat-libs_1.0+vos5_amd64.deb"
 for dependency_deb in libfound-gtk3_4.0.0-m3+1vos5_amd64.deb libxapp1_2.0.7-1+vos5_amd64.deb vos-compat-libs_1.0+vos5_amd64.deb; do
-  dpkg-deb -x "$OUT_DIR/$dependency_deb" "$mutter_stage/nemo-dependencies"
+  dpkg-deb -x "$OUT_DIR/$dependency_deb" "$mutter_stage/desktop-dependencies"
 done
-nemo_dependency_libdir="$mutter_stage/nemo-dependencies/usr/lib/x86_64-linux-gnu"
+desktop_compat_libdir="$mutter_stage/desktop-dependencies/usr/lib/x86_64-linux-gnu"
+build_pkg_from_src "found-control-center"       "found-control-center_1_3.38.5-m120+1vos5_amd64.deb"
 build_pkg_from_src "nemo"                       "nemo_4.8.6-m262+1vos5_amd64.deb"
 build_pkg_from_src "found-icon-theme-dark"      "found-icon-theme-dark_4.0.6-m10+1vos5_all.deb"
 build_pkg_from_src "vos-installer"              "vos-installer_1.0.0+1vos5_amd64.deb"
+
+bash "$SRC_ROOT/fcitx5-lotus/build.sh" "$OUT_DIR"
 
 echo "=== 3. Built packages in $OUT_DIR ==="
 ls -lh "$OUT_DIR"
