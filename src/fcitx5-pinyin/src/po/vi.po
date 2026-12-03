@@ -1,0 +1,1074 @@
+# Vietnamese translation for fcitx5-chinese-addons.
+# Copyright (C) 2026 THE PACKAGE'S COPYRIGHT HOLDER
+# This file is distributed under the same license as the fcitx5-chinese-addons package.
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: fcitx5-chinese-addons\n"
+"Report-Msgid-Bugs-To: fcitx-dev@googlegroups.com\n"
+"POT-Creation-Date: 2022-11-11 20:25+0000\n"
+"PO-Revision-Date: 2026-12-03 16:15+0700\n"
+"Last-Translator: Vietnamese Translation Team\n"
+"Language-Team: Vietnamese <vi@li.org>\n"
+"Language: vi\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=1; plural=0;\n"
+
+#: im/table/state.cpp:1011
+msgid " Return for "
+msgstr " Enter để nhập "
+
+#: im/table/state.cpp:1008
+msgid " for "
+msgstr " để nhập "
+
+#: gui/pinyindictmanager/pinyindictmanager.cpp:138
+msgid "%1 already exists, do you want to overwrite this dictionary?"
+msgstr "%1 đã tồn tại, bạn có muốn ghi đè từ điển này không?"
+
+#: gui/pinyindictmanager/filedownloader.cpp:71
+msgid "%1% Downloaded."
+msgstr "Đã tải xuống %1%."
+
+#: gui/pinyindictmanager/pinyindictmanager.cpp:37
+msgid "&Browse Sogou Cell Dictionary Online"
+msgstr "&Duyệt từ điển tế bào Sogou trực tuyến"
+
+#. i18n: file: gui/pinyindictmanager/pinyindictmanager.ui:55
+#. i18n: ectx: property (text), widget (QPushButton, clearDictButton_)
+#: rc.cpp:24
+#, kde-format
+msgid "&Clear Dict"
+msgstr "&Xóa trắng từ điển"
+
+#: gui/pinyindictmanager/pinyindictmanager.cpp:44
+msgid "&Clear User Data"
+msgstr "&Xóa dữ liệu người dùng"
+
+#. i18n: file: gui/pinyindictmanager/pinyindictmanager.ui:22
+#. i18n: ectx: property (text), widget (QPushButton, importButton_)
+#: rc.cpp:15
+#, kde-format
+msgid "&Import"
+msgstr "&Nhập"
+
+#. i18n: file: gui/pinyindictmanager/pinyindictmanager.ui:33
+#. i18n: ectx: property (text), widget (QPushButton, removeButton_)
+#: rc.cpp:18
+#, kde-format
+msgid "&Remove"
+msgstr "&Xóa"
+
+#: im/pinyin/pinyin.h:69
+msgid "ABC"
+msgstr "ABC"
+
+#: im/pinyin/pinyin.h:136
+msgid "Action when switching input method"
+msgstr "Hành động khi chuyển đổi bộ gõ"
+
+#: org.fcitx.Fcitx5.Addon.ChineseAddons.metainfo.xml.in:8
+msgid ""
+"Add support for Pinyin, Table and many other Chinese related functionality "
+"to Fcitx"
+msgstr ""
+"Thêm hỗ trợ cho Bính âm, Bảng mã và nhiều tính năng liên quan đến tiếng "
+"Trung khác cho Fcitx"
+
+#: im/table/ime.h:233
+msgid ""
+"After committing every character, learn the new phrase based on the input "
+"history. If certain word is seen for multiple times or selected by user "
+"once, it will be added as user phrase. -1 means the maximum code length of "
+"the table. 0 means disable this feature. "
+msgstr ""
+"Sau khi nhập mỗi ký tự, học cụm từ mới dựa trên lịch sử gõ. Nếu một từ xuất "
+"hiện nhiều lần hoặc được người dùng chọn một lần, từ đó sẽ được thêm làm cụm "
+"từ người dùng. -1 nghĩa là độ dài mã tối đa của bảng mã. 0 nghĩa là tắt tính "
+"năng này. "
+
+#: modules/punctuation/punctuation.h:41
+msgid "Alternative Mapping"
+msgstr "Ánh xạ thay thế"
+
+#: gui/pinyindictmanager/pinyindictmanager.cpp:363
+msgid "Are you sure to delete %1?"
+msgstr "Bạn có chắc chắn muốn xóa %1 không?"
+
+#: gui/pinyindictmanager/pinyindictmanager.cpp:331
+msgid "Are you sure to delete all dictionaries?"
+msgstr "Bạn có chắc chắn muốn xóa tất cả từ điển không?"
+
+#: im/table/ime.h:228
+msgid "Auto phrase length"
+msgstr "Độ dài cụm từ tự động"
+
+#: im/table/ime.h:274
+msgid "Auto rule set"
+msgstr "Tập quy tắc tự động"
+
+#: im/table/ime.h:174
+msgid "Auto select candidate"
+msgstr "Tự động chọn ứng viên"
+
+#: im/table/ime.h:200
+msgid "Auto select when no match is found"
+msgstr "Tự động chọn khi không tìm thấy kết quả khớp"
+
+#: modules/cloudpinyin/cloudpinyin.h:33
+msgid "Backend"
+msgstr "Dịch vụ nền"
+
+#: im/table/qxm.conf.in.in:3
+msgid "Bingchan"
+msgstr "Băng Thiền"
+
+#: gui/pinyindictmanager/browserdialog.cpp:66
+msgid "Browse Sogou Cell Dict repository"
+msgstr "Duyệt kho từ điển tế bào Sogou"
+
+#: im/table/ime.h:271
+msgid "Candidate List orientation"
+msgstr "Hướng danh sách ứng viên"
+
+#: im/table/cangjie.conf.in.in:3
+msgid "Cangjie"
+msgstr "Thương Hiệt"
+
+#: org.fcitx.Fcitx5.Addon.ChineseAddons.metainfo.xml.in:7
+msgid "Chinese Addons"
+msgstr "Tiện ích mở rộng tiếng Trung"
+
+#: im/pinyin/pinyin.h:186
+msgid "Choose Character from Phrase"
+msgstr "Chọn ký tự từ cụm từ"
+
+#: im/pinyin/pinyin.h:61
+msgid "Clear"
+msgstr "Xóa"
+
+#: gui/pinyindictmanager/pinyindictmanager.cpp:45
+msgid "Clear &All Data"
+msgstr "Xóa &toàn bộ dữ liệu"
+
+#: im/pinyin/pinyin.h:214 modules/cloudpinyin/cloudpinyin.conf.in.in:3
+msgid "Cloud Pinyin"
+msgstr "Bính âm đám mây"
+
+#: im/pinyin/pinyin.h:118
+msgid "Cloud Pinyin Index"
+msgstr "Vị trí ứng viên Bính âm đám mây"
+
+#: im/pinyin/pinyin.cpp:1076
+msgid "Cloud Pinyin Status"
+msgstr "Trạng thái Bính âm đám mây"
+
+#: im/pinyin/pinyin.cpp:1078
+msgid "Cloud Pinyin is disabled."
+msgstr "Đã tắt Bính âm đám mây."
+
+#: im/pinyin/pinyin.cpp:1077
+msgid "Cloud Pinyin is enabled."
+msgstr "Đã bật Bính âm đám mây."
+
+#: im/table/ime.h:98
+msgid "Commit Invalid Segment"
+msgstr "Nhập đoạn không hợp lệ"
+
+#: im/table/ime.h:90
+msgid "Commit after auto select candidates"
+msgstr "Nhập sau khi tự động chọn ứng viên"
+
+#: im/table/ime.h:94
+msgid "Commit buffer when deactivating input method"
+msgstr "Nhập bộ đệm khi tắt bộ gõ"
+
+#: im/pinyin/pinyin.h:62
+msgid "Commit current preedit"
+msgstr "Nhập chuỗi đang gõ hiện tại"
+
+#: im/pinyin/pinyin.h:63
+msgid "Commit default selection"
+msgstr "Nhập lựa chọn mặc định"
+
+#: im/table/ime.h:103
+msgid ""
+"Commit the segment that does not exist in the table. This option is useful "
+"for some latin/compose based table."
+msgstr ""
+"Nhập đoạn không tồn tại trong bảng mã. Tùy chọn này hữu ích cho một số bảng "
+"mã dựa trên ký tự Latin/tổ hợp."
+
+#: im/pinyin/pinyin.h:75
+msgid "Common Typo"
+msgstr "Sửa lỗi gõ thường gặp"
+
+#: gui/pinyindictmanager/pinyindictmanager.cpp:330
+#: gui/pinyindictmanager/pinyindictmanager.cpp:362
+msgid "Confirm deletion"
+msgstr "Xác nhận xóa"
+
+#: gui/pinyindictmanager/processrunner.cpp:50
+msgid "Convert failed."
+msgstr "Chuyển đổi thất bại."
+
+#: gui/pinyindictmanager/processrunner.cpp:44
+#: gui/pinyindictmanager/renamefile.cpp:34
+msgid "Converter crashed."
+msgstr "Trình chuyển đổi gặp sự cố."
+
+#: im/table/state.cpp:699
+msgid "Could not find pinyin."
+msgstr "Không tìm thấy Bính âm."
+
+#: gui/pinyindictmanager/pinyindictmanager.cpp:111
+#: gui/pinyindictmanager/pinyindictmanager.cpp:222
+#: gui/pinyindictmanager/pinyindictmanager.cpp:281
+msgid "Create directory failed. Please check the permission or disk space."
+msgstr "Tạo thư mục thất bại. Vui lòng kiểm tra quyền truy cập hoặc dung lượng ổ đĩa."
+
+#: gui/pinyindictmanager/filedownloader.cpp:23
+msgid "Create temporary file failed."
+msgstr "Tạo tệp tạm thất bại."
+
+#: gui/pinyindictmanager/pinyindictmanager.cpp:122
+msgid "Creating temp file failed. Please check the permission or disk space."
+msgstr "Tạo tệp tạm thất bại. Vui lòng kiểm tra quyền truy cập hoặc dung lượng ổ đĩa."
+
+#: im/pinyin/pinyin.h:71
+msgid "Custom"
+msgstr "Tùy chỉnh"
+
+#. i18n: file: gui/pinyindictmanager/browserdialog_webkit.ui:14
+#. i18n: ectx: property (windowTitle), widget (QDialog, BrowserDialog)
+#. i18n: file: gui/pinyindictmanager/browserdialog.ui:14
+#. i18n: ectx: property (windowTitle), widget (QDialog, BrowserDialog)
+#: rc.cpp:3 rc.cpp:9
+#, kde-format
+msgid "Dialog"
+msgstr "Hộp thoại"
+
+#: im/table/db.conf.in.in:3
+msgid "Dianbaoma"
+msgstr "Mã điện báo"
+
+#: im/pinyin/pinyin.h:205
+msgid "Dictionaries"
+msgstr "Từ điển"
+
+#: gui/pinyindictmanager/pinyindictmanager.cpp:137
+msgid "Dictionary already exists"
+msgstr "Từ điển đã tồn tại"
+
+#: im/table/ime.h:263
+msgid "Display Hint for word"
+msgstr "Hiển thị gợi ý cho từ"
+
+#: im/table/ime.h:265
+msgid "Display custom hint"
+msgstr "Hiển thị gợi ý tùy chỉnh"
+
+#: im/pinyin/pinyin.cpp:867
+msgid ""
+"Do you want to enable cloudpinyin now for better prediction? You can always "
+"toggle it later in configuration or by pressing {}."
+msgstr ""
+"Bạn có muốn bật Bính âm đám mây ngay bây giờ để dự đoán tốt hơn không? Bạn "
+"luôn có thể bật/tắt tính năng này sau trong phần cấu hình hoặc bằng cách "
+"nhấn {}."
+
+#: im/pinyin/pinyin.cpp:862
+msgid ""
+"Do you want to enable cloudpinyin now for better prediction? You can always "
+"toggle it later in configuration."
+msgstr ""
+"Bạn có muốn bật Bính âm đám mây ngay bây giờ để dự đoán tốt hơn không? Bạn "
+"luôn có thể bật/tắt tính năng này sau trong phần cấu hình."
+
+#: im/table/ime.h:138
+msgid "Don't sort word shorter than"
+msgstr "Không sắp xếp từ ngắn hơn"
+
+#: gui/pinyindictmanager/filedownloader.cpp:78
+msgid "Download Finished"
+msgstr "Tải xuống hoàn tất"
+
+#: gui/pinyindictmanager/filedownloader.cpp:40
+msgid "Download started."
+msgstr "Đã bắt đầu tải xuống."
+
+#: im/pinyin/pinyin.h:111
+msgid "Enable Chaizi"
+msgstr "Bật Chiết tự (Chaizi)"
+
+#: im/pinyin/pinyin.h:113
+msgid "Enable Characters in Unicode CJK Extension B"
+msgstr "Bật ký tự trong Unicode CJK mở rộng B"
+
+#: im/pinyin/pinyin.h:116
+msgid "Enable Cloud Pinyin"
+msgstr "Bật Bính âm đám mây"
+
+#: im/pinyin/pinyin.cpp:876
+msgid "Enable Cloudpinyin"
+msgstr "Bật Bính âm đám mây"
+
+#: im/pinyin/pinyin.h:110
+msgid "Enable Emoji"
+msgstr "Bật biểu tượng cảm xúc (Emoji)"
+
+#: im/table/engine.h:43 im/pinyin/pinyin.h:129
+msgid "Enable Prediction"
+msgstr "Bật dự đoán từ"
+
+#: im/pinyin/pinyin.h:109
+msgid "Enable Spell"
+msgstr "Bật kiểm tra chính tả"
+
+#: modules/chttrans/chttrans.h:33
+msgid "Enabled Input Methods"
+msgstr "Các bộ gõ đã bật"
+
+#: im/table/ime.h:224
+msgid "End key"
+msgstr "Phím kết thúc"
+
+#: im/pinyin/pinyin.h:234
+msgid "Enter a string from the list will make it enter quickphrase mode."
+msgstr "Nhập một chuỗi trong danh sách sẽ chuyển sang chế độ cụm từ nhanh."
+
+#: modules/punctuation/punctuation.h:49
+msgid "Entries"
+msgstr "Các mục"
+
+#: im/table/erbi.conf.in.in:3
+msgid "Erbi"
+msgstr "Nhị bút"
+
+#: gui/pinyindictmanager/pinyindictmanager.cpp:372
+msgid "Error while deleting %1."
+msgstr "Lỗi khi xóa %1."
+
+#: im/table/ime.h:261
+msgid "Exact Match"
+msgstr "Khớp chính xác"
+
+#: modules/pinyinhelper/pinyinhelper.conf.in.in:3
+msgid "Extra Pinyin functionality"
+msgstr "Tính năng Bính âm bổ sung"
+
+#: gui/pinyindictmanager/pinyindictmanager.cpp:110
+msgid "Failed to create directory"
+msgstr "Không thể tạo thư mục"
+
+#: gui/pinyindictmanager/filedownloader.cpp:36
+msgid "Failed to create request."
+msgstr "Không thể tạo yêu cầu."
+
+#: gui/pinyindictmanager/pinyindictmanager.cpp:121
+msgid "Failed to create temp file"
+msgstr "Không thể tạo tệp tạm"
+
+#: gui/pinyindictmanager/pinyindictmanager.cpp:221
+#: gui/pinyindictmanager/pinyindictmanager.cpp:280
+msgid "Failed to get runtime directory"
+msgstr "Không thể lấy thư mục thời gian chạy"
+
+#: im/table/ime.h:23
+msgid "Fast"
+msgstr "Nhanh"
+
+#: im/table/ime.h:37
+msgid "File"
+msgstr "Tệp"
+
+#: gui/pinyindictmanager/pinyindictmanager.cpp:371
+msgid "File Operation Failed"
+msgstr "Thao tác tệp thất bại"
+
+#: im/pinyin/pinyin.h:195
+msgid "Filter by stroke"
+msgstr "Lọc theo nét chữ"
+
+#: im/table/ime.h:109
+msgid "First candidate as Preedit"
+msgstr "Dùng ứng viên đầu tiên làm chuỗi đang gõ"
+
+#: im/table/ime.h:113 im/pinyin/pinyin.h:125
+msgid "Fix embedded preedit cursor at the beginning of the preedit"
+msgstr "Cố định con trỏ chuỗi đang gõ nhúng ở đầu chuỗi"
+
+#: im/table/engine.h:34 im/pinyin/pinyin.h:140
+msgid "Forget word"
+msgstr "Quên từ"
+
+#: im/table/ime.h:23
+msgid "Freq"
+msgstr "Tần suất"
+
+#: gui/pinyindictmanager/pinyindictmanager.cpp:34
+msgid "From &File"
+msgstr "Từ &tệp"
+
+#: gui/pinyindictmanager/pinyindictmanager.cpp:35
+msgid "From &Sogou Cell Dictionary File"
+msgstr "Từ tệp từ điển tế bào &Sogou"
+
+#: modules/fullwidth/fullwidth.cpp:73 modules/fullwidth/fullwidth.h:29
+msgid "Full width Character"
+msgstr "Ký tự toàn giác"
+
+#: modules/fullwidth/fullwidth.cpp:75
+msgid "Full width Character is disabled."
+msgstr "Đã tắt ký tự toàn giác."
+
+#: modules/fullwidth/fullwidth.cpp:74
+msgid "Full width Character is enabled."
+msgstr "Đã bật ký tự toàn giác."
+
+#: modules/fullwidth/fullwidth.cpp:70 modules/fullwidth/fullwidth.conf.in.in:3
+msgid "Full width character"
+msgstr "Ký tự toàn giác"
+
+#: modules/punctuation/punctuation.h:88
+msgid "Full width punctuation"
+msgstr "Dấu câu toàn giác"
+
+#: modules/punctuation/punctuation.cpp:232
+msgid "Full width punctuation is disabled."
+msgstr "Đã tắt dấu câu toàn giác."
+
+#: modules/punctuation/punctuation.cpp:231
+msgid "Full width punctuation is enabled."
+msgstr "Đã bật dấu câu toàn giác."
+
+#: im/pinyin/pinyin.h:236
+msgid "Fuzzy Pinyin Settings"
+msgstr "Cài đặt Bính âm mờ"
+
+#: modules/fullwidth/fullwidth.h:30
+msgid "Half width Character"
+msgstr "Ký tự bán giác"
+
+#: modules/punctuation/punctuation.h:89
+msgid "Half width punctuation"
+msgstr "Dấu câu bán giác"
+
+#: modules/punctuation/punctuation.h:29
+msgid "Half width punctuation after latin letter or number"
+msgstr "Dùng dấu câu bán giác sau chữ cái Latin hoặc số"
+
+#: im/table/ime.h:25
+msgid "Horizontal"
+msgstr "Ngang"
+
+#: im/table/ime.h:136
+msgid "Icon"
+msgstr "Biểu tượng"
+
+#: im/table/ime.h:258
+msgid ""
+"If the value less than 0, means this feature is disabled. If auto phrase is "
+"enabled, selecting auto phrase candidate explicitly will still add the word "
+"as a new user phrase."
+msgstr ""
+"Nếu giá trị nhỏ hơn 0, tính năng này sẽ bị tắt. Nếu cụm từ tự động được bật, "
+"việc chọn trực tiếp ứng viên cụm từ tự động vẫn sẽ thêm từ đó làm cụm từ "
+"người dùng mới."
+
+#: im/table/ime.h:107
+msgid "Ignore built in punctuation"
+msgstr "Bỏ qua dấu câu tích hợp sẵn"
+
+#: im/pinyin/pinyin.h:76
+msgid "Inner Segment (xian -> xi'an)"
+msgstr "Tách âm tiết bên trong (xian -> xi'an)"
+
+#: im/pinyin/pinyin.h:78
+msgid "Inner Segment for Short Pinyin (qie -> qi'e)"
+msgstr "Tách âm tiết bên trong cho Bính âm rút gọn (qie -> qi'e)"
+
+#: gui/pinyindictmanager/pinyindictmanager.cpp:97
+msgid "Input Dictionary Name"
+msgstr "Nhập tên từ điển"
+
+#: modules/punctuation/punctuation.h:38
+msgctxt "Key of the punctuation, e.g. comma"
+msgid "Key"
+msgstr "Phím"
+
+#: im/table/ime.h:123 im/pinyin/pinyin.h:219
+msgid "Key to trigger quickphrase"
+msgstr "Phím kích hoạt cụm từ nhanh"
+
+#: im/table/ime.h:241
+msgid "Learn auto phrase with phrase"
+msgstr "Học cụm từ tự động từ cụm từ"
+
+#: im/table/ime.h:262
+msgid "Learning"
+msgstr "Học từ"
+
+#: im/table/ime.h:178
+msgid "Length limit of selecting the only candidate"
+msgstr "Giới hạn độ dài để chọn ứng viên duy nhất"
+
+#: im/table/engine.h:39
+msgid "Lookup pinyin"
+msgstr "Tra cứu Bính âm"
+
+#: im/pinyin/pinyin.h:68
+msgid "MS"
+msgstr "Microsoft"
+
+#: modules/punctuation/punctuation.h:39
+msgid "Mapping"
+msgstr "Ánh xạ"
+
+#: im/table/ime.h:249
+msgid "Marker for auto phrase in the candidates"
+msgstr "Ký hiệu đánh dấu cụm từ tự động trong danh sách ứng viên"
+
+#: im/pinyin/pinyin.h:81
+msgid "Match partial finals (e -> en, eng, ei)"
+msgstr "Khớp vần một phần (e -> en, eng, ei)"
+
+#: im/pinyin/pinyin.h:85
+msgid "Match partial shuangpin if input length is longer than 4"
+msgstr "Khớp Song bính một phần nếu độ dài nhập lớn hơn 4"
+
+#: modules/cloudpinyin/cloudpinyin.h:32
+msgid "Minimum Pinyin Length"
+msgstr "Độ dài Bính âm tối thiểu"
+
+#: im/table/engine.h:29
+msgid "Modify dictionary"
+msgstr "Chỉnh sửa từ điển"
+
+#: gui/pinyindictmanager/pinyindictmanager.cpp:97
+msgid "New Dictionary Name:"
+msgstr "Tên từ điển mới:"
+
+#: im/table/ime.h:59 im/pinyin/pinyin.h:164
+msgid "Next Candidate"
+msgstr "Ứng viên tiếp theo"
+
+#: im/pinyin/pinyin.h:152
+msgid "Next Page"
+msgstr "Trang tiếp theo"
+
+#: im/table/ime.h:47
+msgid "Next page"
+msgstr "Trang tiếp theo"
+
+#: im/table/ime.h:23 im/pinyin/pinyin.cpp:873
+msgid "No"
+msgstr "Không"
+
+#: gui/pinyindictmanager/browserdialog.cpp:116
+msgid "No browsing outside pinyin.sogou.com, now redirect to home page."
+msgstr "Không thể duyệt ngoài pinyin.sogou.com, đang chuyển hướng về trang chủ."
+
+#: im/table/engine.cpp:132
+msgid "Not available"
+msgstr "Không khả dụng"
+
+#: im/table/ime.h:24
+msgid "Not set"
+msgstr "Chưa đặt"
+
+#: im/pinyin/pinyin.h:199
+msgid "Number of Sentences"
+msgstr "Số lượng câu"
+
+#: modules/chttrans/chttrans.h:37
+msgid "OpenCC profile for Simplified to Traditional"
+msgstr "Cấu hình OpenCC cho Giản thể sang Phồn thể"
+
+#: modules/chttrans/chttrans.h:40
+msgid "OpenCC profile for Traditional to Simplified"
+msgstr "Cấu hình OpenCC cho Phồn thể sang Giản thể"
+
+#: im/table/ime.h:140
+msgid "Order policy"
+msgstr "Quy tắc sắp xếp"
+
+#: im/table/ime.h:159
+msgid ""
+"Order the candidate based on the word you already typed. You may want to "
+"disable this option if you want the candidate order to be stable regardless "
+"of the history."
+msgstr ""
+"Sắp xếp ứng viên dựa trên từ bạn đã gõ. Bạn có thể tắt tùy chọn này nếu muốn "
+"thứ tự ứng viên cố định bất kể lịch sử gõ."
+
+#: im/table/ime.h:83 im/pinyin/pinyin.h:107
+msgid "Page size"
+msgstr "Kích thước trang"
+
+#: im/pinyin/pinyin.cpp:876 im/pinyin/pinyin.cpp:1075
+#: im/pinyin/pinyin-addon.conf.in.in:3 im/pinyin/pinyin.conf.in:3
+msgid "Pinyin"
+msgstr "Bính âm"
+
+#: gui/pinyindictmanager/pinyindictmanager.cpp:90
+msgid "Pinyin dictionary manager"
+msgstr "Trình quản lý từ điển Bính âm"
+
+#: im/pinyin/pinyin.h:70
+msgid "PinyinJiajia"
+msgstr "Bính âm Gia Gia"
+
+#: im/table/state.cpp:685
+msgid "Please use this functionality after typing some text."
+msgstr "Vui lòng sử dụng tính năng này sau khi đã gõ một số văn bản."
+
+#: im/table/engine.cpp:73 im/pinyin/pinyin.cpp:738
+msgid "Prediction"
+msgstr "Dự đoán"
+
+#: im/table/engine.h:45 im/pinyin/pinyin.h:132
+msgid "Prediction Size"
+msgstr "Số lượng từ dự đoán"
+
+#: im/table/ime.h:170
+msgid "Prefix key to trigger Pinyin"
+msgstr "Phím tiền tố để kích hoạt Bính âm"
+
+#: im/table/state.cpp:718
+msgid "Press Backspace to forget."
+msgstr "Nhấn Backspace để quên."
+
+#: im/table/state.cpp:721
+msgid "Press Delete to remove."
+msgstr "Nhấn Delete để xóa."
+
+#: im/table/state.cpp:715
+msgid "Press space or enter to insert."
+msgstr "Nhấn Space hoặc Enter để chèn."
+
+#: im/pinyin/pinyin.cpp:1501
+msgid "Press {} for {}"
+msgstr "Nhấn {} để nhập {}"
+
+#: im/pinyin/pinyin.cpp:1498
+msgid "Press {} for {} and Return for {}"
+msgstr "Nhấn {} để nhập {} và Enter để nhập {}"
+
+#: im/table/ime.h:53
+msgid "Prev Candidate"
+msgstr "Ứng viên trước"
+
+#: im/table/ime.h:41
+msgid "Prev page"
+msgstr "Trang trước"
+
+#: im/pinyin/pinyin.h:158
+msgid "Previous Candidate"
+msgstr "Ứng viên trước"
+
+#: im/pinyin/pinyin.h:146
+msgid "Previous Page"
+msgstr "Trang trước"
+
+#: im/pinyin/pinyin.h:203
+msgid "Prompt long word length when input length over (0 for disable)"
+msgstr "Gợi ý từ dài khi độ dài nhập vượt quá (0 để tắt)"
+
+#: modules/cloudpinyin/cloudpinyin.h:38
+msgid "Proxy"
+msgstr "Proxy"
+
+#: im/pinyin/pinyin.h:208 modules/punctuation/punctuation.cpp:228
+#: modules/punctuation/punctuation.cpp:230
+#: modules/punctuation/punctuation.conf.in.in:3
+msgid "Punctuation"
+msgstr "Dấu câu"
+
+#: im/pinyin/pinyin.h:224
+msgid "Quick Phrase"
+msgstr "Cụm từ nhanh"
+
+#: im/table/ime.h:214
+msgid "Regular expression for auto select when no match is found"
+msgstr "Biểu thức chính quy để tự động chọn khi không tìm thấy kết quả khớp"
+
+#: im/table/ime.h:190
+msgid "Regular expression for selecting the only candidate"
+msgstr "Biểu thức chính quy để chọn ứng viên duy nhất"
+
+#. i18n: file: gui/pinyindictmanager/pinyindictmanager.ui:44
+#. i18n: ectx: property (text), widget (QPushButton, removeAllButton_)
+#: rc.cpp:21
+#, kde-format
+msgid "Remove &All"
+msgstr "Xóa &tất cả"
+
+#: im/table/ime.h:253
+msgid "Save auto phrase after being typed for ... times"
+msgstr "Lưu cụm từ tự động sau khi được gõ ... lần"
+
+#: gui/pinyindictmanager/pinyindictmanager.cpp:198
+msgid "Scel file (*.scel)"
+msgstr "Tệp Scel (*.scel)"
+
+#: im/pinyin/pinyin.h:170
+msgid "Select 2nd Candidate"
+msgstr "Chọn ứng viên thứ 2"
+
+#: im/pinyin/pinyin.h:177
+msgid "Select 3rd Candidate"
+msgstr "Chọn ứng viên thứ 3"
+
+#: gui/pinyindictmanager/pinyindictmanager.cpp:157
+msgid "Select Dictionary File"
+msgstr "Chọn tệp từ điển"
+
+#: im/table/ime.h:65
+msgid "Select Second Candidate"
+msgstr "Chọn ứng viên thứ 2"
+
+#: im/table/ime.h:72
+msgid "Select Third Candidate"
+msgstr "Chọn ứng viên thứ 3"
+
+#: im/table/state.cpp:1257
+msgid "Select candidate to be removed from history:"
+msgstr "Chọn ứng viên cần xóa khỏi lịch sử:"
+
+#: gui/pinyindictmanager/pinyindictmanager.cpp:198
+msgid "Select scel file"
+msgstr "Chọn tệp scel"
+
+#: im/table/ime.h:79
+msgid "Selection"
+msgstr "Phím chọn"
+
+#: im/table/ime.h:267
+msgid "Separator text between hint and candidate"
+msgstr "Ký tự phân cách giữa gợi ý và ứng viên"
+
+#: im/pinyin/pinyin.h:128
+msgid "Show complete pinyin in preedit"
+msgstr "Hiển thị đầy đủ Bính âm trong chuỗi đang gõ"
+
+#: im/pinyin/pinyin.h:106
+msgid "Show current shuangpin mode"
+msgstr "Hiển thị chế độ Song bính hiện tại"
+
+#: im/table/engine.cpp:74 im/pinyin/pinyin.cpp:739
+msgid "Show prediction words"
+msgstr "Hiển thị từ dự đoán"
+
+#: im/pinyin/pinyin.h:121
+msgid "Show preedit within application"
+msgstr "Hiển thị chuỗi đang gõ trong ứng dụng"
+
+#: im/pinyin/shuangpin.conf.in:3
+msgid "Shuangpin"
+msgstr "Song bính"
+
+#: im/pinyin/pinyin.h:103
+msgid "Shuangpin Profile"
+msgstr "Cấu hình Song bính"
+
+#: modules/chttrans/chttrans.h:78
+msgid "Simplified Chinese"
+msgstr "Tiếng Trung giản thể"
+
+#: modules/chttrans/chttrans.cpp:77
+msgid "Simplified Chinese is enabled."
+msgstr "Đã bật tiếng Trung giản thể."
+
+#: im/pinyin/pinyin.h:211 modules/chttrans/chttrans.cpp:71
+#: modules/chttrans/chttrans.conf.in.in:3
+msgid "Simplified and Traditional Chinese Translation"
+msgstr "Chuyển đổi tiếng Trung Giản thể và Phồn thể"
+
+#: im/table/ime.h:154
+msgid "Sort candidates based on current context"
+msgstr "Sắp xếp ứng viên dựa trên ngữ cảnh hiện tại"
+
+#: im/pinyin/pinyin.h:229
+msgid "Strings to trigger quick phrase"
+msgstr "Chuỗi kích hoạt cụm từ nhanh"
+
+#: modules/chttrans/chttrans.cpp:75
+msgid "Switch to Simplified Chinese"
+msgstr "Chuyển sang tiếng Trung giản thể"
+
+#: modules/chttrans/chttrans.cpp:74
+msgid "Switch to Traditional Chinese"
+msgstr "Chuyển sang tiếng Trung phồn thể"
+
+#: im/table/table.conf.in.in:3
+msgid "Table"
+msgstr "Bảng mã"
+
+#: im/table/ime.h:86
+msgid "Table Global Options"
+msgstr "Tùy chọn chung cho Bảng mã"
+
+#: gui/pinyindictmanager/filedownloader.cpp:27
+msgid "Temporary file created."
+msgstr "Đã tạo tệp tạm."
+
+#: im/table/ime.h:129
+msgid "Text to trigger quickphrase"
+msgstr "Văn bản kích hoạt cụm từ nhanh"
+
+#: modules/cloudpinyin/cloudpinyin.h:42
+msgid ""
+"The proxy format must be the one that is supported by cURL. Usually it is in "
+"the format of [scheme]://[host]:[port], e.g. http://localhost:1080."
+msgstr ""
+"Định dạng proxy phải được cURL hỗ trợ. Thông thường có dạng "
+"[giao_thức]://[máy_chủ]:[cổng], ví dụ: http://localhost:1080."
+
+#: modules/cloudpinyin/cloudpinyin.h:29
+msgid "Toggle Key"
+msgstr "Phím bật/tắt"
+
+#: modules/fullwidth/fullwidth.h:19 modules/chttrans/chttrans.h:31
+#: modules/punctuation/punctuation.h:26
+msgid "Toggle key"
+msgstr "Phím bật/tắt"
+
+#: modules/chttrans/chttrans.h:77
+msgid "Traditional Chinese"
+msgstr "Tiếng Trung phồn thể"
+
+#: modules/chttrans/chttrans.cpp:76
+msgid "Traditional Chinese is enabled."
+msgstr "Đã bật tiếng Trung phồn thể."
+
+#: modules/chttrans/chttrans.h:27
+msgid "Translate engine"
+msgstr "Bộ máy chuyển đổi"
+
+#: modules/punctuation/punctuation.h:32
+msgid "Type paired punctuations together (e.g. Quote)"
+msgstr "Tự động ghép cặp dấu câu khi gõ (ví dụ: dấu ngoặc kép)"
+
+#: im/pinyin/pinyin.h:190
+msgid "Use BackSpace to cancel the selection"
+msgstr "Dùng phím BackSpace để hủy lựa chọn"
+
+#: im/pinyin/pinyin.h:182
+msgid "Use Keypad as Selection key"
+msgstr "Dùng bàn phím số làm phím chọn"
+
+#: im/table/state.cpp:691
+msgid "Use Left and Right to select character: "
+msgstr "Dùng phím Trái và Phải để chọn ký tự: "
+
+#: im/table/state.cpp:702
+msgid "Use Left and Right to select text. "
+msgstr "Dùng phím Trái và Phải để chọn văn bản. "
+
+#: im/pinyin/pinyin.h:223
+msgid "Use V to trigger quickphrase"
+msgstr "Dùng phím V để kích hoạt cụm từ nhanh"
+
+#: im/table/ime.h:105
+msgid "Use full width"
+msgstr "Dùng ký tự toàn giác"
+
+#: im/table/ime.h:144
+msgid "Use system language model"
+msgstr "Dùng mô hình ngôn ngữ hệ thống"
+
+#: im/table/ime.h:25
+msgid "Vertical"
+msgstr "Dọc"
+
+#: im/table/wanfeng.conf.in.in:3
+msgid "Wanfeng"
+msgstr "Vạn Phong"
+
+#: im/table/ime.h:133
+msgid ""
+"When a new character is typed, if it matches any character in this string, "
+"all the existing text will be put into quickphrase buffer."
+msgstr ""
+"Khi gõ một ký tự mới, nếu khớp với bất kỳ ký tự nào trong chuỗi này, toàn bộ "
+"văn bản hiện có sẽ được đưa vào bộ đệm cụm từ nhanh."
+
+#: im/table/ime.h:148
+msgid ""
+"When available, system language model will be loaded for given language and "
+"provide ability to give better context based order."
+msgstr ""
+"Khi khả dụng, mô hình ngôn ngữ hệ thống sẽ được tải cho ngôn ngữ tương ứng "
+"và hỗ trợ sắp xếp theo ngữ cảnh tốt hơn."
+
+#: im/table/ime.h:183
+msgid ""
+"When current input length is greater than or equal to the limit and there is "
+"only one candidate available, automatically select this candidate. -1 Means "
+"the maximum code length of the table. 0 means this behavior is disabled."
+msgstr ""
+"Khi độ dài chuỗi nhập hiện tại lớn hơn hoặc bằng giới hạn và chỉ có một ứng "
+"viên duy nhất, tự động chọn ứng viên này. -1 nghĩa là độ dài mã tối đa của "
+"bảng mã. 0 nghĩa là tắt hành vi này."
+
+#: im/table/ime.h:194
+msgid ""
+"When current input matches the regular expression and there is only one "
+"candidate available, automatically select this candidate."
+msgstr ""
+"Khi chuỗi nhập hiện tại khớp với biểu thức chính quy và chỉ có một ứng viên "
+"duy nhất, tự động chọn ứng viên này."
+
+#: im/table/ime.h:205
+msgid ""
+"When typing a new character, if the current input length is greater than or "
+"equal to the limit, and the existing segment with the new character does not "
+"have any matched entries in the table, select the current candidate and then "
+"type in the new character. -1 means the maximum code length of the table. 0 "
+"means this behavior is disabled."
+msgstr ""
+"Khi gõ một ký tự mới, nếu độ dài chuỗi nhập hiện tại lớn hơn hoặc bằng giới "
+"hạn và đoạn hiện có cùng ký tự mới không có mục nào khớp trong bảng mã, hãy "
+"chọn ứng viên hiện tại rồi gõ ký tự mới. -1 nghĩa là độ dài mã tối đa của "
+"bảng mã. 0 nghĩa là tắt hành vi này."
+
+#: im/table/ime.h:219
+msgid ""
+"When typing a new character, if the current input matches the regular "
+"expression and the existing segment with the new character does not have any "
+"matched entries in the table, select the current candidate and then type in "
+"the new character."
+msgstr ""
+"Khi gõ một ký tự mới, nếu chuỗi nhập hiện tại khớp với biểu thức chính quy "
+"và đoạn hiện có cùng ký tự mới không có mục nào khớp trong bảng mã, hãy chọn "
+"ứng viên hiện tại rồi gõ ký tự mới."
+
+#: im/table/ime.h:245
+msgid ""
+"Whether to learn new phrase from other phrases or just single characters."
+msgstr ""
+"Có học cụm từ mới từ các cụm từ khác hay chỉ từ các ký tự đơn lẻ hay không."
+
+#: im/table/ime.h:165
+msgid "Wildcard matching Key"
+msgstr "Phím khớp ký tự đại diện"
+
+#: gui/pinyindictmanager/browserdialog.cpp:115
+msgid "Wrong Link"
+msgstr "Liên kết không hợp lệ"
+
+#: im/table/wbx.conf.in.in:3
+msgid "Wubi"
+msgstr "Ngũ bút"
+
+#: im/table/wbpy.conf.in.in:3
+msgid "Wubi Pinyin"
+msgstr "Ngũ bút Bính âm"
+
+#: im/pinyin/pinyin.h:71
+msgid "Xiaohe"
+msgstr "Tiểu Hạc"
+
+#: im/pinyin/pinyin.cpp:872
+msgid "Yes"
+msgstr "Có"
+
+#: im/pinyin/pinyin.h:70
+msgid "Zhongwenzhixing"
+msgstr "Trung Văn Chi Tinh"
+
+#: im/pinyin/pinyin.h:69
+msgid "Ziguang"
+msgstr "Tử Quang"
+
+#: im/pinyin/pinyin.h:68 im/table/zrm.conf.in.in:3
+msgid "Ziranma"
+msgstr "Tự Nhiên Mã"
+
+#: im/pinyin/pinyin.cpp:1298
+msgid "[Select the word to remove from history]"
+msgstr "[Chọn từ cần xóa khỏi lịch sử]"
+
+#: im/pinyin/pinyin.cpp:1246
+msgid "[Stroke Filtering]"
+msgstr "[Lọc theo nét chữ]"
+
+#. i18n: file: gui/pinyindictmanager/browserdialog_webkit.ui:21
+#. i18n: ectx: property (url), widget (QWebView, webView_)
+#. i18n: file: gui/pinyindictmanager/browserdialog.ui:21
+#. i18n: ectx: property (url), widget (QWebEngineView, webView_)
+#: rc.cpp:6 rc.cpp:12
+#, kde-format
+msgid "about:blank"
+msgstr "about:blank"
+
+#: im/pinyin/pinyin.h:87
+msgid "an <-> ang"
+msgstr "an <-> ang"
+
+#: im/pinyin/pinyin.h:93
+msgid "c <-> ch"
+msgstr "c <-> ch"
+
+#: im/pinyin/pinyin.h:88
+msgid "en <-> eng"
+msgstr "en <-> eng"
+
+#: im/pinyin/pinyin.h:94
+msgid "f <-> h"
+msgstr "f <-> h"
+
+#: im/pinyin/pinyin.h:89
+msgid "ian <-> iang"
+msgstr "ian <-> iang"
+
+#: im/pinyin/pinyin.h:90
+msgid "in <-> ing"
+msgstr "in <-> ing"
+
+#: im/pinyin/pinyin.h:95
+msgid "l <-> n"
+msgstr "l <-> n"
+
+#: im/pinyin/pinyin.h:96
+msgid "s <-> sh"
+msgstr "s <-> sh"
+
+#: im/pinyin/pinyin.h:91
+msgid "u <-> ou"
+msgstr "u <-> ou"
+
+#: im/pinyin/pinyin.h:86
+msgid "u <-> v"
+msgstr "u <-> v"
+
+#: im/pinyin/pinyin.h:92
+msgid "uan <-> uang"
+msgstr "uan <-> uang"
+
+#: im/pinyin/pinyin.h:74
+msgid "ue -> ve"
+msgstr "ue -> ve"
+
+#: im/pinyin/pinyin.h:97
+msgid "z <-> zh"
+msgstr "z <-> zh"
+
+#: im/pinyin/pinyin.cpp:124 modules/pinyinhelper/pinyinhelper.cpp:80
+msgid "{0} ({1})"
+msgstr "{0} ({1})"
+
+#: im/table/state.cpp:736
+msgid "{0} is not in table."
+msgstr "{0} không có trong bảng mã."
+
+#: im/table/state.cpp:725
+msgid "{0}: No corresponding code."
+msgstr "{0}: Không có mã tương ứng."
+
+#: im/table/state.cpp:709 im/table/state.cpp:733
+msgid "{0}: {1}"
+msgstr "{0}: {1}"
