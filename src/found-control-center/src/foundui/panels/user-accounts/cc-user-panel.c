@@ -751,8 +751,8 @@ delete_user (CcUserPanel *self)
                 retain_data_btn = gtk_radio_button_new_with_mnemonic_from_widget (delete_all_btn, _("_Keep the desktop, files, favorites, music and other files under the user.")); 
 
                 gtk_box_pack_start (GTK_BOX (radio_vbox), label, FALSE, FALSE, 10);
-                gtk_box_pack_start (GTK_BOX (radio_vbox), delete_all_btn, FALSE, FALSE, 0);
-                gtk_box_pack_start (GTK_BOX (radio_vbox), retain_data_btn, FALSE, FALSE, 0);
+                gtk_box_pack_start (GTK_BOX (radio_vbox), GTK_WIDGET (delete_all_btn), FALSE, FALSE, 0);
+                gtk_box_pack_start (GTK_BOX (radio_vbox), GTK_WIDGET (retain_data_btn), FALSE, FALSE, 0);
 
                 gtk_box_pack_start (GTK_BOX (content_area), radio_vbox, FALSE, FALSE, 0);
                 gtk_box_reorder_child (GTK_BOX (content_area), GTK_WIDGET (radio_vbox), 0);

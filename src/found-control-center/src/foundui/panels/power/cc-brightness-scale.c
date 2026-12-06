@@ -102,7 +102,7 @@ static void
 sync_brightness (CcBrightnessScale *self)
 {
   g_autoptr(GVariant) result = NULL;
-  gint brightness;
+  gint brightness = -1;
   GtkRange *range;
 
   result = g_dbus_proxy_get_cached_property (self->proxy, "Brightness");

@@ -2,7 +2,7 @@ project(
   'found-control-center', 'c',
         version : '3.38.4',
         license : 'GPL2+',
-  meson_version : '>= 0.49.0'
+  meson_version : '>= 0.50.0'
 )
 
 control_center_prefix = get_option('prefix')

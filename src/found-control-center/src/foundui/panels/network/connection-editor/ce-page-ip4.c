@@ -590,6 +590,8 @@ ui_to_setting (CEPageIP4 *self)
                 method = NM_SETTING_IP4_CONFIG_METHOD_MANUAL;
         else if (gtk_toggle_button_get_active (GTK_TOGGLE_BUTTON (self->shared_radio)))
                 method = NM_SETTING_IP4_CONFIG_METHOD_SHARED;
+        else
+                return FALSE;
 
         addresses = g_ptr_array_new_with_free_func ((GDestroyNotify) nm_ip_address_unref);
         if (g_str_equal (method, NM_SETTING_IP4_CONFIG_METHOD_MANUAL))
@@ -605,7 +607,7 @@ ui_to_setting (CEPageIP4 *self)
                 const gchar *text_netmask;
                 const gchar *text_gateway = "";
                 NMIPAddress *addr;
-                guint32 prefix;
+                guint32 prefix = 0;
 
                 entry = GTK_ENTRY (g_object_get_data (G_OBJECT (row), "address"));
                 if (!entry)
@@ -719,7 +721,7 @@ ui_to_setting (CEPageIP4 *self)
                 const gchar *text_gateway;
                 const gchar *text_metric;
                 gint64 metric;
-                guint32 netmask;
+                guint32 netmask = 0;
                 NMIPRoute *route;
 
                 entry = GTK_ENTRY (g_object_get_data (G_OBJECT (row), "address"));

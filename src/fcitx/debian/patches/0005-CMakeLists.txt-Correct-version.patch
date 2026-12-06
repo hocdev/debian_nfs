@@ -1,0 +1,21 @@
+From: Boyuan Yang <byang@debian.org>
+Date: Wed, 5 Aug 2020 13:39:17 -0400
+Subject: CMakeLists.txt: Correct version
+
+---
+ CMakeLists.txt | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+
+diff --git a/CMakeLists.txt b/CMakeLists.txt
+index 40502b8..e6823bb 100644
+--- a/CMakeLists.txt
++++ b/CMakeLists.txt
+@@ -2,7 +2,7 @@ cmake_minimum_required(VERSION 3.6)
+ 
+ project(fcitx)
+ 
+-set(version 4.2.9.7)
++set(version 4.2.9.8)
+ 
+ set(CMAKE_C_STANDARD 99)
+ set(CMAKE_C_STANDARD_REQUIRED TRUE)

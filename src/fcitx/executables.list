@@ -1,0 +1,16 @@
+clang-format.sh
+cmake/fcitx-cmake-helper.sh
+cmake/fcitx-extract-confdesc.sh
+cmake/fcitx-extract-desktop.sh
+cmake/fcitx-extract-gettext.sh
+cmake/fcitx-extract-kde.sh
+cmake/fcitx-extract-po.sh
+cmake/fcitx-extract-qt.sh
+cmake/fcitx-merge-config.sh
+data/icon/data/gen.sh
+data/script/fcitx-configtool.sh
+data/script/fcitx-diagnose.sh
+debian/rules
+po/getdescpo
+skin/classic/bar.png
+src/lib/fcitx-qt/gen_dbus.sh

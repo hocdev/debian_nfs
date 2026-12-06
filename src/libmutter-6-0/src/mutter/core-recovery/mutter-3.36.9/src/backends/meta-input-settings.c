@@ -122,6 +122,20 @@ typedef enum
 
 G_DEFINE_TYPE_WITH_PRIVATE (MetaInputSettings, meta_input_settings, G_TYPE_OBJECT)
 
+void
+meta_input_settings_update_default_pointer_speed (MetaInputSettings *input_settings,
+                                                 double             speed)
+{
+  MetaInputSettingsPrivate *priv =
+    meta_input_settings_get_instance_private (input_settings);
+
+  if (g_settings_get_double (priv->mouse_settings, "speed") == 0.0)
+    g_settings_set_double (priv->mouse_settings, "speed", speed);
+
+  if (g_settings_get_double (priv->touchpad_settings, "speed") == 0.0)
+    g_settings_set_double (priv->touchpad_settings, "speed", speed);
+}
+
 static GSList *
 meta_input_settings_get_devices (MetaInputSettings      *settings,
                                  ClutterInputDeviceType  type)

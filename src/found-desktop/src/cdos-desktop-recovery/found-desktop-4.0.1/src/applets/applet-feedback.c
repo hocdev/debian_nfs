@@ -96,7 +96,10 @@ applet_feedback_main (MetaData *metadata, StSide orientation)
         : "/usr/share/found-desktop/data/feedback";
     g_autoptr(GKeyFile) contacts = g_key_file_new ();
     if (!g_key_file_load_from_file (contacts, config, G_KEY_FILE_KEEP_TRANSLATIONS, NULL))
+    {
+        add_contact_line (box, _("No support contacts have been configured."), NULL, FALSE);
         return applet;
+    }
 
     g_auto(GStrv) groups = g_key_file_get_groups (contacts, NULL);
     StWidget *columns = st_box_layout_new ();

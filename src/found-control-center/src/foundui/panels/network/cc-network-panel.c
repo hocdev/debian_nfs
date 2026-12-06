@@ -910,14 +910,14 @@ add_battery_percentage (CcNetworkPanel *self,
     g_signal_connect (self->rfkill_switch, "notify::active",
                       G_CALLBACK (cc_network_panel_notify_enable_active_cb),
                       self);
-    gtk_widget_show (self->rfkill_switch);
+    gtk_widget_show (GTK_WIDGET (self->rfkill_switch));
 
-    gtk_widget_set_valign (self->rfkill_switch, GTK_ALIGN_CENTER);
-    gtk_box_pack_start (GTK_BOX (box), self->rfkill_switch, FALSE, TRUE, 0);
-    gtk_label_set_mnemonic_widget (GTK_LABEL (label), self->rfkill_switch);
+    gtk_widget_set_valign (GTK_WIDGET (self->rfkill_switch), GTK_ALIGN_CENTER);
+    gtk_box_pack_start (GTK_BOX (box), GTK_WIDGET (self->rfkill_switch), FALSE, TRUE, 0);
+    gtk_label_set_mnemonic_widget (GTK_LABEL (label), GTK_WIDGET (self->rfkill_switch));
     gtk_container_add (GTK_CONTAINER (listbox), row);
     gtk_widget_set_size_request (row, -1, 55);
-    gtk_size_group_add_widget (self->box_proxy, row);
+    gtk_size_group_add_widget (GTK_SIZE_GROUP (self->box_proxy), row);
 }
 
 static void

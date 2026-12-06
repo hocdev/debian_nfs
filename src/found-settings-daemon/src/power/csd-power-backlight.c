@@ -213,7 +213,7 @@ backlight_get_status (void)
                 return FALSE;
         if (chassis == 17 && g_strcmp0 (vendor, "PHYTIUM LTD") == 0)
                 return TRUE;
-        return (chassis >= 8 && chassis <= 11) || chassis == 14 ||
+        return (chassis >= 8 && chassis <= 11) || chassis == 14 || chassis == 30 ||
                (chassis == 23 && csd_backlight_helper_get_dmi_product_name_type ());
 }
 

@@ -1,9 +1,0 @@
-[Addon]
-Name=Cloud Pinyin
-Category=Module
-Version=@PROJECT_VERSION@
-Library=libcloudpinyin
-Type=SharedLibrary
-OnDemand=True
-Configurable=True
-

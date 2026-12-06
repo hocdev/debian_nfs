@@ -68,7 +68,7 @@ typedef enum {
 #define NEMO_ICON_TEXT_WIDTH_STANDARD  110
 #define NEMO_ICON_TEXT_WIDTH_LARGE     96
 #define NEMO_ICON_TEXT_WIDTH_LARGER    128
-#define NEMO_ICON_TEXT_WIDTH_LARGEST   256
+#define NEMO_ICON_TEXT_WIDTH_LARGEST   200
 
 /* Maximum size of an icon that the icon factory will ever produce */
 #define NEMO_ICON_MAXIMUM_SIZE     320

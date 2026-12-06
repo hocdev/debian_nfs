@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=Application
+Name=VOS Live Display
+Exec=/bin/sh /usr/libexec/vos-live-virtual-resolution
+OnlyShowIn=CDOS;
+X-GNOME-Autostart-Phase=Application
+X-GNOME-Autostart-Delay=2
+NoDisplay=true

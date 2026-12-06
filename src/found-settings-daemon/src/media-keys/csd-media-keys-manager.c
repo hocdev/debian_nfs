@@ -860,7 +860,7 @@ do_sound_action (CsdMediaKeysManager *manager,
         else if (type == G_DESKTOP_MEDIA_KEY_VOLUME_UP && old_vol == PA_VOLUME_NORM && !old_muted)
                 osd_vol = 101;
         else if (!new_muted)
-                osd_vol = (int) (100 * (double) new_vol / PA_VOLUME_NORM);
+                osd_vol = (int) round (100 * (double) new_vol / PA_VOLUME_NORM);
         else
                 osd_vol = 0;
         update_dialog (manager, stream, osd_vol, new_muted, sound_changed, quiet);
@@ -1232,7 +1232,7 @@ handle_method_call (GDBusConnection       *connection,
                 do_sound_action (manager, NULL, increase ? G_DESKTOP_MEDIA_KEY_VOLUME_UP :
                                                 G_DESKTOP_MEDIA_KEY_VOLUME_DOWN, FALSE);
                 gint volume = manager->priv->stream != NULL ?
-                        (gint) round (100.0 * gvc_mixer_stream_get_volume (manager->priv->stream) / PA_VOLUME_NORM) : -1;
+                        (gint) gvc_mixer_stream_get_volume (manager->priv->stream) : -1;
                 g_dbus_method_invocation_return_value (invocation, g_variant_new ("(i)", volume));
         } else {
                 g_dbus_method_invocation_return_error (invocation, G_DBUS_ERROR, G_DBUS_ERROR_UNKNOWN_METHOD,

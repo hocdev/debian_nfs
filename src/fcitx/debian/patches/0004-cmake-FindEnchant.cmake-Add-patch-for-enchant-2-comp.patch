@@ -1,0 +1,44 @@
+From: Boyuan Yang <byang@debian.org>
+Date: Wed, 8 Jan 2020 16:18:45 -0500
+Subject: cmake/FindEnchant.cmake: Add patch for enchant-2 compatibility
+
+---
+ CMakeLists.txt          | 2 +-
+ cmake/FindEnchant.cmake | 4 ++--
+ 2 files changed, 3 insertions(+), 3 deletions(-)
+
+diff --git a/CMakeLists.txt b/CMakeLists.txt
+index 7bb1737..40502b8 100644
+--- a/CMakeLists.txt
++++ b/CMakeLists.txt
+@@ -255,7 +255,7 @@ if(NOT DEFINED ENCHANT_LIBRARY_FILENAME)
+         _RESOLVE_LIBRARY_PATH(ENCHANT_LIBRARY_FILENAME "${ENCHANT_LIBRARIES}")
+     else ()
+         set(ENCHANT_LIBRARY_FILENAME
+-            "${CMAKE_SHARED_LIBRARY_PREFIX}enchant${CMAKE_SHARED_LIBRARY_SUFFIX}")
++            "${CMAKE_SHARED_LIBRARY_PREFIX}enchant-2${CMAKE_SHARED_LIBRARY_SUFFIX}")
+     endif ()
+ endif()
+ if(NOT DEFINED PRESAGE_LIBRARY_FILENAME)
+diff --git a/cmake/FindEnchant.cmake b/cmake/FindEnchant.cmake
+index 7c182e6..a5a7e4f 100644
+--- a/cmake/FindEnchant.cmake
++++ b/cmake/FindEnchant.cmake
+@@ -16,7 +16,7 @@ if(ENCHANT_INCLUDE_DIR AND ENCHANT_LIBRARIES)
+ endif(ENCHANT_INCLUDE_DIR AND ENCHANT_LIBRARIES)
+ 
+ find_package(PkgConfig)
+-pkg_check_modules(PC_ENCHANT enchant)
++pkg_check_modules(PC_ENCHANT enchant-2)
+ 
+ find_path(ENCHANT_INCLUDE_DIR
+   NAMES enchant.h
+@@ -39,7 +39,7 @@ if(ENCHANT_INCLUDE_DIR AND ENCHANT_LIBRARIES)
+   #include <stdlib.h>
+   #include <stddef.h>
+   #include <string.h>
+-  #include <enchant/enchant.h>
++  #include <enchant-2/enchant.h>
+ 
+   EnchantBroker *enchant_broker_init();
+   char **enchant_dict_suggest(EnchantDict *dict, const char *str,

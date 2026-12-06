@@ -348,8 +348,8 @@ cc_background_preview_init (CcBackgroundPreview *self)
                            self,
                            G_CONNECT_SWAPPED);
 
-  gtk_widget_set_visible (self->desktop_frame, FALSE);
-  gtk_widget_set_visible (self->lock_frame, FALSE);
+  gtk_widget_set_visible (GTK_WIDGET (self->desktop_frame), FALSE);
+  gtk_widget_set_visible (GTK_WIDGET (self->lock_frame), FALSE);
   
   update_clock_format (self);
   load_custom_css (self);

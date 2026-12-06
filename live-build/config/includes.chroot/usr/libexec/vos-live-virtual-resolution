@@ -1,0 +1,21 @@
+#!/bin/sh
+# Set the mode once the live session's window manager has started.
+(
+    grep -Eq '(^|[[:space:]])boot=live([[:space:]]|$)' /proc/cmdline || exit 0
+    command -v xrandr >/dev/null 2>&1 || exit 0
+
+    vos_output=$(xrandr --current 2>/dev/null | awk '
+        $2 == "connected" {
+            connected++
+            output = $1
+            virtual = ($1 ~ /^(Virtual-?[0-9]+|VBOX[0-9]+|QXL-?[0-9]+)$/)
+            next
+        }
+        $2 == "disconnected" { virtual = 0; next }
+        virtual && $1 == "800x600" && $2 ~ /^[0-9]/ && $0 !~ /\*/ { available = 1 }
+        END { if (connected == 1 && available) print output }
+    ')
+    if [ -n "$vos_output" ]; then
+        xrandr --output "$vos_output" --mode 800x600
+    fi
+)

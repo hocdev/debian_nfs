@@ -35,6 +35,4 @@ ISO **VOS** (amd64) hỗ trợ chạy Live và cài đặt. VOS dùng nền Book
 
 ## Bộ gõ
 
-VOS dùng bàn phím thường khi đăng nhập. Nhấn **Ctrl+Space** để chuyển sang Pinyin hoặc quay lại bàn phím thường.
-
-Nếu bộ gõ mới là tiện ích Fcitx 5, giữ Fcitx 5 và thêm bộ gõ trong **Fcitx 5 Configuration**. Nếu dùng IBus, cài bộ gõ IBus mong muốn rồi chạy `im-config -n ibus` bằng tài khoản đang đăng nhập. Đăng xuất rồi đăng nhập lại để áp dụng.
+VOS dùng Fcitx 4 với giao diện khay hệ thống Classic. Phiên mới khởi động ở chế độ bàn phím thường. Nhấn **Ctrl+Space** để bật hoặc tắt Pinyin. Dùng **Fcitx Configuration** để thêm bộ gõ.

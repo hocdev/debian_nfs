@@ -1,0 +1,4 @@
+src/frontend/gtk3/fcitxim.c	../gtk2/fcitxim.c
+src/frontend/gtk3/fcitximcontext.c	../gtk2/fcitximcontext.c
+src/frontend/gtk3/fcitximcontext.h	../gtk2/fcitximcontext.h
+skin/default/menu.png	bar.png

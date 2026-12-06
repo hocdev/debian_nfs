@@ -152,5 +152,7 @@ gchar *                    meta_input_settings_get_pad_action_label      (MetaIn
 
 void meta_input_settings_maybe_save_numlock_state    (MetaInputSettings *input_settings);
 void meta_input_settings_maybe_restore_numlock_state (MetaInputSettings *input_settings);
+void meta_input_settings_update_default_pointer_speed (MetaInputSettings *input_settings,
+                                                       double             speed);
 
 #endif /* META_INPUT_SETTINGS_PRIVATE_H */

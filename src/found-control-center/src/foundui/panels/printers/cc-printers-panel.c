@@ -1029,7 +1029,7 @@ update_sensitivity (gpointer user_data)
   //   !g_settings_get_boolean (self->lockdown_settings, "disable-print-setup");
 
   self->is_authorized = TRUE;
-  gtk_widget_hide (self->permission_infobar);
+  gtk_widget_hide (GTK_WIDGET (self->permission_infobar));
 
   widget = (GtkWidget*) gtk_builder_get_object (self->builder, "main-vbox");
   if (g_strcmp0 (gtk_stack_get_visible_child_name (GTK_STACK (widget)), "no-cups-page") == 0)

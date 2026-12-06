@@ -262,7 +262,7 @@ nemo_icon_view_supports_manual_layout (NemoIconView *view)
 {
 	g_return_val_if_fail (NEMO_IS_ICON_VIEW (view), FALSE);
 
-	return !nemo_icon_view_is_compact (view);
+	return !nemo_icon_view_is_compact (view) && view->details->is_desktop;
 }
 
 static void

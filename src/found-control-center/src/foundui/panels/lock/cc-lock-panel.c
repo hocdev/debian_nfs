@@ -346,7 +346,7 @@ cc_lock_panel_init (CcLockPanel *self)
                    self->automatic_screen_lock_switch,
                    "active",
                    G_SETTINGS_BIND_DEFAULT);
-  gtk_widget_hide (self->automatic_screen_lock_row);
+  gtk_widget_hide (GTK_WIDGET (self->automatic_screen_lock_row));
 
   g_settings_bind (self->lock_settings,
                    "lock-enabled",
@@ -355,14 +355,14 @@ cc_lock_panel_init (CcLockPanel *self)
                    G_SETTINGS_BIND_GET);
 
   set_lock_value_for_combo (self->lock_after_combo, self);
-  gtk_widget_hide (self->automatic_screen_lock_delay_row);
+  gtk_widget_hide (GTK_WIDGET (self->automatic_screen_lock_delay_row));
 
   g_settings_bind (self->notification_settings,
                    "show-in-lock-screen",
                    self->show_notifications_switch,
                    "active",
                    G_SETTINGS_BIND_DEFAULT);
-  gtk_widget_hide (self->show_notifications_row);
+  gtk_widget_hide (GTK_WIDGET (self->show_notifications_row));
 
   value = g_settings_get_uint (self->session_settings, "idle-delay");
   set_blank_screen_delay_value (self, value);

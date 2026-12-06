@@ -75,7 +75,7 @@
   <schema id="org.nemo.preferences" path="/org/nemo/preferences/" gettext-domain="nemo">
     <key name="tabs-open-position" enum="org.nemo.TabPosition">
       <aliases>
-	<alias value='after_current_tab' target='after-current-tab'/>
+	    <alias value='after_current_tab' target='after-current-tab'/>
       </aliases>
       <default>'after-current-tab'</default>
       <summary>Where to position newly open tabs in browser windows.</summary>
@@ -170,6 +170,11 @@
       <default>true</default>
       <summary>Show warning when opening as root</summary>
       <description>If set to true, then Nemo show warning message when run Nemo as root user.</description>
+    </key>
+    <key type="b" name="show-network">
+      <default>true</default>
+      <summary>Show network section in sidebar panel and index view.</summary>
+      <description>If set to true, 'network' list will be shown, otherwise hidden.</description>
     </key>
     <key name="confirm-move-to-trash" type="b">
       <default>false</default>
@@ -323,6 +328,11 @@
         <summary>Prefixes used for file sizes</summary>
         <description>Determines whether Nemo uses base-10, base-10 long, base-2 or base-2 long file size prefixes</description>
     </key>
+    <key name="show-device-size" type="b">
+        <default>false</default>
+        <summary>Whether to show device size</summary>
+        <description>Determines whether disk files showing device size or file system size</description>
+    </key>
     <key name="close-device-view-on-device-eject" type="b">
       <default>false</default>
       <summary>Whether to close a view of a removeable device instead of navigating Home</summary>
@@ -421,6 +431,10 @@
       <default>150</default>
       <summary>Maximum number of files to preload deferred attributes for when opening a directory</summary>
       <description>Certain file attributes (like thumbnail and extension info) are deferred until a folder finishes loading.  This number specifies how many files to skip this behavior on so that smaller folders won't have an obvious delay when loading these attributes.</description>
+    </key>
+    <key name="thumbnail-threads" type="i">
+      <default>-1</default>
+      <summary>Number of threads to dedicate to thumbnailing. -1 to let the program decide. The maximum allowed threads is half the number of logical processors, regardless of what is set here. If you change this setting you must restart Nemo for it to take effect.</summary>
     </key>
   </schema>
 
@@ -581,6 +595,21 @@
       <summary>Trash icon visible on desktop</summary>
       <description>If this is set to true, an icon linking to the trash will be put on the desktop.</description>
     </key>
+    <key name="home-link-display-name" type="s">
+      <default>"Home"</default>
+      <summary>Home Link Display Name</summary>
+      <description>Desktop home link display name</description>
+    </key>
+    <key name="computer-link-display-name" type="s">
+      <default>"Computer"</default>
+      <summary>Computer Link Display Name</summary>
+      <description>Desktop computer link display name</description>
+    </key>
+    <key name="trash-link-display-name" type="s">
+      <default>"Trash"</default>
+      <summary>Trash Link Display Name</summary>
+      <description>Desktop trash link display name</description>
+    </key>
     <key name="volumes-visible" type="b">
       <default>false</default>
       <summary>Show mounted volumes on the desktop</summary>
@@ -605,6 +634,11 @@
       <default>true</default>
       <summary>Fade the background on change</summary>
       <description>If set to true, then Nemo will use a fade effect to change the desktop background.</description>
+    </key>
+    <key name="enable" type="b">
+      <default>true</default>
+      <summary>Enable the nemo desktop</summary>
+      <description>If set to true, then Nemo will start a desktop window.</description>
     </key>
   </schema>
 
@@ -826,6 +860,13 @@
     <key name="desktop-menu-customize" type="b">
       <default>true</default>
       <summary>Show the background context menu's Customize item (new-style desktop only).</summary>
+    </key>
+  </schema>
+
+  <schema id="org.nemo.search" path="/org/nemo/search/" gettext-domain="nemo">
+    <key name="enable-file-content-search" type="b">
+      <default>false</default>
+      <summary>Whether to enable file content search. Default is false.</summary>
     </key>
   </schema>
 </schemalist>

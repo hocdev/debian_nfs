@@ -264,9 +264,9 @@ purge_switch_changed_cb (CcUsagePanel *self)
   gboolean temp_switch_state = gtk_switch_get_active (self->purge_temp_switch);
   
   if (trash_switch_state || temp_switch_state)
-    gtk_widget_set_sensitive (self->purge_after_combo, TRUE);
+    gtk_widget_set_sensitive (GTK_WIDGET (self->purge_after_combo), TRUE);
   else
-    gtk_widget_set_sensitive (self->purge_after_combo, FALSE);
+    gtk_widget_set_sensitive (GTK_WIDGET (self->purge_after_combo), FALSE);
 }
 
 static void

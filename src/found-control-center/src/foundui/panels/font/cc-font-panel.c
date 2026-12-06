@@ -61,7 +61,7 @@ static void
 default_font_changed (GtkFontButton *button, CcFontPanel * self) 
 {
 
-  gchar * select_font = gtk_font_chooser_get_font (button);
+  gchar * select_font = gtk_font_chooser_get_font (GTK_FONT_CHOOSER (button));
   if (self->cdos_settings != NULL) 
   {
     g_settings_set_string (self->cdos_settings,
@@ -74,7 +74,7 @@ default_font_changed (GtkFontButton *button, CcFontPanel * self)
 static void
 equal_font_changed (GtkFontButton *button, CcFontPanel * self) 
 {
-  gchar * select_font = gtk_font_chooser_get_font (button);
+  gchar * select_font = gtk_font_chooser_get_font (GTK_FONT_CHOOSER (button));
   if (self->cdos_settings != NULL) 
   {
     g_settings_set_string (self->cdos_settings,
@@ -140,15 +140,14 @@ create_combobox_with_model (CcFontPanel *self, GtkWidget *combobox, gchar* font_
     GtkListStore *store = NULL;
     GtkTreeIter iter;
     GtkCellRenderer *renderer = NULL;
-    gchar *font_name;
     gint select_type;
     
     
 
     // 设置GtkTreeModel中的每一项数据如何在列表框中显示
     store = gtk_list_store_new (1, G_TYPE_STRING);
-    gtk_combo_box_set_model (combobox, GTK_TREE_MODEL(store));
-    g_object_set_data_full (combobox, "model", store, g_object_unref);
+    gtk_combo_box_set_model (GTK_COMBO_BOX (combobox), GTK_TREE_MODEL(store));
+    g_object_set_data_full (G_OBJECT (combobox), "model", store, g_object_unref);
 
     select_type = g_settings_get_enum (self->xset_settings, font_set);
     if (strcmp (ANTIALIASING, font_set) == 0)
@@ -160,7 +159,7 @@ create_combobox_with_model (CcFontPanel *self, GtkWidget *combobox, gchar* font_
         gtk_list_store_set (store, &iter, 0, _(smooth_types[i]), -1);
         if (i == select_type)
         {
-          gtk_combo_box_set_active_iter (combobox, &iter);
+          gtk_combo_box_set_active_iter (GTK_COMBO_BOX (combobox), &iter);
         }
       }
     }
@@ -173,7 +172,7 @@ create_combobox_with_model (CcFontPanel *self, GtkWidget *combobox, gchar* font_
         gtk_list_store_set (store, &iter, 0, _(fine_tuning_types[i]), -1);
         if (i == select_type)
         {
-          gtk_combo_box_set_active_iter (combobox, &iter);
+          gtk_combo_box_set_active_iter (GTK_COMBO_BOX (combobox), &iter);
         }
       }
     }
@@ -182,7 +181,6 @@ create_combobox_with_model (CcFontPanel *self, GtkWidget *combobox, gchar* font_
     renderer = gtk_cell_renderer_text_new ();
     gtk_cell_layout_pack_start (GTK_CELL_LAYOUT(combobox), renderer, TRUE);
     gtk_cell_layout_set_attributes ( GTK_CELL_LAYOUT (combobox), renderer, "text", 0, NULL);
-    g_free (font_name);
 }
 
 static void
@@ -190,7 +188,7 @@ font_button_set_cdos_font_name (CcFontPanel *self, GtkWidget *button, const gcha
 {
   gchar *font_name;
   font_name = g_settings_get_string (self->cdos_settings, key);
-  gtk_font_button_set_font_name (button, font_name);
+  gtk_font_button_set_font_name (GTK_FONT_BUTTON (button), font_name);
   g_free (font_name);
 }
 
@@ -199,7 +197,7 @@ font_button_set_gnome_font_name (CcFontPanel *self, GtkWidget *button, const gch
 {
   gchar *font_name;
   font_name = g_settings_get_string (self->cdos_settings, key);
-  gtk_font_button_set_font_name (button, font_name);
+  gtk_font_button_set_font_name (GTK_FONT_BUTTON (button), font_name);
   g_free (font_name);
 }
 
@@ -277,13 +275,13 @@ cdos_update_active(GSettings   *settings,
   if (g_str_equal (key, FONT_NAME))
   {
     font = g_settings_get_string (settings, key);
-    gtk_font_chooser_set_font (self->default_font, font);
+    gtk_font_chooser_set_font (GTK_FONT_CHOOSER (self->default_font), font);
     g_free (font);
   }
   else if (g_str_equal (key, MONOSPACE_FONT_NAME))
   {
     font = g_settings_get_string (settings, key);
-    gtk_font_chooser_set_font (self->equal_font, font);
+    gtk_font_chooser_set_font (GTK_FONT_CHOOSER (self->equal_font), font);
     g_free (font);
   }
   else if (g_str_equal (key, TEXT_SCALING_FACTOR) )
@@ -302,12 +300,12 @@ xset_update_active(GSettings   *settings,
   if (g_str_equal (key,  ANTIALIASING))
   {
       value = g_settings_get_enum (settings, key);
-      gtk_combo_box_set_active (self->smooth, value);
+      gtk_combo_box_set_active (GTK_COMBO_BOX (self->smooth), value);
   }
   else if (g_str_equal (key, HINTING))
   {
       value = g_settings_get_enum (settings, key);
-      gtk_combo_box_set_active (self->fine_tuning, value);
+      gtk_combo_box_set_active (GTK_COMBO_BOX (self->fine_tuning), value);
   }
 }
 
@@ -363,7 +361,7 @@ cc_font_panel_init (CcFontPanel *self)
                               G_CALLBACK(cdos_update_active ), self);
   g_signal_connect(self->xset_settings, "changed",
                               G_CALLBACK(xset_update_active ), self);
-  gtk_widget_set_size_request (self->default_font, 300, 50);
-  gtk_widget_set_size_request (self->equal_font, 300, 50);
+  gtk_widget_set_size_request (GTK_WIDGET (self->default_font), 300, 50);
+  gtk_widget_set_size_request (GTK_WIDGET (self->equal_font), 300, 50);
 
 }

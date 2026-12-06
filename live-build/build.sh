@@ -15,7 +15,12 @@ if compgen -G "${ROOT_DIR}/repo/pool/main/*.deb" > /dev/null; then
     cp -f "${ROOT_DIR}/repo/pool/main/"*.deb "${REPO_DIR}/pool/main/"
 fi
 if compgen -G "${ROOT_DIR}/build/debs/*.deb" > /dev/null; then
-    cp -f "${ROOT_DIR}/build/debs/"*.deb "${REPO_DIR}/pool/main/"
+    for deb in "${ROOT_DIR}/build/debs/"*.deb; do
+        case "${deb##*/}" in
+            fcitx5-*) continue ;;
+        esac
+        cp -f "$deb" "${REPO_DIR}/pool/main/"
+    done
 fi
 if ! compgen -G "${REPO_DIR}/pool/main/*.deb" > /dev/null; then
     echo "ERROR: No .deb packages found in repo/pool/main or build/debs" >&2

@@ -419,7 +419,7 @@ dialog_update_scale_brightness (CcNightLightPage *self)
   {
     g_variant_get (v, "(u)", &percentage);
     g_debug ("Get display brightness percentage: %d", (int)percentage);
-    gtk_range_set_value (self->scale_brightness, (double)percentage);
+    gtk_range_set_value (GTK_RANGE (self->scale_brightness), (double)percentage);
     g_variant_unref (v);
   }
 }

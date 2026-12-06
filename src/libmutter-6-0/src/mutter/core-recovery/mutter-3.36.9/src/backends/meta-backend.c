@@ -58,6 +58,7 @@
 #include "backends/meta-input-settings-private.h"
 #include "backends/meta-logical-monitor.h"
 #include "backends/meta-monitor-manager-dummy.h"
+#include "backends/meta-monitor.h"
 #include "backends/meta-settings-private.h"
 #include "backends/meta-stage-private.h"
 #include "backends/x11/meta-backend-x11.h"
@@ -122,6 +123,7 @@ struct _MetaBackendPrivate
   MetaCursorTracker *cursor_tracker;
   MetaCursorRenderer *cursor_renderer;
   MetaInputSettings *input_settings;
+  guint pointer_speed_update_id;
   MetaRenderer *renderer;
 #ifdef HAVE_EGL
   MetaEgl *egl;
@@ -200,6 +202,7 @@ meta_backend_finalize (GObject *object)
     }
 
   g_list_free_full (priv->gpus, g_object_unref);
+  g_clear_handle_id (&priv->pointer_speed_update_id, g_source_remove);
 
   g_clear_object (&priv->current_device);
   g_clear_object (&priv->monitor_manager);
@@ -267,6 +270,47 @@ reset_pointer_position (MetaBackend *backend)
                              primary->rect.y + primary->rect.height * 0.9);
 }
 
+static gboolean
+update_default_pointer_speed (gpointer user_data)
+{
+  MetaBackend *backend = META_BACKEND (user_data);
+  MetaBackendPrivate *priv = meta_backend_get_instance_private (backend);
+  int max_dimension = 0;
+
+  priv->pointer_speed_update_id = 0;
+  if (!priv->input_settings)
+    return G_SOURCE_REMOVE;
+
+  for (GList *l = meta_monitor_manager_get_monitors (priv->monitor_manager);
+       l; l = l->next)
+    {
+      MetaMonitorMode *mode = meta_monitor_get_current_mode (l->data);
+      int width, height;
+
+      if (!mode)
+        continue;
+
+      meta_monitor_mode_get_resolution (mode, &width, &height);
+      max_dimension = MAX (max_dimension, MAX (width, height));
+    }
+
+  if (max_dimension >= 2000)
+    meta_input_settings_update_default_pointer_speed (priv->input_settings,
+                                                      max_dimension >= 3000 ? 1.0 : 0.8);
+
+  return G_SOURCE_REMOVE;
+}
+
+static void
+queue_default_pointer_speed_update (MetaBackend *backend)
+{
+  MetaBackendPrivate *priv = meta_backend_get_instance_private (backend);
+
+  g_clear_handle_id (&priv->pointer_speed_update_id, g_source_remove);
+  priv->pointer_speed_update_id =
+    g_timeout_add (500, update_default_pointer_speed, backend);
+}
+
 void
 meta_backend_monitors_changed (MetaBackend *backend)
 {
@@ -278,6 +322,7 @@ meta_backend_monitors_changed (MetaBackend *backend)
   graphene_point_t point;
 
   meta_backend_sync_screen_size (backend);
+  queue_default_pointer_speed_update (backend);
 
   if (clutter_input_device_get_coords (device, NULL, &point))
     {
@@ -974,6 +1019,7 @@ meta_backend_post_init (MetaBackend *backend)
   META_BACKEND_GET_CLASS (backend)->post_init (backend);
 
   meta_settings_post_init (priv->settings);
+  queue_default_pointer_speed_update (backend);
 }
 
 static gboolean

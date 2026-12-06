@@ -4490,11 +4490,14 @@ check_symlink_traget (GFile *src, GFile *dest, CommonJob *job)
 				G_FILE_ATTRIBUTE_STANDARD_SYMLINK_TARGET,
 				G_FILE_QUERY_INFO_NOFOLLOW_SYMLINKS, NULL, NULL);
 
+	if (src_info == NULL) {
+		return FALSE;
+	}
 	symlink_target = g_file_info_get_symlink_target (src_info);
 
 	char *dest_path;
 	dest_path = g_file_get_path (dest);
-	if (g_strcmp0 (symlink_target, dest_path) == 0) {
+	if (symlink_target && dest_path && g_strcmp0 (symlink_target, dest_path) == 0) {
 		g_timer_stop (job->time);
 		nemo_progress_info_pause (job->progress);
 		g_io_scheduler_job_send_to_mainloop (job->io_job,

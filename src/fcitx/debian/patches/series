@@ -1,0 +1,5 @@
+0001-try-to-avoid-rpath.patch
+0002-wait-dbus-up-to-20-times.patch
+0007-Fix-some-spelling-errors.patch
+0004-cmake-FindEnchant.cmake-Add-patch-for-enchant-2-comp.patch
+0005-CMakeLists.txt-Correct-version.patch

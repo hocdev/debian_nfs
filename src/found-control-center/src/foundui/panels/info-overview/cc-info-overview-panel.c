@@ -488,7 +488,8 @@ static char *
 get_release_type (void)
 {
   g_autoptr(GHashTable) os_info = NULL;
-  g_autofree gchar *version, *minor_version;
+  g_autofree gchar *version = NULL;
+  g_autofree gchar *minor_version = NULL;
   gchar *result = NULL;
 
   os_info = cc_os_release_get_values ();
@@ -676,7 +677,7 @@ get_cpu_info (const glibtop_sysinfo *info)
     }
 
     if (info->ncpu > 1)
-      g_string_append_printf (cpu, "%s \303\227 %d ", strline + 1, info->ncpu);
+      g_string_append_printf (cpu, "%s \303\227 %" G_GUINT64_FORMAT " ", strline + 1, info->ncpu);
     else
       g_string_append_printf (cpu, "%s ", strline + 1);
 
@@ -849,10 +850,11 @@ info_overview_panel_setup_overview (CcInfoOverviewPanel *self)
 }
 
 static void
-on_get_expiration_done (GObject             *source_object,
-                        GAsyncResult        *res,
-                        CcInfoOverviewPanel *self)
+on_get_expiration_done (GObject      *source_object,
+                        GAsyncResult *res,
+                        gpointer      user_data)
 {
+  CcInfoOverviewPanel *self = CC_INFO_OVERVIEW_PANEL (user_data);
   GVariant *variant = NULL;
   variant = g_dbus_proxy_call_finish (G_DBUS_PROXY (source_object),
                                       res,
@@ -865,7 +867,7 @@ on_get_expiration_done (GObject             *source_object,
     return;
   }
 
-  guint *expiration = NULL;
+  guint32 expiration;
   g_variant_get (variant, "(u)", &expiration);
   g_variant_unref (variant);
 
@@ -880,10 +882,11 @@ on_get_expiration_done (GObject             *source_object,
 }
 
 static void
-on_get_code_done (GObject             *source_object,
-                  GAsyncResult        *res,
-                  CcInfoOverviewPanel *self)
+on_get_code_done (GObject      *source_object,
+                  GAsyncResult *res,
+                  gpointer      user_data)
 {
+  CcInfoOverviewPanel *self = CC_INFO_OVERVIEW_PANEL (user_data);
   GVariant *variant = NULL;
   variant = g_dbus_proxy_call_finish (G_DBUS_PROXY (source_object),
                                       res,
@@ -896,7 +899,7 @@ on_get_code_done (GObject             *source_object,
     return;
   }
 
-  gchar *code = NULL;
+  g_autofree gchar *code = NULL;
   g_variant_get (variant, "(s)", &code);
   g_variant_unref (variant);
 
@@ -906,8 +909,8 @@ on_get_code_done (GObject             *source_object,
 static void
 info_overview_panel_setup_activation (CcInfoOverviewPanel *self)
 {
-  gtk_widget_set_margin_top (self->activation_box, 6);
-  gtk_widget_set_margin_bottom (self->activation_box, 6);
+  gtk_widget_set_margin_top (GTK_WIDGET (self->activation_box), 6);
+  gtk_widget_set_margin_bottom (GTK_WIDGET (self->activation_box), 6);
 
   GVariant *variant = NULL;
   variant = g_dbus_proxy_call_sync (self->register_proxy, 
@@ -961,15 +964,14 @@ info_overview_panel_setup_activation (CcInfoOverviewPanel *self)
   }
   else
   {
-    gchar *expiration_text;
+    g_autofree gchar *expiration_text = NULL;
 
     if (result == 3)
       expiration_text = g_strdup_printf ("<span foreground=\"#FF0000\">%s</span> (%s)", _("Inactive"), _("Trial"));
-    else if (result == 4)
+    else
       expiration_text = g_strdup_printf ("<span foreground=\"#FF0000\">%s</span>", _("Inactive"));
 
     gtk_label_set_markup (self->activation_label, expiration_text);
-    g_free (expiration_text);
 
     gtk_button_set_label (self->activation_button, _("Active"));
     gtk_widget_hide (GTK_WIDGET (self->activation_code_row));

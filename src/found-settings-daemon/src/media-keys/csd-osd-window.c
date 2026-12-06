@@ -495,7 +495,7 @@ draw_volume_boxes (CsdOsdDrawContext *ctx,
 
         height = round (height) - 1;
         width = round (width) - 1;
-        x1 = round ((width - 1) * percentage);
+        x1 = round (width * percentage);
 
         /* bar background */
         gtk_style_context_save (ctx->style);

@@ -164,20 +164,12 @@ check_acpi_supports (const gchar *action)
     {
         return has;
     }
-    fread (buff, 1, sizeof (buff), stream);
+    size_t bytes = fread (buff, 1, sizeof (buff) - 1, stream);
     pclose (stream);
-    if (buff != NULL)
-    {
-        if (strlen (buff) == 0 || strlen (buff) < strlen (action))
-        {
-            return has;
-        }
-        if (strstr (buff, action) == NULL)
-        {
-            has = FALSE;
-        }
-    }
-    return has;
+    if (bytes == 0 || strlen (buff) < strlen (action))
+        return TRUE;
+
+    return strstr (buff, action) != NULL;
 }
 
 static void
@@ -2417,7 +2409,7 @@ add_battery_section (CcPowerPanel *self)
   gtk_box_pack_start (GTK_BOX (box), frame, FALSE, TRUE, 0);
 }
 
-static void *
+static void
 creat_combo_time_enum_cb (CcPowerPanel *self, const gchar *key, const gchar *key_another , GtkWidget *widget, const gchar *name, gint combo_num)
 {
   GtkWidget *gtk_combo, *box, *row, *title;
@@ -2482,7 +2474,7 @@ creat_combo_time_enum_cb (CcPowerPanel *self, const gchar *key, const gchar *key
   gtk_container_add (GTK_CONTAINER (widget), row);
 }
 
-static void *
+static void
 creat_combo_time_int_cb (CcPowerPanel *self, const gchar *key, const gchar *key_another, GtkWidget *widget, const gchar *name, gint combo_num)
 {
   GtkWidget *gtk_combo, *box, *row, *title;
@@ -2530,7 +2522,7 @@ creat_combo_time_int_cb (CcPowerPanel *self, const gchar *key, const gchar *key_
   gtk_container_add (GTK_CONTAINER (widget), row);
 }
 
-static void *
+static void
 creat_combo_session_int_cb (CcPowerPanel *self, const gchar *key, GtkWidget *widget,const gchar *name)
 {
   GtkWidget *gtk_combo, *box, *row, *title;

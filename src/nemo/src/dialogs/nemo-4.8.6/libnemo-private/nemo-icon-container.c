@@ -7016,6 +7016,7 @@ nemo_icon_container_start_renaming_selected_item (NemoIconContainer *container,
 
 	gtk_widget_set_size_request (details->rename_widget,
 				     width, -1);
+	gtk_widget_queue_resize (details->rename_widget);
 	eel_editable_label_set_text (EEL_EDITABLE_LABEL (details->rename_widget),
 				     editable_text);
 	if (select_all) {

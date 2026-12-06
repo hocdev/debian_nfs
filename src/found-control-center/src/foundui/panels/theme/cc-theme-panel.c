@@ -208,11 +208,11 @@ create_combobox_with_model (CcThemePanel   *self,
     GtkListStore *store = NULL;
     GtkTreeIter iter;
     GtkCellRenderer *renderer = NULL;
-    gchar *theme;
+    g_autofree gchar *theme = NULL;
     gboolean in_themes = FALSE;
 
     store = gtk_list_store_new (2, G_TYPE_STRING, G_TYPE_STRING);
-    gtk_combo_box_set_model (combobox, GTK_TREE_MODEL(store));
+    gtk_combo_box_set_model (GTK_COMBO_BOX (combobox), GTK_TREE_MODEL(store));
     if (strcmp (GTK_THEME, theme_string) == 0)
     {
       theme = g_settings_get_string (self->settings, theme_string);
@@ -225,7 +225,7 @@ create_combobox_with_model (CcThemePanel   *self,
 
         if (strcmp (gtk_themes[i].set_string, theme) == 0)
         {
-          gtk_combo_box_set_active_iter (combobox, &iter);
+          gtk_combo_box_set_active_iter (GTK_COMBO_BOX (combobox), &iter);
           in_themes = TRUE;
         }
       }
@@ -233,7 +233,7 @@ create_combobox_with_model (CcThemePanel   *self,
       {
         gtk_list_store_append (store, &iter);
         gtk_list_store_set (store, &iter, 0, theme, 1, theme, -1);
-        gtk_combo_box_set_active_iter (combobox, &iter);
+        gtk_combo_box_set_active_iter (GTK_COMBO_BOX (combobox), &iter);
       }
     }
     else if (strcmp (ICON_THEME, theme_string) == 0)
@@ -248,7 +248,7 @@ create_combobox_with_model (CcThemePanel   *self,
 
         if (strcmp (icon_themes[i].set_string, theme) == 0)
         {
-          gtk_combo_box_set_active_iter (combobox, &iter);
+          gtk_combo_box_set_active_iter (GTK_COMBO_BOX (combobox), &iter);
           in_themes = TRUE;
         }
       }
@@ -256,7 +256,7 @@ create_combobox_with_model (CcThemePanel   *self,
       {
         gtk_list_store_append (store, &iter);
         gtk_list_store_set (store, &iter, 0, theme, 1, theme, -1);
-        gtk_combo_box_set_active_iter (combobox, &iter);
+        gtk_combo_box_set_active_iter (GTK_COMBO_BOX (combobox), &iter);
       }
     }
     else if (strcmp (CURSOR_THEME, theme_string) == 0)
@@ -271,7 +271,7 @@ create_combobox_with_model (CcThemePanel   *self,
 
         if (strcmp (cursor_themes[i].set_string, theme) == 0)
         {
-          gtk_combo_box_set_active_iter (combobox, &iter);
+          gtk_combo_box_set_active_iter (GTK_COMBO_BOX (combobox), &iter);
           in_themes = TRUE;
         }
       }
@@ -279,7 +279,7 @@ create_combobox_with_model (CcThemePanel   *self,
       {
         gtk_list_store_append (store, &iter);
         gtk_list_store_set (store, &iter, 0, theme, 1, theme, -1);
-        gtk_combo_box_set_active_iter (combobox, &iter);
+        gtk_combo_box_set_active_iter (GTK_COMBO_BOX (combobox), &iter);
       }
     }
     
@@ -287,7 +287,6 @@ create_combobox_with_model (CcThemePanel   *self,
     renderer = gtk_cell_renderer_text_new ();
     gtk_cell_layout_pack_start (GTK_CELL_LAYOUT(combobox), renderer, TRUE);
     gtk_cell_layout_set_attributes ( GTK_CELL_LAYOUT (combobox), renderer, "text", 0, NULL);
-    g_free (theme);
 }
 
 static void
@@ -341,7 +340,7 @@ set_active_iter(GSettings     *settings,
   theme_value = g_settings_get_string (settings, key);
   if (theme_value)
   {
-    model = gtk_combo_box_get_model (combobox);
+    model = gtk_combo_box_get_model (GTK_COMBO_BOX (combobox));
     for (valid = gtk_tree_model_get_iter_first (model, &iter);
          valid;
          valid = gtk_tree_model_iter_next (model, &iter))
@@ -349,7 +348,7 @@ set_active_iter(GSettings     *settings,
       gtk_tree_model_get (model, &iter, 1, &model_value, -1);
       if (g_str_equal (theme_value, model_value))
       {
-        gtk_combo_box_set_active_iter (combobox, &iter);
+        gtk_combo_box_set_active_iter (GTK_COMBO_BOX (combobox), &iter);
         break;
       }
     }  

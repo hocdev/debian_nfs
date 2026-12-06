@@ -6,6 +6,7 @@
 #include "cdos-applet.h"
 #include "cdos-extension.h"
 #include "applets/applets.h"
+#include "applets/applet-feedback.h"
 
 #include "cdos-applet-manager.h"
 #include "cdos-showdesktop.h"
@@ -202,6 +203,10 @@ cdos_extension_set_module_by_uuid (CdosExtension *extension, const gchar *uuid)
         else if (g_strcmp0 (uuid, "settings@cdos.org") == 0)
         {
             cdos_extension_set_module (extension, CDOS_EXTENSION_MODULE_SETTINGS);
+        }
+        else if (g_strcmp0 (uuid, "feedback@cdos.org") == 0)
+        {
+            cdos_extension_set_module (extension, CDOS_EXTENSION_MODULE_FEEDBACK);
         }
     }
 }
@@ -400,6 +405,9 @@ cdos_extension_module_main (CdosExtension *extension,
             TIME_START;
             applet = (CdosApplet *)applet_group_main (NULL, orientation, panel_height);
             TIME_END(group);
+            break;
+        case CDOS_EXTENSION_MODULE_FEEDBACK:
+            applet = applet_feedback_main (NULL, orientation);
             break;
         default:
             break;
