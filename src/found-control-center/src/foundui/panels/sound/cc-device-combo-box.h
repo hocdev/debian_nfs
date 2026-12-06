@@ -19,7 +19,6 @@
 #pragma once
 
 #include <gtk/gtk.h>
-#include <glib/gi18n.h>
 #include <pulse/pulseaudio.h>
 #include <gvc-mixer-control.h>
 

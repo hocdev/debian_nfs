@@ -1694,7 +1694,8 @@ cc_add_user_dialog_dispose (GObject *obj)
                 self->enterprise_domain_timeout_id = 0;
         }
 
-        g_clear_pointer ((GtkWidget **)&self->join_dialog, gtk_widget_destroy);
+        if (self->join_dialog)
+          gtk_widget_destroy (GTK_WIDGET (g_steal_pointer (&self->join_dialog)));
 
         G_OBJECT_CLASS (cc_add_user_dialog_parent_class)->dispose (obj);
 }

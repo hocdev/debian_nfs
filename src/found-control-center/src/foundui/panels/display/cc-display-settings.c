@@ -383,7 +383,6 @@ cc_display_settings_rebuild_ui (CcDisplaySettings *self)
       for (item = modes; item != NULL; item = item->next)
         {
           gint w, h;
-          guint new;
           CcDisplayMode *mode = CC_DISPLAY_MODE (item->data);
 
           cc_display_mode_get_resolution (mode, &w, &h);
@@ -393,7 +392,7 @@ cc_display_settings_rebuild_ui (CcDisplaySettings *self)
           /* At some point we used to filter very close resolutions,
            * but we don't anymore these days.
            */
-          new = g_list_store_insert_sorted (self->refresh_rate_list,
+          g_list_store_insert_sorted (self->refresh_rate_list,
                                             mode,
                                             (GCompareDataFunc) sort_modes_by_freq_desc,
                                             NULL);
@@ -484,7 +483,7 @@ cc_display_settings_rebuild_ui (CcDisplaySettings *self)
       gtk_toggle_button_set_mode (GTK_TOGGLE_BUTTON (scale_btn), FALSE);
       g_object_set_data_full (G_OBJECT (scale_btn),
                               "scale",
-                              g_memdup (scale, sizeof (gdouble)),
+                              g_memdup2 (scale, sizeof (gdouble)),
                               g_free);
       gtk_widget_show (scale_btn);
       gtk_container_add (GTK_CONTAINER (self->scale_bbox), scale_btn);

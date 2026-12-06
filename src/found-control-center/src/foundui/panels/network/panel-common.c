@@ -298,13 +298,13 @@ get_mac_address_of_device (NMDevice *device)
         case NM_DEVICE_TYPE_WIFI:
         {
                 NMDeviceWifi *device_wifi = NM_DEVICE_WIFI (device);
-                mac = nm_device_wifi_get_hw_address (device_wifi);
+                mac = nm_device_get_hw_address (NM_DEVICE (device_wifi));
                 break;
         }
         case NM_DEVICE_TYPE_ETHERNET:
         {
                 NMDeviceEthernet *device_ethernet = NM_DEVICE_ETHERNET (device);
-                mac = nm_device_ethernet_get_hw_address (device_ethernet);
+                mac = nm_device_get_hw_address (NM_DEVICE (device_ethernet));
                 break;
         }
         default:

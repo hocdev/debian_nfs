@@ -397,7 +397,8 @@ cc_goa_panel_dispose (GObject *object)
   CcGoaPanel *panel = CC_GOA_PANEL (object);
 
   /* Must be destroyed in dispose, not finalize. */
-  g_clear_pointer ((GtkWidget **) &panel->edit_account_dialog, gtk_widget_destroy);
+  if (panel->edit_account_dialog)
+    gtk_widget_destroy (GTK_WIDGET (g_steal_pointer (&panel->edit_account_dialog)));
 
   G_OBJECT_CLASS (cc_goa_panel_parent_class)->dispose (object);
 }

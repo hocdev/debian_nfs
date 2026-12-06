@@ -43,16 +43,13 @@ enum {
 
 static int signals[LAST_SIGNAL] = { 0 };
 
-#define CC_RFKILL_GLIB_GET_PRIVATE(obj) (G_TYPE_INSTANCE_GET_PRIVATE((obj), \
-				CC_RFKILL_TYPE_GLIB, CcRfkillGlibPrivate))
-
 struct CcRfkillGlibPrivate {
 	int fd;
 	GIOChannel *channel;
 	guint watch_id;
 };
 
-G_DEFINE_TYPE(CcRfkillGlib, cc_rfkill_glib, G_TYPE_OBJECT)
+G_DEFINE_TYPE_WITH_PRIVATE (CcRfkillGlib, cc_rfkill_glib, G_TYPE_OBJECT)
 
 int
 cc_rfkill_glib_send_event (CcRfkillGlib *rfkill, struct rfkill_event *event)
@@ -149,7 +146,7 @@ event_cb (GIOChannel   *source,
 
 			print_event (&event);
 
-			event_ptr = g_memdup (&event, sizeof(event));
+			event_ptr = g_memdup2 (&event, sizeof(event));
 			events = g_list_prepend (events, event_ptr);
 
 			status = g_io_channel_read_chars (source,
@@ -174,7 +171,7 @@ cc_rfkill_glib_init (CcRfkillGlib *rfkill)
 {
 	CcRfkillGlibPrivate *priv;
 
-	priv = CC_RFKILL_GLIB_GET_PRIVATE (rfkill);
+	priv = cc_rfkill_glib_get_instance_private (rfkill);
 	rfkill->priv = priv;
 	rfkill->priv->fd = -1;
 }
@@ -233,7 +230,7 @@ cc_rfkill_glib_open (CcRfkillGlib *rfkill)
 			 type_to_string (event.type),
 			 event.idx, event.soft, event.hard);
 
-		event_ptr = g_memdup (&event, sizeof(event));
+		event_ptr = g_memdup2 (&event, sizeof(event));
 		events = g_list_prepend (events, event_ptr);
 	}
 
@@ -278,7 +275,6 @@ cc_rfkill_glib_class_init(CcRfkillGlibClass *klass)
 {
 	GObjectClass *object_class = (GObjectClass *) klass;
 
-	g_type_class_add_private(klass, sizeof(CcRfkillGlibPrivate));
 	object_class->finalize = cc_rfkill_glib_finalize;
 
 	signals[CHANGED] =

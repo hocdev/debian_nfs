@@ -185,7 +185,7 @@ cc_notifications_panel_init (CcNotificationsPanel *panel)
   g_settings_bind (panel->master_settings, "show-in-lock-screen",
                    panel->lock_screen_row,
                    "active", G_SETTINGS_BIND_DEFAULT);
-  gtk_widget_hide (panel->lock_screen_row);
+  gtk_widget_hide (GTK_WIDGET (panel->lock_screen_row));
 
   panel->focus_adjustment = gtk_scrolled_window_get_vadjustment (panel->main_scrolled_window);
 

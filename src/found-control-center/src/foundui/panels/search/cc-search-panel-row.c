@@ -107,7 +107,8 @@ drag_begin_cb (CcSearchPanelRow *self,
 static void
 drag_end_cb (CcSearchPanelRow *self)
 {
-  g_clear_pointer ((GtkWidget **) &self->drag_widget, gtk_widget_destroy);
+  if (self->drag_widget)
+    gtk_widget_destroy (GTK_WIDGET (g_steal_pointer (&self->drag_widget)));
 }
 
 static void

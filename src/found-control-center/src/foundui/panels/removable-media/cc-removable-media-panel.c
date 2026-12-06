@@ -474,7 +474,8 @@ cc_removable_media_panel_dispose (GObject *object)
 {
   CcRemovableMediaPanel *self = CC_REMOVABLE_MEDIA_PANEL (object);
 
-  g_clear_pointer ((GtkWidget **) &self->other_type_dialog, gtk_widget_destroy);
+  if (self->other_type_dialog)
+    gtk_widget_destroy (GTK_WIDGET (g_steal_pointer (&self->other_type_dialog)));
 
   G_OBJECT_CLASS (cc_removable_media_panel_parent_class)->dispose (object);
 }

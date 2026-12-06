@@ -207,7 +207,7 @@ handle_secondary_button (CcMousePanel   *self,
 static void
 roller_changed (CcMousePanel *self)
 {
-  char *name  = g_get_user_name ();
+  const char *name = g_get_user_name ();
   char *path  = g_strconcat ("/home/", name, "/.imwheelrc", NULL);
   int   value = g_settings_get_int (self->csd_mouse_settings, "roller-speed");
 

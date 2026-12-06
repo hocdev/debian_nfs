@@ -182,10 +182,14 @@ hdy_preferences_group_dispose (GObject *object)
    * Since we overload forall(), the inherited destroy() won't work as normal.
    * Remove internal widgets ourself.
    */
-  g_clear_pointer ((GtkWidget **) &priv->description, gtk_widget_destroy);
-  g_clear_pointer ((GtkWidget **) &priv->listbox, gtk_widget_destroy);
-  g_clear_pointer ((GtkWidget **) &priv->listbox_box, gtk_widget_destroy);
-  g_clear_pointer ((GtkWidget **) &priv->title, gtk_widget_destroy);
+  if (priv->description)
+    gtk_widget_destroy (GTK_WIDGET (g_steal_pointer (&priv->description)));
+  if (priv->listbox)
+    gtk_widget_destroy (GTK_WIDGET (g_steal_pointer (&priv->listbox)));
+  if (priv->listbox_box)
+    gtk_widget_destroy (GTK_WIDGET (g_steal_pointer (&priv->listbox_box)));
+  if (priv->title)
+    gtk_widget_destroy (GTK_WIDGET (g_steal_pointer (&priv->title)));
 
   G_OBJECT_CLASS (hdy_preferences_group_parent_class)->dispose (object);
 }

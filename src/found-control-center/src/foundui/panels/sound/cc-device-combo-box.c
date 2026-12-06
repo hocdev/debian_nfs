@@ -16,6 +16,9 @@
  * along with this program; if not, see <http://www.gnu.org/licenses/>.
  */
 
+#include "config.h"
+#include <glib/gi18n-lib.h>
+
 #include "cc-device-combo-box.h"
 #include "cc-sound-resources.h"
 

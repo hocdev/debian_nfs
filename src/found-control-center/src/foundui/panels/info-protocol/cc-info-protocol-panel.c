@@ -40,7 +40,6 @@ G_DEFINE_TYPE (CcInfoProtocolPanel, cc_info_protocol_panel, CC_TYPE_PANEL)
 static void
 cc_info_protocol_panel_finalize (GObject *object)
 {
-  CcInfoProtocolPanel *self = CC_INFO_PROTOCOL_PANEL (object);
   
   G_OBJECT_CLASS (cc_info_protocol_panel_parent_class)->finalize (object);
 }
@@ -48,7 +47,6 @@ cc_info_protocol_panel_finalize (GObject *object)
 static void
 cc_info_protocol_panel_dispose (GObject *object)
 {
-  CcInfoProtocolPanel *self = CC_INFO_PROTOCOL_PANEL (object);
 
   G_OBJECT_CLASS (cc_info_protocol_panel_parent_class)->dispose (object);
 }

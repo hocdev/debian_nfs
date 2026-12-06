@@ -1005,20 +1005,17 @@ static void
 more_settings_cb (CcPrintersPanel *self)
 {
   g_autoptr(GError) error = NULL;
-  gboolean ret;
-  char * command= "/usr/bin/system-config-printer";
-  ret = g_spawn_command_line_async (command, &error);
-  if (error)
-      g_warning ("Failed to spawn %s: %s", command, error->message);
+  const gchar *command = "/usr/bin/system-config-printer";
+
+  if (!g_spawn_command_line_async (command, &error))
+    g_warning ("Failed to spawn %s: %s", command, error->message);
 }
 
 static void
 update_sensitivity (gpointer user_data)
 {
   CcPrintersPanel         *self = (CcPrintersPanel*) user_data;
-  const char              *cups_server = NULL;
   GtkWidget               *widget;
-  gboolean                 local_server = TRUE;
   gboolean                 no_cups = FALSE;
 
   /* 去除提权操作 */
@@ -1035,14 +1032,6 @@ update_sensitivity (gpointer user_data)
   if (g_strcmp0 (gtk_stack_get_visible_child_name (GTK_STACK (widget)), "no-cups-page") == 0)
     no_cups = TRUE;
 
-  cups_server = cupsServer ();
-  if (cups_server &&
-      g_ascii_strncasecmp (cups_server, "localhost", 9) != 0 &&
-      g_ascii_strncasecmp (cups_server, "127.0.0.1", 9) != 0 &&
-      g_ascii_strncasecmp (cups_server, "::1", 3) != 0 &&
-      cups_server[0] != '/')
-    local_server = FALSE;
-
   widget = (GtkWidget*) gtk_builder_get_object (self->builder, "search-button");
   gtk_widget_set_visible (widget, !no_cups);
 
@@ -1051,11 +1040,9 @@ update_sensitivity (gpointer user_data)
 
   /* 隐藏具体的设置功能，转移到system-config-printer入口内 */
   widget = (GtkWidget*) gtk_builder_get_object (self->builder, "printer-add-button");
-  // gtk_widget_set_visible (widget, local_server && self->is_authorized && !no_cups && !self->new_printer_name);
   gtk_widget_set_visible (widget, FALSE);
 
   widget = (GtkWidget*) gtk_builder_get_object (self->builder, "printer-add-button2");
-  // gtk_widget_set_sensitive (widget, local_server && self->is_authorized && !no_cups && !self->new_printer_name);
   gtk_widget_set_visible (widget, FALSE);
 }
 

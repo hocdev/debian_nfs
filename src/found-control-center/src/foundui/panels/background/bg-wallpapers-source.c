@@ -76,10 +76,8 @@ get_default_xml_name (void)
   gchar *contents;
   gchar *default_xml;
   GError *error = NULL;
-  gboolean ret;
 
-  ret = g_file_get_contents (BACKGROUND_DEFAULT_XML_CONFIG, &contents, NULL, &error);
-  if (error)
+  if (!g_file_get_contents (BACKGROUND_DEFAULT_XML_CONFIG, &contents, NULL, &error))
   {
     g_warning ("Can't fetch the defalt name:%s", error->message);
     g_error_free (error);

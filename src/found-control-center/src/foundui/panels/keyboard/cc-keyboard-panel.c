@@ -130,11 +130,15 @@ transform_binding_to_accel (GBinding     *binding,
                             GValue       *to_value,
                             gpointer      user_data)
 {
+  g_autoptr(GObject) source = g_binding_dup_source (binding);
   CcKeyboardItem *item;
   CcKeyCombo *combo;
   gchar *accelerator;
 
-  item = CC_KEYBOARD_ITEM (g_binding_get_source (binding));
+  if (source == NULL)
+    return FALSE;
+
+  item = CC_KEYBOARD_ITEM (source);
   combo = cc_keyboard_item_get_primary_combo (item);
 
   /* Embolden the label when the shortcut is modified */

@@ -281,7 +281,7 @@ get_renderer_from_helper (const char **env)
       return NULL;
     }
 
-  if (!g_spawn_check_exit_status (status, NULL))
+  if (!g_spawn_check_wait_status (status, NULL))
     return NULL;
 
   if (renderer == NULL || *renderer == '\0')
@@ -434,7 +434,7 @@ static char *
 get_os_name (void)
 {
   g_autoptr(GHashTable) os_info = NULL;
-  const gchar *name, *version_id, *pretty_name, *build_id;
+  const gchar *name, *build_id;
   gchar *result = NULL;
   g_autofree gchar *name_version = NULL;
 
@@ -1041,18 +1041,6 @@ on_activation_button_clicked (CcInfoOverviewPanel *self)
   self->activation_timer_id = g_timeout_add_seconds (2, (GSourceFunc) activation_timeout, self);
 }
 
-static gboolean
-does_gnome_software_exist (void)
-{
-  return g_file_test (BINDIR "/gnome-software", G_FILE_TEST_EXISTS);
-}
-
-static gboolean
-does_gpk_update_viewer_exist (void)
-{
-  return g_file_test (BINDIR "/gpk-update-viewer", G_FILE_TEST_EXISTS);
-}
-
 static void
 open_software_update (CcInfoOverviewPanel *self)
 {
@@ -1068,11 +1056,10 @@ static void
 open_backup_restore (CcInfoOverviewPanel *self)
 {
   g_autoptr(GError) error = NULL;
-  gboolean ret;
-  char * command= "/usr/bin/backuprecover";
-  ret = g_spawn_command_line_async (command, &error);
-  if (error)
-      g_warning ("Failed to spawn %s: %s", command, error->message);
+  const gchar *command = "/usr/bin/backuprecover";
+
+  if (!g_spawn_command_line_async (command, &error))
+    g_warning ("Failed to spawn %s: %s", command, error->message);
 }
 
 static void

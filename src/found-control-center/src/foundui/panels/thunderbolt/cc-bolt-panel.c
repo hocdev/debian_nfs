@@ -898,7 +898,8 @@ cc_bolt_panel_dispose (GObject *object)
   CcBoltPanel *panel = CC_BOLT_PANEL (object);
 
   /* Must be destroyed in dispose, not finalize. */
-  g_clear_pointer ((GtkWidget **) &panel->device_dialog, gtk_widget_destroy);
+  if (panel->device_dialog)
+    gtk_widget_destroy (GTK_WIDGET (g_steal_pointer (&panel->device_dialog)));
 
   G_OBJECT_CLASS (cc_bolt_panel_parent_class)->dispose (object);
 }

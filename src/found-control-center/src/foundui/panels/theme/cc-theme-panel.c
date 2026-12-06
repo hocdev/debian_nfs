@@ -313,7 +313,6 @@ info_panel_setup_media (CcThemePanel *self)
 static void
 cc_theme_panel_finalize (GObject *object)
 {
-  CcThemePanel *self = CC_THEME_PANEL (object);
 
   G_OBJECT_CLASS (cc_theme_panel_parent_class)->finalize (object);
 }

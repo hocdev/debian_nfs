@@ -40,7 +40,6 @@ G_DEFINE_TYPE (CcInfoPrivacyPanel, cc_info_privacy_panel, CC_TYPE_PANEL)
 static void
 cc_info_privacy_panel_finalize (GObject *object)
 {
-  CcInfoPrivacyPanel *self = CC_INFO_PRIVACY_PANEL (object);
   
   G_OBJECT_CLASS (cc_info_privacy_panel_parent_class)->finalize (object);
 }
@@ -48,7 +47,6 @@ cc_info_privacy_panel_finalize (GObject *object)
 static void
 cc_info_privacy_panel_dispose (GObject *object)
 {
-  CcInfoPrivacyPanel *self = CC_INFO_PRIVACY_PANEL (object);
 
   G_OBJECT_CLASS (cc_info_privacy_panel_parent_class)->dispose (object);
 }

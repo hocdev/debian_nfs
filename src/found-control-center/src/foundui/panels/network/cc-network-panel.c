@@ -880,7 +880,6 @@ add_battery_percentage (CcNetworkPanel *self,
 {
     GtkWidget *box, *label, *title;
     GtkWidget *row;
-    GtkWidget *sw;
 
     row = g_object_new (GTK_TYPE_LIST_BOX_ROW,
                         "selectable", FALSE,
@@ -898,7 +897,7 @@ add_battery_percentage (CcNetworkPanel *self,
     gtk_widget_set_tooltip_text (row, _("Only wireless network and buletooth will be affected"));
     gtk_box_pack_start (GTK_BOX (box), title, TRUE, TRUE, 0);
 
-    self->rfkill_switch = gtk_switch_new ();
+    self->rfkill_switch = GTK_SWITCH (gtk_switch_new ());
     self->kill_switch_header = g_object_ref (box);
     self->killswitches = g_hash_table_new (g_direct_hash, g_direct_equal);
     self->rfkill = cc_rfkill_glib_new ();
@@ -963,7 +962,7 @@ cc_network_panel_init (CcNetworkPanel *self)
         g_signal_connect_object (self->client, "device-removed",
                                  G_CALLBACK (device_removed_cb), self, G_CONNECT_SWAPPED);
         
-        add_battery_percentage (self, self->options_listbox);
+        add_battery_percentage (self, GTK_LIST_BOX (self->options_listbox));
 
         /* Setup ModemManager client */
         system_bus = g_bus_get_sync (G_BUS_TYPE_SYSTEM, NULL, &error);

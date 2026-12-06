@@ -204,7 +204,7 @@ static gboolean
 is_in_group (CcUserPanel *self, const gchar *group)
 {
         ActUser *user;
-        gchar *name;
+        const gchar *name;
         user = get_selected_user (self);
         name = act_user_get_user_name (user);
 
@@ -233,7 +233,7 @@ static void
 add_to_group (CcUserPanel *self, const gchar *group)
 {
         ActUser *user;
-        gchar *name;
+        const gchar *name;
         gchar *command_groupadd;
         gchar *command_gpasswd;
         user = get_selected_user (self);
@@ -253,7 +253,7 @@ static void
 remove_from_group (CcUserPanel *self, const gchar *group)
 {
         ActUser *user;
-        gchar *name;
+        const gchar *name;
         gchar *command;
         user = get_selected_user (self);
         name = act_user_get_user_name (user);
@@ -495,7 +495,6 @@ delete_user_response (CcUserPanel *self,
                       GtkWidget   *dialog)
 {
         ActUser *user;
-        gboolean remove_files;
 
         gtk_widget_destroy (dialog);
 
@@ -747,8 +746,8 @@ delete_user (CcUserPanel *self)
 
                 radio_vbox = gtk_box_new (GTK_ORIENTATION_VERTICAL, 10);
 
-                delete_all_btn = gtk_radio_button_new_with_mnemonic (NULL, _("Delete _all files of this user."));
-                retain_data_btn = gtk_radio_button_new_with_mnemonic_from_widget (delete_all_btn, _("_Keep the desktop, files, favorites, music and other files under the user.")); 
+                delete_all_btn = GTK_RADIO_BUTTON (gtk_radio_button_new_with_mnemonic (NULL, _("Delete _all files of this user.")));
+                retain_data_btn = GTK_RADIO_BUTTON (gtk_radio_button_new_with_mnemonic_from_widget (delete_all_btn, _("_Keep the desktop, files, favorites, music and other files under the user.")));
 
                 gtk_box_pack_start (GTK_BOX (radio_vbox), label, FALSE, FALSE, 10);
                 gtk_box_pack_start (GTK_BOX (radio_vbox), GTK_WIDGET (delete_all_btn), FALSE, FALSE, 0);
@@ -757,7 +756,7 @@ delete_user (CcUserPanel *self)
                 gtk_box_pack_start (GTK_BOX (content_area), radio_vbox, FALSE, FALSE, 0);
                 gtk_box_reorder_child (GTK_BOX (content_area), GTK_WIDGET (radio_vbox), 0);
                 gtk_box_set_spacing (GTK_BOX (content_area), 0);
-                gtk_widget_set_margin_start (GTK_BOX (radio_vbox), 30);
+                gtk_widget_set_margin_start (radio_vbox, 30);
 
                 gtk_toggle_button_set_active (GTK_TOGGLE_BUTTON (delete_all_btn), TRUE);
 
@@ -1758,7 +1757,8 @@ cc_user_panel_dispose (GObject *object)
 
         g_clear_object (&self->login_screen_settings);
 
-        g_clear_pointer ((GtkWidget **)&self->language_chooser, gtk_widget_destroy);
+        if (self->language_chooser)
+          gtk_widget_destroy (GTK_WIDGET (g_steal_pointer (&self->language_chooser)));
         g_clear_object (&self->permission);
         G_OBJECT_CLASS (cc_user_panel_parent_class)->dispose (object);
 }

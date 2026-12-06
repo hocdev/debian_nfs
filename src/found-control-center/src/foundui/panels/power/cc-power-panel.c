@@ -2437,7 +2437,7 @@ creat_combo_time_enum_cb (CcPowerPanel *self, const gchar *key, const gchar *key
   
   value = g_settings_get_enum (self->gsd_settings, key);
   set_value_for_combo (GTK_COMBO_BOX (gtk_combo), value, FALSE);
-  g_object_set_data (G_OBJECT(gtk_combo), "gsettings_key", key);
+  g_object_set_data_full (G_OBJECT (gtk_combo), "gsettings_key", g_strdup (key), g_free);
   g_signal_connect_object (gtk_combo, "changed",
                            G_CALLBACK (combo_time_enum_changed_cb), 
                            self, 
@@ -2461,7 +2461,7 @@ creat_combo_time_enum_cb (CcPowerPanel *self, const gchar *key, const gchar *key
     }
     value = g_settings_get_enum (self->gsd_settings, key_another);
     set_value_for_combo (GTK_COMBO_BOX (gtk_combo), value, FALSE);
-    g_object_set_data (G_OBJECT(gtk_combo), "gsettings_key", key_another);
+    g_object_set_data_full (G_OBJECT (gtk_combo), "gsettings_key", g_strdup (key_another), g_free);
     g_signal_connect_object (gtk_combo, "changed",
                             G_CALLBACK (combo_time_enum_changed_cb), 
                             self, 
@@ -2494,7 +2494,7 @@ creat_combo_time_int_cb (CcPowerPanel *self, const gchar *key, const gchar *key_
                            GTK_TREE_MODEL (self->liststore_idle_time));
   value = g_settings_get_int (self->gsd_settings, key);
   set_value_for_combo (GTK_COMBO_BOX (gtk_combo), value, TRUE);
-  g_object_set_data (G_OBJECT(gtk_combo), "gsettings_key",key );
+  g_object_set_data_full (G_OBJECT (gtk_combo), "gsettings_key", g_strdup (key), g_free);
   g_signal_connect_object (gtk_combo, "changed",
                            G_CALLBACK (combo_time_int_changed_cb), 
                            self, 
@@ -2511,7 +2511,7 @@ creat_combo_time_int_cb (CcPowerPanel *self, const gchar *key, const gchar *key_
                             GTK_TREE_MODEL (self->liststore_idle_time));
     value = g_settings_get_int (self->gsd_settings, key_another);
     set_value_for_combo (GTK_COMBO_BOX (gtk_combo), value, TRUE);
-    g_object_set_data (G_OBJECT(gtk_combo), "gsettings_key", key_another);
+    g_object_set_data_full (G_OBJECT (gtk_combo), "gsettings_key", g_strdup (key_another), g_free);
     g_signal_connect_object (gtk_combo, "changed",
                             G_CALLBACK (combo_time_int_changed_cb), 
                             self, 
@@ -2542,7 +2542,7 @@ creat_combo_session_int_cb (CcPowerPanel *self, const gchar *key, GtkWidget *wid
                            GTK_TREE_MODEL (self->liststore_idle_time));
   value = g_settings_get_uint (self->session_settings, key);
   set_value_for_combo (GTK_COMBO_BOX (gtk_combo), value, TRUE);
-  g_object_set_data (G_OBJECT(gtk_combo), "gsettings_key", key);
+  g_object_set_data_full (G_OBJECT (gtk_combo), "gsettings_key", g_strdup (key), g_free);
   g_signal_connect_object (gtk_combo, "changed",
                            G_CALLBACK (combo_session_time_changed_cb), 
                            self, 
@@ -2556,7 +2556,7 @@ static void
 add_power_options (CcPowerPanel *self)
 {
 
-  GtkWidget *grid, *label, *combo_ac, *combo_battery, *label_battery, *label_ac, *frame, *widget, *grid_two;
+  GtkWidget *label, *label_battery, *label_ac, *frame, *widget;
   g_autofree gchar *s = NULL;
 
   s = g_strdup_printf ("<b>%s</b>", _("Battery options"));
@@ -2602,7 +2602,7 @@ add_power_options (CcPowerPanel *self)
   set_ac_battery_ui_mode(self);
   if(self->has_batteries)
   {
-    GtkWidget  *box, *row, *title, *widget_other, *frame_other;
+    GtkWidget *box, *row, *widget_other, *frame_other;
 
     row = no_prelight_row_new ();
     gtk_widget_set_size_request (row, -1, 55);

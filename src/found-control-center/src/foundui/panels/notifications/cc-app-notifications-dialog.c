@@ -384,8 +384,8 @@ cc_app_notifications_dialog_init (CcAppNotificationsDialog *dialog)
                                 cc_list_box_update_header_func,
                                 NULL, NULL);
 
-  gtk_widget_hide (dialog->lock_screen_notifications_row);
-  gtk_widget_hide (dialog->lock_screen_content_row);
+  gtk_widget_hide (GTK_WIDGET (dialog->lock_screen_notifications_row));
+  gtk_widget_hide (GTK_WIDGET (dialog->lock_screen_content_row));
 }
 
 CcAppNotificationsDialog *

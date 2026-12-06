@@ -188,7 +188,7 @@ font_button_set_cdos_font_name (CcFontPanel *self, GtkWidget *button, const gcha
 {
   gchar *font_name;
   font_name = g_settings_get_string (self->cdos_settings, key);
-  gtk_font_button_set_font_name (GTK_FONT_BUTTON (button), font_name);
+  gtk_font_chooser_set_font (GTK_FONT_CHOOSER (button), font_name);
   g_free (font_name);
 }
 
@@ -197,7 +197,7 @@ font_button_set_gnome_font_name (CcFontPanel *self, GtkWidget *button, const gch
 {
   gchar *font_name;
   font_name = g_settings_get_string (self->cdos_settings, key);
-  gtk_font_button_set_font_name (GTK_FONT_BUTTON (button), font_name);
+  gtk_font_chooser_set_font (GTK_FONT_CHOOSER (button), font_name);
   g_free (font_name);
 }
 
@@ -208,8 +208,8 @@ info_panel_setup_media (CcFontPanel *self)
   adjustment = gtk_adjustment_new(1.000, 0.5, 3.0, 0.01, 0.0, 0.0);
   gtk_spin_button_set_adjustment (self->zoom_ratio, adjustment);
 
-  font_button_set_cdos_font_name (self, self->default_font, FONT_NAME);
-  font_button_set_gnome_font_name (self, self->equal_font, MONOSPACE_FONT_NAME);
+  font_button_set_cdos_font_name (self, GTK_WIDGET (self->default_font), FONT_NAME);
+  font_button_set_gnome_font_name (self, GTK_WIDGET (self->equal_font), MONOSPACE_FONT_NAME);
 
   create_combobox_with_model (self, self->smooth, ANTIALIASING);
   create_combobox_with_model (self, self->fine_tuning, HINTING);
@@ -239,7 +239,6 @@ info_panel_setup_media (CcFontPanel *self)
 static void
 cc_font_panel_finalize (GObject *object)
 {
-  CcFontPanel *self = CC_FONT_PANEL (object);
   
   G_OBJECT_CLASS (cc_font_panel_parent_class)->finalize (object);
 }
@@ -248,7 +247,6 @@ static void
 cc_font_panel_dispose (GObject *object)
 {
   CcFontPanel *self = CC_FONT_PANEL (object);
-
   g_clear_object (&self->cdos_settings);
 
   g_clear_object (&self->xset_settings);

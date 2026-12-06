@@ -209,23 +209,14 @@ cc_util_time_to_string_text (gint64 msecs)
     }
 }
 
-gboolean   
+gboolean
 g_settings_has_key (GSettings *gsettings, const gchar *key)
 {
+  g_autoptr(GSettingsSchema) schema = NULL;
+
   g_return_val_if_fail (G_IS_SETTINGS (gsettings), FALSE);
   g_return_val_if_fail (key != NULL, FALSE);
-  gchar **keys;
-  keys = g_settings_list_keys (gsettings);
-  gint i;
-  gboolean has = FALSE;
-  for (i = 0; keys[i] != NULL; i++)
-  {
-    if (g_strcmp0 (keys[i], key) == 0)
-    {
-      has = TRUE;
-      break;
-    }
-  }
-  g_strfreev (keys);
-  return has;
+
+  g_object_get (gsettings, "settings-schema", &schema, NULL);
+  return g_settings_schema_has_key (schema, key);
 }
