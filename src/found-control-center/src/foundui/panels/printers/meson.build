@@ -56,8 +56,13 @@ sources += gnome.compile_resources(
   export: true
 )
 
+libppd = dependency('libppd', version: '>= 2.0.0', static: true)
+cupsfilters = dependency('libcupsfilters', version: '>= 2.0.0', static: true)
+
 deps = common_deps + [
   cups_dep,
+  libppd,
+  cupsfilters,
   m_dep,
   polkit_gobject_dep,
   dependency('smbclient')
@@ -68,7 +73,7 @@ printers_panel_lib = static_library(
   sources: sources,
   include_directories: [top_inc, common_inc, shell_inc],
   dependencies: deps,
-  c_args: cflags + cups_cflags,
+  c_args: cflags + ['-I' + libppd.get_variable(pkgconfig: 'includedir')],
 )
 panels_libs += [ printers_panel_lib ]
 

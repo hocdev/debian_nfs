@@ -22,7 +22,7 @@
 
 #include <gtk/gtk.h>
 #include <cups/cups.h>
-#include <cups/ppd.h>
+#include <ppd/ppd.h>
 
 #include "pp-utils.h"
 

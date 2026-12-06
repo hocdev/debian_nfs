@@ -2,7 +2,7 @@ project(
   'found-control-center', 'c',
         version : '3.38.4',
         license : 'GPL2+',
-  meson_version : '>= 0.50.0'
+  meson_version : '>= 0.51.0'
 )
 
 control_center_prefix = get_option('prefix')
@@ -155,19 +155,13 @@ cups_dep = dependency('cups', version : '>= 1.4', required: false)
 assert(cups_dep.found(), 'CUPS 1.4 or newer not found')
 
 # https://bugzilla.gnome.org/show_bug.cgi?id=696766
-cups_cflags = []
-if cups_dep.version().version_compare('>= 1.6')
-  cups_cflags += '-D_PPD_DEPRECATED='
-endif
-
 # cups headers
 check_headers = [
-  ['HAVE_CUPS_CUPS_H', 'cups/cups.h'],
-  ['HAVE_CUPS_PPD_H', 'cups/ppd.h']
+  ['HAVE_CUPS_CUPS_H', 'cups/cups.h']
 ]
 
 foreach header: check_headers
-  assert(cc.has_header(header[1], args: cups_cflags), 'CUPS headers not found: ' + header[1])
+  assert(cc.has_header(header[1]), 'CUPS headers not found: ' + header[1])
 endforeach
 
 config_h.set10('HAVE_CUPS_HTTPCONNECT2',
@@ -219,7 +213,7 @@ config_h.set('HAVE_MALCONTENT', enable_malcontent,
 if host_is_linux
   # network manager
   network_manager_deps = [
-    dependency('libnm', version: '>= 1.20.0'),
+    dependency('libnm', version: '>= 1.24.0'),
     dependency('libnma', version: '>= 1.8.0'),
     dependency('mm-glib', version: '>= 0.7')
   ]

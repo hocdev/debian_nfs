@@ -31,7 +31,7 @@
 #include <gtk/gtk.h>
 
 #include <cups/cups.h>
-#include <cups/ppd.h>
+#include <ppd/ppd.h>
 
 #include "pp-options-dialog.h"
 #include "pp-maintenance-command.h"
@@ -565,7 +565,7 @@ populate_options_real (PpOptionsDialog *self)
       if (ppd_file)
         {
           ppdMarkDefaults (ppd_file);
-          cupsMarkOptions (ppd_file,
+          ppdMarkOptions (ppd_file,
                            self->destination->num_options,
                            self->destination->options);
 

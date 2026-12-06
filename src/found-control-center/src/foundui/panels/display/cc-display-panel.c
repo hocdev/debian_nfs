@@ -1043,7 +1043,7 @@ cc_display_panel_up_client_changed (CcDisplayPanel *self)
 {
   gboolean lid_is_closed;
 
-  lid_is_closed = up_client_get_lid_is_closed (self->up_client);
+  g_object_get (self->up_client, "lid-is-closed", &lid_is_closed, NULL);
 
   if (lid_is_closed != self->lid_is_closed)
     {
@@ -1104,6 +1104,7 @@ cc_display_panel_init (CcDisplayPanel *self)
 {
   g_autoptr(GtkCssProvider) provider = NULL;
   GtkCellRenderer *renderer;
+  gboolean lid_is_present = FALSE;
 
   g_resources_register (cc_display_get_resource ());
 
@@ -1149,7 +1150,9 @@ cc_display_panel_init (CcDisplayPanel *self)
   gtk_cell_renderer_set_visible (renderer, TRUE);
 
   self->up_client = up_client_new ();
-  if (up_client_get_lid_is_present (self->up_client))
+  if (self->up_client != NULL)
+    g_object_get (self->up_client, "lid-is-present", &lid_is_present, NULL);
+  if (lid_is_present)
     {
       g_signal_connect_object (self->up_client, "notify::lid-is-closed",
                                G_CALLBACK (cc_display_panel_up_client_changed), self, G_CONNECT_SWAPPED);

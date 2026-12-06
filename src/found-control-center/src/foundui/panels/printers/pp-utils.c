@@ -24,7 +24,8 @@
 #include <glib/gstdio.h>
 #include <gtk/gtk.h>
 #include <cups/cups.h>
-#include <cups/ppd.h>
+#include <ppd/ppd.h>
+#include <unistd.h>
 
 #include "pp-utils.h"
 
@@ -196,6 +197,89 @@ out:
   cupsFreeDests (num_dests, dests);
 
   return ret;
+}
+
+static http_status_t
+download_class_member_ppd (http_t      *http,
+                           const gchar *escaped_name,
+                           int          fd)
+{
+  g_autofree gchar *path = g_strdup_printf ("/classes/%s", escaped_name);
+  g_autofree gchar *uri = g_strconcat ("ipp://localhost", path, NULL);
+  ipp_t *request = ippNewRequest (IPP_OP_GET_PRINTER_ATTRIBUTES);
+  ipp_t *response;
+  ipp_attribute_t *members;
+  http_status_t status = HTTP_STATUS_NOT_FOUND;
+
+  ippAddString (request, IPP_TAG_OPERATION, IPP_TAG_URI, "printer-uri", NULL, uri);
+  ippAddString (request, IPP_TAG_OPERATION, IPP_TAG_KEYWORD, "requested-attributes", NULL, "member-uris");
+  response = cupsDoRequest (http, request, path);
+  members = response ? ippFindAttribute (response, "member-uris", IPP_TAG_URI) : NULL;
+  if (members != NULL && ippGetCount (members) > 0)
+    {
+      const gchar *member = ippGetString (members, 0, NULL);
+      g_autoptr(GUri) member_uri = g_uri_parse (member, G_URI_FLAGS_ENCODED_PATH, NULL);
+
+      if (member_uri != NULL && g_str_has_prefix (g_uri_get_path (member_uri), "/printers/"))
+        {
+          g_autofree gchar *resource = g_strconcat (g_uri_get_path (member_uri), ".ppd", NULL);
+
+          status = cupsGetFd (http, resource, fd);
+        }
+    }
+  ippDelete (response);
+  return status;
+}
+
+gchar *
+printer_download_ppd (http_t      *http,
+                      const gchar *printer_name)
+{
+  g_autofree gchar *name = g_uri_escape_string (printer_name, NULL, FALSE);
+  g_autofree gchar *resource = g_strdup_printf ("/printers/%s.ppd", name);
+  g_autofree gchar *file = NULL;
+  http_status_t status;
+  int fd;
+
+  fd = g_file_open_tmp ("found-printer-XXXXXX", &file, NULL);
+  if (fd < 0)
+    return NULL;
+
+  status = cupsGetFd (http, resource, fd);
+  if (status == HTTP_STATUS_NOT_FOUND && ftruncate (fd, 0) == 0 && lseek (fd, 0, SEEK_SET) == 0)
+    status = download_class_member_ppd (http, name, fd);
+  close (fd);
+  if (status == HTTP_STATUS_OK)
+    return g_steal_pointer (&file);
+
+  unlink (file);
+  return NULL;
+}
+
+static gchar *
+download_server_ppd (const gchar *driver_name)
+{
+  g_autofree gchar *file = NULL;
+  ipp_t *request;
+  ipp_t *response;
+  ipp_status_t status;
+  int fd;
+
+  fd = g_file_open_tmp ("found-driver-XXXXXX", &file, NULL);
+  if (fd < 0)
+    return NULL;
+
+  request = ippNewRequest (IPP_OP_CUPS_GET_PPD);
+  ippAddString (request, IPP_TAG_OPERATION, IPP_TAG_NAME, "ppd-name", NULL, driver_name);
+  response = cupsDoIORequest (CUPS_HTTP_DEFAULT, request, "/", -1, fd);
+  status = response ? ippGetStatusCode (response) : IPP_STATUS_ERROR_INTERNAL;
+  ippDelete (response);
+  close (fd);
+  if (status == IPP_STATUS_OK)
+    return g_steal_pointer (&file);
+
+  unlink (file);
+  return NULL;
 }
 
 gchar *
@@ -433,7 +517,7 @@ printer_rename (const gchar *old_name,
         }
     }
 
-  ppd_link = g_strdup (cupsGetPPD (old_name));
+  ppd_link = (printer_type & CUPS_PRINTER_CLASS) ? NULL : printer_download_ppd (CUPS_HTTP_DEFAULT, old_name);
   if (ppd_link)
     {
       ppd_filename = g_file_read_link (ppd_link, NULL);
@@ -1711,7 +1795,7 @@ get_ppds_attribute_func (gpointer user_data)
   data->result = g_new0 (gchar *, g_strv_length (data->ppds_names) + 1);
   for (i = 0; data->ppds_names[i]; i++)
     {
-      g_autofree gchar *ppd_filename = g_strdup (cupsGetServerPPD (CUPS_HTTP_DEFAULT, data->ppds_names[i]));
+      g_autofree gchar *ppd_filename = download_server_ppd (data->ppds_names[i]);
       if (ppd_filename)
         {
           ppd_file = ppdOpenFile (ppd_filename);
@@ -2923,13 +3007,13 @@ printer_get_ppd_func (gpointer user_data)
 #endif
       if (http)
         {
-          data->result = g_strdup (cupsGetPPD2 (http, data->printer_name));
+          data->result = printer_download_ppd (http, data->printer_name);
           httpClose (http);
         }
     }
   else
     {
-      data->result = g_strdup (cupsGetPPD (data->printer_name));
+      data->result = printer_download_ppd (CUPS_HTTP_DEFAULT, data->printer_name);
     }
 
   printer_get_ppd_cb (data);

@@ -168,7 +168,7 @@ lb config \
   --checksums sha256 \
   --zsync false
 
-lb build
+bash "${ROOT_DIR}/live-build/run-live-build.sh" build
 
 # Check the on-media APT index that Debian Calamares uses for offline installs.
 MEDIA_PACKAGES="${WORK_DIR}/binary/dists/bookworm/main/binary-amd64/Packages"

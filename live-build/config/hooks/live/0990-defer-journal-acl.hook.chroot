@@ -1,0 +1,22 @@
+#!/bin/sh
+set -eu
+
+# SquashFS cannot store POSIX ACLs. systemd-tmpfiles sets these journal ACLs
+# at boot using the installed systemd.conf, before persistent journaling starts.
+python3 - <<'PY'
+import os
+from pathlib import Path
+
+journal = Path("/var/log/journal")
+if journal.is_dir() and not journal.is_symlink():
+    acl_names = {"system.posix_acl_access", "system.posix_acl_default"}
+    present = acl_names.intersection(os.listxattr(journal))
+    if present:
+        rules = Path("/usr/lib/tmpfiles.d/systemd.conf").read_text()
+        if not any(line.startswith("a+ /var/log/journal ") for line in rules.splitlines()):
+            raise SystemExit("Missing systemd-tmpfiles rule for the journal ACL")
+        if any(journal.iterdir()):
+            raise SystemExit("Cannot defer ACLs on a populated build journal")
+        for name in sorted(present):
+            os.removexattr(journal, name)
+PY

@@ -89,12 +89,29 @@ connection_activate_cb (GObject *source_object,
                         GAsyncResult *res,
                         gpointer user_data)
 {
+        g_autoptr(NetDeviceMobile) self = user_data;
         g_autoptr(GError) error = NULL;
 
         if (!nm_client_activate_connection_finish (NM_CLIENT (source_object), res, &error)) {
                 /* failed to activate */
-                nm_device_mobile_refresh_ui (user_data);
+                nm_device_mobile_refresh_ui (self);
         }
+}
+
+static void
+mobile_device_disconnected_cb (GObject *source_object,
+                               GAsyncResult *result,
+                               gpointer user_data)
+{
+        g_autoptr(GTask) request = user_data;
+        NetDeviceMobile *self = g_task_get_source_object (request);
+        NMConnection *connection = g_task_get_task_data (request);
+        NMDevice *device = NM_DEVICE (source_object);
+
+        nm_device_disconnect_finish (device, result, NULL);
+        nm_client_activate_connection_async (self->client, connection, device, NULL,
+                                             NULL, connection_activate_cb,
+                                             g_object_ref (self));
 }
 
 static void
@@ -129,12 +146,11 @@ network_combo_changed_cb (NetDeviceMobile *self)
         g_debug ("try to switch to connection %s", object_path);
         connection = (NMConnection*) nm_client_get_connection_by_path (self->client, object_path);
         if (connection != NULL) {
-                nm_device_disconnect (self->device, NULL, NULL);
-                nm_client_activate_connection_async (self->client,
-                                                     connection,
-                                                     self->device, NULL, NULL,
-                                                     connection_activate_cb,
-                                                     self);
+                GTask *request = g_task_new (self, NULL, NULL, NULL);
+
+                g_task_set_task_data (request, g_object_ref (connection), g_object_unref);
+                nm_device_disconnect_async (self->device, NULL,
+                                            mobile_device_disconnected_cb, request);
                 return;
         }
 }
@@ -466,7 +482,7 @@ device_off_switch_changed_cb (NetDeviceMobile *self)
                 for (i = 0; acs && i < acs->len; i++) {
                         a = (NMActiveConnection*)acs->pdata[i];
                         if (strcmp (nm_active_connection_get_uuid (a), uuid) == 0) {
-                                nm_client_deactivate_connection (self->client, a, NULL, NULL);
+                                nm_client_deactivate_connection_async (self->client, a, NULL, NULL, NULL);
                                 break;
                         }
                 }

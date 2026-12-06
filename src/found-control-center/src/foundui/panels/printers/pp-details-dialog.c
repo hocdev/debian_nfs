@@ -31,7 +31,7 @@
 #include <gtk/gtk.h>
 
 #include <cups/cups.h>
-#include <cups/ppd.h>
+#include <ppd/ppd.h>
 
 #include "pp-details-dialog.h"
 #include "pp-ppd-selection-dialog.h"
@@ -198,14 +198,13 @@ select_ppd_in_dialog (PpDetailsDialog *self)
 {
   g_autofree gchar *device_id = NULL;
   g_autofree gchar *manufacturer = NULL;
-
-  g_clear_pointer (&self->ppd_file_name, g_free);
-  self->ppd_file_name = g_strdup (cupsGetPPD (self->printer_name));
+  g_autofree gchar *ppd_file = NULL;
 
   if (!self->pp_ppd_selection_dialog)
     {
+      ppd_file = printer_download_ppd (CUPS_HTTP_DEFAULT, self->printer_name);
       device_id =
-        get_ppd_attribute (self->ppd_file_name,
+        get_ppd_attribute (ppd_file,
                            "1284DeviceID");
 
       if (device_id)
@@ -218,9 +217,12 @@ select_ppd_in_dialog (PpDetailsDialog *self)
       if (manufacturer == NULL)
         {
           manufacturer =
-            get_ppd_attribute (self->ppd_file_name,
+            get_ppd_attribute (ppd_file,
                                "Manufacturer");
           }
+
+      if (ppd_file != NULL)
+        g_unlink (ppd_file);
 
       if (manufacturer == NULL)
         {
@@ -282,15 +284,6 @@ select_ppd_manually (PpDetailsDialog *self)
     }
 
   gtk_widget_destroy (dialog);
-}
-
-static void
-update_sensitivity (PpDetailsDialog *self,
-                    gboolean         sensitive)
-{
-  gtk_widget_set_sensitive (GTK_WIDGET (self->printer_name_entry), sensitive);
-  gtk_widget_set_sensitive (GTK_WIDGET (self->printer_location_entry), sensitive);
-  gtk_widget_set_sensitive (GTK_WIDGET (self->driver_buttons), sensitive);
 }
 
 static void
@@ -381,7 +374,6 @@ pp_details_dialog_new (gchar   *printer_name,
   gtk_label_set_text (GTK_LABEL (self->printer_model_label), printer_make_and_model);
 
   /* 隐藏具体的设置功能，转移到system-config-printer入口内 */
-  // update_sensitivity (self, sensitive);
   gtk_widget_set_sensitive (GTK_WIDGET (self->printer_name_entry), FALSE);
   gtk_widget_set_sensitive (GTK_WIDGET (self->printer_location_entry), FALSE);
   gtk_widget_hide (GTK_WIDGET (self->driver_buttons));

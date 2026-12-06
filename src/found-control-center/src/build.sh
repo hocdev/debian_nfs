@@ -36,7 +36,8 @@ Cflags: -I$packages/vos-compat-libs/src/gnome-desktop
 Libs: -L$compat_libdir -l:libgnome-desktop-3.so.19
 PC
 
-export PKG_CONFIG_PATH="$work/pc${PKG_CONFIG_PATH:+:$PKG_CONFIG_PATH}"
+bash "$sources/build-print-libraries.sh" "$work/printing"
+export PKG_CONFIG_PATH="$work/pc:$work/printing/prefix/lib/pkgconfig${PKG_CONFIG_PATH:+:$PKG_CONFIG_PATH}"
 meson setup "$work/build" "$sources/foundui" --prefix=/usr --libexecdir=libexec \
     --wrap-mode=nodownload --buildtype=release -Dcheese=false -Dprivileged_group=sudo
 desktop_targets=()
@@ -45,6 +46,12 @@ for panel in info-privacy info-protocol online-accounts; do
 done
 ninja -C "$work/build" -j6 shell/found-control-center "${desktop_targets[@]}"
 install -D -s -m 0755 "$work/build/shell/found-control-center" "$target"
+for library in libcupsfilters libppd; do
+    for notice in LICENSE NOTICE COPYING; do
+        install -D -m 0644 "$work/printing/$library-2.0.0/$notice" \
+            "$(dirname "$target")/../share/doc/found-control-center/$library/$notice"
+    done
+done
 for desktop in "${desktop_targets[@]}"; do
     install -D -m 0644 "$work/build/$desktop" "$(dirname "$target")/../share/applications/${desktop##*/}"
 done

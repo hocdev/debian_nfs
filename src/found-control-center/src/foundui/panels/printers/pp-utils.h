@@ -86,6 +86,9 @@ gchar      *get_tag_value (const gchar *tag_string,
 char       *get_dest_attr (const char *dest_name,
                            const char *attr);
 
+gchar      *printer_download_ppd (http_t      *http,
+                                  const gchar *printer_name);
+
 gchar      *get_ppd_attribute (const gchar *ppd_file_name,
                                const gchar *attribute_name);
 

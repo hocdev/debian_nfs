@@ -77,6 +77,7 @@ jobs:
               libgail-3-dev libexif-dev libexempi-dev libselinux1-dev libffmpegthumbnailer-dev libpoppler-glib-dev gtk-update-icon-cache \
               debhelper cmake extra-cmake-modules libevdev-dev libdbus-1-dev libxcb-xtest0-dev libwayland-bin curl \
               appstream libboost-iostreams-dev libcurl4-openssl-dev libfmt-dev qtbase5-dev \
+              autoconf automake libtool autopoint libqpdf-dev libcupsimage2-dev libfontconfig-dev libpng-dev libpoppler-cpp-dev ghostscript poppler-utils \
               libhandy-1-dev libgoa-1.0-dev libgoa-backend-1.0-dev libgnome-bluetooth-dev libcolord-gtk-dev libgrilo-0.3-dev libgsound-dev libgtop2-dev libibus-1.0-dev libkrb5-dev libmate-desktop-dev libmm-glib-dev libpwquality-dev libsmbclient-dev libudisks2-dev
             mkdir -p out
             bash src/build.sh 2>&1 | tee out/build.log
