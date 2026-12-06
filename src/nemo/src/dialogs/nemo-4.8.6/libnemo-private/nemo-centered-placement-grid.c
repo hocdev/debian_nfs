@@ -100,9 +100,10 @@ nemo_centered_placement_grid_new (NemoIconContainer *container, gboolean horizon
         grid->icon_grid[i] = grid->grid_memory + (i * num_rows);
     }
 
-    grid->borders->left = num_columns > 1 ? (width - num_columns * snap_x) / (num_columns - 1) : 0;
+    /* Keep unused space at the far edge so resizing cannot stretch the grid. */
+    grid->borders->left = 0;
     grid->borders->right = (width - (num_columns * snap_x)) / 2;
-    grid->borders->top = num_rows > 1 ? (height - num_rows * snap_y) / (num_rows - 1) : 0;
+    grid->borders->top = 0;
     grid->borders->bottom = (height - (num_rows * snap_y)) / 2;
 
     return grid;
