@@ -22,17 +22,12 @@
     </key>
 
     <key name="enabled-applets" type="as">
-      <default>['left:0:menu@cdos.org', 'center:0:scale@cdos.org', 'center:1:window-list@cdos.org', 'right:0:systray@cdos.org', 'right:1:grouped-applets@cdos.org', 'right:2:keyboard@cdos.org', 'right:3:feedback@cdos.org', 'right:4:removable-drives@cdos.org', 'right:5:power@cdos.org', 'right:6:sound@cdos.org', 'right:7:network@cdos.org', 'right:8:calendar@cdos.org', 'right:9:notifications@cdos.org', 'right:10:show-desktop@cdos.org']</default>
+      <default>['left:0:menu@cdos.org', 'center:0:scale@cdos.org', 'center:1:window-list@cdos.org', 'right:0:systray@cdos.org', 'right:1:grouped-applets@cdos.org', 'right:2:keyboard@cdos.org', 'right:3:removable-drives@cdos.org', 'right:4:power@cdos.org', 'right:5:sound@cdos.org', 'right:6:network@cdos.org', 'right:7:calendar@cdos.org', 'right:8:notifications@cdos.org', 'right:9:show-desktop@cdos.org']</default>
       <summary>Uuids of applets to enable</summary>
       <description>
         Cdos applets have a uuid property; this key lists applets
         which should be loaded.
       </description>
-    </key>
-
-    <key name="enable-feedback" type="b">
-      <default>true</default>
-      <summary>Show the feedback applet</summary>
     </key>
 
     <key name="next-applet-id" type="i">

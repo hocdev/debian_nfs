@@ -2,7 +2,10 @@
 set -euo pipefail
 
 # Keep the Bookworm live-build compatibility changes private to this invocation.
+grub_helper=$(cd "$(dirname "$0")" && pwd)/build-grub-in-overlay.sh
 exec unshare --mount --propagation private bash -eu -c '
+    grub_helper=$1
+    shift
     scripts=/usr/lib/live/build
     replacements=$(mktemp -d)
     mounted=()
@@ -10,16 +13,19 @@ exec unshare --mount --propagation private bash -eu -c '
         for name in "${mounted[@]}"; do
             umount "$scripts/$name"
         done
-        rm -f "$replacements/chroot_dpkg" "$replacements/chroot_hostname"
+        rm -f "$replacements/chroot_dpkg" "$replacements/chroot_hostname" "$replacements/binary_grub-efi" "$replacements/isolated/binary_grub-efi"
+        rmdir "$replacements/isolated"
         rmdir "$replacements"
     }
     trap cleanup EXIT
 
-    python3 - "$scripts" "$replacements" <<'"'"'PY'"'"'
+    mkdir "$replacements/isolated"
+    python3 - "$scripts" "$replacements" "$grub_helper" <<'"'"'PY'"'"'
+import shlex
 import sys
 from pathlib import Path
 
-sources, replacements = map(Path, sys.argv[1:])
+sources, replacements, grub_helper = map(Path, sys.argv[1:])
 for name, path, replacement in (
     ("chroot_dpkg", "/sbin/start-stop-daemon", "ln -s /bin/true"),
     ("chroot_hostname", "/bin/hostname", None),
@@ -58,11 +64,24 @@ for name, path, replacement in (
     target.write_text(script)
     target.chmod(0o755)
 
+name = "binary_grub-efi"
+script = (sources / name).read_text()
+start = script.index("\t\t# Removing depends.")
+end = script.index("\t\t;;", start)
+if "\n\t\tRemove_packages\n" not in script[start:end]:
+    raise SystemExit("Unexpected Bookworm live-build EFI cleanup")
+target = replacements / "isolated" / name
+target.write_text(script[:start] + script[end:])
+target.chmod(0o755)
+launcher = replacements / name
+launcher.write_text(f"#!/bin/bash\nexec bash {shlex.quote(str(grub_helper))} {shlex.quote(str(target))} \"$@\"\n")
+launcher.chmod(0o755)
+
 PY
 
-    for name in chroot_dpkg chroot_hostname; do
+    for name in chroot_dpkg chroot_hostname binary_grub-efi; do
         mount --bind "$replacements/$name" "$scripts/$name"
         mounted+=("$name")
     done
     lb "$@"
-' live-build "$@"
+' live-build "$grub_helper" "$@"

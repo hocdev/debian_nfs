@@ -64,7 +64,7 @@ class GroupedManager:
 
     def _load(self):
 
-        exclude = ['show-desktop@cdos.org', 'systray@cdos.org','menu@cdos.org','scale@cdos.org','window-list@cdos.org','calendar@cdos.org','grouped-applets@cdos.org', 'removable-drives@cdos.org', 'feedback@cdos.org']
+        exclude = ['show-desktop@cdos.org', 'systray@cdos.org','menu@cdos.org','scale@cdos.org','window-list@cdos.org','calendar@cdos.org','grouped-applets@cdos.org', 'removable-drives@cdos.org']
         enabled_applets = self.settings.get_strv('enabled-applets')
 
         list_len = len(self.grouped_list)
