@@ -99,6 +99,7 @@ fi
 
 cp -a "${ROOT_DIR}/live-build/config" "${WORK_DIR}/config"
 chmod +x "${WORK_DIR}/config/hooks/live/"*.hook.chroot
+bash "${ROOT_DIR}/live-build/write-build-info.sh" "${WORK_DIR}/config/includes.chroot/etc/vos/build-info"
 
 # Protect only the packages supplied by VOS from replacement by Debian updates.
 APT_PREFS_DIR="${WORK_DIR}/config/includes.chroot/etc/apt/preferences.d"

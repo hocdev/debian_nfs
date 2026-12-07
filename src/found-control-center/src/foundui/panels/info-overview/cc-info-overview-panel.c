@@ -33,6 +33,7 @@
 #include <gio/gio.h>
 #include <gio/gunixmounts.h>
 #include <gio/gdesktopappinfo.h>
+#include <sys/utsname.h>
 
 #include <glibtop/fsusage.h>
 #include <glibtop/mountlist.h>
@@ -71,7 +72,7 @@ struct _CcInfoOverviewPanel
   CcListRow       *os_name_row;
   CcListRow       *os_type_row;
   CcListRow       *release_type_row;
-  CcListRow       *build_time_row;
+  CcListRow       *system_record_row;
   GtkListBoxRow   *activation_state_row;
   GtkBox          *activation_box;
   GtkLabel        *activation_label;
@@ -476,49 +477,34 @@ get_os_name (void)
 static char *
 get_os_type (void)
 {
-  if (GLIB_SIZEOF_VOID_P == 8)
-    /* translators: This is the type of architecture for the OS */
-    return g_strdup_printf (_("64-bit"));
-  else
-    /* translators: This is the type of architecture for the OS */
-    return g_strdup_printf (_("32-bit"));
+  struct utsname info;
+
+  if (uname (&info) == 0)
+    return g_strdup (info.machine);
+
+  return g_strdup (_("Unknown"));
 }
 
 static char *
 get_release_type (void)
 {
-  g_autoptr(GHashTable) os_info = NULL;
-  g_autofree gchar *version = NULL;
-  g_autofree gchar *minor_version = NULL;
-  gchar *result = NULL;
+  g_autoptr(GHashTable) os_info = cc_os_release_get_values ();
+  const gchar *version;
+  const gchar *minor_version;
 
-  os_info = cc_os_release_get_values ();
-
-  if (!os_info)
+  if (os_info == NULL)
     return g_strdup (_("Unknown"));
 
-  version = g_strdup (g_hash_table_lookup (os_info, "VERSION"));
-  minor_version = g_strdup (g_hash_table_lookup (os_info, "MINOR_VERSION"));
-  result = g_strconcat (version, "-", minor_version, NULL);
+  version = g_hash_table_lookup (os_info, "VERSION");
+  minor_version = g_hash_table_lookup (os_info, "MINOR_VERSION");
 
-  return result;
-}
-
-static char *
-get_build_time (void)
-{
-  FILE *stream;
-  stream = popen ("ls -lact --full-time /etc | tail -1 | awk '{print $6}'", "r");
-  char strline[512];
-  fgets (strline, sizeof (strline), stream);
-  pclose (stream);
-
-  char *tmp = NULL;
-  if ((tmp = strstr (strline, "\n")))
-  {
-    *tmp = '\0';
-  }
-  return g_strdup (strline);
+  if (version != NULL && *version && minor_version != NULL && *minor_version)
+    return g_strconcat (version, "-", minor_version, NULL);
+  if (version != NULL && *version)
+    return g_strdup (version);
+  if (minor_version != NULL && *minor_version)
+    return g_strdup (minor_version);
+  return g_strdup (_("Unknown"));
 }
 
 static char *
@@ -806,7 +792,8 @@ info_overview_panel_setup_overview (CcInfoOverviewPanel *self)
   g_autofree char *os_type_text = NULL;
   g_autofree char *os_name_text = NULL;
   g_autofree char *release_type_text = NULL;
-  g_autofree char *build_time_text = NULL;
+  g_autofree char *system_record_text = NULL;
+  g_autoptr(GKeyFile) build_info = g_key_file_new ();
   g_autofree gchar *graphics_hardware_string = NULL;
   g_autofree gchar *graphics_card_string = NULL;
   g_autofree gchar *linux_kernel_string = NULL;
@@ -828,14 +815,25 @@ info_overview_panel_setup_overview (CcInfoOverviewPanel *self)
   os_type_text = get_os_type ();
   cc_list_row_set_secondary_label (self->os_type_row, os_type_text);
 
-  os_name_text = get_os_name ();
+  if (g_key_file_load_from_file (build_info, "/etc/vos/build-info", G_KEY_FILE_NONE, NULL))
+    {
+      os_name_text = g_key_file_get_string (build_info, "System", "Product", NULL);
+      release_type_text = g_key_file_get_string (build_info, "System", "Release", NULL);
+      system_record_text = g_key_file_get_string (build_info, "System", "Record", NULL);
+    }
+
+  if (os_name_text == NULL)
+    os_name_text = get_os_name ();
   cc_list_row_set_secondary_label (self->os_name_row, os_name_text);
 
-  release_type_text = get_release_type ();
+  if (release_type_text == NULL)
+    release_type_text = get_release_type ();
   cc_list_row_set_secondary_label (self->release_type_row, release_type_text);
 
-  build_time_text = get_build_time ();
-  cc_list_row_set_secondary_label (self->build_time_row, build_time_text);
+  if (system_record_text == NULL)
+    system_record_text = cc_os_release_get_value ("SYSTEM_RECORD");
+  cc_list_row_set_secondary_label (self->system_record_row,
+                                   system_record_text != NULL ? system_record_text : _("Unknown"));
 
   get_primary_disc_info (self);
 
@@ -1159,7 +1157,7 @@ cc_info_overview_panel_class_init (CcInfoOverviewPanelClass *klass)
   gtk_widget_class_bind_template_child (widget_class, CcInfoOverviewPanel, os_name_row);
   gtk_widget_class_bind_template_child (widget_class, CcInfoOverviewPanel, os_type_row);
   gtk_widget_class_bind_template_child (widget_class, CcInfoOverviewPanel, release_type_row);
-  gtk_widget_class_bind_template_child (widget_class, CcInfoOverviewPanel, build_time_row);
+  gtk_widget_class_bind_template_child (widget_class, CcInfoOverviewPanel, system_record_row);
   gtk_widget_class_bind_template_child (widget_class, CcInfoOverviewPanel, activation_state_row);
   gtk_widget_class_bind_template_child (widget_class, CcInfoOverviewPanel, activation_box);
   gtk_widget_class_bind_template_child (widget_class, CcInfoOverviewPanel, activation_label);

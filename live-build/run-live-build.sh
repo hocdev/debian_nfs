@@ -10,7 +10,7 @@ exec unshare --mount --propagation private bash -eu -c '
         for name in "${mounted[@]}"; do
             umount "$scripts/$name"
         done
-        rm -f "$replacements/chroot_dpkg" "$replacements/chroot_hostname" "$replacements/binary_grub-efi"
+        rm -f "$replacements/chroot_dpkg" "$replacements/chroot_hostname"
         rmdir "$replacements"
     }
     trap cleanup EXIT
@@ -58,28 +58,9 @@ for name, path, replacement in (
     target.write_text(script)
     target.chmod(0o755)
 
-source = sources / "binary_grub-efi"
-script = source.read_text()
-cleanup = """		PRE_APT_OPTIONS="${APT_OPTIONS}"
-		APT_OPTIONS="${APT_OPTIONS} --allow-remove-essential"
-		Remove_packages
-		APT_OPTIONS="${PRE_APT_OPTIONS}" """
-# The cached bootstrap is a disposable outer chroot. Leave its signed
-# bootloader packages installed until live-build discards that chroot.
-cleanup = cleanup.rstrip()
-if script.count(cleanup) != 1:
-    raise SystemExit(f"Unrecognized Bookworm live-build script: {source}")
-target = replacements / source.name
-target.write_text(script.replace(
-    cleanup,
-    "\t\tif [ ! -e chroot/chroot.cache ]; then\n"
-    + "\n".join("\t" + line for line in cleanup.splitlines())
-    + "\n\t\tfi",
-))
-target.chmod(0o755)
 PY
 
-    for name in chroot_dpkg chroot_hostname binary_grub-efi; do
+    for name in chroot_dpkg chroot_hostname; do
         mount --bind "$replacements/$name" "$scripts/$name"
         mounted+=("$name")
     done
