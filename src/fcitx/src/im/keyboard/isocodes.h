@@ -1,51 +1,48 @@
-/***************************************************************************
- *   Copyright (C) 2012~2012 by CSSlayer                                   *
- *   wengxt@gmail.com                                                      *
- *                                                                         *
- *   This program is free software; you can redistribute it and/or modify  *
- *   it under the terms of the GNU General Public License as published by  *
- *   the Free Software Foundation; either version 2 of the License, or     *
- *   (at your option) any later version.                                   *
- *                                                                         *
- *   This program is distributed in the hope that it will be useful,       *
- *   but WITHOUT ANY WARRANTY; without even the implied warranty of        *
- *   MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the         *
- *   GNU General Public License for more details.                          *
- *                                                                         *
- *   You should have received a copy of the GNU General Public License     *
- *   along with this program; if not, write to the                         *
- *   Free Software Foundation, Inc.,                                       *
- *   51 Franklin St, Fifth Floor, Boston, MA 02110-1301, USA.              *
- ***************************************************************************/
+/*
+ * SPDX-FileCopyrightText: 2016-2016 CSSlayer <wengxt@gmail.com>
+ *
+ * SPDX-License-Identifier: LGPL-2.1-or-later
+ *
+ */
+#ifndef _FCITX_IM_KEYBOARD_ISOCODES_H_
+#define _FCITX_IM_KEYBOARD_ISOCODES_H_
 
-#ifndef FCITX_ISOCODES_H
-#define FCITX_ISOCODES_H
+#include <string>
+#include <unordered_map>
+#include <vector>
+#include "fcitx-utils/misc_p.h"
 
-#include "fcitx-utils/uthash.h"
+namespace fcitx {
 
-typedef struct _FcitxIsoCodes639Entry {
-    char* name;
-    char* iso_639_2B_code;
-    char* iso_639_2T_code;
-    char* iso_639_1_code;
-    UT_hash_handle hh1;
-    UT_hash_handle hh2;
-} FcitxIsoCodes639Entry;
+struct IsoCodes639Entry {
+    std::string iso_639_2B_code;
+    std::string iso_639_2T_code;
+    std::string iso_639_1_code;
+    std::string name;
+};
 
-typedef struct _FcitxIsoCodes3166Entry {
-    char* name;
-    char* alpha_2_code;
-    UT_hash_handle hh;
-} FcitxIsoCodes3166Entry;
+class IsoCodes {
+    friend class IsoCodes639Parser;
 
-typedef struct _FcitxIsoCodes {
-    FcitxIsoCodes639Entry* iso6392B;
-    FcitxIsoCodes639Entry* iso6392T;
-    FcitxIsoCodes3166Entry* iso3166;
-} FcitxIsoCodes;
+public:
+    void read(const std::string &iso639);
 
-FcitxIsoCodes* FcitxXkbReadIsoCodes(const char* iso639, const char* iso3166);
-FcitxIsoCodes639Entry* FcitxIsoCodesGetEntry(FcitxIsoCodes* isocodes, const char* lang);
-void FcitxIsoCodesFree(FcitxIsoCodes* isocodes);
+    const IsoCodes639Entry *entry(const std::string &name) const {
+        const auto *entry = findValue(iso6392B, name);
+        if (!entry) {
+            entry = findValue(iso6392T, name);
+        }
+        if (!entry) {
+            return nullptr;
+        }
+        return &iso639entires[*entry];
+    }
 
-#endif
+private:
+    std::vector<IsoCodes639Entry> iso639entires;
+    std::unordered_map<std::string, int> iso6392B;
+    std::unordered_map<std::string, int> iso6392T;
+};
+} // namespace fcitx
+
+#endif // _FCITX_IM_KEYBOARD_ISOCODES_H_

@@ -1,115 +1,212 @@
-include_directories(${PROJECT_SOURCE_DIR}/src)
-include_directories(${PROJECT_SOURCE_DIR}/src/lib)
-include_directories(${PROJECT_SOURCE_DIR}/src/im/pinyin)
-include_directories(${PROJECT_SOURCE_DIR}/src/module/unicode)
-include_directories(${PROJECT_SOURCE_DIR}/src/module/dbus)
+configure_file(testdir.h.in ${CMAKE_CURRENT_BINARY_DIR}/testdir.h @ONLY)
+include_directories(${CMAKE_CURRENT_BINARY_DIR})
 
-add_executable(testsort testsort.c)
-target_link_libraries(testsort fcitx-utils)
+add_subdirectory(addon)
 
-add_executable(testbacktrace testbacktrace.c)
-target_link_libraries(testbacktrace fcitx-utils)
+add_library(eventlooptests STATIC eventlooptests.cpp)
+target_link_libraries(eventlooptests Fcitx5::Utils Pthread::Pthread)
 
-add_executable(testconfig testconfig.c)
-target_link_libraries(testconfig fcitx-config)
+set(FCITX_UTILS_TEST
+    testflags
+    teststringutils
+    testkey
+    testutf8
+    testcolor
+    testi18nstring
+    testevent
+    testlist
+    testfs
+    testlibrary
+    testunixfd
+    testmetastring
+    testhandlertable
+    testsignals
+    testinputbuffer
+    testlog
+    testeventdispatcher
+    testrect
+    testfallbackuuid
+    testsemver
+    testenviron
+    testfdstreambuf
+    testmappedbuffer
+    testcoroutine)
 
-add_executable(testmessage testmessage.c)
-target_link_libraries(testmessage fcitx-core)
-
-add_executable(teststring teststring.c)
-target_link_libraries(teststring fcitx-utils)
-
-add_executable(testarray testarray.c)
-target_link_libraries(testarray fcitx-utils)
-
-add_executable(testutf8 testutf8.c)
-target_link_libraries(testutf8 fcitx-utils)
-
-add_executable(testxdg testxdg.c)
-target_link_libraries(testxdg fcitx-config fcitx-utils)
-
-add_executable(testunicode testunicode.c ../src/module/unicode/charselectdata.c)
-target_link_libraries(testunicode fcitx-utils fcitx-config)
-
-add_executable(testobjpool testobjpool.c)
-target_link_libraries(testobjpool fcitx-utils)
-
-add_executable(testcast testcast.c)
-target_link_libraries(testcast fcitx-utils)
-
-add_executable(testhandlertable testhandlertable.c)
-target_link_libraries(testhandlertable fcitx-utils)
-
-add_executable(testhotkey testhotkey.c)
-target_link_libraries(testhotkey fcitx-config)
-
-add_executable(testpinyin
-    ../src/im/pinyin/pyParser.c
-    ../src/im/pinyin/pyMapTable.c
-    ../src/im/pinyin/PYFA.c
-    ../src/im/pinyin/sp.c
-    testpinyin.c
-)
-
-target_link_libraries(testpinyin fcitx-config)
-
-add_executable(testdbuslaunch testdbuslaunch.c
-               ../src/module/dbus/dbuslauncher.c
-               )
-
-if(_ENABLE_DBUS)
-  include_directories(${DBUS_INCLUDE_DIRS})
-  link_directories(${DBUS_LIBRARY_DIRS})
-  add_executable(testdbussocket testdbussocket.c
-                 ../src/module/dbus/dbussocket.c)
-  target_link_libraries(testdbussocket ${DBUS_LIBRARIES} fcitx-utils)
-  add_test(NAME testdbussocket COMMAND testdbussocket)
+if (WIN32)
+    list(APPEND FCITX_UTILS_TEST teststandardpaths_win)
+else()
+    list(APPEND FCITX_UTILS_TEST teststandardpath)
+    list(APPEND FCITX_UTILS_TEST teststandardpaths_unix)
 endif()
 
+set(FCITX_UTILS_DBUS_TEST
+    testdbusmessage
+    testdbus
+    testservicewatcher)
 
-target_link_libraries(testdbuslaunch fcitx-utils)
+if(HAVE_NO_DEPRECATED_DECLARATIONS)
+    set_source_files_properties(teststandardpath.cpp PROPERTIES COMPILE_FLAGS "-Wno-deprecated-declarations")
+endif()
 
-add_test(NAME testconfig
-         COMMAND testconfig ${CMAKE_CURRENT_SOURCE_DIR}/test.desc ${CMAKE_CURRENT_SOURCE_DIR}/test.conf ${CMAKE_CURRENT_BINARY_DIR}/test.conf)
+set(testdbus_LIBS Pthread::Pthread)
+set(testeventdispatcher_LIBS Pthread::Pthread)
+set(testevent_LIBS eventlooptests)
+set(testmappedbuffer_LIBS Pthread::Pthread)
 
-add_test(NAME testmessage
-         COMMAND testmessage)
+if (NOT WIN32)
+list(APPEND FCITX_UTILS_TEST testcustomeventloop)
+set(testcustomeventloop_LIBS eventlooptests)
+endif()
 
-add_test(NAME testbacktrace
-         COMMAND testbacktrace)
+find_program(XVFB_BIN Xvfb)
 
-add_test(NAME testpinyin
-         COMMAND testpinyin)
+add_executable(XvfbWrapper IMPORTED)
+set_target_properties(XvfbWrapper PROPERTIES IMPORTED_LOCATION "${CMAKE_CURRENT_SOURCE_DIR}/xvfb_wrapper.sh")
 
-add_test(NAME teststring
-         COMMAND teststring)
+if (ENABLE_DBUS)
+    find_program(DBUS_DAEMON_BIN dbus-daemon)
+    add_executable(DBusWrapper IMPORTED)
+    set_target_properties(DBusWrapper PROPERTIES IMPORTED_LOCATION "${CMAKE_CURRENT_SOURCE_DIR}/dbus_wrapper.sh")
 
-add_test(NAME testarray
-         COMMAND testarray)
+    add_test(NAME testremotehelp
+             COMMAND ${CMAKE_COMMAND} -E env
+                     "DBUS_SESSION_BUS_ADDRESS=unix:path=${CMAKE_CURRENT_BINARY_DIR}/nonexistent-dbus"
+                     $<TARGET_FILE:fcitx5-remote> --help)
 
-add_test(NAME testobjpool
-         COMMAND testobjpool)
+    foreach(TESTCASE ${FCITX_UTILS_DBUS_TEST})
+        add_executable(${TESTCASE} ${TESTCASE}.cpp)
+        target_link_libraries(${TESTCASE} Fcitx5::Utils ${${TESTCASE}_LIBS})
 
-add_test(NAME testcast
-         COMMAND testcast)
+        if (DBUS_DAEMON_BIN)
+            add_test(NAME ${TESTCASE}
+                    COMMAND DBusWrapper "${DBUS_DAEMON_BIN}" "$<TARGET_FILE:${TESTCASE}>" ${${TESTCASE}_ARGS})
+        endif()
+    endforeach()
+endif()
 
-add_test(NAME testhandlertable
-         COMMAND testhandlertable)
+foreach(TESTCASE ${FCITX_UTILS_TEST})
+    add_executable(${TESTCASE} ${TESTCASE}.cpp)
+    target_link_libraries(${TESTCASE} Fcitx5::Utils ${${TESTCASE}_LIBS})
+    add_test(NAME ${TESTCASE}
+             COMMAND ${TESTCASE} ${${TESTCASE}_ARGS})
+endforeach()
+set_target_properties(testlibrary PROPERTIES LINK_FLAGS "-rdynamic")
 
-add_test(NAME testutf8
-         COMMAND testutf8)
+set(FCITX_CONFIG_TEST
+    testconfig)
 
-add_test(NAME testxdg
-         COMMAND testxdg)
+if (ENABLE_DBUS)
+    list(APPEND FCITX_CONFIG_TEST testconfigdbus)
+endif()
 
-add_test(NAME testunicode
-         COMMAND testunicode ${PROJECT_SOURCE_DIR}/src/module/unicode/charselectdata)
+foreach(TESTCASE ${FCITX_CONFIG_TEST})
+    add_executable(${TESTCASE} ${TESTCASE}.cpp)
+    target_link_libraries(${TESTCASE} Fcitx5::Config)
+    add_test(NAME ${TESTCASE}
+             COMMAND ${TESTCASE})
+endforeach()
 
-add_test(NAME testdbuslaunch
-         COMMAND testdbuslaunch)
+set(testinputcontext_LIBS Fcitx5::Module::TestFrontend Fcitx5::Module::TestIM)
+set(testinstance_LIBS Fcitx5::Module::TestFrontend Fcitx5::Module::TestIM)
+set(testtempmode_LIBS Fcitx5::Module::TestFrontend Fcitx5::Module::TestIM)
 
-add_test(NAME testhotkey
-         COMMAND testhotkey)
+set(FCITX_CORE_TEST
+    testinputcontext
+    testsurroundingtext
+    testaddon
+    testmenu
+    testuserinterfacemanager
+    testelement
+    testcandidatelist
+    testicontheme
+    testtext
+    testinstance
+    testkeyevent
+    testtempmode)
 
-add_test(NAME testsort
-         COMMAND testsort)
+foreach(TESTCASE ${FCITX_CORE_TEST})
+    add_executable(${TESTCASE} ${TESTCASE}.cpp)
+    target_link_libraries(${TESTCASE} Fcitx5::Core ${${TESTCASE}_LIBS})
+    add_test(NAME ${TESTCASE}
+             COMMAND ${TESTCASE} ${${TESTCASE}_ARGS})
+endforeach()
+
+if (ENABLE_X11 OR WAYLAND_FOUND)
+    add_executable(testcandidatemenuplacement testcandidatemenuplacement.cpp)
+    target_include_directories(testcandidatemenuplacement PRIVATE ../src/ui/classic)
+    target_link_libraries(testcandidatemenuplacement Fcitx5::Utils)
+    add_test(NAME testcandidatemenuplacement COMMAND testcandidatemenuplacement)
+endif()
+
+if (ENABLE_X11 OR WAYLAND_FOUND)
+    add_executable(testcandidatemenulayout testcandidatemenulayout.cpp
+        ../src/ui/classic/candidatemenulayout.cpp)
+    target_include_directories(testcandidatemenulayout PRIVATE ../src/ui/classic)
+    target_link_libraries(testcandidatemenulayout Fcitx5::Utils ${YOGA_TARGET})
+    add_test(NAME testcandidatemenulayout COMMAND testcandidatemenulayout)
+endif()
+
+add_dependencies(testaddon dummyaddon)
+add_dependencies(testinstance copy-addon testfrontend testim)
+add_dependencies(testinputcontext copy-addon testfrontend testim)
+add_dependencies(testtempmode copy-addon testfrontend testim)
+
+if (ENABLE_KEYBOARD)
+    add_executable(testimselector testimselector.cpp)
+    target_compile_definitions(testimselector PRIVATE TEST_DATA_DIR="${CMAKE_CURRENT_BINARY_DIR}")
+    target_link_libraries(testimselector Fcitx5::Core Fcitx5::Module::TestFrontend keyboard)
+    add_dependencies(testimselector copy-addon imselector imselector.conf.in-fmt testfrontend testim)
+    add_test(NAME testimselector COMMAND testimselector)
+
+    add_executable(testxkbrules testxkbrules.cpp ../src/im/keyboard/xkbrules.cpp ../src/im/keyboard/xmlparser.cpp)
+    target_compile_definitions(testxkbrules PRIVATE "-D_TEST_XKBRULES")
+    target_include_directories(testxkbrules PRIVATE ../src)
+    target_link_libraries(testxkbrules Fcitx5::Core Expat::Expat)
+    add_test(NAME testxkbrules COMMAND testxkbrules)
+
+    add_executable(testisocodes testisocodes.cpp ../src/im/keyboard/isocodes.cpp)
+    target_compile_definitions(testisocodes PRIVATE "-D_TEST_XKBRULES")
+    target_include_directories(testisocodes PRIVATE ../src)
+    target_link_libraries(testisocodes Fcitx5::Core nlohmann_json::nlohmann_json)
+    add_test(NAME testisocodes COMMAND testisocodes)
+
+    add_executable(testcompose testcompose.cpp)
+    target_link_libraries(testcompose Fcitx5::Core Fcitx5::Module::TestFrontend XKBCommon::XKBCommon keyboard)
+    add_test(NAME testcompose COMMAND testcompose)
+endif()
+
+if (TARGET emoji)
+add_executable(testemoji testemoji.cpp)
+target_link_libraries(testemoji Fcitx5::Core Fcitx5::Module::Emoji)
+add_dependencies(testemoji emoji emoji.conf.in-fmt)
+add_test(NAME testemoji COMMAND testemoji)
+endif()
+
+add_executable(testunicode testunicode.cpp)
+target_link_libraries(testunicode Fcitx5::Core Fcitx5::Module::TestFrontend Fcitx5::Module::TestIM)
+add_dependencies(testunicode copy-addon unicode testui testfrontend testim)
+add_test(NAME testunicode COMMAND testunicode)
+
+
+if (ENABLE_KEYBOARD)
+    add_executable(testspell testspell.cpp)
+    target_link_libraries(testspell Fcitx5::Core Fcitx5::Module::TestFrontend keyboard)
+    add_dependencies(testspell copy-addon spell testui testfrontend spell_en_dict)
+    add_test(NAME testspell COMMAND testspell)
+endif()
+
+add_executable(testquickphrase testquickphrase.cpp)
+target_link_libraries(testquickphrase Fcitx5::Core Fcitx5::Module::QuickPhrase Fcitx5::Module::TestFrontend Fcitx5::Module::TestIM)
+add_dependencies(testquickphrase copy-addon quickphrase testui testfrontend testim)
+add_test(NAME testquickphrase COMMAND testquickphrase)
+
+if (ENABLE_X11)
+add_executable(testxim testxim.cpp)
+target_link_libraries(testxim Fcitx5::Core Fcitx5::Module::TestIM Pthread::Pthread XCB::XCB XCB::AUX XCBImdkit::XCBImdkit)
+add_dependencies(testxim copy-addon xim testui testfrontend testim)
+
+# FIXME: Test may fail on some system
+#if (XVFB_BIN)
+#    add_test(NAME testxim COMMAND XvfbWrapper "${XVFB_BIN}" "${CMAKE_CURRENT_BINARY_DIR}/testxim")
+#endif()
+endif()

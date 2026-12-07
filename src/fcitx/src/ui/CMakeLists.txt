@@ -1,3 +1,6 @@
-add_subdirectory(cairostuff)
 add_subdirectory(classic)
-add_subdirectory(kimpanel)
+
+if (ENABLE_DBUS)
+    add_subdirectory(kimpanel)
+    add_subdirectory(virtualkeyboard)
+endif()

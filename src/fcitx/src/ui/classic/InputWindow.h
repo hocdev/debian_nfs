@@ -1,80 +1,194 @@
-/***************************************************************************
- *   Copyright (C) 2002~2005 by Yuking                                     *
- *   yuking_net@sohu.com                                                   *
- *                                                                         *
- *   This program is free software; you can redistribute it and/or modify  *
- *   it under the terms of the GNU General Public License as published by  *
- *   the Free Software Foundation; either version 2 of the License, or     *
- *   (at your option) any later version.                                   *
- *                                                                         *
- *   This program is distributed in the hope that it will be useful,       *
- *   but WITHOUT ANY WARRANTY; without even the implied warranty of        *
- *   MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the         *
- *   GNU General Public License for more details.                          *
- *                                                                         *
- *   You should have received a copy of the GNU General Public License     *
- *   along with this program; if not, write to the                         *
- *   Free Software Foundation, Inc.,                                       *
- *   51 Franklin St, Fifth Floor, Boston, MA 02110-1301, USA.              *
- ***************************************************************************/
-/**
- * @file   InputWindow.h
- * @author Yuking yuking_net@sohu.com
- * @date   2008-1-16
+/*
+ * SPDX-FileCopyrightText: 2017-2017 CSSlayer <wengxt@gmail.com>
  *
- *  Preedit Window for Input
+ * SPDX-License-Identifier: LGPL-2.1-or-later
  *
  */
+#ifndef _FCITX_UI_CLASSIC_INPUTWINDOW_H_
+#define _FCITX_UI_CLASSIC_INPUTWINDOW_H_
 
-#ifndef _INPUT_WINDOW_H
-#define _INPUT_WINDOW_H
-
-#include <X11/Xlib.h>
+#include <cstddef>
+#include <functional>
+#include <initializer_list>
+#include <string>
+#include <utility>
+#include <vector>
 #include <cairo.h>
+#include <pango/pango-attributes.h>
+#include <pango/pango-context.h>
+#include <pango/pango-font.h>
+#include <pango/pango-layout.h>
+#include <pango/pango-types.h>
+#include <pango/pango.h>
+#include <yoga/YGConfig.h>
+#include <yoga/YGNode.h>
+#include <yoga/Yoga.h>
+#include "fcitx-utils/macros.h"
+#include "fcitx-utils/misc.h"
+#include "fcitx-utils/rect.h"
+#include "fcitx-utils/textformatflags.h"
+#include "fcitx-utils/trackableobject.h"
+#include "fcitx/candidatelist.h"
+#include "fcitx/inputcontext.h"
+#include "fcitx/text.h"
+#include "common.h"
 
-#include "fcitx/fcitx.h"
-#include "classicui.h"
-#include "XlibWindow.h"
+namespace fcitx::classicui {
 
-#define ROUND_SIZE 80
-#define INPUTWND_WIDTH  50
-#define INPUTWND_HEIGHT 40
-#define INPUT_BAR_HMIN_WIDTH ROUND_SIZE
-#define INPUT_BAR_VMIN_WIDTH 160
-#define INPUT_BAR_MAX_WIDTH 1000
-#define INPUT_BAR_MAX_HEIGHT 300
+class ClassicUI;
 
-struct _FcitxSkin;
-struct _FcitxClassicUI;
+using PangoAttrListUniquePtr = UniqueCPtr<PangoAttrList, pango_attr_list_unref>;
 
-typedef struct _InputWindow {
-    FcitxXlibWindow parent;
+class MultilineLayout {
+public:
+    MultilineLayout() = default;
+    FCITX_INLINE_DEFINE_DEFAULT_DTOR_AND_MOVE(MultilineLayout);
 
-    //这两个变量是GTK+ OverTheSpot光标跟随的临时解决方案
-    int     iOffsetX;
-    int     iOffsetY;
+    void contextChanged() {
+        for (const auto &layout : lines_) {
+            pango_layout_context_changed(layout.get());
+        }
+    }
+    void setFontDescription(const PangoFontDescription *fontDesc) {
+        for (const auto &layout : lines_) {
+            pango_layout_set_font_description(layout.get(), fontDesc);
+        }
+    }
+    int fontHeight() const {
+        if (lines_.empty()) {
+            return 0;
+        }
+        auto *context = pango_layout_get_context(lines_[0].get());
+        if (!context) {
+            return 0;
+        }
+        const auto *fontDescription =
+            pango_layout_get_font_description(lines_[0].get());
+        if (!fontDescription) {
+            fontDescription = pango_context_get_font_description(context);
+        }
+        if (!fontDescription) {
+            return 0;
+        }
+        auto *metrics = pango_context_get_metrics(
+            context, fontDescription, pango_context_get_language(context));
+        int fontHeight = pango_font_metrics_get_ascent(metrics) +
+                         pango_font_metrics_get_descent(metrics);
+        pango_font_metrics_unref(metrics);
+        return PANGO_PIXELS(fontHeight);
+    }
+    int characterCount() const {
+        int count = 0;
+        for (const auto &layout : lines_) {
+            count += pango_layout_get_character_count(layout.get());
+        }
+        return count;
+    }
 
-    FcitxMessages* msgUp;
-    FcitxMessages* msgDown;
-    int cursorPos;
-    boolean vertical;
+    int width() const;
 
-    /* cached data */
-    char *strUp[MAX_MESSAGE_COUNT];
-    char *strDown[MAX_MESSAGE_COUNT];
-    int posUpX[MAX_MESSAGE_COUNT], posUpY[MAX_MESSAGE_COUNT];
-    FcitxRect candRect[10];
-    int posDownX[MAX_MESSAGE_COUNT], posDownY[MAX_MESSAGE_COUNT];
-    int fontHeight;
-    int pixelCursorPos;
-    FcitxRect prevRect, nextRect;
-    uint32_t highlight;
-} InputWindow;
+    int size() const { return lines_.size(); }
+    void render(cairo_t *cr, int x, int y, bool highlight);
 
-InputWindow* InputWindowCreate(struct _FcitxClassicUI* classicui);
-void InputWindowClose(InputWindow* inputWindow);
-void InputWindowShow(InputWindow* inputWindow);
+    std::vector<GObjectUniquePtr<PangoLayout>> lines_;
+    std::vector<PangoAttrListUniquePtr> attrLists_;
+    std::vector<PangoAttrListUniquePtr> highlightAttrLists_;
+};
 
-#endif
+class InputWindow {
+public:
+    InputWindow(ClassicUI *parent);
+    virtual ~InputWindow() = default;
+    std::pair<int, int> update(InputContext *inputContext);
+    void paint(cairo_t *cr, double width, double height);
+    void hide();
+    bool visible() const { return visible_; }
+    bool hover(int x, int y);
+    void click(int x, int y);
+    void wheel(bool up);
 
-// kate: indent-mode cstyle; space-indent on; indent-width 0;
+protected:
+    enum class TextType { Label, Regular, Comment };
+
+    int candidateIndexAt(int x, int y) const;
+    virtual bool setMenuCandidateIndex(int index);
+
+    // Override the font DPI in cairo/pango context. If less-equal than zero, it
+    // will restore to font map default dpi.
+    void setFontDPI(int dpi);
+    void resizeCandidates(size_t n);
+    void appendText(std::string &s, PangoAttrList *attrList,
+                    PangoAttrList *highlightAttrList, const Text &text,
+                    TextType type);
+    void insertAttr(PangoAttrList *attrList, TextFormatFlags format, int start,
+                    int end, bool highlight, TextType type) const;
+    void setTextToLayout(
+        InputContext *inputContext, PangoLayout *layout,
+        PangoAttrListUniquePtr *attrList,
+        PangoAttrListUniquePtr *highlightAttrList,
+        std::initializer_list<std::reference_wrapper<const Text>> texts,
+        TextType type = TextType::Regular);
+    void setTextToMultilineLayout(InputContext *inputContext,
+                                  MultilineLayout &layout, const Text &text,
+                                  TextType type);
+    int highlight() const;
+    void updateYogaLayout();
+    void renderYogaNode(cairo_t *cr, YGNodeRef node);
+
+    ClassicUI *parent_;
+    GObjectUniquePtr<PangoFontMap> fontMap_;
+    double fontMapDefaultDPI_ = 96.0;
+    GObjectUniquePtr<PangoContext> context_;
+    GObjectUniquePtr<PangoLayout> upperLayout_;
+    GObjectUniquePtr<PangoLayout> lowerLayout_;
+    struct CandidateLayout {
+        MultilineLayout label;
+        MultilineLayout text;
+        MultilineLayout comment;
+    };
+    std::vector<CandidateLayout> candidateLayouts_;
+    std::vector<Rect> candidateRegions_;
+    TrackableObjectReference<InputContext> inputContext_;
+    bool visible_ = false;
+    int cursor_ = 0;
+    size_t nCandidates_ = 0;
+    bool hasPrev_ = false;
+    bool hasNext_ = false;
+    Rect prevRegion_;
+    Rect nextRegion_;
+    bool prevHovered_ = false;
+    bool nextHovered_ = false;
+    int candidateIndex_ = -1;
+    CandidateLayoutHint layoutHint_ = CandidateLayoutHint::NotSet;
+    int hoverIndex_ = -1;
+
+private:
+    std::pair<unsigned int, unsigned int> sizeHint();
+
+    int menuCandidateIndex_ = -1;
+
+    using YGNodePtr = fcitx::UniqueCPtr<YGNode, YGNodeFree>;
+    YGNodePtr rootNode_;
+    YGNodePtr mainNode_;
+    YGNodePtr upperNode_;
+    YGNodePtr upperTextNode_;
+    YGNodePtr lowerNode_;
+    YGNodePtr auxDownNode_;
+    YGNodePtr auxDownTextNode_;
+    YGNodePtr candidatesNode_;
+
+    struct CandidateNode {
+        YGNodePtr self{YGNodeNew()};
+        YGNodePtr inner{YGNodeNew()};
+        YGNodePtr label{YGNodeNew()};
+        YGNodePtr text{YGNodeNew()};
+        YGNodePtr comment{YGNodeNew()};
+    };
+
+    std::vector<CandidateNode> candidateNodes_;
+    YGNodePtr buttonNode_;
+};
+
+} // namespace fcitx::classicui
+
+#endif // _FCITX_UI_CLASSIC_INPUTWINDOW_H_

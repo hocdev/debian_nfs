@@ -1,304 +1,294 @@
-cmake_minimum_required(VERSION 3.6)
+cmake_minimum_required(VERSION 3.13)
+project(fcitx VERSION 5.1.25)
+set(FCITX_VERSION ${PROJECT_VERSION})
 
-project(fcitx)
+find_package(ECM REQUIRED 1.0.0)
+set(CMAKE_MODULE_PATH "${CMAKE_CURRENT_SOURCE_DIR}/cmake" ${ECM_MODULE_PATH} ${CMAKE_MODULE_PATH})
 
-set(version 4.2.9.7)
+#######################################################################
+# CMake macros
+#######################################################################
+include(FeatureSummary)
+include(GNUInstallDirs)
+include(ECMSetupVersion)
+include(GenerateExportHeader)
+include(WriteBasicConfigVersionFile)
+include(ECMUninstallTarget)
+include(src/lib/fcitx-utils/Fcitx5Macros.cmake)
+include(CheckSymbolExists)
+include(CheckIncludeFile)
+include(CheckCXXCompilerFlag)
 
-set(CMAKE_C_STANDARD 99)
-set(CMAKE_C_STANDARD_REQUIRED TRUE)
-
-find_package(ECM 0.0.11 REQUIRED NO_MODULE)
-set(CMAKE_MODULE_PATH "${ECM_MODULE_PATH}" "${CMAKE_CURRENT_SOURCE_DIR}/cmake" ${CMAKE_MODULE_PATH})
-set(CMAKE_AUTOMOC_RELAXED_MODE TRUE)
-
-set_property(GLOBAL PROPERTY "__FCITX_INTERNAL_BUILD" On)
-
-option(ENABLE_X11 "Enable X11 as dependency" ON)
-option(ENABLE_GLIB2 "Enable GLib2 as depenedency" ON)
-option(ENABLE_CAIRO "Enable Cairo" ON)
-option(ENABLE_DBUS "Enable DBus Support" ON)
-option(ENABLE_PANGO "Enable Pango Support" ON)
-option(ENABLE_XKB "Enable xkb support" ON)
-option(ENABLE_DEBUG "Enable Debug" OFF)
-option(ENABLE_PINYIN "Enable Pinyin" ON)
-option(ENABLE_TABLE "Enable Table IM" ON)
-option(ENABLE_GTK2_IM_MODULE "Enable GTK2 IM Module" ON)
-option(ENABLE_GTK3_IM_MODULE "Enable GTK3 IM Module" OFF)
-option(ENABLE_QT "Enable Qt-based lib" On)
-option(ENABLE_QT_IM_MODULE "Enable Qt IM Module" ON)
-option(ENABLE_QT_GUI "Enable Qt-based configuration GUI" On)
-option(ENABLE_OPENCC "Enable OpenCC for Chinese Transform" ON)
-option(FORCE_OPENCC
-  "Enable opencc even if the library is not found at compile time" Off)
-option(ENABLE_LUA "Enable Lua support" OFF)
-option(ENABLE_STATIC "Build Static Library" OFF)
-option(ENABLE_TEST "Test build" OFF)
-option(ENABLE_SNOOPER "Enable Key Snooper for gtk app" On)
-option(ENABLE_GIR "Enable GObject Introspection" On)
+#######################################################################
+# Options
+#######################################################################
+option(ENABLE_TESTING_ADDONS "Build testing frontend, im and ui addons" On)
+option(ENABLE_TEST "Build Test (Need ENABLE_TESTING_ADDONS=On)" On)
+option(ENABLE_COVERAGE "Build the project with gcov support (Need ENABLE_TEST=On)" Off)
+set(GCOV_TOOL "gcov" CACHE STRING "Path to gcov tool used by coverage.")
+set(DEFAULT_XKB_RULES "evdev" CACHE STRING "Xkb rules name")
 option(ENABLE_ENCHANT "Enable enchant for word predication" On)
-option(ENABLE_PRESAGE "Enable presage for word predication" On)
-option(FORCE_ENCHANT
-  "Enable enchant even if the library is not found at compile time" Off)
-option(FORCE_PRESAGE
-  "Enable presage even if the library is not found at compile time" Off)
-option(ENABLE_BACKTRACE "Enable backtrace support" On)
+option(ENABLE_X11 "Enable X11 support" On)
+option(ENABLE_WAYLAND "Enable wayland support" On)
+option(ENABLE_DBUS "Enable DBus" On)
+option(ENABLE_DOC "Build doxygen" Off)
+option(ENABLE_SERVER "Build a fcitx as server, disable this option if you want to use fcitx as an embedded library." On)
+option(ENABLE_KEYBOARD "Enable key event translation with XKB and build keyboard engine" On)
+option(USE_SYSTEMD "Use systemd for event loop and dbus, will fallback to libuv/libdbus if not found. Only used when EVENT_LOOP_BACKEND is auto." On)
 option(ENABLE_XDGAUTOSTART "Enable xdg autostart desktop file installation" On)
-option(ENABLE_GETTEXT "Enable gettext support." On)
-option(ENABLE_SPELL "Enable Spell Addon" On)
+option(USE_FLATPAK_ICON "Use flatpak icon name for desktop files" Off)
+option(ENABLE_EMOJI "Enable emoji module" On)
+option(ENABLE_LIBUUID "Use libuuid for uuid generation" On)
+option(BUILD_SPELL_DICT "Build en_dict.fscd for English spell check" On)
+option(BUILD_SHARED_LIBS "Build library as shared libs" On)
+option(ENABLE_DL "Enable dynamic loading addons" On)
+option(USE_SYSTEM_YOGA "Use system installed yoga library" Off)
+option(USE_SYSTEM_PLASMA_WAYLAND_PROTOCOLS "Use system installed plasma protocols" On)
+set(NO_PREEDIT_APPS "wps.*,wpp.*,et.*" CACHE STRING "Disable preedit for following app by default.")
+set(EVENT_LOOP_BACKEND "auto" CACHE STRING "Set the underlying event loop implementation, valid values are auto,systemd,libuv,none")
 
-if(NOT NO_SNOOPER_APPS)
-  set(NO_SNOOPER_APPS ".*chrome.*,.*chromium.*,firefox.*,Do.*"
-    CACHE STRING "Disable Key Snooper for following app")
+if (ENABLE_EMOJI)
+    find_package(ZLIB REQUIRED)
 endif()
 
-if(NOT NO_PREEDIT_APPS)
-  set(NO_PREEDIT_APPS "gvim"
-    CACHE STRING "Disable Preedit for the following apps")
-endif()
-
-include(CheckIncludeFiles)
-include(CheckFunctionExists)
-include(FindPkgConfig)
-include(UseDoxygen OPTIONAL)
-include(FcitxMacro)
-
-_fcitx_add_uninstall_target()
-check_include_files(unistd.h HAVE_UNISTD_H)
-check_include_files(malloc.h HAVE_MALLOC_H)
-check_include_files(stdbool.h HAVE_STDBOOL_H)
-check_function_exists(asprintf HAVE_ASPRINTF)
-
-find_package(Libintl REQUIRED)
-find_package(Libiconv REQUIRED)
-find_package(Pthread REQUIRED)
-find_package(Libexecinfo)
-find_package(GettextPo)
-find_package(XKBCommon 0.5.0 REQUIRED COMPONENTS XKBCommon)
-
-if(NOT ENABLE_GETTEXT OR NOT GETTEXTPO_FOUND)
-  fcitx_disable_gettext()
-endif()
-
-if(LIBEXECINFO_LIB_FOUND)
-  set(ENABLE_BACKTRACE 1)
-else()
-  set(ENABLE_BACKTRACE 0)
-endif()
-
-if(${CMAKE_SYSTEM_NAME} MATCHES "BSD")
-  find_package(Libkvm REQUIRED)
-endif(${CMAKE_SYSTEM_NAME} MATCHES "BSD")
-find_package(DL REQUIRED)
-if(ENABLE_ENCHANT)
-  find_package(Enchant)
-  if(NOT (ENCHANT_FOUND OR FORCE_ENCHANT))
-    set(ENABLE_ENCHANT Off)
-  endif()
-endif()
-if (ENABLE_XKB)
-    # Parse xkb xml file
-    find_package(LibXml2 REQUIRED)
-    find_package(IsoCodes REQUIRED)
-    find_package(XkbFile REQUIRED)
-    # Parse isocodes json
-    pkg_check_modules(JsonC "json-c" IMPORTED_TARGET REQUIRED)
-endif (ENABLE_XKB)
-if(ENABLE_PRESAGE)
-  find_package(Presage)
-  if(NOT (PRESAGE_FOUND OR FORCE_PRESAGE))
-    set(ENABLE_PRESAGE Off)
-  endif()
-endif()
-
-if(ENABLE_QT)
-  find_package(Qt4 4.8 COMPONENTS QtCore QtGui QtDBus REQUIRED)
-endif()
-
-if(ENABLE_X11)
-find_package(X11 REQUIRED)
-
-if (NOT X11_Xkb_FOUND)
-    message(FATAL_ERROR "Xkb is needed")
-endif (NOT X11_Xkb_FOUND)
-
-find_package(XKeyboardConfig REQUIRED)
-
-endif()
-
-if (ENABLE_TEST)
-    enable_testing()
+if ((ENABLE_WAYLAND OR ENABLE_X11) AND NOT ENABLE_KEYBOARD)
+    message(FATAL_ERROR "X11 and Wayland require ENABLE_KEYBOARD to be set to ON.")
 endif ()
 
-set(_ENABLE_CAIRO 0)
-set(_ENABLE_PANGO 0)
-if (ENABLE_X11 AND ENABLE_CAIRO)
-    PKG_CHECK_MODULES(CAIRO_XLIB REQUIRED "cairo-xlib>=1.0" )
-    if (CAIRO_XLIB_FOUND)
-        set(_ENABLE_CAIRO 1)
-    endif (CAIRO_XLIB_FOUND)
-endif (ENABLE_X11 AND ENABLE_CAIRO)
+#######################################################################
+# Find packages
+#######################################################################
 
-set(_ENABLE_PANGO 0)
-if (_ENABLE_CAIRO AND ENABLE_GLIB2)
-    if (ENABLE_PANGO)
-        PKG_CHECK_MODULES(PANGOCAIRO "pangocairo>=1.0" )
-        if (PANGOCAIRO_FOUND)
-            set(_ENABLE_PANGO 1)
-        endif (PANGOCAIRO_FOUND)
-    endif (ENABLE_PANGO)
-    if (NOT _ENABLE_PANGO)
-        PKG_CHECK_MODULES(FONTCONFIG REQUIRED "fontconfig")
-    endif (NOT _ENABLE_PANGO)
-endif(_ENABLE_CAIRO AND ENABLE_GLIB2)
+find_package(PkgConfig REQUIRED)
 
-set(_ENABLE_DBUS 0)
-if (ENABLE_DBUS)
-    PKG_CHECK_MODULES(DBUS "dbus-1>=1.1.0" )
-    if (DBUS_FOUND)
-        set(_ENABLE_DBUS 1)
-    endif (DBUS_FOUND)
-endif (ENABLE_DBUS)
+set(CANDIDATE_EVENT_LOOP_BACKENDS)
 
-if(ENABLE_OPENCC)
-    find_package(OpenCC)
-    if(NOT (OPENCC_FOUND OR FORCE_OPENCC))
-        set(ENABLE_OPENCC Off)
+if (EVENT_LOOP_BACKEND STREQUAL "auto")
+    if (USE_SYSTEMD)
+        list(APPEND CANDIDATE_EVENT_LOOP_BACKENDS systemd)
+    endif()
+
+    list(APPEND CANDIDATE_EVENT_LOOP_BACKENDS libuv)
+elseif (EVENT_LOOP_BACKEND STREQUAL "systemd")
+    list(APPEND CANDIDATE_EVENT_LOOP_BACKENDS systemd)
+elseif (EVENT_LOOP_BACKEND STREQUAL "libuv")
+    list(APPEND CANDIDATE_EVENT_LOOP_BACKENDS libuv)
+elseif (EVENT_LOOP_BACKEND STREQUAL "none")
+    list(APPEND CANDIDATE_EVENT_LOOP_BACKENDS none)
+endif()
+
+set(FCITX_EVENT_LOOP_BACKEND "")
+foreach(CANDIDATE_EVENT_LOOP_BACKEND IN LISTS CANDIDATE_EVENT_LOOP_BACKENDS)
+    if (CANDIDATE_EVENT_LOOP_BACKEND STREQUAL systemd)
+        find_package(Systemd)
+        if (TARGET Systemd::Systemd)
+            set(FCITX_EVENT_LOOP_BACKEND "systemd")
+            break()
+        endif()
+    elseif (CANDIDATE_EVENT_LOOP_BACKEND STREQUAL libuv)
+        if (NOT LIBUV_TARGET)
+            if (NOT (TARGET PkgConfig::LibUV))
+                pkg_check_modules(LibUV IMPORTED_TARGET "libuv")
+                set(LIBUV_TARGET PkgConfig::LibUV)
+            endif()
+        endif()
+
+        if (TARGET "${LIBUV_TARGET}")
+            set(FCITX_EVENT_LOOP_BACKEND "libuv")
+            break()
+        endif()
+    elseif (CANDIDATE_EVENT_LOOP_BACKEND STREQUAL none)
+        set(FCITX_EVENT_LOOP_BACKEND "none")
+        break()
+    endif()
+endforeach()
+
+if (ENABLE_DBUS AND NOT (FCITX_EVENT_LOOP_BACKEND STREQUAL systemd))
+    pkg_check_modules(DBus REQUIRED IMPORTED_TARGET "dbus-1")
+    pkg_get_variable(DBUS_SYSTEM_BUS_DEFAULT_ADDRESS "dbus-1" "system_bus_default_address")
+endif()
+
+if (FCITX_EVENT_LOOP_BACKEND STREQUAL "")
+    message(FATAL_ERROR "Failed to find a valid event loop backend. Backends checked: ${CANDIDATE_EVENT_LOOP_BACKENDS}")
+endif()
+
+if (USE_FLATPAK_ICON)
+    set(FCITX_ICON_NAME "org.fcitx.Fcitx5")
+else()
+    set(FCITX_ICON_NAME "fcitx")
+endif()
+
+if(${CMAKE_SYSTEM_NAME} MATCHES "BSD|DragonFly")
+    find_package(LibKVM REQUIRED)
+endif()
+
+if (ENABLE_DL)
+    find_package(DL REQUIRED)
+endif()
+
+if (NOT TARGET LibIntl::LibIntl)
+    find_package(LibIntl REQUIRED)
+endif()
+
+if (ENABLE_LIBUUID)
+    find_package(LibUUID REQUIRED)
+endif()
+
+find_package(Pthread REQUIRED)
+find_package(Execinfo)
+find_package(Gettext REQUIRED)
+
+set(REQUIRED_XKBCOMMON_COMPONENTS XKBCommon)
+if (ENABLE_X11)
+    set(REQUIRED_XKBCOMMON_COMPONENTS ${REQUIRED_XKBCOMMON_COMPONENTS} X11)
+    find_package(XCB REQUIRED COMPONENTS XCB AUX XKB XFIXES ICCCM XINERAMA RANDR EWMH KEYSYMS)
+    find_package(XCBImdkit 1.0.3 REQUIRED)
+    pkg_check_modules(CairoXCB REQUIRED IMPORTED_TARGET cairo-xcb)
+    pkg_check_modules(XkbFile REQUIRED IMPORTED_TARGET "xkbfile")
+endif()
+
+if (ENABLE_KEYBOARD)
+    find_package(Expat REQUIRED)
+endif()
+
+if (ENABLE_KEYBOARD)
+    find_package(XKBCommon REQUIRED COMPONENTS ${REQUIRED_XKBCOMMON_COMPONENTS})
+    find_package(IsoCodes REQUIRED)
+    find_package(XKeyboardConfig REQUIRED)
+    find_package(nlohmann_json REQUIRED)
+
+    set(DEFAULT_XKB_RULES_FILES "${XKEYBOARDCONFIG_XKBBASE}/rules/${DEFAULT_XKB_RULES}.xml")
+    if (NOT EXISTS "${DEFAULT_XKB_RULES_FILES}" AND NOT APPLE)
+        message(WARNING "Could not find default xkb rules file: ${DEFAULT_XKB_RULES_FILES}")
     endif()
 endif()
 
-set(HAVE_XINERAMA 0)
-if (X11_Xinerama_FOUND)
-    set(HAVE_XINERAMA 1)
-endif (X11_Xinerama_FOUND)
-
-if (X11_Xfixes_FOUND)
-    set(HAVE_XFIXES 1)
-endif (X11_Xfixes_FOUND)
-
-if(ENABLE_DEBUG)
-    set(_DEBUG ON)
-endif(ENABLE_DEBUG)
-
-set(package     fcitx)
-set(prefix      ${CMAKE_INSTALL_PREFIX})
-set(exec_prefix ${CMAKE_INSTALL_PREFIX})
-set(bindir ${exec_prefix}/bin)
-
-if(NOT DEFINED LIB_INSTALL_DIR)
-    set(LIB_INSTALL_DIR "${exec_prefix}/lib" CACHE PATH "Library install directory [default=PREFIX/lib/]")
-endif()
-if(NOT DEFINED LIBDATA_INSTALL_DIR)
-    set(LIBDATA_INSTALL_DIR "${LIB_INSTALL_DIR}"  CACHE PATH "Lib data install directory [default=LIB_INSTALL_DIR]")
-endif()
-if(NOT DEFINED MAN_INSTALL_DIR)
-    set(MAN_INSTALL_DIR "${prefix}/share/man"  CACHE PATH "man install directory [default=PREFIX/share/man]")
-endif()
-if (NOT DEFINED DBUS_SERVICE_DIR)
-    set(DBUS_SERVICE_DIR "${CMAKE_INSTALL_PREFIX}/share/dbus-1/services" CACHE PATH "dbus session service directory [default=PREFIX/share/dbus-1/services]")
-endif()
-if (NOT DEFINED SYSCONFDIR)
-    set(SYSCONFDIR "${CMAKE_INSTALL_PREFIX}/etc" CACHE PATH "sys config directory [default=PREFIX/etc/]")
-endif()
-
-set(includedir "${CMAKE_INSTALL_PREFIX}/include")
-set(libdir ${LIB_INSTALL_DIR})
-set(pkgconfdir ${LIBDATA_INSTALL_DIR}/pkgconfig)
-set(mandir ${MAN_INSTALL_DIR})
-set(addondir ${libdir}/${package} )
-set(pkgdatadir ${prefix}/share/${package})
-set(configdescdir ${pkgdatadir}/configdesc)
-set(addonconfigdir ${pkgdatadir}/addon)
-set(imconfigdir ${pkgdatadir}/inputmethod)
-set(localedir ${CMAKE_INSTALL_PREFIX}/share/locale)
-
-list(FIND CMAKE_PLATFORM_IMPLICIT_LINK_DIRECTORIES "${LIB_INSTALL_DIR}" _isSystemPlatformLibDir)
-list(FIND CMAKE_CXX_IMPLICIT_LINK_DIRECTORIES "${LIB_INSTALL_DIR}" _isSystemCxxLibDir)
-if("${_isSystemPlatformLibDir}" STREQUAL "-1" AND "${_isSystemCxxLibDir}" STREQUAL "-1")
-    set(CMAKE_SKIP_BUILD_RPATH  FALSE)
-    set(CMAKE_BUILD_WITH_INSTALL_RPATH FALSE)
-    set(CMAKE_INSTALL_RPATH "${LIB_INSTALL_DIR}")
-    set(CMAKE_INSTALL_RPATH_USE_LINK_PATH TRUE)
-endif("${_isSystemPlatformLibDir}" STREQUAL "-1" AND "${_isSystemCxxLibDir}" STREQUAL "-1")
-
-# For FcitxMacro
-set(FCITX4_ADDON_INSTALL_DIR ${addondir})
-set(FCITX4_CONFIGDESC_INSTALL_DIR ${configdescdir})
-set(FCITX4_ADDON_CONFIG_INSTALL_DIR ${addonconfigdir})
-set(FCITX4_INPUTMETHOD_CONFIG_INSTALL_DIR ${imconfigdir})
-set(FCITX4_PACKAGE_NAME ${package})
-
-function(_RESOLVE_LIBRARY_PATH _FILE_NAME _LIBRARY_PATH)
-    if (CMAKE_OBJDUMP)
-        execute_process (
-            COMMAND ${CMAKE_OBJDUMP} -p "${_LIBRARY_PATH}"
-            RESULT_VARIABLE STATUS
-            OUTPUT_VARIABLE OBJDUMP_RESULT
-            ERROR_QUIET
-        )
-        string(REGEX REPLACE ".*SONAME +([^ ]+)\n.*$" "\\1" SONAME_OUT "${OBJDUMP_RESULT}")
-        if (SONAME_OUT)
-            set(_FILE_NAME_OUT "${SONAME_OUT}")
-        endif ()
+# Library for classicui painting
+if (ENABLE_X11 OR ENABLE_WAYLAND)
+    pkg_check_modules(Cairo REQUIRED IMPORTED_TARGET cairo)
+    pkg_check_modules(Pango REQUIRED IMPORTED_TARGET pango pangocairo)
+    pkg_check_modules(GdkPixbuf REQUIRED IMPORTED_TARGET gdk-pixbuf-2.0)
+    pkg_check_modules(Rsvg REQUIRED IMPORTED_TARGET librsvg-2.0)
+    # Required for fd based imaging loading and put int gdk pixbuf
+    pkg_check_modules(GioUnix REQUIRED IMPORTED_TARGET gio-unix-2.0)
+    if (USE_SYSTEM_YOGA)
+        find_package(yoga REQUIRED)
+        set(YOGA_TARGET yoga::yogacore)
+    else()
+        add_subdirectory(third_party/yoga/yoga)
+        set(YOGA_TARGET yogacore)
     endif()
-    if (NOT _FILE_NAME_OUT)
-        get_filename_component(_FILE_NAME_OUT "${_LIBRARY_PATH}" NAME)
+endif()
+
+if (ENABLE_WAYLAND)
+    set(REQUIRED_WAYLAND_COMPONENTS Client Cursor)
+    find_package(Wayland 1.22 REQUIRED COMPONENTS ${REQUIRED_WAYLAND_COMPONENTS})
+    find_package(WaylandScanner REQUIRED)
+    find_package(WaylandProtocols 1.46 REQUIRED)
+    # Required for gsettings
+    pkg_check_modules(Gio REQUIRED IMPORTED_TARGET gio-2.0)
+
+    if (USE_SYSTEM_PLASMA_WAYLAND_PROTOCOLS)
+        find_package(PlasmaWaylandProtocols 1.20 REQUIRED)
     endif()
-    set(${_FILE_NAME} ${_FILE_NAME_OUT} PARENT_SCOPE)
-endfunction()
-
-
-if (NOT DEFINED OPENCC_LIBRARY_FILENAME)
-    if (OPENCC_LIBRARIES)
-        _RESOLVE_LIBRARY_PATH(OPENCC_LIBRARY_FILENAME "${OPENCC_LIBRARIES}")
-    else ()
-        set(OPENCC_LIBRARY_FILENAME
-            "${CMAKE_SHARED_LIBRARY_PREFIX}opencc${CMAKE_SHARED_LIBRARY_SUFFIX}")
-    endif ()
 endif()
 
-if(NOT DEFINED ENCHANT_LIBRARY_FILENAME)
-    if (ENCHANT_LIBRARIES)
-        _RESOLVE_LIBRARY_PATH(ENCHANT_LIBRARY_FILENAME "${ENCHANT_LIBRARIES}")
-    else ()
-        set(ENCHANT_LIBRARY_FILENAME
-            "${CMAKE_SHARED_LIBRARY_PREFIX}enchant${CMAKE_SHARED_LIBRARY_SUFFIX}")
-    endif ()
-endif()
-if(NOT DEFINED PRESAGE_LIBRARY_FILENAME)
-    if (PRESAGE_LIBRARIES)
-        _RESOLVE_LIBRARY_PATH(PRESAGE_LIBRARY_FILENAME "${PRESAGE_LIBRARIES}")
-    else ()
-        set(PRESAGE_LIBRARY_FILENAME
-            "${CMAKE_SHARED_LIBRARY_PREFIX}presage${CMAKE_SHARED_LIBRARY_SUFFIX}")
-    endif ()
+if(ENABLE_ENCHANT)
+  pkg_check_modules(Enchant IMPORTED_TARGET "enchant-2")
+  if(NOT TARGET PkgConfig::Enchant)
+    pkg_check_modules(Enchant IMPORTED_TARGET "enchant" REQUIRED)
+  endif()
 endif()
 
-set(CMAKE_C_FLAGS "-Wall -Wextra -Wno-sign-compare -Wno-unused-parameter -fvisibility=hidden ${CMAKE_C_FLAGS}")
-set(CMAKE_CXX_FLAGS "-Wall -Wextra -Wno-sign-compare -Wno-unused-parameter -fvisibility=hidden ${CMAKE_CXX_FLAGS}")
-set(CMAKE_SHARED_LINKER_FLAGS "-Wl,--as-needed ${CMAKE_SHARED_LINKER_FLAGS}")
-set(CMAKE_MODULE_LINKER_FLAGS "-Wl,--as-needed ${CMAKE_MODULE_LINKER_FLAGS}")
-add_definitions("-D_GNU_SOURCE -DFCITX_HAVE_CONFIG_H")
+if (TARGET Wayland::Client AND ENABLE_WAYLAND)
+    set(WAYLAND_FOUND TRUE)
+else()
+    set(WAYLAND_FOUND FALSE)
+endif()
 
-configure_file(${PROJECT_SOURCE_DIR}/config.h.in ${PROJECT_BINARY_DIR}/config.h)
-configure_file("${PROJECT_SOURCE_DIR}/cmake/FcitxConfigVersion.cmake.in"
-               "${PROJECT_BINARY_DIR}/cmake/FcitxConfigVersion.cmake"
-                IMMEDIATE @ONLY
-)
+# directory needed by bsd
+if(NOT CMAKE_INSTALL_LIBDATADIR)
+  set(CMAKE_INSTALL_LIBDATADIR "${CMAKE_INSTALL_LIBDIR}" CACHE PATH "libdata root (LIBDIR)")
+endif()
 
-include_directories(${PROJECT_BINARY_DIR})
-include_directories(${PROJECT_BINARY_DIR}/src/)
-include_directories(${PROJECT_SOURCE_DIR}/src/)
-include_directories(${PROJECT_SOURCE_DIR}/src/lib/)
+GNUInstallDirs_get_absolute_install_dir(CMAKE_INSTALL_FULL_LIBDATADIR CMAKE_INSTALL_LIBDATADIR LIBDATADIR)
+mark_as_advanced(CMAKE_INSTALL_LIBDATADIR)
+mark_as_advanced(CMAKE_INSTALL_FULL_LIBDATADIR)
 
-# must be the first
-add_subdirectory(po)
+set(CMAKE_ARCHIVE_OUTPUT_DIRECTORY "${CMAKE_BINARY_DIR}/lib")
+set(CMAKE_LIBRARY_OUTPUT_DIRECTORY "${CMAKE_BINARY_DIR}/bin")
+set(CMAKE_RUNTIME_OUTPUT_DIRECTORY "${CMAKE_BINARY_DIR}/bin")
+
+include(Fcitx5CompilerSettings)
+check_cxx_compiler_flag(-Wno-deprecated-declarations HAVE_NO_DEPRECATED_DECLARATIONS)
+
+set(FCITX_INSTALL_PREFIX ${CMAKE_INSTALL_PREFIX})
+set(FCITX_INSTALL_SYSCONFDIR ${CMAKE_INSTALL_FULL_SYSCONFDIR})
+set(FCITX_INSTALL_INCLUDEDIR ${CMAKE_INSTALL_FULL_INCLUDEDIR})
+set(FCITX_INSTALL_LIBDIR ${CMAKE_INSTALL_FULL_LIBDIR})
+set(FCITX_INSTALL_LIBDATADIR ${CMAKE_INSTALL_FULL_LIBDATADIR})
+set(FCITX_INSTALL_LIBEXECDIR ${CMAKE_INSTALL_FULL_LIBEXECDIR})
+set(FCITX_INSTALL_DATADIR ${CMAKE_INSTALL_FULL_DATADIR})
+set(FCITX_INSTALL_PKGDATADIR "${CMAKE_INSTALL_FULL_DATADIR}/fcitx5")
+set(FCITX_INSTALL_BINDIR ${CMAKE_INSTALL_FULL_BINDIR})
+set(FCITX_INSTALL_LOCALEDIR ${CMAKE_INSTALL_FULL_LOCALEDIR})
+set(FCITX_INSTALL_ADDONDIR "${CMAKE_INSTALL_FULL_LIBDIR}/fcitx5")
+set(FCITX_INSTALL_CMAKECONFIG_DIR "${CMAKE_INSTALL_FULL_LIBDIR}/cmake")
+set(FCITX_INSTALL_MODULE_HEADER_DIR "${CMAKE_INSTALL_FULL_INCLUDEDIR}/Fcitx5/Module/fcitx-module")
+
+if (WIN32)
+    set(FCITX_LIBRARY_SUFFIX ".dll")
+else()
+    set(FCITX_LIBRARY_SUFFIX ".so")
+endif()
+
+set(CMAKE_REQUIRED_DEFINITIONS -D_GNU_SOURCE)
+check_symbol_exists(pipe2 "unistd.h" HAVE_PIPE2)
+unset(CMAKE_REQUIRED_DEFINITIONS)
+
+check_include_file(sys/wait.h HAVE_SYS_WAIT_H)
+check_include_file(sys/mman.h HAVE_SYS_MMAN_H)
+check_include_file(sys/uio.h HAVE_SYS_UIO_H)
+
+configure_file(${CMAKE_CURRENT_SOURCE_DIR}/config.h.in ${CMAKE_CURRENT_BINARY_DIR}/config.h)
+include_directories(${CMAKE_CURRENT_BINARY_DIR})
+
 add_subdirectory(src)
-add_subdirectory(doc)
-add_subdirectory(skin)
-add_subdirectory(tools)
 add_subdirectory(data)
-add_subdirectory(cmake)
+add_subdirectory(po)
 
-if(ENABLE_TEST)
-  add_subdirectory(test)
+if (ENABLE_TESTING_ADDONS)
+  add_subdirectory(testing)
 endif()
+
+#######################################################################
+# Test features
+#######################################################################
+if (ENABLE_TEST)
+    enable_testing()
+    add_subdirectory(test)
+
+    if (ENABLE_COVERAGE)
+        add_custom_target(coverage
+                        COMMAND "${CMAKE_CTEST_COMMAND}"
+                        COMMAND lcov --gcov-tool "${GCOV_TOOL}" --no-external --capture --directory ./ -b "${CMAKE_CURRENT_SOURCE_DIR}" --output-file coverage.info
+                        COMMAND genhtml coverage.info --output-directory "coverage_pages"
+                        WORKING_DIRECTORY ${CMAKE_CURRENT_BINARY_DIR})
+    endif()
+endif ()
+
+if (ENABLE_DOC)
+  find_package(Doxygen REQUIRED)
+  file(READ "${CMAKE_CURRENT_SOURCE_DIR}/.codedocs" FCITX_DOXYGEN_CONFIGURATION)
+  configure_file(
+    ${CMAKE_CURRENT_SOURCE_DIR}/Doxyfile.in
+    ${CMAKE_CURRENT_BINARY_DIR}/Doxyfile
+    @ONLY)
+  add_custom_target(doc
+      COMMAND ${DOXYGEN_EXECUTABLE} ${CMAKE_CURRENT_BINARY_DIR}/Doxyfile
+      WORKING_DIRECTORY ${CMAKE_CURRENT_SOURCE_DIR}
+      COMMENT "Generating API documentation with Doxygen"
+      VERBATIM)
+endif()
+
+feature_summary(WHAT ALL FATAL_ON_MISSING_REQUIRED_PACKAGES)

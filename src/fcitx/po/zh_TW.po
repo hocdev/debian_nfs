@@ -1,1496 +1,2601 @@
 # SOME DESCRIPTIVE TITLE.
 # Copyright (C) YEAR THE PACKAGE'S COPYRIGHT HOLDER
-# This file is distributed under the same license as the PACKAGE package.
+# This file is distributed under the same license as the fcitx5 package.
 #
 # Translators:
-# Alisha <alisha.4m@gmail.com>, 2012
-# Alisha <alisha.4m@gmail.com>, 2012
-# BrLi <rainman59118@gmail.com>, 2014
-# byStarTW (pan93412) <pan93412@gmail.com>, 2019
-# csslayer <wengxt@gmail.com>, 2013,2015
-# PHLin <Cypressyew@gmail.com>, 2017
-# fhoshino <fh@pinchia.com>, 2014,2017
-# fhoshino <fh@pinchia.com>, 2014,2017
-# Gerald Du <frozenmouse@gmail.com>, 2015
-# Hiunn-hué <hiunnhue108@ymail.com>, 2012-2013
-# Pellaeon Lin <nfsmwlin@gmail.com>, 2013
-# Pellaeon Lin <nfsmwlin@gmail.com>, 2013
-# PHLin <Cypressyew@gmail.com>, 2017
-# csslayer <wengxt@gmail.com>, 2013,2015,2020
-# csslayer <wengxt@gmail.com>, 2012-2013
-# csslayer <wengxt@gmail.com>, 2013
-# yyc1992 <yyc1992@gmail.com>, 2015
-# yyc1992 <yyc1992@gmail.com>, 2015
+# Xuetian Weng <wengxt@gmail.com>, 2017
+# 黃柏諺 <s8321414@gmail.com>, 2017
+# pan93412 <pan93412@gmail.com>, 2019
+# bruh, 2020
+# Steve Nian, 2022
+# 菘菘 <rrt467778@gmail.com>, 2022
+# yan12125, 2022
+# neko_0xff <zangmenhsu@yahoo.co.jp>, 2022
+# Kisaragi Hiu <flyingfeather1501@gmail.com>, 2024
+# Yiyu Liu, 2026
+#
 msgid ""
 msgstr ""
-"Project-Id-Version: fcitx\n"
+"Project-Id-Version: fcitx5\n"
 "Report-Msgid-Bugs-To: fcitx-dev@googlegroups.com\n"
-"POT-Creation-Date: 2020-05-08 10:12-0700\n"
-"PO-Revision-Date: 2020-05-08 17:10+0000\n"
-"Last-Translator: csslayer <wengxt@gmail.com>\n"
-"Language-Team: Chinese (Taiwan) (http://www.transifex.com/fcitx/fcitx/"
-"language/zh_TW/)\n"
+"POT-Creation-Date: 2026-09-25 20:24+0000\n"
+"PO-Revision-Date: 2017-11-23 04:14+0000\n"
+"Last-Translator: Yiyu Liu, 2026\n"
+"Language-Team: Chinese (Taiwan) (https://app.transifex.com/fcitx/teams/12005/"
+"zh_TW/)\n"
 "Language: zh_TW\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=1; plural=0;\n"
 
-#: src/im/table/table.c:1403
-msgid " Ctrl+Delete To Delete"
-msgstr " 用 Ctrl+Delete 刪除"
+#: src/im/keyboard/keyboard.h:45 src/modules/quickphrase/quickphrase.h:30
+msgid "None"
+msgstr "無"
 
-#: data/script/fcitx-diagnose.sh:850
-msgid "${1} Environment Variables:"
-msgstr "${1} 環境變數："
-
-#: data/script/fcitx-diagnose.sh:859
-msgid "${1} is not set."
-msgstr "${1} 未設定。"
-
-#: data/script/fcitx-diagnose.sh:856
-msgid "${1} is set to ${2}."
-msgstr "${1} 被設定為 ${2}。"
-
-#: data/script/fcitx-diagnose.sh:514
-msgid "${1} not found."
-msgstr "找不到 ${1}。"
-
-#: data/script/fcitx-diagnose.sh:927
-msgid "${1} works properly."
-msgstr "${1} 運作正常。"
-
-#: tools/gui/wrapper/mainwindow.cpp:42
-msgid "&Close"
-msgstr "關閉 (&C)"
-
-#: tools/gui/wrapper/mainwindow.cpp:41
-msgid "&Reset"
-msgstr "重新設定 (&R)"
-
-#: tools/gui/wrapper/mainwindow.cpp:40
-msgid "&Save"
-msgstr "儲存 (&S)"
-
-#: src/im/keyboard/keyboard.c:426 src/im/keyboard/keyboard.c:443
-msgid "(Unavailable)"
-msgstr "(不可用)"
-
-#: data/script/fcitx-diagnose.sh:656
-msgid "/Beginner%27s_Guide"
-msgstr "/Beginner%27s_Guide"
-
-#: data/script/fcitx-diagnose.sh:703
-msgid "/Hall_of_Shame_for_Linux_IME_Support"
-msgstr "/Hall_of_Shame_for_Linux_IME_Support"
-
-#: data/script/fcitx-diagnose.sh:667
-msgid "/Input_method_related_environment_variables"
-msgstr "/Input_method_related_environment_variables"
-
-#: data/script/fcitx-diagnose.sh:683
-msgid "/Note_for_GNOME_Later_than_3.6"
-msgstr "/Note_for_GNOME_Later_than_3.6"
-
-#: data/script/fcitx-diagnose.sh:707
-msgid "/XIM"
-msgstr "/XIM"
-
-#: src/lib/fcitx/ime.c:1803
-msgid "/min  Time Used: "
-msgstr "/分 經過時間："
-
-#: src/module/autoeng/fcitx-autoeng.desc:31
-msgid "0 for commit immediately, -1 for keep all words"
-msgstr "0 代表立即提交，-1 代表保留所有已選單字"
-
-#: src/module/unicode/charselectdata.c:249
-msgid "<Low Surrogate>"
-msgstr "<低半代理區>"
-
-#: src/module/unicode/charselectdata.c:245
-msgid "<Non Private Use High Surrogate>"
-msgstr "<非專用高半代理區>"
-
-#: src/module/unicode/charselectdata.c:247
-msgid "<Private Use High Surrogate>"
-msgstr "<專用高半代理區>"
-
-#: src/module/unicode/charselectdata.c:251
-msgid "<Private Use>"
-msgstr "<專用區>"
-
-#: src/module/unicode/charselectdata.c:279
-msgid "<not assigned>"
-msgstr "<未指定>"
-
-#: src/im/keyboard/fcitx-keyboard.desc:33
-msgid ""
-"A different value from the global one may be useful when using horizontal "
-"candidate list"
-msgstr "如果您使用橫排候選字，一個與全域不同的設定可能會有所幫助"
-
-#: src/im/pinyin/fcitx-pinyin.desc:7
-msgid "ABC"
-msgstr "智能ABC"
-
-#: data/config.desc:26
-msgid "ALT Both"
-msgstr "兩側 Alt"
-
-#: data/config.desc:20
-msgid "ALT_L_SHIFT"
-msgstr "Alt+左 Shift"
-
-#: data/config.desc:21
-msgid "ALT_R_SHIFT"
-msgstr "Alt+右 Shift"
-
-#: data/config.desc:75
-msgid "ALT_SHIFT"
-msgstr "Alt+Shift"
-
-#: data/config.desc:77
-msgid "ALT_SUPER"
-msgstr "Alt+Super"
-
-#: data/config.desc:49
-msgid "Activate input method"
-msgstr "啟用輸入法"
-
-#: data/config.desc:179
-msgid "Active"
-msgstr "作用"
-
-#: src/ui/classic/skin.desc:387
-msgid "Active Menu Color"
-msgstr "使用中選單顏色"
-
-#: src/ui/classic/skin.desc:61
-msgid "Active Menu Item Character Color"
-msgstr "使用中功能表項目的字體顏色"
-
-#: src/ui/classic/skin.desc:81
-msgid "Active Mode Icon"
-msgstr "使用中模式圖示"
-
-#: src/ui/classic/skin.desc:172
-msgid "Active Text Icon Color"
-msgstr "使用中文字圖示顏色"
-
-#: src/ui/classic/skin.desc:309
-msgid "Active Tray Icon"
-msgstr "活動中操作列圖示"
-
-#: src/module/autoeng/fcitx-autoeng.desc:37
-msgid "Add Extra space when selecting a candidate word"
-msgstr "選擇候選字時輸入額外空格"
-
-#: src/module/lua/fcitx-lua.conf.in:4
-msgid "Add Lua script support to Fcitx"
-msgstr "加入 Fcitx 的 Lua 支援"
-
-#: src/im/table/fcitx-table.desc:4
-msgid "Add Phrase"
-msgstr "加入字詞"
-
-#: src/module/unicode/fcitx-unicode.conf.in:4
-msgid "Add Unicode Typing Support"
-msgstr "加入 Unicode 輸入支援"
-
-#: src/im/keyboard/fcitx-keyboard.desc:44
-msgid "Add current input buffer to user dictionary"
-msgstr "加入目前輸入內容至使用者詞典"
-
-#: data/addon.desc:1 data/addon.desc:5 data/addon.desc:10 data/addon.desc:15
-#: data/addon.desc:24 data/addon.desc:29 data/addon.desc:33 data/addon.desc:40
-#: data/addon.desc:45 data/addon.desc:50 data/addon.desc:55 data/addon.desc:64
-#: data/addon.desc:69 data/addon.desc:74 data/addon.desc:79
-msgid "Addon"
-msgstr "附加元件"
-
-#: src/lib/fcitx/addon.c:138
-#, c-format
-msgid "Addon Config %s is %s"
-msgstr "附加元件設定 %s 為 %s"
-
-#: data/script/fcitx-diagnose.sh:1438
-msgid "Addon Config Dir:"
-msgstr "附加元件設定目錄："
-
-#: data/script/fcitx-diagnose.sh:1491
-msgid "Addon Libraries:"
-msgstr "附加元件函式庫："
-
-#: data/script/fcitx-diagnose.sh:1452
-msgid "Addon List:"
-msgstr "附加元件清單："
-
-#: src/im/table/fcitx-table.desc:14 src/im/table/table.desc:19
-msgid "Adjust Order"
-msgstr "輸入順序"
-
-#: src/im/pinyin/fcitx-pinyin.desc:59 src/im/pinyin/fcitx-pinyin.desc:68
-#: src/im/pinyin/fcitx-pinyin.desc:77 src/im/table/table.desc:24
-msgid "AdjustFast"
-msgstr "快速"
-
-#: src/im/pinyin/fcitx-pinyin.desc:60 src/im/pinyin/fcitx-pinyin.desc:69
-#: src/im/pinyin/fcitx-pinyin.desc:78 src/im/table/table.desc:25
-msgid "AdjustFreq"
-msgstr "依據頻率"
-
-#: src/im/pinyin/fcitx-pinyin.desc:58 src/im/pinyin/fcitx-pinyin.desc:67
-#: src/im/pinyin/fcitx-pinyin.desc:76 src/im/table/table.desc:23
-msgid "AdjustNo"
-msgstr "不調整"
-
-#: data/config.desc:170
-msgid "All"
-msgstr "所有"
-
-#: data/script/fcitx-diagnose.sh:1256
-msgid "All found Gtk ${1} immodule files exist."
-msgstr "所有找到的 gtk ${1} 輸入法模組檔案皆存在。"
-
-#: data/script/fcitx-diagnose.sh:1517
-msgid "All libraries for all addons are found."
-msgstr "找到了所有附加元件的函式庫。"
-
-#: data/script/fcitx-diagnose.sh:805
-msgid "All locale:"
-msgstr "全部地區設定："
-
-#: src/module/pinyin-enhance/fcitx-pinyin-enhance.desc:11
-msgid ""
-"Allow Pinyin Enhance to replace the first candidate word when the input "
-"string is very closed to English."
-msgstr "允許在輸入字串十分接近英文的時候替換第一個候選字"
-
-#: src/module/pinyin-enhance/fcitx-pinyin-enhance.desc:10
-msgid "Allow replacing the first candidate"
-msgstr "允許替換第一個候選字"
-
-#: src/module/xkb/fcitx-xkb.desc:4
-msgid "Allow to Override System XKB Settings"
-msgstr "允許覆蓋系統的 XKB 設定"
-
-#: src/im/keyboard/fcitx-keyboard.desc:12 src/im/table/table.desc:146
-#: src/module/autoeng/fcitx-autoeng.desc:7
-#: src/module/clipboard/fcitx-clipboard.desc:40
-#: src/module/quickphrase/fcitx-quickphrase.desc:21
+#: src/im/keyboard/keyboard.h:45 src/modules/quickphrase/quickphrase.h:31
 msgid "Alt"
 msgstr "Alt"
 
-#: src/im/table/table.desc:193
-msgid "Alternative Next Page Key"
-msgstr "替代下一頁快捷鍵"
-
-#: src/im/table/table.desc:188
-msgid "Alternative Prev Page Key"
-msgstr "替代上一頁快捷鍵"
-
-#: src/module/quickphrase/fcitx-quickphrase.desc:13
-msgid "Alternative Trigger Key for QuickPhrase"
-msgstr "額外快速輸入觸發鍵"
-
-#: data/config.desc:220 data/config.desc:226 data/config.desc:232
-#: data/config.desc:238 data/config.desc:244 data/config.desc:250
-#: data/config.desc:256
-msgid "Appearance"
-msgstr "外觀"
-
-#: src/module/xkb/fcitx-xkb.desc:20
-msgid "Apply this custom xmodmap script after layout change"
-msgstr "在鍵盤配置修改之後應用自訂的 xmodmap 文稿"
-
-#: data/addon.desc:67
-msgid "Argument for InputMethod Register"
-msgstr "註冊輸入法的參數"
-
-#: src/module/spell/fcitx-spell.desc:6
-msgid "Aspell"
-msgstr "Aspell"
-
-#: src/ui/classic/fcitx-classic-ui.desc:45
-msgid "Auto"
-msgstr "自動"
-
-#: src/module/autoeng/fcitx-autoeng.conf.in:4
-msgid "Auto Change to English Mode while Input Specific String"
-msgstr "在輸入特定字串時自動切換到英文模式"
-
-#: src/im/pinyin/fcitx-pinyin.desc:33
-msgid "Auto Create Phrase"
-msgstr "自動組詞"
-
-#: src/module/autoeng/fcitx-autoeng.desc:1
-#: src/module/autoeng/fcitx-autoeng.desc:11
-#: src/module/autoeng/fcitx-autoeng.desc:17
-#: src/module/autoeng/fcitx-autoeng.desc:26
-#: src/module/autoeng/fcitx-autoeng.desc:34
-msgid "Auto English"
-msgstr "自動英文模式"
-
-#: src/module/autoeng/fcitx-autoeng.conf.in:3
-msgid "Auto English Mode"
-msgstr "自動英文模式"
-
-#: src/module/autoeng/fcitx-autoeng.conf.in:9
-msgid "Auto English Trigger Word"
-msgstr "自動觸發英文模式字詞"
-
-#: src/im/table/table.desc:88
-msgid "Auto Phrase"
-msgstr "自動字詞"
-
-#: src/im/table/table.desc:98
-msgid "Auto Phrase Length"
-msgstr "自動字詞長度"
-
-#: src/im/table/table.desc:103
-msgid "Auto Phrase Phrase"
-msgstr "字詞參與自動造詞"
-
-#: src/im/table/table.desc:49
-msgid "Auto Send Candidate Word"
-msgstr "自動送出候選字"
-
-#: src/lib/fcitx-config/fcitx-config.c:1180
-#: src/lib/fcitx-config/fcitx-config.c:1187
-msgid "Available Value:"
-msgstr "可選值："
-
-#: src/ui/classic/skin.desc:69 src/ui/classic/skin.desc:187
-#: src/ui/classic/skin.desc:317
-msgid "Background Image"
-msgstr "背景圖片"
-
-#: data/script/fcitx-diagnose.sh:779
-msgid "Bash Version:"
-msgstr "Bash 版本："
-
-#: data/script/fcitx-diagnose.sh:655
-msgid "Beginner's Guide"
-msgstr "新手指南"
-
-#: src/im/table/data/qxm.conf.in:3
-msgid "Bingchan"
-msgstr "冰蟾全息"
-
-#: src/ui/classic/skin.desc:135 src/ui/classic/skin.desc:241
-#: src/ui/classic/skin.desc:371
-msgid "BottomCenter"
-msgstr "中下"
-
-#: src/ui/classic/skin.desc:134 src/ui/classic/skin.desc:240
-#: src/ui/classic/skin.desc:370
-msgid "BottomLeft"
-msgstr "左下"
-
-#: src/ui/classic/skin.desc:136 src/ui/classic/skin.desc:242
-#: src/ui/classic/skin.desc:372
-msgid "BottomRight"
-msgstr "右下"
-
-#: data/config.desc:22
-msgid "CTRL Both"
-msgstr "兩側 Ctrl"
-
-#: data/config.desc:74
-msgid "CTRL_SHIFT"
-msgstr "Ctrl+Shift"
-
-#: data/config.desc:76
-msgid "CTRL_SUPER"
-msgstr "Ctrl+Super"
-
-#: src/frontend/xim/xim.c:146
-msgid "Can't Create imWindow"
-msgstr "無法建立輸入法視窗"
-
-#: src/module/punc/punc.c:410
-msgid "Can't open punc file."
-msgstr "無法開啟標點符號檔案"
-
-#: src/module/remote/remote.c:70
-#, c-format
-msgid "Can't open socket %s: %s"
-msgstr "無法開啟 Socket %s：%s"
-
-#: src/ui/classic/skin.desc:41
-msgid "Candidate Index Color"
-msgstr "候選字編號顏色"
-
-#: src/im/table/table.desc:117
-msgid "Candidate Table Layout"
-msgstr "候選字表佈局"
-
-#: data/config.desc:204 src/im/table/table.desc:176
-msgid "Candidate Word Number"
-msgstr "候選字數"
-
-#: src/im/table/data/cangjie.conf.in:3
-msgid "Cangjie"
-msgstr "倉頡"
-
-#: src/im/pinyin/py.c:1735
-#, c-format
-msgid "Cannot Save Frequent word: %s"
-msgstr "無法保存詞頻：%s"
-
-#: src/im/pinyin/py.c:1798
-#, c-format
-msgid "Cannot Save Pinyin Index: %s"
-msgstr "無法保存拼音索引：%s"
-
-#: src/im/pinyin/py.c:1672
-#, c-format
-msgid "Cannot Save User Pinyin Database: %s"
-msgstr "無法保存使用者拼音字庫：%s"
-
-#: data/script/fcitx-diagnose.sh:925
-msgid "Cannot connect to fcitx correctly."
-msgstr "無法正確連接 fcitx。"
-
-#: data/script/fcitx-diagnose.sh:774
-msgid "Cannot determine desktop environment."
-msgstr "無法確認桌面環境。"
-
-#: data/script/fcitx-diagnose.sh:1317
-msgid "Cannot find ${2} for gtk ${1}"
-msgstr "找不到 gtk ${1} 的 ${2}"
-
-#: data/script/fcitx-diagnose.sh:944
-msgid "Cannot find DBus name ${1} owner."
-msgstr "找不到 DBus 名稱 ${1} 的擁有者。"
-
-#: src/im/pinyin/py.c:393
-msgid "Cannot find System Database of Pinyin!"
-msgstr "找不到拼音的系統字庫！"
-
-#: data/script/fcitx-diagnose.sh:1040
-msgid ""
-"Cannot find a GUI config tool, please install one of ${1}, ${2}, or ${3}."
-msgstr "找不到設定介面，請安裝 ${1}、${2} 或 ${3} 其中之一。"
-
-#: data/script/fcitx-diagnose.sh:1520
-msgid "Cannot find enabled fcitx user interface!"
-msgstr "找不到啟用的 fcitx 使用者介面！"
-
-#: data/script/fcitx-diagnose.sh:1440
-msgid "Cannot find fcitx addon config directory."
-msgstr "找不到附加元件設定目錄。"
-
-#: data/script/fcitx-diagnose.sh:888
-msgid "Cannot find fcitx executable!"
-msgstr "找不到 fcitx 可執行檔！"
-
-#: data/script/fcitx-diagnose.sh:1405
-msgid "Cannot find fcitx im module for gtk ${1} in cache."
-msgstr "在快取中找不到 gtk ${1} 的 fcitx 輸入法模組。"
-
-#: data/script/fcitx-diagnose.sh:1323
-msgid "Cannot find fcitx im module for gtk ${1}."
-msgstr "找不到 gtk ${1} 的 fcitx 輸入法模組。"
-
-#: data/script/fcitx-diagnose.sh:1197 data/script/fcitx-diagnose.sh:1202
-msgid "Cannot find fcitx input method module for ${1}."
-msgstr "找不到 ${1} 的 fcitx 輸入法模組。"
-
-#: data/script/fcitx-diagnose.sh:1030
-msgid "Cannot find fcitx-configtool executable!"
-msgstr "找不到 fcitx-configtool 可執行檔！"
-
-#: data/script/fcitx-diagnose.sh:1499
-msgid "Cannot find file ${1} of addon ${2}."
-msgstr "找不到附加元件 ${2} 的檔案 ${1}。"
-
-#: data/script/fcitx-diagnose.sh:1509
-msgid "Cannot find following required libraries for ${1} of addon ${2}."
-msgstr "找不到附加元件 ${2} 的 ${1} 所需之以下函式庫。"
-
-#: data/script/fcitx-diagnose.sh:1400
-msgid "Cannot find immodules cache for gtk ${1}"
-msgstr "找不到 gtk ${1} 的輸入法模組快取"
-
-#: data/script/fcitx-diagnose.sh:1539
-msgid ""
-"Cannot find kimpanel dbus interface or enabled non-kimpanel user interface."
-msgstr "找不到 kimpanel dbus 介面或非 kimpanel 使用者介面。"
-
-#: data/script/fcitx-diagnose.sh:952
-msgid "Cannot find pid of DBus name ${1} owner."
-msgstr "找不到 DBus 名稱 ${1} PID 的擁有者。"
-
-#: data/script/fcitx-diagnose.sh:1107
-msgid "Cannot find xim_server on root window."
-msgstr "在 root 視窗找不到 xim_server。"
-
-#: src/im/table/table.c:645
-msgid "Cannot found Pinyin"
-msgstr "找不到拼音"
-
-#: data/script/fcitx-diagnose.sh:1081
-msgid "Cannot interpret XMODIFIERS: ${1}."
-msgstr "無法解析 XMODIFIERS：${1}。"
-
-#: src/ui/classic/skin.c:121
-msgid "Cannot load default skin, is installation correct?"
-msgstr "無法載入預設佈景，安裝正確嗎？"
-
-#: src/ui/classic/skin.c:126
-#, c-format
-msgid "Cannot load skin %s, return to default"
-msgstr "無法載入佈景 %s，使用預設"
-
-#: data/script/fcitx-diagnose.sh:1549
-msgid "Cannot read im list from fcitx profile."
-msgstr "無法從 fcitx 設定檔中讀取輸入法清單。"
-
-#: data/addon.desc:22
-msgid "Category"
-msgstr "類別"
-
-#: src/ui/classic/skin.desc:132 src/ui/classic/skin.desc:238
-#: src/ui/classic/skin.desc:368
-msgid "Center"
-msgstr "正中"
-
-#: src/ui/classic/skin.desc:131 src/ui/classic/skin.desc:237
-#: src/ui/classic/skin.desc:367
-msgid "CenterLeft"
-msgstr "左中"
-
-#: src/ui/classic/skin.desc:133 src/ui/classic/skin.desc:239
-#: src/ui/classic/skin.desc:369
-msgid "CenterRight"
-msgstr "右中"
-
-#: data/fcitx-configtool.desktop.in:4
-msgid "Change Fcitx Configuration"
-msgstr "修改 Fcitx 設定"
-
-#: src/im/table/table.desc:136
-msgid "Choose"
-msgstr "選擇鍵"
-
-#: data/config.desc:130
-msgid "Choose Second and Third Candidate Word"
-msgstr "選擇第二第三候選詞"
-
-#: src/im/keyboard/fcitx-keyboard.desc:7 src/im/table/table.desc:141
-#: src/module/autoeng/fcitx-autoeng.desc:2
-#: src/module/clipboard/fcitx-clipboard.desc:35
-#: src/module/quickphrase/fcitx-quickphrase.desc:16
+#: src/im/keyboard/keyboard.h:46 src/modules/quickphrase/quickphrase.h:31
+msgid "Control"
+msgstr "控制"
+
+#: src/im/keyboard/keyboard.h:46 src/modules/quickphrase/quickphrase.h:31
+msgid "Super"
+msgstr "超級"
+
+#: src/im/keyboard/keyboard.h:51
+msgid "Candidates per page"
+msgstr ""
+
+#: src/im/keyboard/keyboard.h:55
+msgid "Prev Candidate"
+msgstr "上一個候選字"
+
+#: src/im/keyboard/keyboard.h:61
+msgid "Next Candidate"
+msgstr "下一個候選字"
+
+#: src/im/keyboard/keyboard.h:64
+msgid "Enable emoji in hint"
+msgstr "在提示中啟用表情符號"
+
+#: src/im/keyboard/keyboard.h:67
+msgid "Enable emoji in quickphrase"
+msgstr "在快速片語中啟用表情符號"
+
+#: src/im/keyboard/keyboard.h:69 src/modules/quickphrase/quickphrase.h:43
 msgid "Choose key modifier"
-msgstr "選詞修飾鍵"
+msgstr "選擇輔助按鍵"
 
-#: src/im/table/table.c:713
-msgid "Choose the phrase to be deleted, Press Escape to Cancel"
-msgstr "選擇要刪除的字詞，Escape 鍵取消"
+#: src/im/keyboard/keyboard.h:72
+msgid "Enable hint by default"
+msgstr "預設啟用提示"
 
-#: src/im/table/table.c:705
-msgid "Choose the phrase to be put in the front, Press Escape to Cancel"
-msgstr "選擇放在前面的字詞，Escape 鍵取消"
+#: src/im/keyboard/keyboard.h:75
+msgid "Trigger hint mode"
+msgstr "切換提示模式"
 
-#: src/im/table/table.c:721
-msgid "Choose the phrase to clear typing history, Press Escape to Cancel"
-msgstr "選擇要清理輸入頻率的字詞，Escape 鍵取消"
+#: src/im/keyboard/keyboard.h:80
+msgid "Trigger hint mode for one time"
+msgstr "一次性觸發提示模式"
 
-#: src/ui/classic/fcitx-classic-ui.conf.in:3
-msgid "Classic"
-msgstr "經典介面"
+#: src/im/keyboard/keyboard.h:86
+msgid "Use new compose behavior"
+msgstr "使用新的撰寫行為"
 
-#: src/ui/classic/fcitx-classic-ui.conf.in:4
-msgid "Classic User Interface with Skin support"
-msgstr "支援外觀主題的傳統介面"
-
-#: src/ui/classic/fcitx-classic-ui.desc:1
-#: src/ui/classic/fcitx-classic-ui.desc:7
-#: src/ui/classic/fcitx-classic-ui.desc:13
-#: src/ui/classic/fcitx-classic-ui.desc:20
-#: src/ui/classic/fcitx-classic-ui.desc:25
-#: src/ui/classic/fcitx-classic-ui.desc:30
-#: src/ui/classic/fcitx-classic-ui.desc:36
-#: src/ui/classic/fcitx-classic-ui.desc:41
-#: src/ui/classic/fcitx-classic-ui.desc:51
-#: src/ui/classic/fcitx-classic-ui.desc:56
-msgid "ClassicUI"
-msgstr "經典介面"
-
-#: src/lib/fcitx-qt/fcitxqtkeysequencewidget.cpp:161
-msgid "Clear"
-msgstr "清除"
-
-#: src/im/table/fcitx-table.desc:19
-msgid "Clear Frequency"
-msgstr "清除輸入頻率"
-
-#: src/module/imselector/fcitx-imselector.desc:14
-msgid "Clear local Input Method"
-msgstr "清空局部輸入法"
-
-#: src/module/imselector/imselector.c:326
-msgid "Clear local input method"
-msgstr "清空局部輸入法"
-
-#: src/module/clipboard/fcitx-clipboard.conf.in:3
-#: src/module/clipboard/fcitx-clipboard.desc:1
-#: src/module/clipboard/fcitx-clipboard.desc:6
-#: src/module/clipboard/fcitx-clipboard.desc:13
-#: src/module/clipboard/fcitx-clipboard.desc:22
-#: src/module/clipboard/fcitx-clipboard.desc:27
-#: src/module/clipboard/fcitx-clipboard.desc:34
-#: src/module/clipboard/fcitx-clipboard.desc:44
-msgid "Clipboard"
-msgstr "剪貼簿"
-
-#: src/module/vk/vk.c:212
-msgid "Close virtual keyboard"
-msgstr "關閉虛擬鍵盤"
-
-#: src/im/table/table.desc:15
-msgid "Code Table File"
-msgstr "碼表檔案"
-
-#: src/im/table/table.desc:7
-msgid "Code Table Name"
-msgstr "碼表名稱"
-
-#: src/im/table/table.c:1399
-msgid "Code is "
-msgstr "編碼為 "
-
-#: src/im/table/table.desc:1 src/im/table/table.desc:6
-#: src/im/table/table.desc:10 src/im/table/table.desc:14
-#: src/im/table/table.desc:18 src/im/table/table.desc:27
-#: src/im/table/table.desc:33 src/im/table/table.desc:38
-#: src/im/table/table.desc:43 src/im/table/table.desc:48
-#: src/im/table/table.desc:53 src/im/table/table.desc:58
-#: src/im/table/table.desc:63 src/im/table/table.desc:68
-#: src/im/table/table.desc:73 src/im/table/table.desc:78
-#: src/im/table/table.desc:83 src/im/table/table.desc:87
-#: src/im/table/table.desc:92 src/im/table/table.desc:97
-#: src/im/table/table.desc:102 src/im/table/table.desc:107
-#: src/im/table/table.desc:112 src/im/table/table.desc:116
-#: src/im/table/table.desc:125 src/im/table/table.desc:130
-#: src/im/table/table.desc:135 src/im/table/table.desc:140
-#: src/im/table/table.desc:150 src/im/table/table.desc:155
-#: src/im/table/table.desc:160 src/im/table/table.desc:165
-#: src/im/table/table.desc:170 src/im/table/table.desc:175
-#: src/im/table/table.desc:182 src/im/table/table.desc:187
-#: src/im/table/table.desc:192 src/im/table/table.desc:197
-#: src/im/table/table.desc:202 src/im/table/table.desc:207
-#: src/im/table/table.desc:212 src/im/table/table.desc:217
-#: src/im/table/table.desc:222
-msgid "CodeTable"
-msgstr "碼表"
-
-#: src/ui/classic/skin.desc:257
-msgid "Color of Cursor"
-msgstr "游標顏色"
-
-#: data/addon.desc:12
-msgid "Comment"
-msgstr "描述"
-
-#: src/im/table/table.desc:203
-msgid "Commit and pass when invalid key of this table pressed"
-msgstr "當輸入碼表中非法的按鍵時，提交輸入並且發送這個按鍵"
-
-#: src/im/table/table.desc:208
-msgid "Commit key for select first candidate"
-msgstr "第一個候選字的提交鍵"
-
-#: src/im/table/table.desc:213
-msgid "Commit string when there is no match"
-msgstr "當無符合時提交輸入"
-
-#: data/config.desc:198
-msgid "Commit when toggle state"
-msgstr "切換狀態時提交"
-
-#: src/im/keyboard/fcitx-keyboard.desc:4
-msgid "Commit with extra space when choose candidate word"
-msgstr "選擇候選詞時加入額外空格"
-
-#: data/script/fcitx-diagnose.sh:996
-msgid "Config GUI for gtk${1} not found."
-msgstr "找不到 gtk${1} 的設定介面。"
-
-#: data/script/fcitx-diagnose.sh:992
-msgid "Config GUI for gtk${1}:"
-msgstr "gtk${1} 的設定介面："
-
-#: data/script/fcitx-diagnose.sh:1012
-msgid "Config GUI for kde:"
-msgstr "KDE 的設定介面："
-
-#: data/script/fcitx-diagnose.sh:1028
-msgid "Config Tool Wrapper:"
-msgstr "設定工具封裝："
-
-#: data/addon.desc:62
-msgid "ConfigFile"
-msgstr "設定檔"
-
-#: data/script/fcitx-diagnose.sh:1683
-msgid "Configuration:"
-msgstr "設定："
-
-#: src/module/notificationitem/dbusmenu.c:373 src/ui/classic/classicui.c:501
-msgid "Configure"
-msgstr "設定"
-
-#: src/lib/fcitx-config/fcitx-config.c:894
-#, c-format
-msgid "Configure group name error: line %d"
-msgstr "設定群組名稱出錯：第 %d 行"
-
-#: src/module/quickphrase/fcitx-quickphrase.conf.in:4
-msgid "Conveniently Input English or User-Defined Simple Table"
-msgstr "方便地輸入英文或使用者定義的碼表"
-
-#: src/module/chttrans/fcitx-chttrans.conf.in:4
-msgid "Convert Simplified Chinese To Traditional Chinese"
-msgstr "轉換簡體中文為正體中文"
-
-#: src/ui/classic/skin.desc:153 src/ui/classic/skin.desc:161
-#: src/ui/classic/skin.desc:295 src/ui/classic/skin.desc:303
-#: src/ui/classic/skin.desc:397 src/ui/classic/skin.desc:405
-msgid "Copy"
-msgstr "複製"
-
-#: src/im/keyboard/fcitx-keyboard.desc:13 src/im/table/table.desc:147
-#: src/module/autoeng/fcitx-autoeng.desc:8
-#: src/module/clipboard/fcitx-clipboard.desc:41
-#: src/module/quickphrase/fcitx-quickphrase.desc:22
-msgid "Ctrl"
-msgstr "Ctrl"
-
-#: data/config.desc:30
-msgid "Ctrl+Left Super"
-msgstr "Ctrl+左 Super"
-
-#: data/config.desc:31
-msgid "Ctrl+Right Super"
-msgstr "Ctrl+右 Super"
-
-#: data/profile.desc:22
-msgid "Current Enabled Input Method List"
-msgstr "目前啟用的輸入法清單"
-
-#: data/profile.desc:17
-msgid "Current Input Method Name"
-msgstr "目前輸入法名稱"
-
-#: data/script/fcitx-diagnose.sh:839
-msgid "Current fcitx settings directory is ${1} (${2})."
-msgstr "目前的 fcitx 設定目錄為 ${1} (${2})。"
-
-#: src/module/imselector/imselector.c:312
-msgid "Current local input method is "
-msgstr "目前輸入法為 "
-
-#: data/script/fcitx-diagnose.sh:807
-msgid "Current locale:"
-msgstr "目前地區設定："
-
-#: data/script/fcitx-diagnose.sh:844
-msgid "Current user:"
-msgstr "目前使用者："
-
-#: data/script/fcitx-diagnose.sh:833
-msgid "Current value of ${1} is ${2} (${3})."
-msgstr "${1} 目前的值為 ${2} (${3})。"
-
-#: data/config.desc:35
-msgid "Custom"
-msgstr "自訂"
-
-#: data/config.desc:42
-msgid "Custom switch key"
-msgstr "自訂切換鍵"
-
-#: data/addon.desc:37
-msgid "DBus"
-msgstr "DBus"
-
-#: src/module/dbus/fcitx-dbus.conf.in:3
-msgid "DBus Support"
-msgstr "DBus 支援"
-
-#: src/module/notificationitem/fcitx-notificationitem.conf.in:3
-#: src/module/notificationitem/fcitx-notificationitem.conf.in:4
-msgid "DBus based new Freedesktop.org tray icon"
-msgstr "基於 DBus 的新 Freedesktop.org 系統匣圖示"
-
-#: data/script/fcitx-diagnose.sh:933
-msgid "DBus interface:"
-msgstr "DBus 介面："
-
-#: src/module/spell/fcitx-spell.desc:5
-msgid "Default"
-msgstr "預設"
-
-#: data/config.desc:180
-msgid "Default Input Method State"
-msgstr "預設輸入法狀態"
-
-#: src/im/pinyin/fcitx-pinyin.desc:13
-msgid "Default Shuangpin Schema"
-msgstr "預設雙拼方案"
-
-#: src/module/spell/fcitx-spell.desc:11
-msgid "Default Spell Hint Backends Order"
-msgstr "拼寫提示後端的使用順序"
-
-#: data/script/fcitx-diagnose.sh:1575
-msgid "Default input methods:"
-msgstr "預設輸入法："
-
-#: src/im/table/fcitx-table.desc:9
-msgid "Delete Phrase"
-msgstr "刪除字詞"
-
-#: data/addon.desc:43
-msgid "Dependency"
-msgstr "相依性"
-
-#: src/ui/classic/skin.desc:15
-msgid "Description of Skin"
-msgstr "佈景說明"
-
-#: data/script/fcitx-diagnose.sh:771
-msgid "Desktop Environment:"
-msgstr "桌面環境："
-
-#: data/script/fcitx-diagnose.sh:776
-msgid "Desktop environment is ${1}."
-msgstr "桌面環境為 ${1}。"
-
-#: src/im/table/data/db.conf.in:3
-msgid "Dianbaoma"
-msgstr "電報碼"
-
-#: data/script/fcitx-diagnose.sh:819
-msgid "Directories:"
-msgstr "目錄："
-
-#: data/config.desc:192
-msgid "Disable Paging in Remind Mode"
-msgstr "聯想模式停用翻頁"
-
-#: src/module/pinyin-enhance/fcitx-pinyin-enhance.desc:40
-msgid "Disable Pinyin Symbol"
-msgstr "禁用拼音特殊符號"
-
-#: src/lib/fcitx/addon.c:298
-#, c-format
-msgid "Disable addon %s, dependency %s cannot be satisfied."
-msgstr "停用附加元件 %s，無法滿足 %s 的相依性。"
-
-#: src/module/notificationitem/notificationitem.c:460
-#: src/ui/kimpanel/kimpanel.c:282 src/ui/kimpanel/kimpanel.c:287
-#: data/config.desc:34
-msgid "Disabled"
-msgstr "停用"
-
-#: data/config.desc:217
-msgid "Do not commit preedit text when unfocus a window"
-msgstr "未聚焦視窗時，不要提交預編輯文字"
-
-#: src/module/freedesktop-notify/freedesktop-notify.c:620
-msgid "Do not show again"
-msgstr "不再顯示"
-
-#: data/addon.desc:82
-msgid "Do not show in GUI"
-msgstr "不在圖形介面顯示"
-
-#: data/config.desc:259
-msgid "Do not show input window if there is only one candidate and preedit"
-msgstr "只有一個候選詞和預編輯字串時不顯示輸入視窗"
-
-#: data/config.desc:253
-msgid "Do not show input window if there is only preedit string"
-msgstr "只有預編輯字串時不顯示輸入視窗"
-
-#: src/module/autoeng/fcitx-autoeng.desc:12
-#: src/module/pinyin-enhance/fcitx-pinyin-enhance.desc:14
-#: src/module/quickphrase/fcitx-quickphrase.desc:26
-msgid "Do not show spell hint"
-msgstr "不顯示拼寫提示"
-
-#: src/im/table/table.desc:29
-msgid "Do not sort word with code less than this level"
-msgstr "比此級別短的碼不進行排序"
-
-#: src/lib/fcitx-utils/desktop-parse.c:603
-#, c-format
-msgid "Duplicate entry %s in group %s,@ line %d, override previous one."
-msgstr "重複的內容 %s 於群組 %s 中，於第 %d 行，覆寫前一個。"
-
-#: src/lib/fcitx-utils/desktop-parse.c:563
-#, c-format
+#: src/im/keyboard/keyboard.h:90
 msgid ""
-"Duplicate group %s in a desktop file,@ line %d, merge with previous one."
-msgstr "desktop 檔案,@ 第 %d 行中有重複群組 %s，已與上一個合併。"
+"Show preedit when composing, and commit dead key if there is no matching "
+"sequence."
+msgstr "使用組合鍵時顯示預編輯，並且在沒有匹配序列時提交死鍵對應符號"
 
-#: src/lib/fcitx-config/fcitx-config.c:901
-#, c-format
-msgid "Duplicate group name, merge with the previous: %s :line %d"
-msgstr "群組名稱重複，與先前的合併：%s：第 %d 行"
+#: src/im/keyboard/keyboard.h:92 src/modules/spell/spell.conf.in.in:2
+msgid "Spell"
+msgstr "拼寫"
 
-#: src/lib/fcitx-config/fcitx-config.c:968
-#, c-format
-msgid "Duplicate option, overwrite: line %d"
-msgstr "選項重複，覆寫：第 %d 行"
+#: src/im/keyboard/keyboard.h:95
+msgid "Type special characters with long press"
+msgstr "使用長按來輸入特殊字元"
 
-#: src/lib/fcitx-qt/fcitxqtkeysequencewidget.cpp:358
-msgid "Empty"
-msgstr "空"
+#: src/im/keyboard/keyboard.h:101
+msgid "Applications disabled for long press"
+msgstr "禁用長按的應用程式"
 
-#: src/im/table/table.desc:156
+#: src/im/keyboard/keyboard.h:104
+msgid "Long Press behavior"
+msgstr "長按行為"
+
+#: src/im/keyboard/longpress.h:20
+msgid "Key"
+msgstr "按鍵"
+
+#: src/im/keyboard/longpress.h:21
 msgid "Enable"
 msgstr "啟用"
 
-#: data/config.desc:63
-msgid "Enable Hotkey to scroll Between Input Method"
-msgstr "啟用輸入法間切換"
+#: src/im/keyboard/longpress.h:23
+msgid "Candidates"
+msgstr "候選"
 
-#: data/addon.desc:27
-msgid "Enabled"
-msgstr "啟用"
+#: src/im/keyboard/longpress.h:30
+msgid "Entries"
+msgstr "項目"
 
-#: src/module/chttrans/fcitx-chttrans.desc:17
-msgid "Enabled state for im"
-msgstr "輸入法啟用狀態"
+#: src/im/keyboard/keyboard.cpp:264
+#, c++-format
+msgid "Keyboard - {0}"
+msgstr "鍵盤 - {0}"
 
-#: src/module/pinyin-enhance/fcitx-pinyin-enhance.conf.in:3
-msgid "Enchance pinyin input in Fcitx"
-msgstr "增強 Fcitx 的拼音輸入"
+#: src/im/keyboard/keyboard.cpp:286
+#, c++-format
+msgid "Keyboard - {0} - {1}"
+msgstr "鍵盤 - {0} - {1}"
 
-#: src/im/table/table.desc:69
-msgid "End Key"
-msgstr "中止鍵"
+#: src/im/keyboard/keyboard.cpp:325
+#, c++-format
+msgid "{0} (Not Available)"
+msgstr "{0} (無法使用)"
 
-#: src/module/xkbdbus/xkbdbus.c:258
-msgid "English (US)"
-msgstr "英文 (美國)"
+#: src/im/keyboard/keyboard.cpp:348 src/im/keyboard/keyboard.conf.in.in:2
+msgid "Keyboard"
+msgstr "鍵盤"
 
-#: src/ui/classic/skin.desc:77
-msgid "English Mode Icon"
-msgstr "英文模式圖示"
-
-#: src/lib/fcitx-config/fcitx-config.c:400
-msgid "Enum Option is invalid, take it as string"
-msgstr "Enum 選項不正確，作為字串處理"
-
-#: src/lib/fcitx-config/fcitx-config.c:376
-msgid "Enum option duplicated."
-msgstr "Enum 選項重複。"
-
-#: src/lib/fcitx-config/fcitx-config.c:386
-msgid "Enum option number must larger than 0"
-msgstr "Enum 選項必須大於 0"
-
-#: data/script/fcitx-diagnose.sh:1059
+#: src/im/keyboard/keyboard.cpp:711
 msgid ""
-"Environment variable ${1} is \"${2}\" instead of \"${3}\". Please check if "
-"you have exported it incorrectly in any of your init files."
+"Only emoji support is found. To enable spell checking, you may need to "
+"install spell check data for the language."
+msgstr "只找到表情符號支持。要啟用拼寫檢查，您需要安裝該語言的拼寫檢查資料。"
+
+#: src/im/keyboard/keyboard.cpp:717
+msgid "Completion is disabled."
+msgstr "補全已停用。"
+
+#: src/im/keyboard/keyboard.cpp:720
+msgid "Completion is enabled temporarily."
+msgstr "補全暫時啟用。"
+
+#: src/im/keyboard/keyboard.cpp:722
+msgid "Completion is enabled."
+msgstr "已啟用補全。"
+
+#: src/im/keyboard/keyboard.cpp:725 src/lib/fcitx/instance.cpp:485
+#: src/lib/fcitx/instance.cpp:718 src/lib/fcitx/instance.cpp:897
+#: src/modules/notificationitem/notificationitem.cpp:115
+#: src/modules/notificationitem/notificationitem.cpp:128
+#: src/modules/notificationitem/notificationitem.cpp:286
+#: src/modules/xcb/xcbconnection.cpp:563 data/org.fcitx.Fcitx5.desktop.in.in:3
+#: data/fcitx5-wayland-launcher.desktop.in.in:3
+#: data/org.fcitx.Fcitx5.metainfo.xml.in:7
+msgid "Input Method"
+msgstr "輸入法"
+
+#: src/im/keyboard/keyboard.cpp:726
+msgid "Completion"
+msgstr "補全"
+
+#: src/ui/classic/theme.h:46
+msgid "Top Left"
+msgstr "左上"
+
+#: src/ui/classic/theme.h:46
+msgid "Top Center"
+msgstr "頂部居中"
+
+#: src/ui/classic/theme.h:47
+msgid "Top Right"
+msgstr "右上"
+
+#: src/ui/classic/theme.h:47
+msgid "Center Left"
+msgstr "左側居中"
+
+#: src/ui/classic/theme.h:48 src/ui/classic/theme.h:60
+msgid "Center"
+msgstr "正中"
+
+#: src/ui/classic/theme.h:48
+msgid "Center Right"
+msgstr "右側居中"
+
+#: src/ui/classic/theme.h:49
+msgid "Bottom Left"
+msgstr "左下"
+
+#: src/ui/classic/theme.h:49
+msgid "Bottom Center"
+msgstr "底部居中"
+
+#: src/ui/classic/theme.h:50
+msgid "Bottom Right"
+msgstr "右下"
+
+#: src/ui/classic/theme.h:59
+msgid "Top"
+msgstr "頂部"
+
+#: src/ui/classic/theme.h:60
+msgid "First Candidate"
+msgstr "第一候選詞"
+
+#: src/ui/classic/theme.h:61
+msgid "Last Candidate"
+msgstr "上一個候選詞"
+
+#: src/ui/classic/theme.h:61
+msgid "Bottom"
+msgstr "按鈕"
+
+#: src/ui/classic/theme.h:76
+msgid "Input Panel Background"
+msgstr "輸入框背景"
+
+#: src/ui/classic/theme.h:76
+msgid "Input Panel Border"
+msgstr "輸入框邊框"
+
+#: src/ui/classic/theme.h:77
+msgid "Input Panel Highlight Candidate Background"
+msgstr "輸入框高亮候選詞背景"
+
+#: src/ui/classic/theme.h:78
+msgid "Input Panel Highlight Candidate Border"
+msgstr "輸入框高亮候選詞邊框"
+
+#: src/ui/classic/theme.h:78
+msgid "Input Panel Highlight"
+msgstr "輸入框高亮"
+
+#: src/ui/classic/theme.h:79
+msgid "Menu Background"
+msgstr "選單背景"
+
+#: src/ui/classic/theme.h:79
+msgid "Menu Border"
+msgstr "選單邊框"
+
+#: src/ui/classic/theme.h:80
+msgid "Menu Selected Item Background"
+msgstr "選單選中項背景"
+
+#: src/ui/classic/theme.h:80
+msgid "Menu Selected Item Border"
+msgstr "選單選中項邊框"
+
+#: src/ui/classic/theme.h:81
+msgid "Menu Separator"
+msgstr "選單分隔符"
+
+#: src/ui/classic/theme.h:85
+msgid "Margin Left"
+msgstr "左側邊距"
+
+#: src/ui/classic/theme.h:87
+msgid "Margin Right"
+msgstr "右側邊距"
+
+#: src/ui/classic/theme.h:89
+msgid "Margin Top"
+msgstr "頂部邊距"
+
+#: src/ui/classic/theme.h:91
+msgid "Margin Bottom"
+msgstr "底部邊距"
+
+#: src/ui/classic/theme.h:96
+msgid "Background Image"
+msgstr "背景圖片"
+
+#: src/ui/classic/theme.h:100
+msgid "Color"
+msgstr "顏色"
+
+#: src/ui/classic/theme.h:104 src/ui/classic/theme.h:112
+msgid "This option is only effective if image is not set."
+msgstr "此選項僅在圖片沒有設定時有效。"
+
+#: src/ui/classic/theme.h:108
+msgid "Border Color"
+msgstr "邊框顏色"
+
+#: src/ui/classic/theme.h:116
+msgid "Border width"
+msgstr "邊框寬度"
+
+#: src/ui/classic/theme.h:120
+msgid "This value should be less than any of margin value."
+msgstr "這個值應該小於任何邊距值。"
+
+#: src/ui/classic/theme.h:121
+msgid "Overlay Image"
+msgstr "覆蓋圖片"
+
+#: src/ui/classic/theme.h:123
+msgid "Overlay position"
+msgstr "覆蓋圖片位置"
+
+#: src/ui/classic/theme.h:124
+msgid "Overlay X offset"
+msgstr "覆蓋 X 位移"
+
+#: src/ui/classic/theme.h:125
+msgid "Overlay Y offset"
+msgstr "覆蓋 Y 位移"
+
+#: src/ui/classic/theme.h:127
+msgid "Hide overlay if size does not fit"
+msgstr "如果尺寸不合適，隱藏疊加層"
+
+#: src/ui/classic/theme.h:129
+msgid "Margin"
+msgstr "邊距"
+
+#: src/ui/classic/theme.h:131
+msgid "Overlay Clip Margin"
+msgstr "覆蓋圖片裁剪邊界"
+
+#: src/ui/classic/theme.h:137
+msgid "Highlight Click Margin"
+msgstr "高亮點擊邊距"
+
+#: src/ui/classic/theme.h:140
+msgid "Image"
+msgstr "圖片"
+
+#: src/ui/classic/theme.h:142
+msgid "Click Margin"
+msgstr "按區域邊距"
+
+#: src/ui/classic/theme.h:146 src/ui/classic/theme.h:198
+msgid "Normal text color"
+msgstr "一般文字顏色"
+
+#: src/ui/classic/theme.h:149
+msgid "Highlight text color"
+msgstr "高亮文字顏色"
+
+#: src/ui/classic/theme.h:151
+msgid "Highlight Background color"
+msgstr "高亮背景顏色"
+
+#: src/ui/classic/theme.h:154
+msgid "Highlight Candidate Text Color"
 msgstr ""
-"環境變數 ${1} 的值為「${2}」而不是「${3}」。請檢查您是否在某個初始化檔中設定"
-"了錯誤的值。"
 
-#: data/script/fcitx-diagnose.sh:825
-msgid "Environment variable ${1} is not set."
-msgstr "環境變數 ${1} 未設定。"
+#: src/ui/classic/theme.h:157
+msgid "Candidate Label Text Size Factor"
+msgstr ""
 
-#: data/script/fcitx-diagnose.sh:1053
-msgid "Environment variable ${1} is set to \"${2}\" correctly."
-msgstr "環境變數 ${1} 正確地設定為「${2}」。"
+#: src/ui/classic/theme.h:160
+msgid "Candidate Label Text Color"
+msgstr ""
 
-#: data/script/fcitx-diagnose.sh:829
-msgid "Environment variable ${1} is set to ${2}."
-msgstr "環境變數 ${1} 被設定為 ${2}。"
+#: src/ui/classic/theme.h:163
+msgid "Highlight Candidate Label Text Color"
+msgstr ""
 
-#: data/script/fcitx-diagnose.sh:784
-msgid "Environment:"
-msgstr "環境："
+#: src/ui/classic/theme.h:165
+msgid "Candidate Comment Text Size Factor"
+msgstr ""
 
-#: src/im/table/data/erbi.conf.in:3
-msgid "Erbi"
-msgstr "二筆"
+#: src/ui/classic/theme.h:168
+msgid "Candidate Comment Text Color"
+msgstr ""
 
-#: data/script/fcitx-diagnose.sh:811
-msgid "Error occurs when running ${1}. Please check your locale settings."
-msgstr "執行 ${1} 時發生錯誤。請檢查您的地區設定。"
+#: src/ui/classic/theme.h:171
+msgid "Highlight Candidate Comment Text Color"
+msgstr ""
 
-#: src/ui/classic/fcitx-skin-installer.sh:64
-#, sh-format
-msgid ""
-"Error: $HOME or $XDG_CONFIG_HOME is not set, cannot determine the install "
-"path"
-msgstr "錯誤：$HOME 或 $XDG_CONFIG_HOME 未設定，無法得知安裝路徑"
+#: src/ui/classic/theme.h:172 src/ui/classic/theme.h:204
+msgid "Enable Blur on KWin"
+msgstr "在 KWin 啟用模糊"
 
-#: src/ui/cairostuff/font.c:46
-msgid "Error: Load fontconfig failed"
-msgstr "錯誤：讀取 fontconfig 失敗"
+#: src/ui/classic/theme.h:174 src/ui/classic/theme.h:206
+msgid "Blur mask"
+msgstr "遮罩模糊"
 
-#: src/ui/classic/fcitx-skin-installer.sh:76
-msgid "Error: skin failed to install"
-msgstr "錯誤：佈景安裝失敗"
+#: src/ui/classic/theme.h:175 src/ui/classic/theme.h:207
+msgid "Blur Margin"
+msgstr "模糊邊緣"
 
-#: src/ui/classic/fcitx-skin-installer.sh:55
-msgid "Error: skin file doesn't contain skin config."
-msgstr "錯誤：佈景檔未包含佈景設定。"
+#: src/ui/classic/theme.h:178
+msgid "Use all horizontal space for highlight when it is vertical list"
+msgstr "當它是垂直列表時，使用所有橫向空間高亮顯示"
 
-#: src/ui/classic/fcitx-skin-installer.sh:50
-msgid "Error: skin file should only contain one directory."
-msgstr "錯誤：佈景檔只能包含一個目錄。"
+#: src/ui/classic/theme.h:182
+msgid "Page button vertical alignment"
+msgstr "頁面按鈕垂直對齊"
 
-#: src/im/table/table.desc:84
-msgid "Exact Match"
-msgstr "精確相符"
+#: src/ui/classic/theme.h:185 src/ui/classic/theme.h:209
+msgid "Background"
+msgstr "背景"
 
-#: data/addon.desc:61
-msgid "Exec"
-msgstr "Exec"
+#: src/ui/classic/theme.h:187 src/ui/classic/theme.h:211
+msgid "Highlight Background"
+msgstr "高亮背景"
 
-#: src/module/notificationitem/dbusmenu.c:388 src/ui/classic/classicui.c:503
+#: src/ui/classic/theme.h:189 src/ui/classic/theme.h:217
+msgid "Margin around all content"
+msgstr "內容周圍邊界"
+
+#: src/ui/classic/theme.h:191 src/ui/classic/theme.h:219
+msgid "Margin around text"
+msgstr "內容周圍邊界"
+
+#: src/ui/classic/theme.h:192
+msgid "Prev Page Button"
+msgstr "上一頁按鈕"
+
+#: src/ui/classic/theme.h:193
+msgid "Next Page Button"
+msgstr "下一頁按鈕"
+
+#: src/ui/classic/theme.h:195
+msgid "Shadow Margin"
+msgstr "陰影邊緣"
+
+#: src/ui/classic/theme.h:201
+msgid "Selected Item text color"
+msgstr "選中項文本顏色"
+
+#: src/ui/classic/theme.h:203
+msgid "Spacing"
+msgstr "間隔"
+
+#: src/ui/classic/theme.h:213
+msgid "Separator Background"
+msgstr "分隔符背景"
+
+#: src/ui/classic/theme.h:214
+msgid "Check box"
+msgstr "複選框"
+
+#: src/ui/classic/theme.h:215
+msgid "Sub Menu"
+msgstr "子功能表"
+
+#: src/ui/classic/theme.h:222
+msgid "Name"
+msgstr "名稱"
+
+#: src/ui/classic/theme.h:223
+msgid "Version"
+msgstr "版本"
+
+#: src/ui/classic/theme.h:224
+msgid "Author"
+msgstr "作者"
+
+#: src/ui/classic/theme.h:226
+msgid "Description"
+msgstr "說明"
+
+#: src/ui/classic/theme.h:230
+msgid "Metadata"
+msgstr "元數據"
+
+#: src/ui/classic/theme.h:232
+msgid "Supported image scale"
+msgstr ""
+
+#: src/ui/classic/theme.h:235
+msgid "Input Panel"
+msgstr "輸入面板"
+
+#: src/ui/classic/theme.h:236
+msgid "Menu"
+msgstr "選單"
+
+#: src/ui/classic/theme.h:238
+msgid "Accent Colors"
+msgstr "強調色"
+
+#: src/ui/classic/xcbtraywindow.cpp:53
+#: src/modules/notificationitem/dbusmenu.cpp:244
+msgid "Group"
+msgstr "群組"
+
+#: src/ui/classic/xcbtraywindow.cpp:55
+#: src/modules/notificationitem/dbusmenu.cpp:254
+msgid "Input Method Settings"
+msgstr "輸入法設定"
+
+#: src/ui/classic/xcbtraywindow.cpp:56
+#: src/modules/notificationitem/dbusmenu.cpp:262
+msgid "Restart"
+msgstr "重新啟動"
+
+#: src/ui/classic/xcbtraywindow.cpp:57
+#: src/modules/notificationitem/dbusmenu.cpp:268
 msgid "Exit"
 msgstr "離開"
 
-#: data/config.desc:37
-msgid "Extra key for trigger input method"
-msgstr "額外的啟用輸入法快捷鍵"
+#: src/ui/classic/classicui.h:117
+msgid "This is only effective when the tray icon is xembed."
+msgstr "這只在托盤圖示為 xembed 時有效。"
 
-#: data/script/fcitx-diagnose.sh:1394
-msgid "Failed to find fcitx in immodule cache at ${1}"
-msgstr "無法在 ${1} 的輸入法模組快取中找到 fcitx"
+#: src/ui/classic/classicui.h:130
+msgid "Vertical Candidate List"
+msgstr "垂直候選字列表"
 
-#: data/script/fcitx-diagnose.sh:1311
-msgid "Failed to find fcitx in the output of ${1}"
-msgstr "無法在 ${1} 的輸出中找到 fcitx。"
+#: src/ui/classic/classicui.h:132
+msgid "Use mouse wheel to go to prev or next page"
+msgstr "使用滑鼠滾輪到上一頁或下一頁"
 
-#: data/addon.desc:72
-msgid "Fallback UI Addon"
-msgstr "備用使用者介面附加元件"
-
-#: src/ui/kimpanel/kimpanel.c:398 data/fcitx-autostart.desktop.in:2
-#: data/fcitx.desktop.in:2
-msgid "Fcitx"
-msgstr "Fcitx"
-
-#: data/script/fcitx-diagnose.sh:1437
-msgid "Fcitx Addons:"
-msgstr "Fcitx 附加元件："
-
-#: src/module/clipboard/fcitx-clipboard.conf.in:4
-msgid "Fcitx Clipboard access"
-msgstr "Fcitx 的剪貼簿訪問支援"
-
-#: data/fcitx-configtool.desktop.in:2
-msgid "Fcitx Configuration"
-msgstr "Fcitx 設定"
-
-#: data/script/fcitx-diagnose.sh:1027
-msgid "Fcitx Configure UI:"
-msgstr "Fcitx 設定介面："
-
-#: src/frontend/ipc/fcitx-ipc.conf.in:3
-msgid "Fcitx DBus Frontend"
-msgstr "Fcitx DBus 前端"
-
-#: src/frontend/ipcportal/fcitx-ipcportal.conf.in:3
-msgid "Fcitx DBus Frontend (Portal version)"
-msgstr "Fcitx DBus 前端（Portal 版）"
-
-#: src/module/lua/fcitx-lua.conf.in:3
-msgid "Fcitx Lua Support"
-msgstr "Fcitx Lua 支援"
-
-#: data/script/fcitx-diagnose.sh:837
-msgid "Fcitx Settings Directory:"
-msgstr "Fcitx 設定目錄："
-
-#: src/ui/classic/fcitx-skin-installer.desktop.in:3
-msgid "Fcitx Skin Installer"
-msgstr "Fcitx 佈景安裝程式"
-
-#: src/module/spell/fcitx-spell.conf.in:4
-msgid "Fcitx Spelling Hint/Completion Support"
-msgstr "Fcitx 的拼寫提示與補全支援"
-
-#: data/script/fcitx-diagnose.sh:885
-msgid "Fcitx State:"
-msgstr "Fcitx 狀態："
-
-#: src/module/unicode/fcitx-unicode.conf.in:3
-msgid "Fcitx Unicode Typing Support"
-msgstr "Fcitx 的 Unicode 輸入支援"
-
-#: src/frontend/xim/fcitx-xim.conf.in:3
-msgid "Fcitx XIM Frontend"
-msgstr "Fcitx XIM 前端"
-
-#: data/script/fcitx-diagnose.sh:910
-msgid "Fcitx is not running."
-msgstr "Fcitx 未執行。"
-
-#: data/script/fcitx-diagnose.sh:899
-msgid "Fcitx version: ${1}"
-msgstr "Fcitx 版本：${1}"
-
-#: src/ui/classic/skin.desc:159 src/ui/classic/skin.desc:301
-#: src/ui/classic/skin.desc:403
-msgid "Fill Background Horizontal rule"
-msgstr "背景填滿規則（垂直）"
-
-#: src/ui/classic/skin.desc:151 src/ui/classic/skin.desc:293
-#: src/ui/classic/skin.desc:395
-msgid "Fill Background Vertical rule"
-msgstr "背景填滿規則（垂直）"
-
-#: src/ui/classic/skin.desc:45
-msgid "First Candidate Color"
-msgstr "第一候選字顏色"
-
-#: src/im/table/table.desc:198
-msgid "First Candidate Display as Preedit"
-msgstr "顯示第一候選字為預編輯文字"
-
-#: src/im/pinyin/fcitx-pinyin.desc:140
-msgid "Fix misstype gn/ng"
-msgstr "忽略拼音中ng->gn的輸入錯誤"
-
-#: src/im/pinyin/fcitx-pinyin.desc:145
-msgid "Fix misstype v/u like jv, qv, xv, yv"
-msgstr "忽略拼音jv，qv，xv，yv中u->v的輸入錯誤"
-
-#: src/im/pinyin/fcitx-pinyin.desc:18
-msgid "Fix preedit cursor at head"
-msgstr "將游標固定在預輸入文字開頭"
-
-#: src/ui/classic/fcitx-classic-ui.desc:23
+#: src/ui/classic/classicui.h:136
 msgid "Font"
 msgstr "字型"
 
-#: src/ui/classic/fcitx-classic-ui.desc:33
-msgid "Font Locale to display"
-msgstr "要顯示的字型語系"
+#: src/ui/classic/classicui.h:138
+msgid "Menu Font"
+msgstr "功能表字體"
 
-#: src/ui/classic/fcitx-classic-ui.desc:16
-msgid "Font Size"
-msgstr "字型大小"
+#: src/ui/classic/classicui.h:140
+msgid "Tray Font"
+msgstr "托盤字體"
 
-#: src/ui/classic/skin.desc:28
-msgid "Font sizes respect dpi setting"
-msgstr "字型大小按照 dpi 設定"
+#: src/ui/classic/classicui.h:142
+msgid "Tray Label Outline Color"
+msgstr "托盤標簽輪廓顏色"
 
-#: src/module/xkb/fcitx-xkb.desc:10
+#: src/ui/classic/classicui.h:145
+msgid "Tray Label Text Color"
+msgstr "托盤標簽文字顏色"
+
+#: src/ui/classic/classicui.h:146 src/ui/kimpanel/kimpanel.h:28
+msgid "Prefer Text Icon"
+msgstr "首選文字圖示"
+
+#: src/ui/classic/classicui.h:151
+msgid "Show Layout Name In Icon"
+msgstr "在圖示顯示佈局名稱"
+
+#: src/ui/classic/classicui.h:155
 msgid ""
-"For example, if Keyboard - English (US) is the first input method in the "
-"list, then English (US) will be applied to all other non keyboard input "
-"method layout"
+"Show layout name in icon if there is more than one active layout. If prefer "
+"text icon is set to true, this option will be ignored."
 msgstr ""
-"比方說，若鍵盤 - 英語 (美式) 為列表中第一個輸入法，則英語 (美式) 將被套用為所"
-"有非鍵盤輸入法的配置"
+"如果有多個活動佈局，則在圖示中顯示佈局名稱。如果首選文字圖示設定為 true，則此"
+"選項將被忽略。"
 
-#: data/script/fcitx-diagnose.sh:1005
-msgid "Found ${1} at ${2}."
-msgstr "在 ${2} 找到了 ${1}。"
+#: src/ui/classic/classicui.h:162
+msgid "Use input method language to display text"
+msgstr "使用輸入法語言來顯示文字"
 
-#: data/script/fcitx-diagnose.sh:1485
-msgid "Found ${1} disabled addons:"
-msgstr "找到 ${1} 個停用的附加元件："
+#: src/ui/classic/classicui.h:166
+msgid ""
+"For example, display character with Chinese variant when using Pinyin and "
+"Japanese variant when using Anthy. The font configuration needs to support "
+"this to use this feature."
+msgstr ""
+"例如，使用拼音時顯示中文異體字，使用 Anthy 時顯示日文異體字。 字型配置需要支"
+"持此功能才能使用此功能。"
 
-#: data/script/fcitx-diagnose.sh:1480
-msgid "Found ${1} enabled addons:"
-msgstr "找到 ${1} 個啟用的附加元件："
+#: src/ui/classic/classicui.h:171
+msgid "Theme"
+msgstr "主題"
 
-#: data/script/fcitx-diagnose.sh:1570
-msgid "Found ${1} enabled input methods:"
-msgstr "找到 ${1} 個啟用的輸入法："
+#: src/ui/classic/classicui.h:174
+msgid "Dark Theme"
+msgstr "深色模式"
 
-#: data/script/fcitx-diagnose.sh:1522
-msgid "Found ${1} enabled user interface addons:"
-msgstr "找到 ${1} 個啟用的使用者介面附加元件："
+#: src/ui/classic/classicui.h:176
+msgid "Follow system light/dark color scheme"
+msgstr "跟隨系統淺色/深色設定"
 
-#: data/script/fcitx-diagnose.sh:919
-msgid "Found ${1} fcitx process:"
-msgstr "找到 ${1} 個 fcitx 程序："
+#: src/ui/classic/classicui.h:180
+msgid "Follow system accent color if it is supported by theme and desktop"
+msgstr "在主題與桌面支援時使用系統強調色"
 
-#: data/script/fcitx-diagnose.sh:917
-msgid "Found ${1} fcitx processes:"
-msgstr "找到 ${1} 個 fcitx 程序："
+#: src/ui/classic/classicui.h:185
+msgid "Use Per Screen DPI on X11"
+msgstr "在 X11 上對不同螢幕使用單獨的 DPI"
 
-#: data/script/fcitx-diagnose.sh:1297
-msgid "Found ${2} for unknown gtk version at ${1}."
-msgstr "在 ${1} 找到未知 gtk 版本的 ${2}。"
+#: src/ui/classic/classicui.h:189
+msgid "This option will be always disabled on XWayland."
+msgstr "在 XWayland 上，此選項將始終被禁用。"
 
-#: data/script/fcitx-diagnose.sh:1289
-msgid "Found ${3} for gtk ${1} at ${2}."
-msgstr "在 ${2} 找到 gtk ${1} 的 ${3}。"
+#: src/ui/classic/classicui.h:194
+msgid "Force font DPI on Wayland"
+msgstr "在 Wayland 上強制使用字型 DPI"
 
-#: data/script/fcitx-diagnose.sh:1450
-msgid "Found fcitx addon config directory: ${1}."
-msgstr "找到 fcitx 附加元件設定目錄：${1}。"
+#: src/ui/classic/classicui.h:198
+msgid ""
+"Normally Wayland uses 96 as font DPI in combination with the screen scale "
+"factor. This option allows you to override the font DPI. If the value is 0, "
+"it means this option is disabled."
+msgstr ""
+"通常 Wayland 的字型 DPI 為 96，並配合螢幕縮放比例調整。此選項可以覆蓋該字型 "
+"DPI。0 表示禁用此選項。"
 
-#: data/script/fcitx-diagnose.sh:894
-msgid "Found fcitx at ${1}."
-msgstr "在 ${1} 找到 fcitx。"
+#: src/ui/classic/classicui.h:206
+msgid "Enable fractional scale under Wayland"
+msgstr "在 Wayland 下啟用分數縮放"
 
-#: data/script/fcitx-diagnose.sh:1178 data/script/fcitx-diagnose.sh:1183
-msgid "Found fcitx im module for ${2}: ${1}."
-msgstr "找到了 ${2} 的 fcitx 輸入法模組：${1}。"
+#: src/ui/classic/classicui.h:210
+msgid "This option require support from wayland compositor."
+msgstr "此選項需要 Wayland 混成器 (Wayland compositor) 支援。"
 
-#: data/script/fcitx-diagnose.sh:1305 data/script/fcitx-diagnose.sh:1388
-msgid "Found fcitx im modules for gtk ${1}."
-msgstr "找到了 gtk ${1} 的 fcitx 輸入法模組。"
+#: src/ui/classic/classicui.cpp:303
+msgid "KDE Plasma (Experimental)"
+msgstr "KDE Plasma (實驗性)"
 
-#: data/script/fcitx-diagnose.sh:1018
-msgid "Found fcitx kcm module."
-msgstr "找到了 fcitx 的 kcm 模組。"
+#: src/ui/kimpanel/kimpanel.cpp:438
+msgid "Not available"
+msgstr "無法使用"
 
-#: data/script/fcitx-diagnose.sh:1187
-msgid "Found fcitx qt module: ${1}."
-msgstr "找到了 fcitx 的 qt 模組：${1}。"
+#: src/lib/fcitx/inputmethodmanager.cpp:156 src/lib/fcitx/instance.cpp:392
+#: src/ui/classic/themes/default/theme.conf.in:2
+msgid "Default"
+msgstr "預設"
 
-#: data/script/fcitx-diagnose.sh:1032
-msgid "Found fcitx-configtool at ${1}."
-msgstr "在 ${1} 找到 fcitx-configtool。"
+#: src/lib/fcitx/instance.cpp:394
+#, c++-format
+msgid "Group {}"
+msgstr "群組 {}"
 
-#: data/script/fcitx-diagnose.sh:1381
-msgid "Found immodule cache for unknown gtk version at ${1}."
-msgstr "在 ${1} 找到未知 gtk 版本的輸入法模組快取。"
+#: src/lib/fcitx/instance.cpp:440
+#, c++-format
+msgid "{0} ({1})"
+msgstr "{0} ({1})"
 
-#: data/script/fcitx-diagnose.sh:1373
-msgid "Found immodules cache for gtk ${1} at ${2}."
-msgstr "在 ${2} 找到 gtk ${1} 的輸入法模組快取。"
+#: src/lib/fcitx/instance.cpp:443
+#, c++-format
+msgid "{0} (Not available)"
+msgstr "{0}（不可用）"
 
-#: data/script/fcitx-diagnose.sh:1190
-msgid "Found unknown fcitx qt module: ${1}."
-msgstr "找到未知的 fcitx qt 模組：${1}。"
+#: src/lib/fcitx/instance.cpp:445
+msgid "(Not available)"
+msgstr "（無法使用）"
 
-#: src/module/freedesktop-notify/fcitx-freedesktop-notify.conf.in:3
-msgid "Freedesktop.org Notification Support"
-msgstr "Freedesktop.org 桌面提示支援"
+#: src/lib/fcitx/instance.cpp:449
+#, c++-format
+msgid "Group {0}: {1}"
+msgstr "群組 {0}：{1}"
 
-#: data/addon.desc:19
-msgid "Frontend"
-msgstr "前端"
+#: src/lib/fcitx/instance.cpp:486 src/lib/fcitx/instance.cpp:719
+#: src/modules/xcb/xcbconnection.cpp:564
+msgid "Switch group"
+msgstr "切換分組"
 
-#: src/frontend/ipc/fcitx-ipc.conf.in:4
-#: src/frontend/ipcportal/fcitx-ipcportal.conf.in:4
-msgid "Frontend Used by IM Modules"
-msgstr "輸入法模組使用的前端"
+#: src/lib/fcitx/instance.cpp:487 src/modules/xcb/xcbconnection.cpp:565
+#, c++-format
+msgid "Switch group to {0}"
+msgstr "切換分組到 {0}"
 
-#: src/lib/fcitx/frontend.c:542
-msgid "Frontend: bad frontend"
-msgstr "前端：有問題的前端"
+#: src/lib/fcitx/instance.cpp:720
+#, c++-format
+msgid "Switched group to {0}"
+msgstr "已切換分組到 {0}"
 
-#: src/lib/fcitx/frontend.c:530
-#, c-format
-msgid "Frontend: open %s fail %s"
-msgstr "前端：開啟 %s 失敗 %s"
+#: src/lib/fcitx/instance.cpp:897
+msgid "Preedit"
+msgstr "預編輯"
 
-#: data/script/fcitx-diagnose.sh:1676
-msgid "Frontends setup:"
-msgstr "前端設定："
+#: src/lib/fcitx/instance.cpp:898
+msgid "Preedit enabled"
+msgstr "預編輯已啟用"
 
-#: src/module/fullwidthchar/fullwidthchar.c:114
-#: src/module/fullwidthchar/fullwidthchar.c:191
-msgid "Full width Character"
-msgstr "全形字元"
+#: src/lib/fcitx/instance.cpp:899
+msgid "Preedit disabled"
+msgstr "預編輯已停用"
 
-#: src/module/punc/punc.c:148 src/module/punc/punc.c:567
-msgid "Full width punct"
-msgstr "全形標點符號"
+#: src/lib/fcitx/globalconfig.cpp:36
+msgid "All"
+msgstr "全部"
 
-#: src/module/punc/punc.c:586
-msgid "Full width punctuations are used."
-msgstr "已啟用全形標點符號。"
+#: src/lib/fcitx/globalconfig.cpp:37
+msgid "Program"
+msgstr "程式"
 
-#: src/module/vk/vk.c:52
-msgid "Fullwidth"
-msgstr "全形字元"
+#: src/lib/fcitx/globalconfig.cpp:37 src/modules/xcb/xcbmodule.h:39
+msgid "No"
+msgstr "否"
 
-#: src/module/fullwidthchar/fcitx-fullwidth-char.conf.in:3
-msgid "Fullwidth Character"
-msgstr "全形字元"
+#: src/lib/fcitx/globalconfig.cpp:44
+msgid "Toggle Input Method"
+msgstr "切換輸入法"
 
-#: src/im/pinyin/fcitx-pinyin.desc:85
-msgid "Fuzzy an and ang"
-msgstr "模糊 an 和 ang"
+#: src/lib/fcitx/globalconfig.cpp:52
+msgid "Enumerate when holding modifier of Toggle key"
+msgstr "按住切換鍵的修飾鍵時進行輪換切換"
 
-#: src/im/pinyin/fcitx-pinyin.desc:115
-msgid "Fuzzy c and ch"
-msgstr "模糊 c 和 ch"
+#: src/lib/fcitx/globalconfig.cpp:55
+msgid ""
+"For example, if Control+Space is the toggle key, after pressing "
+"Control+Space for the first time, if Control is held, following key press of "
+"Space will enumerate the input method."
+msgstr ""
+"例如，若 Control+Space 為切換鍵，在第一次按下 Control+Space 後，如果保持按住 "
+"Control，接下來按下 Space 將輪換切換輸入法"
 
-#: src/im/pinyin/fcitx-pinyin.desc:90
-msgid "Fuzzy en and eng"
-msgstr "模糊 en 和 eng"
+#: src/lib/fcitx/globalconfig.cpp:62
+msgid "Activate Input Method"
+msgstr "啟用輸入法"
 
-#: src/im/pinyin/fcitx-pinyin.desc:120
-msgid "Fuzzy f and h"
-msgstr "模糊 f 和 h"
+#: src/lib/fcitx/globalconfig.cpp:71
+msgid "Deactivate Input Method"
+msgstr "停用輸入法"
 
-#: src/im/pinyin/fcitx-pinyin.desc:95
-msgid "Fuzzy ian and iang"
-msgstr "模糊 ian 和 iang"
+#: src/lib/fcitx/globalconfig.cpp:78
+msgid "Consume redundant Activate/Deactivate key"
+msgstr ""
 
-#: src/im/pinyin/fcitx-pinyin.desc:100
-msgid "Fuzzy in and ing"
-msgstr "模糊 in 和 ing"
+#: src/lib/fcitx/globalconfig.cpp:81
+msgid ""
+"When the input method is already in the state the key requests, pressing an "
+"Activate/Deactivate key changes nothing; consume the key event in that case "
+"instead of forwarding it to the application. Modifier only keys are never "
+"consumed."
+msgstr ""
 
-#: src/im/pinyin/fcitx-pinyin.desc:125
-msgid "Fuzzy l and n"
-msgstr "模糊 i 和 n"
+#: src/lib/fcitx/globalconfig.cpp:90
+msgid "Temporarily Toggle Input Method"
+msgstr "臨時切換輸入法"
 
-#: src/im/pinyin/fcitx-pinyin.desc:105
-msgid "Fuzzy ou and u"
-msgstr "模糊 ou 和 u"
+#: src/lib/fcitx/globalconfig.cpp:95
+msgid ""
+"This key can only be used if current state is active, or is deactivated with "
+"this key. For example, you have two input methods: English as the inactive "
+"state, Pinyin as the active state. It can be used to switch from Pinyin back "
+"to English, and switch back to Pinyin again afterwards. If the initial state "
+"is English will do nothing. This key can be configured to be some simple "
+"single modifier key like Shift, so it can be used with just a single key "
+"press, but won't be triggered by accident if you never activate input method."
+msgstr ""
+"僅當前狀態為激活時，或者當前非激活狀態由這個鍵取消時，才可以使用此快捷鍵。例"
+"如，您設定了英語和拼音兩個輸入法，英語為非激活狀態，拼音為激活狀態。它可以用"
+"於從拼音切換回英語，並在此之後切換回拼音。如果初始狀態為英語，將不會觸發任何"
+"動作。這個快捷鍵可以被設定為一些簡單的單修飾鍵，如 Shift，這樣一個按鍵即可觸"
+"發，但並不會在未激活輸入法時誤觸發"
 
-#: src/im/pinyin/fcitx-pinyin.desc:130
-msgid "Fuzzy s and sh"
-msgstr "模糊 s 和 sh"
+#: src/lib/fcitx/globalconfig.cpp:107
+msgid "Enumerate Input Method Forward"
+msgstr "枚舉輸入法向前"
 
-#: src/im/pinyin/fcitx-pinyin.desc:110
-msgid "Fuzzy uan and uang"
-msgstr "模糊 uan 和 uang"
+#: src/lib/fcitx/globalconfig.cpp:114
+msgid "Enumerate Input Method Backward"
+msgstr "枚舉輸入法向後"
 
-#: src/im/pinyin/fcitx-pinyin.desc:135
-msgid "Fuzzy z and zh"
-msgstr "模糊 z 和 zh"
+#: src/lib/fcitx/globalconfig.cpp:120
+msgid "Skip first input method while enumerating"
+msgstr "枚舉時略過第一個輸入法"
 
-#: data/config.desc:211
-msgid "Give the tips of Phrase"
-msgstr "提示詞庫中字詞"
+#: src/lib/fcitx/globalconfig.cpp:124
+msgid "Enumerate Input Method Group Forward"
+msgstr "枚舉輸入法群組向前"
 
-#: src/module/imselector/fcitx-imselector.desc:9
-msgid "Global Input Method SelectKey"
-msgstr "全域輸入法選擇鍵"
+#: src/lib/fcitx/globalconfig.cpp:131
+msgid "Enumerate Input Method Group Backward"
+msgstr "枚舉輸入法群組向後"
 
-#: src/module/imselector/fcitx-imselector.desc:16
-#: src/module/imselector/fcitx-imselector.desc:21
-#: src/module/imselector/fcitx-imselector.desc:26
-#: src/module/imselector/fcitx-imselector.desc:31
-#: src/module/imselector/fcitx-imselector.desc:36
-#: src/module/imselector/fcitx-imselector.desc:41
-#: src/module/imselector/fcitx-imselector.desc:46
-#: src/module/imselector/fcitx-imselector.desc:51
-#: src/module/imselector/fcitx-imselector.desc:56
-msgid "GlobalSelector"
-msgstr "全局選擇"
+#: src/lib/fcitx/globalconfig.cpp:140
+msgid "Fallback Previous page"
+msgstr "使用上一頁"
 
-#: src/module/quickphrase/fcitx-quickphrase.desc:7
-msgid "Grave"
-msgstr "反引號"
+#: src/lib/fcitx/globalconfig.cpp:143 src/lib/fcitx/globalconfig.cpp:156
+msgid ""
+"Input methods may have different setup in their own configuration. This is "
+"commonly used by modules like clipboard or quickphrase."
+msgstr ""
+"輸入法在它們自己的設定中可能有不同的設定。這通常由剪貼板或快速短語等模塊使"
+"用。"
 
-#: src/module/vk/vk.c:53
-msgid "Greek"
-msgstr "希臘字母"
+#: src/lib/fcitx/globalconfig.cpp:152
+msgid "Fallback Next page"
+msgstr "使用下一頁"
 
-#: data/script/fcitx-diagnose.sh:1250
-msgid "Gtk ${1} immodule file ${2} does not exist."
-msgstr "Gtk ${1} 輸入法模組檔案 ${2} 不存在。"
+#: src/lib/fcitx/globalconfig.cpp:162
+msgid "Fallback Previous Candidate"
+msgstr "使用上一個候選詞"
 
-#: data/script/fcitx-diagnose.sh:1418
-msgid "Gtk IM module cache:"
-msgstr "Gtk 輸入法模組快取："
+#: src/lib/fcitx/globalconfig.cpp:168
+msgid "Fallback Next Candidate"
+msgstr "使用下一個候選詞"
 
-#: data/script/fcitx-diagnose.sh:1423
-msgid "Gtk IM module files:"
-msgstr "Gtk 輸入法模組檔案："
+#: src/lib/fcitx/globalconfig.cpp:173
+msgid "Toggle embedded preedit"
+msgstr "切換內嵌預編輯區域"
 
-#: src/module/fullwidthchar/fullwidthchar.c:114
-#: src/module/fullwidthchar/fullwidthchar.c:191
-msgid "Half width Character"
-msgstr "半形字元"
+#: src/lib/fcitx/globalconfig.cpp:180
+msgid "Time limit in milliseconds for triggering modifier key shortcuts"
+msgstr "觸發修飾鍵快捷鍵的時限（毫秒）"
 
-#: data/script/fcitx-diagnose.sh:702
-msgid "Hall of Shame for Linux IME Support"
-msgstr "Linux 程式的輸入法支援問題"
+#: src/lib/fcitx/globalconfig.cpp:186
+msgid ""
+"When using modifier only hotkey, the action may only be triggered if the "
+"modifier key is released within the timeout. -1 means there is no limit."
+msgstr ""
+"使用只有修飾鍵的快捷鍵時，對應動作只會於修飾鍵在時限內鬆開時觸發。-1 表示沒有"
+"時限。"
 
-#: src/ui/classic/fcitx-classic-ui.desc:47
-msgid "Hide"
-msgstr "隱藏"
+#: src/lib/fcitx/globalconfig.cpp:193
+msgid "Activate input method by default"
+msgstr ""
 
-#: src/ui/classic/fcitx-classic-ui.desc:46
-msgid "Hide when tray icon is available"
-msgstr "當系統匣圖示可用時隱藏"
+#: src/lib/fcitx/globalconfig.cpp:197
+msgid "Reset state on Focus In"
+msgstr "重新聚焦時重設狀態"
 
-#: src/module/vk/vk.c:59
-msgid "Hiragana"
-msgstr "平假名"
+#: src/lib/fcitx/globalconfig.cpp:201
+msgid "Share Input State"
+msgstr "共享輸入法狀態"
 
-#: data/script/fcitx-diagnose.sh:821
-msgid "Home:"
-msgstr "家目錄："
+#: src/lib/fcitx/globalconfig.cpp:205
+msgid "Show preedit in application"
+msgstr "在應用程式中顯示預編輯"
 
-#: src/im/table/table.desc:123
-msgid "Horizontal"
-msgstr "水平"
+#: src/lib/fcitx/globalconfig.cpp:209
+msgid "Show Input Method Information when switch input method"
+msgstr "當切換輸入法時顯示輸入法資訊"
 
-#: data/config.desc:1 data/config.desc:7 data/config.desc:13
-#: data/config.desc:39 data/config.desc:46 data/config.desc:53
-#: data/config.desc:60 data/config.desc:65 data/config.desc:71
-#: data/config.desc:81 data/config.desc:87 data/config.desc:93
-#: data/config.desc:99 data/config.desc:105 data/config.desc:111
-#: data/config.desc:117 data/config.desc:122 data/config.desc:127
-#: data/config.desc:133 data/config.desc:139 data/config.desc:145
-#: data/config.desc:152
+#: src/lib/fcitx/globalconfig.cpp:212
+msgid "Show Input Method Information when changing focus"
+msgstr "當切換輸入焦點時顯示輸入法資訊"
+
+#: src/lib/fcitx/globalconfig.cpp:215
+msgid "Show compact input method information"
+msgstr "顯示緊湊的輸入法訊息"
+
+#: src/lib/fcitx/globalconfig.cpp:218
+msgid "Show first input method information"
+msgstr "顯示第一個輸入法資訊"
+
+#: src/lib/fcitx/globalconfig.cpp:220
+msgid "Default Candidates per page"
+msgstr ""
+
+#: src/lib/fcitx/globalconfig.cpp:227
+msgid "Override XKB Option"
+msgstr "覆蓋 XKB 選項"
+
+#: src/lib/fcitx/globalconfig.cpp:231
+msgid ""
+"Override the XKB option from display server. It will not affect the XKB "
+"option send to display, but just the XKB options for custom XKB layout. This "
+"is a workaround when there is no way to get the current XKB option from "
+"Wayland Compositor."
+msgstr ""
+
+#: src/lib/fcitx/globalconfig.cpp:237
+msgid "Custom XKB Option"
+msgstr "自訂 XKB 選項"
+
+#: src/lib/fcitx/globalconfig.cpp:247
+msgid "Allow input method in the password field"
+msgstr "允許在密碼輸入框中使用輸入法"
+
+#: src/lib/fcitx/globalconfig.cpp:250
+msgid "Show preedit text when typing password"
+msgstr "輸入密碼時顯示預編輯文本"
+
+#: src/lib/fcitx/globalconfig.cpp:254
+msgid "Interval of saving user data in minutes"
+msgstr "儲存使用者數據的時間間隔（以分鐘為單位）"
+
+#: src/lib/fcitx/globalconfig.cpp:258
+msgid ""
+"If value is 0, the user data may only be saved when fcitx quits (e.g. "
+"logout)."
+msgstr "如果值為 0，則使用者數據僅會在 fcitx 退出（比如您登出）時保存"
+
+#: src/lib/fcitx/globalconfig.cpp:262
 msgid "Hotkey"
 msgstr "快捷鍵"
 
-#: src/module/pinyin-enhance/fcitx-pinyin-enhance.desc:30
-msgid "Hotkey for Inputing Character From Phrase"
-msgstr "以詞定字"
+#: src/lib/fcitx/globalconfig.cpp:264
+msgid "Behavior"
+msgstr "行為"
 
-#: src/module/pinyin-enhance/fcitx-pinyin-enhance.desc:35
-msgid "Hotkey for switching to Inputing Character From Phrase mode"
-msgstr "切換至以詞定字模式"
+#: src/lib/fcitx-utils/key.cpp:39
+msgctxt "Key name"
+msgid "Left Alt"
+msgstr "左 Alt 鍵"
 
-#: src/im/pinyin/fcitx-pinyin.desc:43
-msgid "Hotkey of Adding Frequent Word"
-msgstr "快捷鍵：加入常用字"
+#: src/lib/fcitx-utils/key.cpp:40
+msgctxt "Key name"
+msgid "Right Alt"
+msgstr "右 Alt 鍵"
 
-#: src/im/pinyin/fcitx-pinyin.desc:53
-msgid "Hotkey of Delete User Phrase"
-msgstr "快捷鍵：刪除使用者字詞"
+#: src/lib/fcitx-utils/key.cpp:41
+msgctxt "Key name"
+msgid "Left Shift"
+msgstr "左 Shift 鍵"
 
-#: src/im/pinyin/fcitx-pinyin.desc:48
-msgid "Hotkey of Deleting Frequent Word"
-msgstr "快捷鍵：刪除常用字"
+#: src/lib/fcitx-utils/key.cpp:42
+msgctxt "Key name"
+msgid "Right Shift"
+msgstr "右 Shift 鍵"
 
-#: src/lib/fcitx/ime.c:322
-#, c-format
-msgid "IM: bad im %s"
-msgstr "輸入法：有問題的輸入法 %s"
+#: src/lib/fcitx-utils/key.cpp:43
+msgctxt "Key name"
+msgid "Left Control"
+msgstr "左 Control 鍵"
 
-#: src/lib/fcitx/ime.c:303
-#, c-format
-msgid "IM: open %s fail %s"
-msgstr "輸入法：開啟 %s 失敗 %s"
+#: src/lib/fcitx-utils/key.cpp:44
+msgctxt "Key name"
+msgid "Right Control"
+msgstr "右 Control 鍵"
 
-#: src/module/imselector/fcitx-imselector.desc:1
-#: src/module/imselector/fcitx-imselector.desc:6
-#: src/module/imselector/fcitx-imselector.desc:11
-msgid "IMSelector"
+#: src/lib/fcitx-utils/key.cpp:45
+msgctxt "Key name"
+msgid "Left Super"
+msgstr "左 Super 鍵"
+
+#: src/lib/fcitx-utils/key.cpp:46
+msgctxt "Key name"
+msgid "Right Super"
+msgstr "右 Super 鍵"
+
+#: src/lib/fcitx-utils/key.cpp:47
+msgctxt "Key name"
+msgid "Left Hyper"
+msgstr "左 Hyper 鍵"
+
+#: src/lib/fcitx-utils/key.cpp:48
+msgctxt "Key name"
+msgid "Right Hyper"
+msgstr "右 Hyper"
+
+#: src/lib/fcitx-utils/key.cpp:49
+msgctxt "Key name"
+msgid "Space"
+msgstr "空格"
+
+#: src/lib/fcitx-utils/key.cpp:50
+msgctxt "Key name"
+msgid "Tab"
+msgstr "定格鍵 (Tab)"
+
+#: src/lib/fcitx-utils/key.cpp:51
+msgctxt "Key name"
+msgid "Backspace"
+msgstr "Backspace"
+
+#: src/lib/fcitx-utils/key.cpp:52
+msgctxt "Key name"
+msgid "Return"
+msgstr "Return 鍵"
+
+#: src/lib/fcitx-utils/key.cpp:53
+msgctxt "Key name"
+msgid "Pause"
+msgstr "暫停"
+
+#: src/lib/fcitx-utils/key.cpp:54
+msgctxt "Key name"
+msgid "Home"
+msgstr "Home 鍵"
+
+#: src/lib/fcitx-utils/key.cpp:55
+msgctxt "Key name"
+msgid "End"
+msgstr "End 鍵"
+
+#: src/lib/fcitx-utils/key.cpp:56
+msgctxt "Key name"
+msgid "Left"
+msgstr "左"
+
+#: src/lib/fcitx-utils/key.cpp:57
+msgctxt "Key name"
+msgid "Up"
+msgstr "上"
+
+#: src/lib/fcitx-utils/key.cpp:58
+msgctxt "Key name"
+msgid "Right"
+msgstr "右"
+
+#: src/lib/fcitx-utils/key.cpp:59
+msgctxt "Key name"
+msgid "Down"
+msgstr "下"
+
+#: src/lib/fcitx-utils/key.cpp:60
+msgctxt "Key name"
+msgid "Page Up"
+msgstr "上一頁"
+
+#: src/lib/fcitx-utils/key.cpp:61
+msgctxt "Key name"
+msgid "Page Down"
+msgstr "下一頁"
+
+#: src/lib/fcitx-utils/key.cpp:62
+msgctxt "Key name"
+msgid "CapsLock"
+msgstr "大寫鎖定 (CapsLock)"
+
+#: src/lib/fcitx-utils/key.cpp:63
+msgctxt "Key name"
+msgid "NumLock"
+msgstr "數字鎖定 (NumLock)"
+
+#: src/lib/fcitx-utils/key.cpp:64
+msgctxt "Key name"
+msgid "Keypad Space"
+msgstr "數字鍵盤空格"
+
+#: src/lib/fcitx-utils/key.cpp:65
+msgctxt "Key name"
+msgid "Keypad Tab"
+msgstr "數字鍵盤 Tab"
+
+#: src/lib/fcitx-utils/key.cpp:66
+msgctxt "Key name"
+msgid "Keypad Enter"
+msgstr "數字鍵盤確認鍵"
+
+#: src/lib/fcitx-utils/key.cpp:67
+msgctxt "Key name"
+msgid "Keypad F1"
+msgstr "數字鍵盤 F1"
+
+#: src/lib/fcitx-utils/key.cpp:68
+msgctxt "Key name"
+msgid "Keypad F2"
+msgstr "數字鍵盤 F2"
+
+#: src/lib/fcitx-utils/key.cpp:69
+msgctxt "Key name"
+msgid "Keypad F3"
+msgstr "數字鍵盤 F3"
+
+#: src/lib/fcitx-utils/key.cpp:70
+msgctxt "Key name"
+msgid "Keypad F4"
+msgstr "數字鍵盤 F4"
+
+#: src/lib/fcitx-utils/key.cpp:71
+msgctxt "Key name"
+msgid "Keypad Home"
+msgstr "數字鍵盤 Home 鍵"
+
+#: src/lib/fcitx-utils/key.cpp:72
+msgctxt "Key name"
+msgid "Keypad Left"
+msgstr "數字鍵盤向左鍵"
+
+#: src/lib/fcitx-utils/key.cpp:73
+msgctxt "Key name"
+msgid "Keypad Up"
+msgstr "數字鍵盤向上鍵"
+
+#: src/lib/fcitx-utils/key.cpp:74
+msgctxt "Key name"
+msgid "Keypad Right"
+msgstr "數字鍵盤向右鍵"
+
+#: src/lib/fcitx-utils/key.cpp:75
+msgctxt "Key name"
+msgid "Keypad Down"
+msgstr "數字鍵盤向上鍵"
+
+#: src/lib/fcitx-utils/key.cpp:76
+msgctxt "Key name"
+msgid "Keypad Page Up"
+msgstr "數字鍵盤上一頁"
+
+#: src/lib/fcitx-utils/key.cpp:77
+msgctxt "Key name"
+msgid "Keypad Page Down"
+msgstr "數字鍵盤下一頁"
+
+#: src/lib/fcitx-utils/key.cpp:78
+msgctxt "Key name"
+msgid "Keypad End"
+msgstr "數字鍵盤 End 鍵"
+
+#: src/lib/fcitx-utils/key.cpp:79
+msgctxt "Key name"
+msgid "Keypad Begin"
+msgstr "數字鍵盤開始鍵"
+
+#: src/lib/fcitx-utils/key.cpp:80
+msgctxt "Key name"
+msgid "Keypad Insert"
+msgstr "數字鍵盤插入鍵"
+
+#: src/lib/fcitx-utils/key.cpp:81
+msgctxt "Key name"
+msgid "Keypad Delete"
+msgstr "數字鍵盤刪除鍵"
+
+#: src/lib/fcitx-utils/key.cpp:82
+msgctxt "Key name"
+msgid "Keypad ="
+msgstr "數字鍵盤 ="
+
+#: src/lib/fcitx-utils/key.cpp:83
+msgctxt "Key name"
+msgid "Keypad *"
+msgstr "數字鍵盤 *"
+
+#: src/lib/fcitx-utils/key.cpp:84
+msgctxt "Key name"
+msgid "Keypad +"
+msgstr "數字鍵盤 +"
+
+#: src/lib/fcitx-utils/key.cpp:85
+msgctxt "Key name"
+msgid "Keypad ,"
+msgstr "數字鍵盤 ,"
+
+#: src/lib/fcitx-utils/key.cpp:86
+msgctxt "Key name"
+msgid "Keypad -"
+msgstr "數字鍵盤 -"
+
+#: src/lib/fcitx-utils/key.cpp:87
+msgctxt "Key name"
+msgid "Keypad ."
+msgstr "數字鍵盤 ."
+
+#: src/lib/fcitx-utils/key.cpp:88
+msgctxt "Key name"
+msgid "Keypad /"
+msgstr "數字鍵盤 /"
+
+#: src/lib/fcitx-utils/key.cpp:89
+msgctxt "Key name"
+msgid "Keypad 0"
+msgstr "數字鍵盤 0"
+
+#: src/lib/fcitx-utils/key.cpp:90
+msgctxt "Key name"
+msgid "Keypad 1"
+msgstr "數字鍵盤 1"
+
+#: src/lib/fcitx-utils/key.cpp:91
+msgctxt "Key name"
+msgid "Keypad 2"
+msgstr "數字鍵盤 2"
+
+#: src/lib/fcitx-utils/key.cpp:92
+msgctxt "Key name"
+msgid "Keypad 3"
+msgstr "數字鍵盤 3"
+
+#: src/lib/fcitx-utils/key.cpp:93
+msgctxt "Key name"
+msgid "Keypad 4"
+msgstr "數字鍵盤 4"
+
+#: src/lib/fcitx-utils/key.cpp:94
+msgctxt "Key name"
+msgid "Keypad 5"
+msgstr "數字鍵盤 5"
+
+#: src/lib/fcitx-utils/key.cpp:95
+msgctxt "Key name"
+msgid "Keypad 6"
+msgstr "數字鍵盤 6"
+
+#: src/lib/fcitx-utils/key.cpp:96
+msgctxt "Key name"
+msgid "Keypad 7"
+msgstr "數字鍵盤 7"
+
+#: src/lib/fcitx-utils/key.cpp:97
+msgctxt "Key name"
+msgid "Keypad 8"
+msgstr "數字鍵盤 8"
+
+#: src/lib/fcitx-utils/key.cpp:98
+msgctxt "Key name"
+msgid "Keypad 9"
+msgstr "數字鍵盤 9"
+
+#: src/lib/fcitx-utils/key.cpp:99
+msgctxt "Key name"
+msgid "ScrollLock"
+msgstr "捲動鎖定 (ScrollLock)"
+
+#: src/lib/fcitx-utils/key.cpp:100
+msgctxt "Key name"
+msgid "Menu"
+msgstr "選單"
+
+#: src/lib/fcitx-utils/key.cpp:101
+msgctxt "Key name"
+msgid "Help"
+msgstr "說明"
+
+#: src/lib/fcitx-utils/key.cpp:102
+msgctxt "Key name"
+msgid "Back"
+msgstr "返回"
+
+#: src/lib/fcitx-utils/key.cpp:103
+msgctxt "Key name"
+msgid "Forward"
+msgstr "轉遞按鍵事件"
+
+#: src/lib/fcitx-utils/key.cpp:104
+msgctxt "Key name"
+msgid "Stop"
+msgstr "停止"
+
+#: src/lib/fcitx-utils/key.cpp:105
+msgctxt "Key name"
+msgid "Refresh"
+msgstr "重新整理"
+
+#: src/lib/fcitx-utils/key.cpp:106
+msgctxt "Key name"
+msgid "Volume Down"
+msgstr "音量降低"
+
+#: src/lib/fcitx-utils/key.cpp:107
+msgctxt "Key name"
+msgid "Volume Mute"
+msgstr "靜音"
+
+#: src/lib/fcitx-utils/key.cpp:108
+msgctxt "Key name"
+msgid "Volume Up"
+msgstr "音量提高"
+
+#: src/lib/fcitx-utils/key.cpp:109
+msgctxt "Key name"
+msgid "Media Play"
+msgstr "媒體播放"
+
+#: src/lib/fcitx-utils/key.cpp:110
+msgctxt "Key name"
+msgid "Media Stop"
+msgstr "媒體停止"
+
+#: src/lib/fcitx-utils/key.cpp:111
+msgctxt "Key name"
+msgid "Media Previous"
+msgstr "媒體上一首"
+
+#: src/lib/fcitx-utils/key.cpp:112
+msgctxt "Key name"
+msgid "Media Next"
+msgstr "媒體下一首"
+
+#: src/lib/fcitx-utils/key.cpp:113
+msgctxt "Key name"
+msgid "Media Record"
+msgstr "媒體錄影"
+
+#: src/lib/fcitx-utils/key.cpp:114
+msgctxt "Key name"
+msgid "Media Pause"
+msgstr "媒體暫停"
+
+#: src/lib/fcitx-utils/key.cpp:115
+msgctxt "Key name"
+msgid "Home Page"
+msgstr "首頁"
+
+#: src/lib/fcitx-utils/key.cpp:116
+msgctxt "Key name"
+msgid "Favorites"
+msgstr "收藏"
+
+#: src/lib/fcitx-utils/key.cpp:117
+msgctxt "Key name"
+msgid "Search"
+msgstr "搜尋"
+
+#: src/lib/fcitx-utils/key.cpp:118
+msgctxt "Key name"
+msgid "Standby"
+msgstr "待機"
+
+#: src/lib/fcitx-utils/key.cpp:119
+msgctxt "Key name"
+msgid "Open URL"
+msgstr "開啟網址"
+
+#: src/lib/fcitx-utils/key.cpp:120
+msgctxt "Key name"
+msgid "Launch Mail"
+msgstr "啟動郵件程式"
+
+#: src/lib/fcitx-utils/key.cpp:121
+msgctxt "Key name"
+msgid "Launch (0)"
+msgstr "啟動 (0)"
+
+#: src/lib/fcitx-utils/key.cpp:122
+msgctxt "Key name"
+msgid "Launch (1)"
+msgstr "啟動 (1)"
+
+#: src/lib/fcitx-utils/key.cpp:123
+msgctxt "Key name"
+msgid "Launch (2)"
+msgstr "啟動 (2)"
+
+#: src/lib/fcitx-utils/key.cpp:124
+msgctxt "Key name"
+msgid "Launch (3)"
+msgstr "啟動 (3)"
+
+#: src/lib/fcitx-utils/key.cpp:125
+msgctxt "Key name"
+msgid "Launch (4)"
+msgstr "啟動 (4)"
+
+#: src/lib/fcitx-utils/key.cpp:126
+msgctxt "Key name"
+msgid "Launch (5)"
+msgstr "啟動 (5)"
+
+#: src/lib/fcitx-utils/key.cpp:127
+msgctxt "Key name"
+msgid "Launch (6)"
+msgstr "啟動 (6)"
+
+#: src/lib/fcitx-utils/key.cpp:128
+msgctxt "Key name"
+msgid "Launch (7)"
+msgstr "啟動 (7)"
+
+#: src/lib/fcitx-utils/key.cpp:129
+msgctxt "Key name"
+msgid "Launch (8)"
+msgstr "啟動 (8)"
+
+#: src/lib/fcitx-utils/key.cpp:130
+msgctxt "Key name"
+msgid "Launch (9)"
+msgstr "啟動 (9)"
+
+#: src/lib/fcitx-utils/key.cpp:131
+msgctxt "Key name"
+msgid "Launch (A)"
+msgstr "啟動 (A)"
+
+#: src/lib/fcitx-utils/key.cpp:132
+msgctxt "Key name"
+msgid "Launch (B)"
+msgstr "啟動 (B)"
+
+#: src/lib/fcitx-utils/key.cpp:133
+msgctxt "Key name"
+msgid "Launch (C)"
+msgstr "啟動 (C)"
+
+#: src/lib/fcitx-utils/key.cpp:134
+msgctxt "Key name"
+msgid "Launch (D)"
+msgstr "啟動 (D)"
+
+#: src/lib/fcitx-utils/key.cpp:135
+msgctxt "Key name"
+msgid "Launch (E)"
+msgstr "啟動 (E)"
+
+#: src/lib/fcitx-utils/key.cpp:136
+msgctxt "Key name"
+msgid "Launch (F)"
+msgstr "啟動 (F)"
+
+#: src/lib/fcitx-utils/key.cpp:137
+msgctxt "Key name"
+msgid "Monitor Brightness Up"
+msgstr "顯示器亮度增加"
+
+#: src/lib/fcitx-utils/key.cpp:139
+msgctxt "Key name"
+msgid "Monitor Brightness Down"
+msgstr "顯示器亮度降低"
+
+#: src/lib/fcitx-utils/key.cpp:140
+msgctxt "Key name"
+msgid "Keyboard Light On/Off"
+msgstr "鍵盤背光開關"
+
+#: src/lib/fcitx-utils/key.cpp:141
+msgctxt "Key name"
+msgid "Keyboard Brightness Up"
+msgstr "鍵盤亮度增加"
+
+#: src/lib/fcitx-utils/key.cpp:143
+msgctxt "Key name"
+msgid "Keyboard Brightness Down"
+msgstr "鍵盤亮度降低"
+
+#: src/lib/fcitx-utils/key.cpp:144
+msgctxt "Key name"
+msgid "Power Off"
+msgstr "關機"
+
+#: src/lib/fcitx-utils/key.cpp:145
+msgctxt "Key name"
+msgid "Wake Up"
+msgstr "喚醒"
+
+#: src/lib/fcitx-utils/key.cpp:146
+msgctxt "Key name"
+msgid "Eject"
+msgstr "退出"
+
+#: src/lib/fcitx-utils/key.cpp:147
+msgctxt "Key name"
+msgid "Screensaver"
+msgstr "螢幕保護程式"
+
+#: src/lib/fcitx-utils/key.cpp:148
+msgctxt "Key name"
+msgid "WWW"
+msgstr "全球資訊網 (WWW)"
+
+#: src/lib/fcitx-utils/key.cpp:149
+msgctxt "Key name"
+msgid "Sleep"
+msgstr "睡眠"
+
+#: src/lib/fcitx-utils/key.cpp:150
+msgctxt "Key name"
+msgid "LightBulb"
+msgstr "燈泡"
+
+#: src/lib/fcitx-utils/key.cpp:151
+msgctxt "Key name"
+msgid "Shop"
+msgstr "商店"
+
+#: src/lib/fcitx-utils/key.cpp:152
+msgctxt "Key name"
+msgid "History"
+msgstr "歷史記錄"
+
+#: src/lib/fcitx-utils/key.cpp:153
+msgctxt "Key name"
+msgid "Add Favorite"
+msgstr "加入收藏"
+
+#: src/lib/fcitx-utils/key.cpp:154
+msgctxt "Key name"
+msgid "Hot Links"
+msgstr "熱門連結"
+
+#: src/lib/fcitx-utils/key.cpp:155
+msgctxt "Key name"
+msgid "Adjust Brightness"
+msgstr "調整亮度"
+
+#: src/lib/fcitx-utils/key.cpp:156
+msgctxt "Key name"
+msgid "Finance"
+msgstr "金融"
+
+#: src/lib/fcitx-utils/key.cpp:157
+msgctxt "Key name"
+msgid "Community"
+msgstr "社群"
+
+#: src/lib/fcitx-utils/key.cpp:158
+msgctxt "Key name"
+msgid "Media Rewind"
+msgstr "媒體倒轉"
+
+#: src/lib/fcitx-utils/key.cpp:159
+msgctxt "Key name"
+msgid "Back Forward"
+msgstr "往後"
+
+#: src/lib/fcitx-utils/key.cpp:160
+msgctxt "Key name"
+msgid "Application Left"
+msgstr "應用程式左"
+
+#: src/lib/fcitx-utils/key.cpp:161
+msgctxt "Key name"
+msgid "Application Right"
+msgstr "應用程式右"
+
+#: src/lib/fcitx-utils/key.cpp:162
+msgctxt "Key name"
+msgid "Book"
+msgstr "書籍"
+
+#: src/lib/fcitx-utils/key.cpp:163
+msgctxt "Key name"
+msgid "CD"
+msgstr "CD 光碟"
+
+#: src/lib/fcitx-utils/key.cpp:164
+msgctxt "Key name"
+msgid "Calculator"
+msgstr "計算機"
+
+#: src/lib/fcitx-utils/key.cpp:165
+msgctxt "Key name"
+msgid "Clear"
+msgstr "清空"
+
+#: src/lib/fcitx-utils/key.cpp:166
+msgctxt "Key name"
+msgid "Close"
+msgstr "關閉"
+
+#: src/lib/fcitx-utils/key.cpp:167
+msgctxt "Key name"
+msgid "Copy"
+msgstr "複製"
+
+#: src/lib/fcitx-utils/key.cpp:168
+msgctxt "Key name"
+msgid "Cut"
+msgstr "剪下"
+
+#: src/lib/fcitx-utils/key.cpp:169
+msgctxt "Key name"
+msgid "Display"
+msgstr "顯示"
+
+#: src/lib/fcitx-utils/key.cpp:170
+msgctxt "Key name"
+msgid "DOS"
+msgstr "DOS"
+
+#: src/lib/fcitx-utils/key.cpp:171
+msgctxt "Key name"
+msgid "Documents"
+msgstr "文件"
+
+#: src/lib/fcitx-utils/key.cpp:172
+msgctxt "Key name"
+msgid "Spreadsheet"
+msgstr "試算表"
+
+#: src/lib/fcitx-utils/key.cpp:173
+msgctxt "Key name"
+msgid "Browser"
+msgstr "瀏覽器"
+
+#: src/lib/fcitx-utils/key.cpp:174
+msgctxt "Key name"
+msgid "Game"
+msgstr "遊戲"
+
+#: src/lib/fcitx-utils/key.cpp:175
+msgctxt "Key name"
+msgid "Go"
+msgstr "前往"
+
+#: src/lib/fcitx-utils/key.cpp:176
+msgctxt "Key name"
+msgid "iTouch"
+msgstr "iTouch"
+
+#: src/lib/fcitx-utils/key.cpp:177
+msgctxt "Key name"
+msgid "Logoff"
+msgstr "登出"
+
+#: src/lib/fcitx-utils/key.cpp:178
+msgctxt "Key name"
+msgid "Market"
+msgstr "市場"
+
+#: src/lib/fcitx-utils/key.cpp:179
+msgctxt "Key name"
+msgid "Meeting"
+msgstr "會議"
+
+#: src/lib/fcitx-utils/key.cpp:180
+msgctxt "Key name"
+msgid "Keyboard Menu"
+msgstr "鍵盤選單"
+
+#: src/lib/fcitx-utils/key.cpp:181
+msgctxt "Key name"
+msgid "Menu PB"
+msgstr "選單 PB"
+
+#: src/lib/fcitx-utils/key.cpp:182
+msgctxt "Key name"
+msgid "My Sites"
+msgstr "個人站台"
+
+#: src/lib/fcitx-utils/key.cpp:183
+msgctxt "Key name"
+msgid "News"
+msgstr "新聞"
+
+#: src/lib/fcitx-utils/key.cpp:184
+msgctxt "Key name"
+msgid "Home Office"
+msgstr "家庭辦公室"
+
+#: src/lib/fcitx-utils/key.cpp:185
+msgctxt "Key name"
+msgid "Option"
+msgstr "選項"
+
+#: src/lib/fcitx-utils/key.cpp:186
+msgctxt "Key name"
+msgid "Paste"
+msgstr "貼上"
+
+#: src/lib/fcitx-utils/key.cpp:187
+msgctxt "Key name"
+msgid "Phone"
+msgstr "電話"
+
+#: src/lib/fcitx-utils/key.cpp:188
+msgctxt "Key name"
+msgid "Reply"
+msgstr "回覆"
+
+#: src/lib/fcitx-utils/key.cpp:189
+msgctxt "Key name"
+msgid "Reload"
+msgstr "重新載入"
+
+#: src/lib/fcitx-utils/key.cpp:190
+msgctxt "Key name"
+msgid "Rotate Windows"
+msgstr "旋轉視窗"
+
+#: src/lib/fcitx-utils/key.cpp:191
+msgctxt "Key name"
+msgid "Rotation PB"
+msgstr "旋轉 PB"
+
+#: src/lib/fcitx-utils/key.cpp:192
+msgctxt "Key name"
+msgid "Rotation KB"
+msgstr "旋轉 KB"
+
+#: src/lib/fcitx-utils/key.cpp:193
+msgctxt "Key name"
+msgid "Save"
+msgstr "儲存"
+
+#: src/lib/fcitx-utils/key.cpp:194
+msgctxt "Key name"
+msgid "Send"
+msgstr "傳送"
+
+#: src/lib/fcitx-utils/key.cpp:195
+msgctxt "Key name"
+msgid "Spellchecker"
+msgstr "拼字檢查"
+
+#: src/lib/fcitx-utils/key.cpp:196
+msgctxt "Key name"
+msgid "Split Screen"
+msgstr "分割螢幕"
+
+#: src/lib/fcitx-utils/key.cpp:197
+msgctxt "Key name"
+msgid "Support"
+msgstr "支援"
+
+#: src/lib/fcitx-utils/key.cpp:198
+msgctxt "Key name"
+msgid "Task Panel"
+msgstr "工作列"
+
+#: src/lib/fcitx-utils/key.cpp:199
+msgctxt "Key name"
+msgid "Terminal"
+msgstr "終端機"
+
+#: src/lib/fcitx-utils/key.cpp:200
+msgctxt "Key name"
+msgid "Tools"
+msgstr "工具"
+
+#: src/lib/fcitx-utils/key.cpp:201
+msgctxt "Key name"
+msgid "Travel"
+msgstr "旅行"
+
+#: src/lib/fcitx-utils/key.cpp:202
+msgctxt "Key name"
+msgid "Video"
+msgstr "影片"
+
+#: src/lib/fcitx-utils/key.cpp:203
+msgctxt "Key name"
+msgid "Word Processor"
+msgstr "文書處理器"
+
+#: src/lib/fcitx-utils/key.cpp:204
+msgctxt "Key name"
+msgid "XFer"
+msgstr "XFer"
+
+#: src/lib/fcitx-utils/key.cpp:205
+msgctxt "Key name"
+msgid "Zoom In"
+msgstr "放大"
+
+#: src/lib/fcitx-utils/key.cpp:206
+msgctxt "Key name"
+msgid "Zoom Out"
+msgstr "縮小"
+
+#: src/lib/fcitx-utils/key.cpp:207
+msgctxt "Key name"
+msgid "Away"
+msgstr "離開"
+
+#: src/lib/fcitx-utils/key.cpp:208
+msgctxt "Key name"
+msgid "Messenger"
+msgstr "即時通訊工具"
+
+#: src/lib/fcitx-utils/key.cpp:209
+msgctxt "Key name"
+msgid "WebCam"
+msgstr "網路攝影機"
+
+#: src/lib/fcitx-utils/key.cpp:210
+msgctxt "Key name"
+msgid "Mail Forward"
+msgstr "轉寄信件"
+
+#: src/lib/fcitx-utils/key.cpp:211
+msgctxt "Key name"
+msgid "Pictures"
+msgstr "圖片"
+
+#: src/lib/fcitx-utils/key.cpp:212
+msgctxt "Key name"
+msgid "Music"
+msgstr "音樂"
+
+#: src/lib/fcitx-utils/key.cpp:213
+msgctxt "Key name"
+msgid "Battery"
+msgstr "電池"
+
+#: src/lib/fcitx-utils/key.cpp:214
+msgctxt "Key name"
+msgid "Bluetooth"
+msgstr "藍牙"
+
+#: src/lib/fcitx-utils/key.cpp:215
+msgctxt "Key name"
+msgid "Wireless"
+msgstr "無線"
+
+#: src/lib/fcitx-utils/key.cpp:216
+msgctxt "Key name"
+msgid "Media Fast Forward"
+msgstr "媒體快轉"
+
+#: src/lib/fcitx-utils/key.cpp:217
+msgctxt "Key name"
+msgid "Audio Repeat"
+msgstr "音訊重複"
+
+#: src/lib/fcitx-utils/key.cpp:218
+msgctxt "Key name"
+msgid "Audio Random Play"
+msgstr "音訊隨機播放"
+
+#: src/lib/fcitx-utils/key.cpp:219
+msgctxt "Key name"
+msgid "Subtitle"
+msgstr "副標題"
+
+#: src/lib/fcitx-utils/key.cpp:220
+msgctxt "Key name"
+msgid "Audio Cycle Track"
+msgstr "音訊循環音軌"
+
+#: src/lib/fcitx-utils/key.cpp:221
+msgctxt "Key name"
+msgid "Time"
+msgstr "時間"
+
+#: src/lib/fcitx-utils/key.cpp:222
+msgctxt "Key name"
+msgid "Hibernate"
+msgstr "休眠"
+
+#: src/lib/fcitx-utils/key.cpp:223
+msgctxt "Key name"
+msgid "View"
+msgstr "檢視"
+
+#: src/lib/fcitx-utils/key.cpp:224
+msgctxt "Key name"
+msgid "Top Menu"
+msgstr "頂部選單"
+
+#: src/lib/fcitx-utils/key.cpp:225
+msgctxt "Key name"
+msgid "Power Down"
+msgstr "關機"
+
+#: src/lib/fcitx-utils/key.cpp:226
+msgctxt "Key name"
+msgid "Suspend"
+msgstr "暫停"
+
+#: src/lib/fcitx-utils/key.cpp:227
+msgctxt "Key name"
+msgid "Microphone Mute"
+msgstr "靜音麥克風"
+
+#: src/lib/fcitx-utils/key.cpp:228
+msgctxt "Key name"
+msgid "Red"
+msgstr "紅色"
+
+#: src/lib/fcitx-utils/key.cpp:229
+msgctxt "Key name"
+msgid "Green"
+msgstr "綠色"
+
+#: src/lib/fcitx-utils/key.cpp:230
+msgctxt "Key name"
+msgid "Yellow"
+msgstr "黃色"
+
+#: src/lib/fcitx-utils/key.cpp:231
+msgctxt "Key name"
+msgid "Blue"
+msgstr "藍色"
+
+#: src/lib/fcitx-utils/key.cpp:232
+msgctxt "Key name"
+msgid "New"
+msgstr "新增"
+
+#: src/lib/fcitx-utils/key.cpp:233
+msgctxt "Key name"
+msgid "Open"
+msgstr "開啟"
+
+#: src/lib/fcitx-utils/key.cpp:234
+msgctxt "Key name"
+msgid "Find"
+msgstr "尋找"
+
+#: src/lib/fcitx-utils/key.cpp:235
+msgctxt "Key name"
+msgid "Undo"
+msgstr "復原"
+
+#: src/lib/fcitx-utils/key.cpp:236
+msgctxt "Key name"
+msgid "Redo"
+msgstr "重作"
+
+#: src/lib/fcitx-utils/key.cpp:237
+msgctxt "Key name"
+msgid "Print Screen"
+msgstr "截圖 (PrtSc)"
+
+#: src/lib/fcitx-utils/key.cpp:238
+msgctxt "Key name"
+msgid "Insert"
+msgstr "插入"
+
+#: src/lib/fcitx-utils/key.cpp:239
+msgctxt "Key name"
+msgid "Delete"
+msgstr "刪除"
+
+#: src/lib/fcitx-utils/key.cpp:240
+msgctxt "Key name"
+msgid "Escape"
+msgstr "Esc 鍵"
+
+#: src/lib/fcitx-utils/key.cpp:241
+msgctxt "Key name"
+msgid "System Request"
+msgstr "系統請求"
+
+#: src/lib/fcitx-utils/key.cpp:242
+msgctxt "Key name"
+msgid "Select"
+msgstr "選取"
+
+#: src/lib/fcitx-utils/key.cpp:243
+msgctxt "Key name"
+msgid "Kanji"
+msgstr "漢字"
+
+#: src/lib/fcitx-utils/key.cpp:244
+msgctxt "Key name"
+msgid "Muhenkan"
+msgstr "無變換"
+
+#: src/lib/fcitx-utils/key.cpp:245
+msgctxt "Key name"
+msgid "Henkan"
+msgstr "變換"
+
+#: src/lib/fcitx-utils/key.cpp:246
+msgctxt "Key name"
+msgid "Romaji"
+msgstr "羅馬音"
+
+#: src/lib/fcitx-utils/key.cpp:247
+msgctxt "Key name"
+msgid "Hiragana"
+msgstr "平假名"
+
+#: src/lib/fcitx-utils/key.cpp:248
+msgctxt "Key name"
+msgid "Katakana"
+msgstr "片假名"
+
+#: src/lib/fcitx-utils/key.cpp:249
+msgctxt "Key name"
+msgid "Hiragana Katakana"
+msgstr "平假名片假名"
+
+#: src/lib/fcitx-utils/key.cpp:250
+msgctxt "Key name"
+msgid "Zenkaku"
+msgstr "全形"
+
+#: src/lib/fcitx-utils/key.cpp:251
+msgctxt "Key name"
+msgid "Hankaku"
+msgstr "半形"
+
+#: src/lib/fcitx-utils/key.cpp:252
+msgctxt "Key name"
+msgid "Zenkaku Hankaku"
+msgstr "全形半形"
+
+#: src/lib/fcitx-utils/key.cpp:253
+msgctxt "Key name"
+msgid "Touroku"
+msgstr "登錄"
+
+#: src/lib/fcitx-utils/key.cpp:254
+msgctxt "Key name"
+msgid "Massyo"
+msgstr "Massyo"
+
+#: src/lib/fcitx-utils/key.cpp:255
+msgctxt "Key name"
+msgid "Kana Lock"
+msgstr "假名鎖定"
+
+#: src/lib/fcitx-utils/key.cpp:256
+msgctxt "Key name"
+msgid "Kana Shift"
+msgstr "假名 Shift"
+
+#: src/lib/fcitx-utils/key.cpp:257
+msgctxt "Key name"
+msgid "Eisu Shift"
+msgstr "英數 Shift"
+
+#: src/lib/fcitx-utils/key.cpp:258
+msgctxt "Key name"
+msgid "Eisu toggle"
+msgstr "英數切換"
+
+#: src/lib/fcitx-utils/key.cpp:259
+msgctxt "Key name"
+msgid "Code input"
+msgstr "字碼輸入"
+
+#: src/lib/fcitx-utils/key.cpp:260
+msgctxt "Key name"
+msgid "Multiple Candidate"
+msgstr "多個候選字"
+
+#: src/lib/fcitx-utils/key.cpp:261
+msgctxt "Key name"
+msgid "Previous Candidate"
+msgstr "上一個候選字"
+
+#: src/lib/fcitx-utils/key.cpp:262
+msgctxt "Key name"
+msgid "Hangul"
+msgstr "諺文"
+
+#: src/lib/fcitx-utils/key.cpp:263
+msgctxt "Key name"
+msgid "Hangul Start"
+msgstr "諺文開始"
+
+#: src/lib/fcitx-utils/key.cpp:264
+msgctxt "Key name"
+msgid "Hangul End"
+msgstr "諺文結束"
+
+#: src/lib/fcitx-utils/key.cpp:265
+msgctxt "Key name"
+msgid "Hangul Hanja"
+msgstr "諺文漢字"
+
+#: src/lib/fcitx-utils/key.cpp:266
+msgctxt "Key name"
+msgid "Hangul Jamo"
+msgstr "諺文字母"
+
+#: src/lib/fcitx-utils/key.cpp:267
+msgctxt "Key name"
+msgid "Hangul Romaja"
+msgstr "諺文羅馬字"
+
+#: src/lib/fcitx-utils/key.cpp:268
+msgctxt "Key name"
+msgid "Hangul Jeonja"
+msgstr "諺文前"
+
+#: src/lib/fcitx-utils/key.cpp:269
+msgctxt "Key name"
+msgid "Hangul Banja"
+msgstr "諺文半形"
+
+#: src/lib/fcitx-utils/key.cpp:270
+msgctxt "Key name"
+msgid "Hangul PreHanja"
+msgstr "諺文預先漢字"
+
+#: src/lib/fcitx-utils/key.cpp:271
+msgctxt "Key name"
+msgid "Hangul PostHanja"
+msgstr "諺文後漢字"
+
+#: src/lib/fcitx-utils/key.cpp:272
+msgctxt "Key name"
+msgid "Hangul Special"
+msgstr "諺文特殊"
+
+#: src/lib/fcitx-utils/key.cpp:273
+msgctxt "Key name"
+msgid "Cancel"
+msgstr "取消"
+
+#: src/lib/fcitx-utils/key.cpp:274
+msgctxt "Key name"
+msgid "Execute"
+msgstr "執行"
+
+#: src/lib/fcitx-utils/key.cpp:275
+msgctxt "Key name"
+msgid "Touchpad Toggle"
+msgstr "切換觸控板"
+
+#: src/lib/fcitx-utils/key.cpp:276
+msgctxt "Key name"
+msgid "Touchpad On"
+msgstr "啟用觸控板"
+
+#: src/lib/fcitx-utils/key.cpp:277
+msgctxt "Key name"
+msgid "Touchpad Off"
+msgstr "關閉觸控板"
+
+#: src/lib/fcitx-utils/key.cpp:278
+msgctxt "Key name"
+msgid "Void Symbol"
+msgstr "空符號"
+
+#: src/lib/fcitx-utils/key.cpp:584
+msgctxt "Key name"
+msgid "Control"
+msgstr "Control 鍵"
+
+#: src/lib/fcitx-utils/key.cpp:585
+msgctxt "Key name"
+msgid "Alt"
+msgstr "Alt"
+
+#: src/lib/fcitx-utils/key.cpp:586
+msgctxt "Key name"
+msgid "Shift"
+msgstr "Shift 鍵"
+
+#: src/lib/fcitx-utils/key.cpp:587
+msgctxt "Key name"
+msgid "Super"
+msgstr "Super 鍵"
+
+#: src/lib/fcitx-utils/key.cpp:589
+msgctxt "Key name"
+msgid "Hyper"
+msgstr "Hyper 鍵"
+
+#: src/frontend/waylandim/waylandim.h:36
+msgid "Detect current running application (Need restart)"
+msgstr "檢測當前運行的程式 (需要重新啟動)"
+
+#: src/frontend/waylandim/waylandim.h:39
+msgid "Forward key event instead of committing text if it is not handled"
+msgstr ""
+
+#: src/frontend/waylandim/waylandim.h:44
+msgid "Keep virtual keyboard object for V2 Protocol (Need restart)"
+msgstr "對 V2 協議保持虛擬鍵盤對象（需要重新啟動）"
+
+#: src/frontend/waylandim/waylandim.h:48
+msgid ""
+"If enabled, when using zwp_input_method_v2, do not create and destroy "
+"zwp_virtual_keyboard_v1 on activate and deactivate. This may workaround some "
+"bug in certain Compositor, including Sway<=1.9, RiverWM<=0.3.0."
+msgstr ""
+"啟用後，使用 zwp_input_method_v2 協議時，激活和停用時不會創建和銷燬 "
+"zwp_virtual_keyboard_v1 對象。這可以繞過某些混成器的問題，包括 Sway<=1.9，"
+"RiverWM<=0.3.0。"
+
+#: src/frontend/xim/xim.h:32
+msgid "Use On The Spot Style (Needs restarting)"
+msgstr "使用 On The Spot 風格 (需要重新啟動)"
+
+#: src/modules/wayland/waylandmodule.h:46
+msgid "Allow Overriding System XKB Settings (Only support KDE5+ and GNOME)"
+msgstr "允許覆寫系統 XKB 設定（僅支持 KDE 5+ 和 GNOME）"
+
+#: src/modules/wayland/waylandmodule.cpp:693
+msgid "Fcitx"
+msgstr "Fcitx"
+
+#: src/modules/wayland/waylandmodule.cpp:693
+msgid "Wayland Diagnose"
+msgstr "Wayland 診斷"
+
+#: src/modules/wayland/waylandmodule.cpp:716
+msgid ""
+"Fcitx should be launched by KWin under KDE Wayland in order to use Wayland "
+"input method frontend. This can improve the experience when using Fcitx on "
+"Wayland. To configure this, you need to go to \"System Settings\" > "
+"\"Virtual keyboard\" and select \"Fcitx 5\" from it. You may also need to "
+"disable tools that launches input method, such as imsettings on Fedora, or "
+"im-config on Debian/Ubuntu. For more details see https://fcitx-im.org/wiki/"
+"Using_Fcitx_5_on_Wayland#KDE_Plasma"
+msgstr ""
+
+#: src/modules/wayland/waylandmodule.cpp:731
+msgid ""
+"Detect GTK_IM_MODULE and QT_IM_MODULE being set and Wayland Input method "
+"frontend is working. It is recommended to unset GTK_IM_MODULE and "
+"QT_IM_MODULE and use Wayland input method frontend instead. For more details "
+"see https://fcitx-im.org/wiki/Using_Fcitx_5_on_Wayland#KDE_Plasma"
+msgstr ""
+"偵測到已設定 GTK_IM_MODULE 和 QT_IM_MODULE 環境變數，且 Wayland 輸入法前端正"
+"在運行。推薦取消設定 GTK_IM_MODULE 和 QT_IM_MODULE 環境變數，從而使用 "
+"Wayland 輸入法前端。更多信息請參見 https://fcitx-im.org/wiki/"
+"Using_Fcitx_5_on_Wayland#KDE_Plasma"
+
+#: src/modules/wayland/waylandmodule.cpp:746
+msgid ""
+"Detect GTK_IM_MODULE and QT_IM_MODULE being set and Wayland Input method "
+"frontend is working. It is recommended to use Wayland input method frontend. "
+"For more details see https://fcitx-im.org/wiki/"
+"Using_Fcitx_5_on_Wayland#KDE_Plasma"
+msgstr ""
+"偵測到已設定 GTK_IM_MODULE 和 QT_IM_MODULE 環境變數，且 Wayland 輸入法前端正"
+"在運行。推薦使用 Wayland 輸入法前端。更多信息請參見 https://fcitx-im.org/"
+"wiki/Using_Fcitx_5_on_Wayland#KDE_Plasma"
+
+#: src/modules/wayland/waylandmodule.cpp:758
+msgid ""
+"It is recommended to install Input Method Panel GNOME Shell Extensions to "
+"provide the input method popup. https://extensions.gnome.org/extension/261/"
+"kimpanel/ Otherwise you may not be able to see input method popup when "
+"typing in GNOME Shell's activities search box. For more details see https://"
+"fcitx-im.org/wiki/Using_Fcitx_5_on_Wayland#GNOME"
+msgstr ""
+"推薦安裝輸入法面板 GNOME Shell 擴充套件以提供輸入法顯示。https://"
+"extensions.gnome.org/extension/261/kimpanel/ 否則您可能無法在 GNOME Shell 的"
+"活動界面看到輸入法窗口。更多細節請參見 https://fcitx-im.org/wiki/"
+"Using_Fcitx_5_on_Wayland#GNOME"
+
+#: src/modules/wayland/waylandmodule.cpp:779
+msgid ""
+"Detect GTK_IM_MODULE being set and Wayland Input method frontend is working. "
+"It is recommended to unset GTK_IM_MODULE and use Wayland input method "
+"frontend instead."
+msgstr ""
+"偵測到已設定 GTK_IM_MODULE 環境變數，且 Wayland 輸入法前端正在運行。推薦取消"
+"設定 GTK_IM_MODULE 環境變數，從而使用 Wayland 輸入法前端。更多信息請參見 "
+"https://fcitx-im.org/wiki/Using_Fcitx_5_on_Wayland#KDE_Plasma"
+
+#: src/modules/wayland/waylandmodule.cpp:798
+msgid ""
+"Sending keyboard layout configuration to wayland compositor from Fcitx is "
+"not yet supported on current desktop. You may still use Fcitx's internal "
+"layout conversion by adding layout as input method to the input method group."
+msgstr ""
+"目前桌面不支援由 Fcitx 將鍵盤佈局配置傳送給 wayland 混成器。您仍可以透過將佈"
+"局作為輸入法添加至輸入法分組以使用 Fcitx 內的佈局轉換。"
+
+#: src/modules/wayland/waylandmodule.cpp:815
+msgid "For more details see https://fcitx-im.org/wiki/Using_Fcitx_5_on_Wayland"
+msgstr "更多細節請參見 https://fcitx-im.org/wiki/Using_Fcitx_5_on_Wayland"
+
+#: src/modules/imselector/imselector.h:32
+#: src/modules/quickphrase/quickphrase.h:38 src/modules/unicode/unicode.h:28
+#: src/modules/clipboard/clipboard.h:50
+msgid "Trigger Key"
+msgstr "觸發鍵"
+
+#: src/modules/imselector/imselector.h:38
+msgid "Trigger Key for only current input context"
+msgstr "只針對當前輸入環境的觸發鍵"
+
+#: src/modules/imselector/imselector.h:44
+msgid "Hotkey for switching to the N-th input method"
+msgstr "切換到第 N 個輸入法的快速鍵"
+
+#: src/modules/imselector/imselector.h:49
+#: src/modules/imselector/imselector.h:59
+msgid "The n-th hotkey in the list selects the n-th input method."
+msgstr "列表中第 n 個快速鍵選擇第 n 個輸入法。"
+
+#: src/modules/imselector/imselector.h:53
+msgid ""
+"Hotkey for switching to the N-th input method for only current input context"
+msgstr "僅用於目前輸入上下文切換到第 N 種輸入法的快捷鍵"
+
+#: src/modules/imselector/imselectortempmode.cpp:196
+msgid "Select local input method:"
+msgstr "選擇區域輸入法："
+
+#: src/modules/imselector/imselectortempmode.cpp:197
+msgid "Select input method:"
+msgstr "選擇輸入法："
+
+#: src/modules/notifications/notifications.cpp:230
+msgid "Do not show again"
+msgstr "不再顯示"
+
+#: src/modules/notifications/notifications.h:35
+msgid "Hidden Notifications"
+msgstr "隱藏通知"
+
+#: src/modules/quickphrase/quickphrasetempmode.cpp:416
+msgid "Quick Phrase: "
+msgstr "快速輸入："
+
+#: src/modules/quickphrase/quickphrase.h:45
+msgid "Enable Spell check"
+msgstr "啟用拼字檢查"
+
+#: src/modules/quickphrase/quickphrase.h:47
+msgid "Fallback Spell check language"
+msgstr "備用拼字檢查語言"
+
+#: src/modules/quickphrase/quickphrase.h:49
+msgid "Editor"
+msgstr "編輯器"
+
+#: src/modules/spell/spell.h:23
+msgid "Presage"
+msgstr "Presage"
+
+#: src/modules/spell/spell.h:23
+msgid "Custom"
+msgstr "自訂"
+
+#: src/modules/spell/spell.h:24
+msgid "Enchant"
+msgstr "Enchant"
+
+#: src/modules/spell/spell.h:39
+msgid "Backends"
+msgstr "後端"
+
+#: src/modules/unicode/charselectdata.cpp:201
+#, c++-format
+msgid "CJK UNIFIED IDEOGRAPH-{0:X}"
+msgstr "中日韓統一表意文字-{0:X}"
+
+#: src/modules/unicode/charselectdata.cpp:217
+#, c++-format
+msgid "HANGUL SYLLABLE {0}{1}{2}"
+msgstr "韓文音節 {0}{1}{2}"
+
+#: src/modules/unicode/charselectdata.cpp:220
+msgid "<Non Private Use High Surrogate>"
+msgstr "<非專用高半代理區>"
+
+#: src/modules/unicode/charselectdata.cpp:222
+msgid "<Private Use High Surrogate>"
+msgstr "<專用高半代理區>"
+
+#: src/modules/unicode/charselectdata.cpp:224
+msgid "<Low Surrogate>"
+msgstr "<低半代理區>"
+
+#: src/modules/unicode/charselectdata.cpp:226
+msgid "<Private Use>"
+msgstr "<專用區>"
+
+#: src/modules/unicode/charselectdata.cpp:229
+#, c++-format
+msgid "TANGUT IDEOGRAPH-{0:X}"
+msgstr "西夏文表意文字-{0:X}"
+
+#: src/modules/unicode/charselectdata.cpp:232
+msgid "<Plane 15 Private Use>"
+msgstr "<Plane 15 Private Use>"
+
+#: src/modules/unicode/charselectdata.cpp:234
+msgid "<Plane 16 Private Use>"
+msgstr "<Plane 16 Private Use>"
+
+#: src/modules/unicode/charselectdata.cpp:264
+msgid "<not assigned>"
+msgstr "<未指定>"
+
+#: src/modules/unicode/unicode.h:33
+msgid "Type unicode in Hex number"
+msgstr "使用十六進制數值來輸入 Unicode 字符"
+
+#: src/modules/unicode/unicodetempmode.cpp:410
+msgid "Unicode: "
+msgstr "Unicode："
+
+#: src/modules/unicode/unicodetempmode.cpp:412
+msgid "(Type to search unicode by code or description)"
+msgstr "(輸入編碼或者描述來搜尋 Unicode 字元)"
+
+#: src/modules/clipboard/clipboard.h:54
+msgid "Paste Primary"
+msgstr "貼上主選區"
+
+#: src/modules/clipboard/clipboard.h:56
+msgid "Number of entries"
+msgstr "項目數"
+
+#: src/modules/clipboard/clipboard.h:63
+msgid "Do not show password from password managers"
+msgstr "不要顯示密碼管理工具中的密碼"
+
+#: src/modules/clipboard/clipboard.h:67
+msgid ""
+"When copying password from a password manager, if the password manager "
+"supports marking the clipboard content as password, this clipboard update "
+"will be ignored."
+msgstr "密碼管理員支援時，讓剪貼簿忽略從密碼管理員複製的密碼。"
+
+#: src/modules/clipboard/clipboard.h:71
+msgid "Display passwords as plain text"
+msgstr "以普通文本方式顯示密碼"
+
+#: src/modules/clipboard/clipboard.h:77
+msgid "Seconds before clearing password"
+msgstr "自動清除密碼的時間間隔（單位：秒）"
+
+#: src/modules/clipboard/clipboard.h:81
+msgid "0 means never clear password."
+msgstr "0 表示永不清除密碼。"
+
+#: src/modules/clipboard/clipboard.cpp:130
+msgid "<Password>"
+msgstr "<Password>"
+
+#: src/modules/clipboard/clipboard.cpp:257
+msgid "Clipboard (Press BackSpace/Delete to clear history):"
+msgstr "剪貼簿（按 BackSpace/Delete 清除歷史記錄）："
+
+#: src/modules/clipboard/clipboard.cpp:259
+msgid "No clipboard history."
+msgstr "沒有輸入法歷史"
+
+#: src/modules/xcb/xcbmodule.h:38
+msgid "Auto"
+msgstr "自動"
+
+#: src/modules/xcb/xcbmodule.h:39
+msgid "Yes"
+msgstr "是"
+
+#: src/modules/xcb/xcbmodule.h:46
+msgid ""
+"This allows XWayland to automatically terminate on compositors that launch "
+"XWayland on demand."
+msgstr "這將允許 XWayland 在按需啟動 XWayland 的混成器上自動終止"
+
+#: src/modules/xcb/xcbmodule.h:60
+msgid "Allow Overriding System XKB Settings"
+msgstr "允許覆寫系統 XKB 設定"
+
+#: src/modules/xcb/xcbmodule.h:64
+msgid "Always set layout to be only group layout"
+msgstr "總是設定佈局為僅有分組佈局"
+
+#: src/modules/xcb/xcbmodule.h:70
+msgid "Set client disconnect mode to terminate (Need Restart)"
+msgstr "將客户端斷開連接模式設定為終止（需要重新啟動）"
+
+#: data/fcitx5-configtool.desktop.in.in:2
+msgid "Fcitx 5 Configuration"
+msgstr "Fcitx 5 設定"
+
+#: data/fcitx5-configtool.desktop.in.in:3
+msgid "Input Method Configuration"
+msgstr "輸入法設定"
+
+#: data/fcitx5-configtool.desktop.in.in:4
+msgid "Change Fcitx 5 Configuration"
+msgstr "變更 Fcitx 5 設定"
+
+#: data/org.fcitx.Fcitx5.desktop.in.in:2
+#: data/org.fcitx.Fcitx5.metainfo.xml.in:6
+msgid "Fcitx 5"
+msgstr "Fcitx 5"
+
+#: data/org.fcitx.Fcitx5.desktop.in.in:4
+#: data/fcitx5-wayland-launcher.desktop.in.in:4
+msgid "Start Input Method"
+msgstr "啟動輸入法"
+
+#: data/fcitx5-wayland-launcher.desktop.in.in:2
+msgid "Fcitx 5 Wayland Launcher (Experimental)"
+msgstr "Fcitx 5 Wayland 啟動器（實驗性）"
+
+#: src/ui/classic/classicui.conf.in.in:2
+msgid "Classic User Interface"
+msgstr "經典使用者介面"
+
+#: src/ui/classic/themes/default-dark/theme-dark.conf.in:2
+msgid "Default Dark"
+msgstr "預設深色"
+
+#: src/ui/virtualkeyboard/virtualkeyboard.conf.in.in:2
+msgid "DBus Virtual Keyboard"
+msgstr "DBus 虛擬鍵盤"
+
+#: src/ui/virtualkeyboard/virtualkeyboard.conf.in.in:3
+msgid "A virtual keyboard backend based on DBus"
+msgstr "一個基於 DBus 的虛擬鍵盤後端"
+
+#: src/ui/kimpanel/kimpanel.conf.in.in:2
+msgid "KDE Input Method Panel"
+msgstr "KDE 輸入法面板"
+
+#: src/frontend/fcitx4frontend/fcitx4frontend.conf.in.in:2
+msgid "Fcitx4 Frontend"
+msgstr "Fcitx4 前端"
+
+#: src/frontend/waylandim/waylandim.conf.in.in:2
+msgid "Wayland Input method frontend"
+msgstr "Wayland 輸入法前端"
+
+#: src/frontend/ibusfrontend/ibusfrontend.conf.in.in:2
+msgid "IBus Frontend"
+msgstr "IBus 前端"
+
+#: src/frontend/xim/xim.conf.in.in:2
+msgid "X Input Method Frontend"
+msgstr "X 輸入法前端"
+
+#: src/frontend/dbusfrontend/dbusfrontend.conf.in.in:2
+msgid "DBus Frontend"
+msgstr "DBus 前端"
+
+#: src/modules/notificationitem/notificationitem.conf.in.in:2
+msgid "Status Notifier"
+msgstr "狀態指示器"
+
+#: src/modules/notificationitem/notificationitem.conf.in.in:3
+msgid "DBus based new Freedesktop.org tray icon"
+msgstr "基於 DBus 的新 Freedesktop.org 工具列圖示"
+
+#: src/modules/wayland/wayland.conf.in.in:2
+msgid "Wayland"
+msgstr "Wayland"
+
+#: src/modules/dbus/dbus.conf.in.in:2
+msgid "DBus"
+msgstr "DBus"
+
+#: src/modules/imselector/imselector.conf.in.in:2
+msgid "Input method selector"
 msgstr "輸入法選擇器"
 
-#: src/im/table/table.desc:11
-msgid "Icon Name"
-msgstr "圖示名稱"
+#: src/modules/imselector/imselector.conf.in.in:3
+msgid "Select specific input method via keyboard"
+msgstr "通過鍵盤選擇特定的輸入法"
 
-#: data/inputmethod.desc:11
-msgid "IconName"
-msgstr "圖示名稱"
+#: src/modules/notifications/notifications.conf.in.in:2
+msgid "Notification"
+msgstr "通知"
 
-#: data/script/fcitx-diagnose.sh:691
+#: src/modules/notifications/notifications.conf.in.in:3
+msgid "Freedesktop.org Notification Support"
+msgstr "Freedesktop.org 通知支援"
+
+#: src/modules/quickphrase/quickphrase.conf.in.in:2
+msgid "Quick Phrase"
+msgstr "快速片語"
+
+#: src/modules/emoji/emoji.conf.in.in:2
+msgid "Emoji"
+msgstr "顏文字"
+
+#: src/modules/unicode/unicode.conf.in.in:2
+msgid "Unicode"
+msgstr "Unicode"
+
+#: src/modules/unicode/unicode.conf.in.in:3
+msgid "Add Unicode Typing Support"
+msgstr "加入 Unicode 輸入支援"
+
+#: src/modules/clipboard/clipboard.conf.in.in:2
+msgid "Clipboard"
+msgstr "剪貼簿"
+
+#: src/modules/xcb/xcb.conf.in.in:2
+msgid "XCB"
+msgstr "XCB"
+
+#: data/org.fcitx.Fcitx5.metainfo.xml.in:12
+msgid ""
+"Fcitx is an input method framework. It can help you to type your own "
+"language. It also features variant choice of addons that improve your typing "
+"experience."
+msgstr ""
+"Fcitx 是輸入法框架。它能幫助您輸入自己的語言。它還具有多種插件選擇，可改善您"
+"的打字體驗。"
+
+#: data/org.fcitx.Fcitx5.metainfo.xml.in:26
+msgid "Typing with Fcitx and Kimpanel"
+msgstr "使用 Fcitx 和 Kimpanel 輸入"
+
+#: data/fcitx5-diagnose.sh:256
+msgid ""
+"Using ${1} to check the actual im module to be used under current "
+"environment:"
+msgstr "使用 ${1} 檢查目前環境下將被實際使用的輸入法模塊："
+
+#: data/fcitx5-diagnose.sh:565
+msgid "${1} not found."
+msgstr "找不到 ${1}。"
+
+#: data/fcitx5-diagnose.sh:706
+msgid "Beginner's Guide"
+msgstr "新手指南"
+
+#: data/fcitx5-diagnose.sh:707
+#, sh-printf-format
+msgid "/Beginner%27s_Guide"
+msgstr "/Beginner%27s_Guide"
+
+#: data/fcitx5-diagnose.sh:714
+msgid ""
+"Please set environment variable ${env_name} to \"${value}\" using the tool "
+"your distribution provides or add ${1} to your ${2}. See ${link}."
+msgstr ""
+"請設定環境變數 ${env_name} 到「${value}」，使用您的發行版提供的工具或加入 "
+"${1} 到您的 ${2}。請參閱 ${link}。"
+
+#: data/fcitx5-diagnose.sh:717
+msgid "Input Method Related Environment Variables: "
+msgstr "輸入法相關環境變數："
+
+#: data/fcitx5-diagnose.sh:718
+msgid "/Input_method_related_environment_variables"
+msgstr "/Input_method_related_environment_variables"
+
+#: data/fcitx5-diagnose.sh:733
+msgid "Note for GNOME Later than 3.6"
+msgstr "給 GNOME 3.6 以上版本的註記"
+
+#: data/fcitx5-diagnose.sh:734
+msgid "/Note_for_GNOME_Later_than_3.6"
+msgstr "/Note_for_GNOME_Later_than_3.6"
+
+#: data/fcitx5-diagnose.sh:740
+msgid ""
+"If you are using ${1}, you may want to uninstall ${2}, remove ${3} or use "
+"the command ${g36_disable_ibus} to disable IBus integration in order to use "
+"any input method other than ${2}. See ${link} for more detail."
+msgstr ""
+"如果您正在使用 ${1}，您可能需要反安裝 ${2}、移除 ${3} 或使用 $"
+"{g36_disable_ibus} 指令停用 IBus 整合以使用 ${2} 以外的任何輸入法。更多細節參"
+"見 ${link}。"
+
+#: data/fcitx5-diagnose.sh:742
 msgid ""
 "If you are using ${1}, you may want to uninstall ${2} or remove ${3} in "
 "order to use any input method other than ${2}. See ${link} for more detail "
@@ -1499,1300 +2604,7 @@ msgstr ""
 "如果您正在使用 ${1}，您可能需要反安裝 ${2} 或者移除 ${3} 以使用 ${2} 以外的任"
 "何輸入法。更多細節和其它的解決方法參見 ${link}。"
 
-#: data/script/fcitx-diagnose.sh:689
-msgid ""
-"If you are using ${1}, you may want to uninstall ${2}, remove ${3} or use "
-"the command ${g36_disable_ibus} to disable IBus integration in order to use "
-"any input method other than ${2}. See ${link} for more detail."
-msgstr ""
-"如果您正在使用 ${1}，您可能需要反安裝 ${2}、移除 ${3} 或使用 "
-"${g36_disable_ibus} 指令停用 IBus 整合以使用 ${2} 以外的任何輸入法。更多細節"
-"參見 ${link}。"
-
-#: src/im/table/table.desc:218
-msgid "Ignore Punctuation"
-msgstr "忽略標點"
-
-#: src/module/clipboard/fcitx-clipboard.desc:45
-msgid "Ignore blank selections"
-msgstr "忽略空白的剪貼簿內容"
-
-#: src/im/table/table.desc:223
-msgid "Ignore some Punctuation, if it is empty, then ignore all punctuation"
-msgstr "忽略部分標點，如果空白則忽略所有標點"
-
-#: data/config.desc:56
-msgid "Inactivate Input Method"
-msgstr "不啟用輸入法"
-
-#: data/config.desc:178
-msgid "Inactive"
-msgstr "非作用"
-
-#: src/ui/classic/skin.desc:65
-msgid "Inactive Menu Item Character Color"
-msgstr "非使用中功能表項目的字體顏色"
-
-#: src/ui/classic/skin.desc:177
-msgid "Inactive Text Icon Color"
-msgstr "非使用中文字圖形顏色"
-
-#: data/config.desc:68
-msgid "Include Inactivate when scrolling between Input Method"
-msgstr "輸入法間切換時包含未啟用狀態"
-
-#: src/module/clipboard/fcitx-clipboard.desc:31
-msgid "Include the text currently selected in clipboard history."
-msgstr "加入目前選取文字到剪貼簿歷史"
-
-#: src/ui/classic/skin.desc:313
-msgid "Inctive Tray Icon"
-msgstr "非活動中操作列圖示"
-
-#: src/module/vk/vk.c:55
-msgid "Index"
-msgstr "索引"
-
-#: src/ui/classic/skin.desc:19
-msgid "Input Font Size"
-msgstr "輸入字型大小"
-
-#: src/ui/classic/skin.desc:37
-msgid "Input Message Color"
-msgstr "輸入訊息顏色"
-
-#: src/lib/fcitx/ime.c:1698 src/module/notificationitem/notificationitem.c:410
-#: data/fcitx-autostart.desktop.in:3 data/fcitx.desktop.in:3
-msgid "Input Method"
-msgstr "輸入法"
-
-#: data/fcitx-configtool.desktop.in:3
-msgid "Input Method Configuration"
-msgstr "輸入法設定"
-
-#: src/module/notificationitem/notificationitem.c:461
-#: src/ui/kimpanel/kimpanel.c:283 src/ui/kimpanel/kimpanel.c:288
-msgid "Input Method Disabled"
-msgstr "停用輸入法"
-
-#: data/config.desc:235
-msgid "Input Method Hint will be only shown when state is active"
-msgstr "輸入法提示只在啟用狀態顯示"
-
-#: data/script/fcitx-diagnose.sh:666
-msgid "Input Method Related Environment Variables: "
-msgstr "輸入法相關環境變數："
-
-#: data/script/fcitx-diagnose.sh:1545
-msgid "Input Methods:"
-msgstr "輸入法："
-
-#: src/lib/fcitx/ime.c:1800
-msgid "Input Speed: "
-msgstr "輸入速度："
-
-#: src/module/imselector/fcitx-imselector.conf.in:3
-msgid "Input method selector"
-msgstr "輸入法選擇器"
-
-#: data/addon.desc:18 data/inputmethod.desc:1 data/inputmethod.desc:5
-#: data/inputmethod.desc:9 data/inputmethod.desc:13 data/inputmethod.desc:17
-#: data/inputmethod.desc:21
-msgid "InputMethod"
-msgstr "輸入法"
-
-#: src/ui/classic/fcitx-skin-installer.desktop.in:4
-msgid "Installer Script for Fcitx Skin"
-msgstr "Fcitx 佈景主題安裝器文本"
-
-#: data/config.desc:90
-msgid "Interval of Two Key Input"
-msgstr "輸入間隔"
-
-#: src/lib/fcitx-config/fcitx-config.c:922
-#, c-format
-msgid "Invalid Entry: line %d missing '='"
-msgstr "無效的內容：第 %d 行缺少「=」"
-
-#: data/script/fcitx-diagnose.sh:1456
-msgid "Invalid addon config file ${1}."
-msgstr "不正確的附加元件設定檔：${1}。"
-
-#: src/lib/fcitx-utils/desktop-parse.c:593
-#, c-format
-msgid "Invalid entry line @ line %d %s"
-msgstr "無效的內容於行 %d %s"
-
-#: src/lib/fcitx-utils/desktop-parse.c:551
-#, c-format
-msgid "Invalid group name line @ line %d %s"
-msgstr "非法組名出現在第 %d 行：%s"
-
-#: data/script/fcitx-diagnose.sh:1559
-msgid "Invalid item ${1} in im list."
-msgstr "輸入法清單中無效的項目：${1}。"
-
-#: src/module/vk/vk.c:60
-msgid "Katakana"
-msgstr "片假名"
-
-#: src/im/table/table.desc:93
-msgid ""
-"Keep current buffer when there is no match item and input length is equal "
-"code length"
-msgstr "當目前沒有符合項並且輸入長度等於碼長時，保持目前的輸入緩衝區"
-
-#: src/im/table/fcitx-table.desc:1 src/im/table/fcitx-table.desc:6
-#: src/im/table/fcitx-table.desc:11 src/im/table/fcitx-table.desc:16
-#: src/im/table/fcitx-table.desc:21 src/module/unicode/fcitx-unicode.desc:3
-msgid "Key"
-msgstr "按鍵"
-
-#: src/ui/classic/skin.desc:416
-msgid "Key Color On Virtual Keyboard"
-msgstr "虛擬鍵盤的按鍵顏色"
-
-#: src/im/keyboard/keyboard.c:359 src/im/keyboard/keyboard.c:376
-#: src/im/keyboard/keyboard.c:424 src/im/keyboard/keyboard.c:437
-#: src/im/keyboard/keyboard.c:462 src/im/keyboard/keyboard.c:468
-#: src/im/keyboard/fcitx-keyboard.desc:1 src/im/keyboard/fcitx-keyboard.desc:6
-#: src/im/keyboard/fcitx-keyboard.desc:16
-#: src/im/keyboard/fcitx-keyboard.desc:21
-#: src/im/keyboard/fcitx-keyboard.desc:27
-#: src/im/keyboard/fcitx-keyboard.desc:36
-#: src/im/keyboard/fcitx-keyboard.desc:41
-msgid "Keyboard"
-msgstr "鍵盤"
-
-#: src/im/keyboard/fcitx-keyboard.conf.in:3
-msgid "Keyboard Layout"
-msgstr "鍵盤配置"
-
-#: src/im/table/table.desc:166
-msgid "Keyboard Layout to be used"
-msgstr "鍵盤配置"
-
-#: data/script/fcitx-diagnose.sh:787
-msgid "Keyboard Layout:"
-msgstr "鍵盤配置："
-
-#: src/ui/kimpanel/fcitx-kimpanel-ui.conf.in:3
-msgid "Kimpanel"
-msgstr "Kimpanel"
-
-#: src/ui/kimpanel/fcitx-kimpanel-ui.conf.in:4
-msgid "Kimpanel Support for Fcitx"
-msgstr "Fcitx 的 Kimpanel 支援"
-
-#: data/script/fcitx-diagnose.sh:1531
-msgid "Kimpanel process:"
-msgstr "Kimpanel 程序："
-
-#: data/config.desc:24
-msgid "L_ALT"
-msgstr "左 Alt"
-
-#: data/config.desc:19
-msgid "L_CTRL"
-msgstr "左 Ctrl"
-
-#: data/config.desc:18
-msgid "L_SHIFT"
-msgstr "左 Shift"
-
-#: data/inputmethod.desc:19
-msgid "LangCode"
-msgstr "語言代碼"
-
-#: src/im/table/table.desc:151
-msgid "Language Code for this table"
-msgstr "這個碼表的語言代碼"
-
-#: src/module/vk/vk.c:51
-msgid "Latin"
-msgstr "拉丁字母"
-
-#: src/module/punc/punc.c:149 src/module/punc/punc.c:568
-msgid "Latin punct"
-msgstr "英文標點符號"
-
-#: src/module/punc/punc.c:587
-msgid "Latin punctuations are used."
-msgstr "已啟用半形標點符號。"
-
-#: src/lib/fcitx-qt/fcitxqtkeysequencewidget.cpp:314
-msgid "Left"
-msgstr "左"
-
-#: data/config.desc:27
-msgid "Left Super"
-msgstr "左 Super"
-
-#: src/im/table/table.c:596
-msgid ""
-"Left/Right to choose selected character, Press Enter to confirm, Press "
-"Escape to Cancel"
-msgstr "左/右鍵選字，Enter 鍵確認，Escape 鍵取消"
-
-#: src/module/clipboard/fcitx-clipboard.desc:11
-msgid "Length of Clipboard History to Save"
-msgstr "剪切簿歷史長度"
-
-#: src/im/table/table.desc:28
-msgid "Level of simple code"
-msgstr "簡碼級別"
-
-#: data/addon.desc:31
-msgid "Library"
-msgstr "程式庫"
-
-#: src/lib/fcitx/addon.c:151
-#, c-format
-msgid "Load Addon Config File:%s"
-msgstr "載入附加元件設定檔：%s"
-
-#: src/im/table/tabledict.c:341
-msgid "Load Autophrase OK"
-msgstr "載入自動字詞成功"
-
-#: src/im/table/tabledict.c:248
-msgid "Load Table Dict OK"
-msgstr "載入碼表字典成功"
-
-#: src/im/table/tabledict.c:285
-msgid "Loading Autophrase."
-msgstr "載入自動字詞中"
-
-#: src/im/table/tabledict.c:41
-msgid "Loading Table Dict"
-msgstr "載入碼表字典"
-
-#: src/module/imselector/fcitx-imselector.desc:4
-msgid "Local Input Method SelectKey"
-msgstr "局部輸入法選擇鍵"
-
-#: src/module/imselector/fcitx-imselector.desc:61
-#: src/module/imselector/fcitx-imselector.desc:66
-#: src/module/imselector/fcitx-imselector.desc:71
-#: src/module/imselector/fcitx-imselector.desc:76
-#: src/module/imselector/fcitx-imselector.desc:81
-#: src/module/imselector/fcitx-imselector.desc:86
-#: src/module/imselector/fcitx-imselector.desc:91
-#: src/module/imselector/fcitx-imselector.desc:96
-#: src/module/imselector/fcitx-imselector.desc:101
-msgid "LocalSelector"
-msgstr "局部選擇"
-
-#: data/script/fcitx-diagnose.sh:802
-msgid "Locale:"
-msgstr "地區設定："
-
-#: data/script/fcitx-diagnose.sh:1689
-msgid "Log:"
-msgstr "日誌："
-
-#: src/ui/classic/skin.desc:73
-msgid "Logo Icon"
-msgstr "Logo 圖示"
-
-#: src/im/table/fcitx-table.desc:24
-msgid "Lookup Pinyin"
-msgstr "反查拼音"
-
-#: src/im/pinyin/fcitx-pinyin.desc:5
-msgid "MS"
-msgstr "微軟"
-
-#: src/ui/classic/skin.desc:117 src/ui/classic/skin.desc:223
-#: src/ui/classic/skin.desc:353
-msgid "Margin Bottom for clickable region"
-msgstr "可點擊區域的下邊界寬度"
-
-#: src/ui/classic/skin.desc:102 src/ui/classic/skin.desc:208
-#: src/ui/classic/skin.desc:338
-msgid "Margin Left for clickable region"
-msgstr "可點擊區域的左邊界寬度"
-
-#: src/ui/classic/skin.desc:107 src/ui/classic/skin.desc:213
-#: src/ui/classic/skin.desc:343
-msgid "Margin Right for clickable region"
-msgstr "可點擊區域的右邊界寬度"
-
-#: src/ui/classic/skin.desc:112 src/ui/classic/skin.desc:218
-#: src/ui/classic/skin.desc:348
-msgid "Margin Top for clickable region"
-msgstr "可點擊區域的上邊界寬度"
-
-#: src/im/table/table.desc:79
-msgid "Matching Key"
-msgstr "模糊鍵"
-
-#: src/module/vk/vk.c:56
-msgid "Math"
-msgstr "數學符號"
-
-#: src/module/autoeng/fcitx-autoeng.desc:22
-#: src/module/pinyin-enhance/fcitx-pinyin-enhance.desc:23
-#: src/module/quickphrase/fcitx-quickphrase.desc:36
-msgid "Maximum hint length"
-msgstr "拼寫提示候選字的最大數"
-
-#: src/module/clipboard/fcitx-clipboard.desc:19
-msgid "Maximum length of each candidate word"
-msgstr "每個候選字最大長度"
-
-#: src/im/keyboard/fcitx-keyboard.desc:32
-msgid "Maximum length of spell hint list"
-msgstr "拼寫提示候選字最大個數"
-
-#: src/module/autoeng/fcitx-autoeng.desc:23
-msgid "Maximum length of spell hint list for Auto English"
-msgstr "自動英文的拼寫提示候選詞最大個數"
-
-#: src/module/pinyin-enhance/fcitx-pinyin-enhance.desc:24
-msgid "Maximum length of spell hint list for Pinyin Enhance"
-msgstr "拼音增強的拼寫提示候選字最大個數"
-
-#: src/module/quickphrase/fcitx-quickphrase.desc:37
-msgid "Maximum length of spell hint list for Quick Phrase"
-msgstr "快速輸入的拼寫提示的候選詞最大數"
-
-#: src/module/pinyin-enhance/fcitx-pinyin-enhance.desc:55
-msgid "Maximum results from stroke input."
-msgstr "筆劃輸入結果的最大數。"
-
-#: src/module/autoeng/fcitx-autoeng.desc:30
-msgid "Maximum words number kept in preedit"
-msgstr "在預編輯中保留的最大單字數"
-
-#: src/ui/classic/fcitx-classic-ui.desc:28
-msgid "Menu Font"
-msgstr "選單字型"
-
-#: src/ui/classic/skin.desc:23
-msgid "Menu Font Size"
-msgstr "選單字型大小"
-
-#: src/im/pinyin/py.c:2141
-msgid "Migrate the old file path to the new one"
-msgstr "移動舊檔案路徑到新檔案路徑"
-
-#: src/module/pinyin-enhance/fcitx-pinyin-enhance.desc:46
-msgid "Minimum input length to trigger stroke input (set to -1 to disable)"
-msgstr "最小觸發筆劃輸入的輸入長度（設為-1禁用筆劃輸入）"
-
-#: src/im/keyboard/fcitx-keyboard.desc:25
-msgid "Minimum length to trigger word hint"
-msgstr "最小觸發單字提示長度"
-
-#: src/im/table/table.desc:59
-msgid ""
-"Minimum length trigger auto send candidate when there will be no candidate"
-msgstr "沒有候選字時觸發自動送出候選字的最短輸入長度"
-
-#: src/im/table/table.desc:54
-msgid "Minimum length trigger auto send candidate word when only one candidate"
-msgstr "在只有一個候選字時觸發自動送出候選字的最短輸入長度"
-
-#: src/lib/fcitx-config/fcitx-config.c:410
-msgid "Missing type, take it as string"
-msgstr "遺失類型，作為字串處理"
-
-#: data/addon.desc:20
-msgid "Module"
-msgstr "模組"
-
-#: src/lib/fcitx/module.c:73
-msgid "Module: bad module"
-msgstr "模組：有問題的模組"
-
-#: src/lib/fcitx/module.c:61
-#, c-format
-msgid "Module: open %s fail %s"
-msgstr "模組：開啟 %s 失敗 %s"
-
-#: src/module/spell/fcitx-spell.desc:7
-msgid "Myspell"
-msgstr "Myspell"
-
-#: data/addon.desc:3 data/inputmethod.desc:7
-msgid "Name"
-msgstr "名稱"
-
-#: data/addon.desc:7
-msgid "Name that can be display in UI"
-msgstr "顯示於使用者介面的名稱"
-
-#: src/module/chttrans/fcitx-chttrans.desc:4
-msgid "Native"
-msgstr "原生"
-
-#: data/config.desc:155
-msgid "Next Candidate Word"
-msgstr "下一個候選字"
-
-#: data/config.desc:125
-msgid "Next Page"
-msgstr "下一頁"
-
-#: src/ui/classic/skin.desc:273 src/ui/classic/skin.desc:281
-#: src/ui/classic/skin.desc:289
-msgid "Next Page Icon"
-msgstr "下一頁圖示"
-
-#: data/config.desc:169
-msgid "No"
-msgstr "否"
-
-#: src/lib/fcitx/ime.c:536
-msgid "No available Input Method"
-msgstr "無可用輸入法"
-
-#: src/lib/fcitx/frontend.c:565
-msgid "No available frontend"
-msgstr "無可用前端"
-
-#: src/module/notificationitem/notificationitem.c:454
-#: src/ui/kimpanel/kimpanel.c:256 src/ui/kimpanel/kimpanel.c:257
-msgid "No input window"
-msgstr "沒有輸入視窗"
-
-#: src/module/imselector/imselector.c:316
-msgid "No local input method"
-msgstr "沒有局部輸入法"
-
-#: src/lib/fcitx/instance.c:286 src/lib/fcitx/instance.c:555
-msgid "No remind"
-msgstr "沒有聯想"
-
-#: src/lib/fcitx-utils/desktop-parse.c:587
-#, c-format
-msgid "Non-comment doesn't belongs to any group @ %d %s"
-msgstr "不屬於任一群組的非註解出現在第 %d 行：%s"
-
-#: src/im/keyboard/fcitx-keyboard.desc:11 src/im/table/table.desc:145
-#: src/module/autoeng/fcitx-autoeng.desc:6
-#: src/module/clipboard/fcitx-clipboard.desc:39
-#: src/module/quickphrase/fcitx-quickphrase.desc:5
-#: src/module/quickphrase/fcitx-quickphrase.desc:20
-msgid "None"
-msgstr "無"
-
-#: src/im/table/table.desc:121
-msgid "Not Set"
-msgstr "未設定"
-
-#: data/script/fcitx-diagnose.sh:682
-msgid "Note for GNOME Later than 3.6"
-msgstr "給 GNOME 3.6 以上版本的註記"
-
-#: src/module/vk/vk.c:57
-msgid "Number"
-msgstr "數字"
-
-#: src/module/notificationitem/dbusmenu.c:361 src/ui/classic/classicui.c:440
-msgid "Online Help"
-msgstr "線上說明"
-
-#: src/module/chttrans/fcitx-chttrans.desc:5
-msgid "OpenCC"
-msgstr "OpenCC"
-
-#: src/lib/fcitx-config/fcitx-config.c:1136
-#, c-format
-msgid "Option %s is Invalid, Use Default Value %s"
-msgstr "選項 %s 無效，使用預設值 %s"
-
-#: src/lib/fcitx-config/fcitx-config.c:1144
-#, c-format
-msgid "Option %s is Invalid."
-msgstr "選項 %s 無效。"
-
-#: src/im/table/table.desc:34
-msgid "Order of Code Table"
-msgstr "碼表順序"
-
-#: src/ui/classic/skin.desc:57
-msgid "Other Color"
-msgstr "其他顏色"
-
-#: data/config.desc:183 data/config.desc:189 data/config.desc:195
-#: data/config.desc:201 data/config.desc:208 data/config.desc:214
-msgid "Output"
-msgstr "輸出"
-
-#: src/ui/classic/skin.desc:142 src/ui/classic/skin.desc:248
-#: src/ui/classic/skin.desc:378
-msgid "Overlay X offset"
-msgstr "覆蓋 X 位移"
-
-#: src/ui/classic/skin.desc:147 src/ui/classic/skin.desc:253
-#: src/ui/classic/skin.desc:383
-msgid "Overlay Y offset"
-msgstr "覆蓋 Y 位移"
-
-#: src/ui/classic/skin.desc:137 src/ui/classic/skin.desc:243
-#: src/ui/classic/skin.desc:373
-msgid "Overlay dock position"
-msgstr "覆蓋停駐區位置"
-
-#: src/ui/classic/skin.desc:122 src/ui/classic/skin.desc:228
-#: src/ui/classic/skin.desc:358
-msgid "Overlay image"
-msgstr "覆蓋圖片"
-
-#: src/ui/classic/fcitx-classic-ui.desc:18
-msgid "Override the skin font size"
-msgstr "覆寫佈景字型大小"
-
-#: data/script/fcitx-diagnose.sh:940
-msgid "Owner of DBus name ${1} is ${2}."
-msgstr "DBus 名稱 ${1} 的擁有者是 ${2}。"
-
-#: data/script/fcitx-diagnose.sh:948
-msgid "PID of DBus name ${1} owner is ${2}."
-msgstr "DBus 名稱 ${1} PID 的擁有者是 ${2}。"
-
-#: data/inputmethod.desc:23
-msgid "Parent"
-msgstr "所屬附加元件"
-
-#: data/config.desc:171
-msgid "PerProgram"
-msgstr "按程式"
-
-#: src/im/table/table.c:1395
-msgid "Phrase is already in Dict "
-msgstr "字詞已在碼表中"
-
-#: src/im/pinyin/py.c:106 src/im/pinyin/fcitx-pinyin.conf.in:3
-#: src/im/pinyin/pinyin.conf.in:3 src/im/pinyin/fcitx-pinyin.desc:1
-#: src/im/pinyin/fcitx-pinyin.desc:15 src/im/pinyin/fcitx-pinyin.desc:20
-#: src/im/pinyin/fcitx-pinyin.desc:25 src/im/pinyin/fcitx-pinyin.desc:30
-#: src/im/pinyin/fcitx-pinyin.desc:35 src/im/pinyin/fcitx-pinyin.desc:40
-#: src/im/pinyin/fcitx-pinyin.desc:45 src/im/pinyin/fcitx-pinyin.desc:50
-#: src/im/pinyin/fcitx-pinyin.desc:55 src/im/pinyin/fcitx-pinyin.desc:64
-#: src/im/pinyin/fcitx-pinyin.desc:73 src/im/pinyin/fcitx-pinyin.desc:82
-#: src/im/pinyin/fcitx-pinyin.desc:87 src/im/pinyin/fcitx-pinyin.desc:92
-#: src/im/pinyin/fcitx-pinyin.desc:97 src/im/pinyin/fcitx-pinyin.desc:102
-#: src/im/pinyin/fcitx-pinyin.desc:107 src/im/pinyin/fcitx-pinyin.desc:112
-#: src/im/pinyin/fcitx-pinyin.desc:117 src/im/pinyin/fcitx-pinyin.desc:122
-#: src/im/pinyin/fcitx-pinyin.desc:127 src/im/pinyin/fcitx-pinyin.desc:132
-#: src/im/pinyin/fcitx-pinyin.desc:137 src/im/pinyin/fcitx-pinyin.desc:142
-msgid "Pinyin"
-msgstr "拼音"
-
-#: src/module/pinyin-enhance/fcitx-pinyin-enhance.desc:1
-#: src/module/pinyin-enhance/fcitx-pinyin-enhance.desc:7
-#: src/module/pinyin-enhance/fcitx-pinyin-enhance.desc:13
-#: src/module/pinyin-enhance/fcitx-pinyin-enhance.desc:18
-#: src/module/pinyin-enhance/fcitx-pinyin-enhance.desc:27
-#: src/module/pinyin-enhance/fcitx-pinyin-enhance.desc:32
-#: src/module/pinyin-enhance/fcitx-pinyin-enhance.desc:37
-#: src/module/pinyin-enhance/fcitx-pinyin-enhance.desc:42
-#: src/module/pinyin-enhance/fcitx-pinyin-enhance.desc:50
-msgid "Pinyin Enhance"
-msgstr "拼音增強"
-
-#: src/im/pinyin/py.c:457
-msgid "Pinyin Index Magic Number Doesn't match"
-msgstr "拼音索引的Magic Number不相符"
-
-#: src/im/table/table.desc:44
-msgid "Pinyin Key"
-msgstr "拼音鍵"
-
-#: src/im/table/table.c:621
-msgid "Pinyin: "
-msgstr "拼音："
-
-#: src/im/pinyin/fcitx-pinyin.desc:9
-msgid "PinyinJiaJia"
-msgstr "拼音加加"
-
-#: data/script/fcitx-diagnose.sh:890
-msgid "Please check ${1} for how to install fcitx."
-msgstr "如何安裝 fcitx 請查閱 ${1}。"
-
-#: data/script/fcitx-diagnose.sh:912
-msgid ""
-"Please check the Configure link of your distribution in ${1} for how to "
-"setup fcitx autostart."
-msgstr "請在 ${1} 檢查您的發行版的設定連結是如何設定 fcitx 自動啟動。"
-
-#: src/frontend/xim/xim.c:161
-msgid "Please set XMODIFIERS."
-msgstr "請設定環境變數 XMOIFIERS。"
-
-#: data/script/fcitx-diagnose.sh:663
-msgid ""
-"Please set environment variable ${env_name} to \"${value}\" using the tool "
-"your distribution provides or add ${1} to your ${2}. See ${link}."
-msgstr ""
-"請設定環境變數 ${env_name} 到「${value}」，使用您的發行版提供的工具或加入 "
-"${1} 到您的 ${2}。請參閱 ${link}。"
-
-#: src/ui/classic/skin.desc:265
-msgid "Position or offset of LookupTable"
-msgstr "候選字表格的位置或位移"
-
-#: src/ui/classic/skin.desc:261
-msgid "Position or offset of Preedit"
-msgstr "預編輯區域的位置或位移"
-
-#: src/module/spell/fcitx-spell.desc:14
-msgid "Possible Providers: presage, custom, enchant (separate with comma)"
-msgstr "可用的後端：presage, custom, enchant（用半形逗號分隔）"
-
-#: src/module/spell/fcitx-spell.desc:8
-msgid "Preferred Enchant provider"
-msgstr "Enchant 後端"
-
-#: src/im/pinyin/py.c:769
-#, c-format
-msgid "Press 1 to delete %s in frequent list (ESC for cancel)"
-msgstr "按下 1 刪除常用字表中的 %s（ESC 取消）"
-
-#: src/im/pinyin/py.c:771
-#, c-format
-msgid "Press 1-%d to delete %s in frequent list (ESC for cancel)"
-msgstr "按下 1-%d 來刪除常用字表中的 %s（ESC 取消）"
-
-#: src/module/autoeng/AutoEng.c:686 src/module/quickphrase/quickphrase.c:456
-msgid "Press Enter to input text"
-msgstr "按下 Enter 輸入文字"
-
-#: src/im/pinyin/py.c:729
-msgid "Press index to delete user phrase (ESC for cancel)"
-msgstr "按下索引來刪除使用者字詞（ESC 取消）"
-
-#: src/im/pinyin/py.c:743
-msgid "Press number to make word in frequent list"
-msgstr "按下數字加入常用字表"
-
-#: data/config.desc:120
-msgid "Prev Page"
-msgstr "上一頁"
-
-#: src/ui/classic/skin.desc:269 src/ui/classic/skin.desc:277
-#: src/ui/classic/skin.desc:285
-msgid "Prev Page Icon"
-msgstr "上一頁圖示"
-
-#: data/config.desc:148
-msgid "Previous Candidate Word"
-msgstr "前一個候選字"
-
-#: data/inputmethod.desc:15
-msgid "Priority"
-msgstr "優先權"
-
-#: data/addon.desc:48
-msgid "Priority of addon"
-msgstr "附加元件優先權"
-
-#: data/profile.desc:1 data/profile.desc:6 data/profile.desc:11
-#: data/profile.desc:16 data/profile.desc:21 data/profile.desc:26
-msgid "Profile"
-msgstr "設定檔"
-
-#: data/config.desc:159 data/config.desc:165 data/config.desc:174
-msgid "Program"
-msgstr "程式"
-
-#: src/im/table/table.desc:113
-msgid "Prompt Table Code"
-msgstr "提示碼表編碼"
-
-#: data/profile.desc:12
-msgid "Prompt the phrases after input"
-msgstr "輸入後提示字詞"
-
-#: src/module/pinyin-enhance/fcitx-pinyin-enhance.conf.in:4
-msgid "Provide extra feature for pinyin in Fcitx"
-msgstr "增強 Fcitx 的拼音輸入的功能"
-
-#: src/module/dbus/fcitx-dbus.conf.in:4
-msgid "Provides DBus Support (Used by other Addon)"
-msgstr "提供 DBus 支援 (給其他附加元件使用)"
-
-#: src/module/freedesktop-notify/fcitx-freedesktop-notify.conf.in:4
-msgid "Provides Freedesktop.org Notification Support (Used by other Addon)"
-msgstr "提供 Freedesktop.org 桌面提示支援 (給其它附加元件使用)"
-
-#: src/module/fullwidthchar/fcitx-fullwidth-char.conf.in:4
-msgid "Provides Fullwidth Character Input Support"
-msgstr "提供全形字元輸入支援"
-
-#: src/frontend/xim/fcitx-xim.conf.in:4
-msgid "Provides XIM support"
-msgstr "提供 XIM 支援"
-
-#: src/module/punc/fcitx-punc.conf.in:4
-msgid "Punctuation Conversion Support"
-msgstr "標點符號轉換支援"
-
-#: src/module/punc/punc.c:585 src/module/punc/fcitx-punc.conf.in:3
-msgid "Punctuation Support"
-msgstr "標點支援"
-
-#: data/script/fcitx-diagnose.sh:1171
-msgid "Qt IM module files:"
-msgstr "Qt 輸入法模組檔案："
-
-#: src/module/quickphrase/fcitx-quickphrase.conf.in:9
-msgid "Quick Phrase List"
-msgstr "快速輸入清單"
-
-#: src/module/quickphrase/quickphrase.c:378
-msgid "Quick Phrase: "
-msgstr "快速輸入："
-
-#: src/module/quickphrase/fcitx-quickphrase.desc:1
-#: src/module/quickphrase/fcitx-quickphrase.desc:10
-#: src/module/quickphrase/fcitx-quickphrase.desc:15
-#: src/module/quickphrase/fcitx-quickphrase.desc:25
-#: src/module/quickphrase/fcitx-quickphrase.desc:31
-msgid "QuickPhrase"
-msgstr "快速輸入"
-
-#: src/module/quickphrase/fcitx-quickphrase.conf.in:3
-msgid "Quickphrase"
-msgstr "快速輸入"
-
-#: src/im/qw/qw.c:64 src/im/qw/fcitx-qw.conf.in:3 src/im/qw/qw.conf.in:3
-msgid "Quwei"
-msgstr "區位"
-
-#: src/im/qw/fcitx-qw.conf.in:4
-msgid "Quwei Input Method for Fcitx"
-msgstr "Fcitx 的區位輸入法"
-
-#: data/config.desc:25
-msgid "R_ALT"
-msgstr "右 Alt"
-
-#: data/config.desc:16
-msgid "R_CTRL"
-msgstr "右 Ctrl"
-
-#: data/config.desc:17
-msgid "R_SHIFT"
-msgstr "右 Shift"
-
-#: data/addon.desc:58
-msgid "Register IM"
-msgstr "註冊輸入法方法"
-
-#: data/config.desc:84
-msgid "Reload configuration"
-msgstr "重新載入設定"
-
-#: src/im/table/table.c:1287
-msgid "Remind:"
-msgstr "聯想："
-
-#: src/im/pinyin/py.c:2059
-msgid "Remind: "
-msgstr "聯想："
-
-#: src/module/remote/fcitx-remote-module.conf.in:3
-msgid "Remote"
-msgstr "遠端操作"
-
-#: src/im/table/tabledict.c:466
-msgid "Rename OK"
-msgstr "重新命名成功"
-
-#: src/ui/classic/skin.desc:154 src/ui/classic/skin.desc:162
-#: src/ui/classic/skin.desc:296 src/ui/classic/skin.desc:304
-#: src/ui/classic/skin.desc:398 src/ui/classic/skin.desc:406
-msgid "Resize"
-msgstr "調整大小"
-
-#: src/ui/classic/skin.desc:97 src/ui/classic/skin.desc:203
-#: src/ui/classic/skin.desc:325
-msgid "Resize Margin Bottom"
-msgstr "下邊界寬度"
-
-#: src/ui/classic/skin.desc:85 src/ui/classic/skin.desc:191
-#: src/ui/classic/skin.desc:329
-msgid "Resize Margin Left"
-msgstr "左邊界寬度"
-
-#: src/ui/classic/skin.desc:89 src/ui/classic/skin.desc:195
-#: src/ui/classic/skin.desc:333
-msgid "Resize Margin Right"
-msgstr "右邊界寬度"
-
-#: src/ui/classic/skin.desc:93 src/ui/classic/skin.desc:199
-#: src/ui/classic/skin.desc:321
-msgid "Resize Margin Top"
-msgstr "上邊界寬度"
-
-#: src/module/notificationitem/dbusmenu.c:382 src/ui/classic/classicui.c:502
-#: src/ui/kimpanel/kimpanel.c:785
-msgid "Restart"
-msgstr "重新啟動"
-
-#: src/lib/fcitx-qt/fcitxqtkeysequencewidget.cpp:316
-msgid "Right"
-msgstr "右"
-
-#: data/config.desc:28
-msgid "Right Super"
-msgstr "右 Super"
-
-#: src/module/clipboard/fcitx-clipboard.desc:20
-msgid ""
-"Roughly the same length with this number of english letters, the actual "
-"length depends on the font and the content"
-msgstr "大致長度和英文字母相同，實際長度取決於字型與內容"
-
-#: src/im/pinyin/fcitx-pinyin.desc:71
-msgid "Rule of Candidate Phrase Order"
-msgstr "候選詞順序"
-
-#: src/im/pinyin/fcitx-pinyin.desc:62
-msgid "Rule of Candidate Word Order"
-msgstr "候選字順序"
-
-#: src/im/pinyin/fcitx-pinyin.desc:80
-msgid "Rule of Frequent Word Order"
-msgstr "常用字順序"
-
-#: data/script/fcitx-diagnose.sh:866
-msgid "Running as root:"
-msgstr "以 root 執行："
-
-#: src/module/vk/vk.c:54
-msgid "Russian"
-msgstr "俄文字母"
-
-#: data/config.desc:23
-msgid "SHIFT Both"
-msgstr "兩側 Shift"
-
-#: src/im/pinyin/fcitx-pinyin.desc:38
-msgid "Save Auto Created Phrase"
-msgstr "保存自動組詞"
-
-#: src/im/table/table.desc:108
-msgid "Save Auto Phrase"
-msgstr "儲存自動字詞"
-
-#: src/module/clipboard/fcitx-clipboard.desc:4
-msgid "Save Clipboard History To File"
-msgstr "儲存剪貼簿歷史為檔案"
-
-#: src/im/table/tabledict.c:372
-msgid "Save dict error"
-msgstr "儲存碼表出錯"
-
-#: data/config.desc:136
-msgid "Saving All Config and Input History"
-msgstr "保存所有設定及輸入歷史"
-
-#: data/config.desc:79
-msgid "Scroll between Input Method"
-msgstr "輸入法切換鍵"
-
-#: src/module/unicode/unicode.c:272
-msgid "Search unicode"
-msgstr "搜尋 unicode"
-
-#: data/config.desc:162
-msgid "Seconds sleep before fcitx really start"
-msgstr "Fcitx 真正啟動前延遲的秒數"
-
-#: src/module/imselector/imselector.c:305
-msgid "Select global input method: "
-msgstr "選擇全域輸入法："
-
-#: src/module/imselector/imselector.c:306
-msgid "Select local input method: "
-msgstr "選擇局部輸入法："
-
-#: src/module/imselector/fcitx-imselector.conf.in:4
-msgid "Select specific input method via keyboard"
-msgstr "透過鍵盤選擇特定的輸入法"
-
-#: src/module/clipboard/clipboard.c:372
-msgid "Select to paste"
-msgstr "選擇以貼上"
-
-#: data/addon.desc:60
-msgid "Self"
-msgstr "自我提供"
-
-#: src/module/quickphrase/fcitx-quickphrase.desc:6
-msgid "Semicolon"
-msgstr "分號"
-
-#: src/im/table/table.desc:64
-msgid "Send Raw Preedit"
-msgstr "發送原始輸入按鍵"
-
-#: data/config.desc:199
-msgid "Send typed raw text if Switch to inactive Mode"
-msgstr "切換到非作用模式時直接送出輸入文字"
-
-#: data/config.desc:172
-msgid "Share State Among Window"
-msgstr "在視窗間共享狀態"
-
-#: data/addon.desc:36
-msgid "SharedLibrary"
-msgstr "共享庫"
-
-#: src/im/keyboard/fcitx-keyboard.desc:14 src/im/table/table.desc:148
-#: src/module/autoeng/fcitx-autoeng.desc:9
-#: src/module/clipboard/fcitx-clipboard.desc:42
-#: src/module/quickphrase/fcitx-quickphrase.desc:23
-msgid "Shift"
-msgstr "Shift"
-
-#: src/ui/classic/fcitx-classic-ui.desc:44
-msgid "Show"
-msgstr "顯示"
-
-#: data/config.desc:223
-msgid "Show Input Method Hint After Input method changed"
-msgstr "切換輸入法時顯示輸入法提示"
-
-#: data/config.desc:229
-msgid "Show Input Method Hint After Input method changed and Focus in"
-msgstr "獲得輸入焦點並且輸入法變化時顯示輸入法提示"
-
-#: data/config.desc:241
-msgid "Show Input Speed"
-msgstr "顯示輸入速度"
-
-#: data/profile.desc:29
-msgid "Show Preedit String in Client Window"
-msgstr "在用戶端視窗中顯示預編輯字串"
-
-#: data/config.desc:247
-msgid "Show Version"
-msgstr "顯示版本"
-
-#: src/im/pinyin/fcitx-pinyin.conf.in:9
-msgid "Shuang Pin Schema"
-msgstr "預設雙拼方案"
-
-#: src/im/pinyin/py.c:121 src/im/pinyin/shuangpin.conf.in:3
-msgid "Shuangpin"
-msgstr "雙拼"
-
-#: src/im/pinyin/fcitx-pinyin.conf.in:4
-msgid "Simple Pinyin support for Fcitx"
-msgstr "Fcitx 簡單的拼音支援"
-
-#: src/module/chttrans/chttrans.c:177
-#: src/module/chttrans/fcitx-chttrans.conf.in:3
-msgid "Simplified Chinese To Traditional Chinese"
-msgstr "正簡轉換"
-
-#: src/module/chttrans/chttrans.c:179
-msgid "Simplified Chinese is enabled."
-msgstr "已啟用簡體中文。"
-
-#: src/ui/classic/skin.c:687 src/ui/classic/fcitx-classic-ui.conf.in:10
-msgid "Skin"
-msgstr "佈景"
-
-#: src/ui/classic/skin.desc:11
-msgid "Skin Author"
-msgstr "佈景作者"
-
-#: src/ui/classic/fcitx-classic-ui.desc:59 src/ui/classic/skin.desc:3
-msgid "Skin Name"
-msgstr "佈景名稱"
-
-#: src/ui/classic/skin.desc:7
-msgid "Skin Version"
-msgstr "佈景版本"
-
-#: src/ui/classic/skin.desc:17 src/ui/classic/skin.desc:21
-#: src/ui/classic/skin.desc:26 src/ui/classic/skin.desc:31
-#: src/ui/classic/skin.desc:35 src/ui/classic/skin.desc:39
-#: src/ui/classic/skin.desc:43 src/ui/classic/skin.desc:47
-#: src/ui/classic/skin.desc:51 src/ui/classic/skin.desc:55
-#: src/ui/classic/skin.desc:59 src/ui/classic/skin.desc:63
-msgid "SkinFont"
-msgstr "佈景字型"
-
-#: src/ui/classic/skin.desc:1 src/ui/classic/skin.desc:5
-#: src/ui/classic/skin.desc:9 src/ui/classic/skin.desc:13
-msgid "SkinInfo"
-msgstr "佈景資訊"
-
-#: src/ui/classic/skin.desc:185 src/ui/classic/skin.desc:189
-#: src/ui/classic/skin.desc:193 src/ui/classic/skin.desc:197
-#: src/ui/classic/skin.desc:201 src/ui/classic/skin.desc:205
-#: src/ui/classic/skin.desc:210 src/ui/classic/skin.desc:215
-#: src/ui/classic/skin.desc:220 src/ui/classic/skin.desc:225
-#: src/ui/classic/skin.desc:230 src/ui/classic/skin.desc:245
-#: src/ui/classic/skin.desc:250 src/ui/classic/skin.desc:255
-#: src/ui/classic/skin.desc:259 src/ui/classic/skin.desc:263
-#: src/ui/classic/skin.desc:267 src/ui/classic/skin.desc:271
-#: src/ui/classic/skin.desc:275 src/ui/classic/skin.desc:279
-#: src/ui/classic/skin.desc:283 src/ui/classic/skin.desc:287
-#: src/ui/classic/skin.desc:291 src/ui/classic/skin.desc:299
-msgid "SkinInputBar"
-msgstr "緩衝區佈景"
-
-#: src/ui/classic/skin.desc:409 src/ui/classic/skin.desc:414
-msgid "SkinKeyboard"
-msgstr "鍵盤"
-
-#: src/ui/classic/skin.desc:67 src/ui/classic/skin.desc:71
-#: src/ui/classic/skin.desc:75 src/ui/classic/skin.desc:79
-#: src/ui/classic/skin.desc:83 src/ui/classic/skin.desc:87
-#: src/ui/classic/skin.desc:91 src/ui/classic/skin.desc:95
-#: src/ui/classic/skin.desc:99 src/ui/classic/skin.desc:104
-#: src/ui/classic/skin.desc:109 src/ui/classic/skin.desc:114
-#: src/ui/classic/skin.desc:119 src/ui/classic/skin.desc:124
-#: src/ui/classic/skin.desc:139 src/ui/classic/skin.desc:144
-#: src/ui/classic/skin.desc:149 src/ui/classic/skin.desc:157
-#: src/ui/classic/skin.desc:165 src/ui/classic/skin.desc:170
-#: src/ui/classic/skin.desc:175 src/ui/classic/skin.desc:180
-msgid "SkinMainBar"
-msgstr "主工具列佈景"
-
-#: src/ui/classic/skin.desc:315 src/ui/classic/skin.desc:319
-#: src/ui/classic/skin.desc:323 src/ui/classic/skin.desc:327
-#: src/ui/classic/skin.desc:331 src/ui/classic/skin.desc:335
-#: src/ui/classic/skin.desc:340 src/ui/classic/skin.desc:345
-#: src/ui/classic/skin.desc:350 src/ui/classic/skin.desc:355
-#: src/ui/classic/skin.desc:360 src/ui/classic/skin.desc:375
-#: src/ui/classic/skin.desc:380 src/ui/classic/skin.desc:385
-#: src/ui/classic/skin.desc:389 src/ui/classic/skin.desc:393
-#: src/ui/classic/skin.desc:401
-msgid "SkinMenu"
-msgstr "佈景選單"
-
-#: src/ui/classic/skin.desc:307 src/ui/classic/skin.desc:311
-msgid "SkinTrayIcon"
-msgstr "系統匣小圖示佈景"
-
-#: src/ui/classic/skin.desc:391
-msgid "Space Line Color"
-msgstr "空白線顏色"
-
-#: src/module/quickphrase/quickphrase.c:247
-#, c-format
-msgid "Space for %s Enter for %s"
-msgstr "空格輸入 %s，Enter 輸入 %s"
-
-#: src/module/vk/vk.c:58
-msgid "Special"
-msgstr "特殊符號"
-
-#: src/ui/classic/skin.desc:182
-msgid "Special Icon position"
-msgstr "特殊圖示位置"
-
-#: src/module/spell/fcitx-spell.conf.in:3
-msgid "Spell"
-msgstr "拼寫"
-
-#: src/module/spell/fcitx-spell.desc:1 src/module/spell/fcitx-spell.desc:10
-msgid "Spell Hint"
-msgstr "拼寫提示"
-
-#: src/im/keyboard/keyboard.c:900
-msgid "Spell hint"
-msgstr "拼字提示"
-
-#: src/im/keyboard/keyboard.c:902
-msgid "Spell hint is disabled."
-msgstr "已停用拼字提示。"
-
-#: src/im/keyboard/keyboard.c:901
-msgid "Spell hint is enabled."
-msgstr "已啟用拼字提示。"
-
-#: data/fcitx-autostart.desktop.in:4 data/fcitx.desktop.in:4
-msgid "Start Input Method"
-msgstr "啓動輸入法"
-
-#: src/frontend/xim/xim.c:239
-#, c-format
-msgid "Start XIM error. Another XIM daemon named %s is running?"
-msgstr "啟動 XIM 錯誤。是否有另一個名為 %s 的 XIM 背景程式正在執行？"
-
-#: src/ui/classic/fcitx-classic-ui.desc:49
-msgid "Status Panel Hide Mode"
-msgstr "狀態面板隱藏模式"
-
-#: src/ui/classic/fcitx-classic-ui.desc:2
-msgid "Status Panel Position X"
-msgstr "狀態面板 X 軸位置"
-
-#: src/ui/classic/fcitx-classic-ui.desc:8
-msgid "Status Panel Position Y"
-msgstr "狀態面板 Y 軸位置"
-
-#: src/module/pinyin-enhance/fcitx-pinyin-enhance.desc:47
-msgid "Stroke input trigger length"
-msgstr "筆劃輸入觸發長度"
-
-#: data/addon.desc:53
-msgid "Sub Configuration for Module"
-msgstr "模組的子選項"
-
-#: src/ui/classic/fcitx-skin-installer.sh:74
-msgid "Successfully Installed skin"
-msgstr "佈景安裝成功"
-
-#: data/config.desc:29
-msgid "Super Both"
-msgstr "兩側 Super"
-
-#: data/config.desc:32
-msgid "Super+Left Ctrl"
-msgstr "Super+左 Ctrl"
-
-#: data/config.desc:33
-msgid "Super+Right Ctrl"
-msgstr "Super+右 Ctrl"
-
-#: data/config.desc:142
-msgid "Switch Embedded Preedit"
-msgstr "切換內嵌預編輯區域"
-
-#: data/config.desc:114
-msgid "Switch Full Width Punc Mode"
-msgstr "切換全形標點符號"
-
-#: src/module/chttrans/chttrans.c:151 src/module/chttrans/chttrans.c:197
-msgid "Switch to Simplified Chinese"
-msgstr "切換至簡體中文"
-
-#: src/module/chttrans/chttrans.c:152 src/module/chttrans/chttrans.c:198
-msgid "Switch to Traditional Chinese"
-msgstr "切換至正體中文"
-
-#: src/module/imselector/fcitx-imselector.desc:54
-#: src/module/imselector/fcitx-imselector.desc:99
-msgid "Switch to the Eighth Input Method"
-msgstr "切換至第8個輸入法"
-
-#: src/module/imselector/fcitx-imselector.desc:39
-#: src/module/imselector/fcitx-imselector.desc:84
-msgid "Switch to the Fifth Input Method"
-msgstr "切換至第5個輸入法"
-
-#: src/module/imselector/fcitx-imselector.desc:19
-#: src/module/imselector/fcitx-imselector.desc:64
-msgid "Switch to the First Input Method"
-msgstr "切換至第1個輸入法"
-
-#: src/module/imselector/fcitx-imselector.desc:34
-#: src/module/imselector/fcitx-imselector.desc:79
-msgid "Switch to the Fourth Input Method"
-msgstr "切換至第4個輸入法"
-
-#: src/module/imselector/fcitx-imselector.desc:59
-#: src/module/imselector/fcitx-imselector.desc:104
-msgid "Switch to the Ninth Input Method"
-msgstr "切換至第9個輸入法"
-
-#: src/module/imselector/fcitx-imselector.desc:24
-#: src/module/imselector/fcitx-imselector.desc:69
-msgid "Switch to the Second Input Method"
-msgstr "切換至第2個輸入法"
-
-#: src/module/imselector/fcitx-imselector.desc:49
-#: src/module/imselector/fcitx-imselector.desc:94
-msgid "Switch to the Seventh Input Method"
-msgstr "切換至第7個輸入法"
-
-#: src/module/imselector/fcitx-imselector.desc:44
-#: src/module/imselector/fcitx-imselector.desc:89
-msgid "Switch to the Sixth Input Method"
-msgstr "切換至第6個輸入法"
-
-#: src/module/imselector/fcitx-imselector.desc:29
-#: src/module/imselector/fcitx-imselector.desc:74
-msgid "Switch to the Third Input Method"
-msgstr "切換至第3個輸入法"
-
-#: data/config.desc:108
-msgid "Switching Full Width Character Mode"
-msgstr "切換全形字元模式"
-
-#: data/config.desc:102
-msgid "Switching Remind Mode"
-msgstr "切換聯想模式"
-
-#: data/config.desc:96
-msgid "Switching Virtual Keyboard"
-msgstr "切換虛擬鍵盤"
-
-#: src/module/pinyin-enhance/fcitx-pinyin-enhance.conf.in:9
-#: src/im/table/table.desc:126
-msgid "Symbol"
-msgstr "符號"
-
-#: src/im/table/table.desc:131
-msgid "Symbol File"
-msgstr "符號檔案"
-
-#: data/script/fcitx-diagnose.sh:743
-msgid "System Info:"
-msgstr "系統資訊："
-
-#: src/im/table/fcitx-table.conf.in:3 src/im/table/fcitx-table.conf.in:10
-msgid "Table"
-msgstr "碼表"
-
-#: src/ui/classic/skin.desc:53
-msgid "Table Code Color"
-msgstr "碼表顏色"
-
-#: src/im/table/fcitx-table.conf.in:4
-msgid "Table Input Method for Fcitx"
-msgstr "Fcitx 的碼表輸入法"
-
-#: src/module/vk/vk.c:61
-msgid "Table Symbol"
-msgstr "製表符號"
-
-#: src/lib/fcitx-qt/fcitxqtkeysequencewidget.cpp:401
-msgid "The key you just pressed is not supported by Qt."
-msgstr "Qt 不支援你剛輸入的按鍵組合"
-
-#: data/script/fcitx-diagnose.sh:845
-msgid "The script is run as ${1} (${2})."
-msgstr "此腳本以 ${1} (${2}) 執行。"
-
-#: src/module/pinyin-enhance/fcitx-pinyin-enhance.desc:56
-msgid ""
-"This is only a soft limit, the actually number of candidate words may be "
-"larger than this when multiple characters have the same order of strokes."
-msgstr ""
-"這僅僅是個軟性限制。當有多個字的筆順相同時，實際的筆劃輸入結果個數可能多於這"
-"個值。"
-
-#: data/config.desc:156
-msgid ""
-"This is used in some modules and input methods to navigate to the next "
-"candidate word"
-msgstr "這將在一些模組和輸入法中移至下一個候選字"
-
-#: data/config.desc:149
-msgid ""
-"This is used in some modules and input methods to navigate to the previous "
-"candidate word"
-msgstr "這將在一些模組和輸入法中移至前一個候選字"
-
-#: src/ui/classic/skin.desc:33
-msgid "Tip Message Color"
-msgstr "提示訊息顏色"
-
-#: data/script/fcitx-diagnose.sh:699
+#: data/fcitx5-diagnose.sh:750
 #, sh-format
 msgid ""
 "To see some application specific problems you may have when using xim, check "
@@ -2802,356 +2614,134 @@ msgstr ""
 "若要查看您在使用 xim 時，一些應用程式的特定問題，請檢查 ${link1}。使用 XIM 的"
 "其他一般性的問題包括應用程式凍結，請參閱 ${link2}。"
 
-#: src/module/punc/punc.c:150 src/module/punc/punc.c:569
-msgid "Toggle Full Width Punctuation"
-msgstr "切換全形標點符號"
-
-#: src/module/fullwidthchar/fullwidthchar.c:115
-#: src/module/fullwidthchar/fullwidthchar.c:192
-msgid "Toggle Half/Full width Character"
-msgstr "切換全半形字元"
-
-#: src/ui/kimpanel/kimpanel.c:782
-msgid "Toggle Input Method"
-msgstr "切換輸入法"
-
-#: src/lib/fcitx/instance.c:287 src/lib/fcitx/instance.c:556
-msgid "Toggle Remind"
-msgstr "切換聯想"
-
-#: src/module/chttrans/chttrans.c:153 src/module/chttrans/chttrans.c:199
-msgid "Toggle Simp/Trad Chinese Conversion"
-msgstr "切換正簡轉換"
-
-#: src/module/vk/vk.c:154
-msgid "Toggle Virtual Keyboard"
-msgstr "切換虛擬鍵盤"
-
-#: src/module/chttrans/fcitx-chttrans.desc:12
-msgid "Toggle for enable or disable"
-msgstr "啟用停用切換鍵"
-
-#: src/im/keyboard/fcitx-keyboard.desc:19
-msgid "Toggle the word hint"
-msgstr "切換單字提示"
-
-#: src/module/autoeng/AutoEng.c:557
-msgid "Too long item for AutoEng"
-msgstr "自動英文條目過長"
-
-#: src/ui/classic/skin.desc:129 src/ui/classic/skin.desc:235
-#: src/ui/classic/skin.desc:365
-msgid "TopCenter"
-msgstr "中上"
-
-#: src/ui/classic/skin.desc:128 src/ui/classic/skin.desc:234
-#: src/ui/classic/skin.desc:364
-msgid "TopLeft"
-msgstr "左上"
-
-#: src/ui/classic/skin.desc:130 src/ui/classic/skin.desc:236
-#: src/ui/classic/skin.desc:366
-msgid "TopRight"
-msgstr "右上"
-
-#: src/module/chttrans/fcitx-chttrans.desc:6
-msgid "Traditional Chinese Translate Engine"
-msgstr "正簡轉換引擎"
-
-#: src/module/chttrans/chttrans.c:178
-msgid "Traditional Chinese is enabled."
-msgstr "已啟用正體中文。"
-
-#: src/module/chttrans/fcitx-chttrans.desc:1
-#: src/module/chttrans/fcitx-chttrans.desc:9
-#: src/module/chttrans/fcitx-chttrans.desc:14
-msgid "TraditionalChinese"
-msgstr "正體中文"
-
-#: src/module/pinyin-enhance/fcitx-pinyin-enhance.desc:4
-msgid "Treating abbreviated Pinyin as English"
-msgstr "將簡拼視為英文"
-
-#: data/config.desc:5
-msgid "Trigger Input Method"
-msgstr "切換啟用或非啟用輸入法"
-
-#: src/module/clipboard/fcitx-clipboard.desc:25
-msgid "Trigger Key for Clipboard History List"
-msgstr "剪貼簿歷史快捷鍵"
-
-#: src/module/quickphrase/fcitx-quickphrase.desc:8
-msgid "Trigger Key for QuickPhrase"
-msgstr "快速輸入觸發鍵"
-
-#: data/addon.desc:38
-msgid "Type"
-msgstr "類型"
-
-#: data/config.desc:186
-msgid "Type half width Punc After a Number"
-msgstr "數字後跟半形標點符號"
-
-#: data/addon.desc:21
-msgid "UI"
-msgstr "介面"
-
-#: src/lib/fcitx/ui.c:205
-msgid "UI: bad ui"
-msgstr "介面：有問題的介面"
-
-#: src/lib/fcitx/ui.c:192
-#, c-format
-msgid "UI: open %s fail %s"
-msgstr "使用者介面：開啟 %s 失敗 %s"
-
-#: data/script/fcitx-diagnose.sh:956
-msgid "Unable to find a program to check dbus."
-msgstr "找不到用來檢查 dbus 的程式。"
-
-#: src/module/unicode/fcitx-unicode.desc:1
-msgid "Unicode"
-msgstr "萬國碼"
-
-#: src/im/table/table.desc:2
-msgid "Unique Name for Table"
-msgstr "碼表的唯一名稱"
-
-#: data/inputmethod.desc:3
-msgid "UniqueName"
-msgstr "唯一名稱"
-
-#: src/lib/fcitx-config/fcitx-config.c:406
-#, c-format
-msgid "Unknown type, take it as string: %s"
-msgstr "未知類型，作為字串處理：%s"
-
-#: src/lib/fcitx-qt/fcitxqtkeysequencewidget.cpp:402
-msgid "Unsupported Key"
-msgstr "不支援的按鍵組合"
-
-#: src/im/table/table.desc:171
-msgid "Use Alternative Candidate Word Number"
-msgstr "使用替代的選字碼"
-
-#: src/im/table/table.desc:183
-msgid "Use Alternative Key for paging"
-msgstr "使用替代的翻頁按鍵"
-
-#: src/im/pinyin/fcitx-pinyin.desc:28
-msgid "Use Complete Pinyin"
-msgstr "使用完整拼音"
-
-#: src/im/table/table.desc:161
-msgid "Use Custom Prompt String defined in table"
-msgstr "使用碼表中自訂的提示文字"
-
-#: src/ui/classic/skin.desc:167
-msgid "Use Custom text icon color"
-msgstr "使用自訂文字圖示顏色"
-
-#: data/profile.desc:2
-msgid "Use Full Width Character"
-msgstr "使用全形字元"
-
-#: src/im/keyboard/fcitx-keyboard.conf.in:4
-msgid "Use Keyboard Layout as Input Method"
-msgstr "使用鍵盤配置作為輸入法"
-
-#: src/im/table/table.desc:74
-msgid "Use Matching Key"
-msgstr "使用模糊鍵"
-
-#: src/frontend/xim/fcitx-xim.desc:4
-msgid "Use On The Spot Style for XIM (Cannot change during running)"
-msgstr "對 XIM 使用 On The Spot 樣式（無法在執行時切換）"
-
-#: src/im/table/table.desc:39
-msgid "Use Pinyin"
-msgstr "使用拼音"
-
-#: data/addon.desc:77
-msgid "Use RTLD_LOCAL to load library"
-msgstr "使用 RTLD_GLOBAL 載入函式庫"
-
-#: src/module/clipboard/fcitx-clipboard.desc:30
-msgid "Use Selection Text"
-msgstr "使用選取區文字"
-
-#: src/ui/classic/fcitx-classic-ui.desc:39
-msgid "Use System Tray Icon"
-msgstr "使用系統匣圖示"
-
-#: src/im/pinyin/fcitx-pinyin.desc:23
-msgid "Use V to trigger quickphrase"
-msgstr "使用 V 來觸發快速輸入"
-
-#: data/profile.desc:7
-msgid "Use Wide Punctuation"
-msgstr "使用全形標點符號"
-
-#: src/im/keyboard/fcitx-keyboard.desc:39
-msgid "Use enter to commit the existing string"
-msgstr "使用 enter 鍵確認輸入字串"
-
-#: data/config.desc:10
-msgid "Use extra trigger key only after using it to inactivate"
-msgstr "只在用額外切換鍵取消啟動後才使用它進行切換"
-
-#: src/lib/fcitx/instance.c:286 src/lib/fcitx/instance.c:555
-msgid "Use remind"
-msgstr "使用聯想"
-
-#: src/module/xkb/fcitx-xkb.desc:9
-msgid "Use the layout of first keyboard input method in list as default layout"
-msgstr "使用第一個鍵盤輸入法的配置為預設配置"
-
-#: src/module/remote/fcitx-remote-module.conf.in:4
-msgid "Used by fcitx-remote to change Fcitx state from console"
-msgstr "藉由 fcitx-remote 從指令列改變 Fcitx 的狀態"
-
-#: src/module/pinyin-enhance/fcitx-pinyin-enhance.desc:5
-msgid "Useful when you hardly ever use abbreviated pinyin."
-msgstr "適用於很少使用簡拼的情況"
-
-#: src/im/pinyin/fcitx-pinyin.desc:11
-msgid "User Defined"
-msgstr "使用者定義"
-
-#: data/script/fcitx-diagnose.sh:1518
-msgid "User Interface:"
-msgstr "使用者介面："
-
-#: src/ui/classic/skin.desc:49
-msgid "User Phrase Color"
-msgstr "使用者詞彙顏色"
-
-#: data/script/fcitx-diagnose.sh:935
-msgid "Using ${1} to check dbus."
-msgstr "使用 ${1} 檢查 dbus。"
-
-#: data/script/fcitx-diagnose.sh:1294 data/script/fcitx-diagnose.sh:1377
-msgid "Version Line:"
-msgstr "版本："
-
-#: src/im/table/table.desc:122
-msgid "Vertical"
-msgstr "垂直"
-
-#: src/ui/classic/fcitx-classic-ui.desc:54
-msgid "Vertical Candidate Word List"
-msgstr "垂直候選字清單"
-
-#: src/module/vk/fcitx-vk.conf.in:3 src/module/vk/fcitx-vk.conf.in:10
-msgid "Virtual Key Board"
-msgstr "虛擬鍵盤"
-
-#: src/module/vk/fcitx-vk.conf.in:4
-msgid "Virtual Key Board in order to input special character"
-msgstr "用於輸入特殊字元的虛擬鍵盤"
-
-#: src/module/vk/vk.c:179
-msgid "Virtual Keyboard"
-msgstr "虛擬鍵盤"
-
-#: src/ui/classic/skin.desc:411
-msgid "Virtual Keyboard Image"
-msgstr "虛擬鍵盤圖片"
-
-#: src/module/vk/vk.c:154
-msgid "Virtual Keyboard State"
-msgstr "虛擬鍵盤狀態"
-
-#: src/im/table/data/wanfeng.conf.in:3
-msgid "Wanfeng"
-msgstr "晚風"
-
-#: data/script/fcitx-diagnose.sh:876
-msgid "Why is it bad to run as root"
-msgstr "為何不宜以 root 執行"
-
-#: src/im/table/data/wbx.conf.in:3
-msgid "Wubi"
-msgstr "五筆字型"
-
-#: src/im/table/data/wbpy.conf.in:3
-msgid "WubiPinyin"
-msgstr "五筆拼音"
-
-#: src/module/xkb/fcitx-xkb.desc:1 src/module/xkb/fcitx-xkb.desc:6
-#: src/module/xkb/fcitx-xkb.desc:12 src/module/xkb/fcitx-xkb.desc:17
-msgid "X Keyboard"
-msgstr "X 鍵盤"
-
-#: src/module/xkb/fcitx-xkb.conf.in:3 src/module/xkb/fcitx-xkb.conf.in:4
-msgid "X Keyboard Integration"
-msgstr "X 鍵盤整合"
-
-#: src/module/xkbdbus/fcitx-xkbdbus.conf.in:3
-#: src/module/xkbdbus/fcitx-xkbdbus.conf.in:4
-msgid "X Keyboard Integration export with DBus"
-msgstr "透過 DBus 輸出的 X 鍵盤整合介面"
-
-#: src/ui/classic/tray.c:160
-#, c-format
-msgid "X error %i on opcode send"
-msgstr "Opcode 送出時發生 X error %i"
-
-#: src/module/x11/fcitx-x11.conf.in:3
-msgid "X11 Support"
-msgstr "X11 支援"
-
-#: src/module/x11/fcitx-x11.conf.in:4
-msgid "X11 Utilitiy used by other Addon"
-msgstr "給其他附加元件使用的 X11 工具"
-
-#: src/frontend/xim/xim.c:134
-msgid "X11 not initialized"
-msgstr "X11 無法初始化"
-
-#: data/script/fcitx-diagnose.sh:1118
-msgid "XIM encoding:"
-msgstr "XIM 編碼："
-
-#: data/script/fcitx-diagnose.sh:1113
-msgid "XIM for Emacs:"
-msgstr "用於 Emacs 的 XIM："
-
-#: data/script/fcitx-diagnose.sh:1091
-msgid "XIM_SERVERS on root window:"
-msgstr "root 視窗上的 XIM_SERVERS："
-
-#: src/frontend/xim/xim.c:157
-msgid "XMODIFIERS Error."
-msgstr "XMODIFIERS 錯誤。"
-
-#: data/script/fcitx-diagnose.sh:1068
-msgid "XMODIFIERS is not set"
-msgstr "XMODIFIERS 未設定"
-
-#: src/im/pinyin/fcitx-pinyin.desc:10
-msgid "XiaoHe"
-msgstr "小鶴"
-
-#: src/frontend/xim/fcitx-xim.desc:1
-msgid "Xim"
-msgstr "Xim"
-
-#: data/script/fcitx-diagnose.sh:1089
-msgid "Xim Server Name from Environment variable is ${1}."
-msgstr "環境變數中 XIM 服務名稱為 ${1}。"
-
-#: data/script/fcitx-diagnose.sh:1101
-msgid "Xim server name is the same with that set in the environment variable."
-msgstr "Xim 服務的名稱與環境變數的設定相同。"
-
-#: data/script/fcitx-diagnose.sh:1103
+#: data/fcitx5-diagnose.sh:753
+msgid "Hall of Shame for Linux IME Support"
+msgstr "Linux 程式的輸入法支援問題"
+
+#: data/fcitx5-diagnose.sh:754
+msgid "/Hall_of_Shame_for_Linux_IME_Support"
+msgstr "/Hall_of_Shame_for_Linux_IME_Support"
+
+#: data/fcitx5-diagnose.sh:757
+msgid "here"
+msgstr "這裡"
+
+#: data/fcitx5-diagnose.sh:758
+msgid "/XIM"
+msgstr "/XIM"
+
+#: data/fcitx5-diagnose.sh:789
+msgid "System Info:"
+msgstr "系統資訊："
+
+#: data/fcitx5-diagnose.sh:817
+msgid "Desktop Environment:"
+msgstr "桌面環境："
+
+#: data/fcitx5-diagnose.sh:820
+msgid "Cannot determine desktop environment."
+msgstr "無法確認桌面環境。"
+
+#: data/fcitx5-diagnose.sh:822
+msgid "Desktop environment is ${1}."
+msgstr "桌面環境為 ${1}。"
+
+#: data/fcitx5-diagnose.sh:825
+msgid "XDG SESSION TYPE:"
+msgstr "XDG 會話類型："
+
+#: data/fcitx5-diagnose.sh:827
+msgid "Bash Version:"
+msgstr "Bash 版本："
+
+#: data/fcitx5-diagnose.sh:832
+msgid "Environment:"
+msgstr "環境："
+
+#: data/fcitx5-diagnose.sh:836
+msgid "Keyboard Layout:"
+msgstr "鍵盤配置："
+
+#: data/fcitx5-diagnose.sh:851
+msgid "Locale:"
+msgstr "地區設定："
+
+#: data/fcitx5-diagnose.sh:854
+msgid "All locales:"
+msgstr "全部可用 locale："
+
+#: data/fcitx5-diagnose.sh:856
+msgid "Current locale:"
+msgstr "目前地區設定："
+
+#: data/fcitx5-diagnose.sh:860
+msgid "Error occurs when running ${1}. Please check your locale settings."
+msgstr "執行 ${1} 時發生錯誤。請檢查您的地區設定。"
+
+#: data/fcitx5-diagnose.sh:868
+msgid "Directories:"
+msgstr "目錄："
+
+#: data/fcitx5-diagnose.sh:870
+msgid "Home:"
+msgstr "家目錄："
+
+#: data/fcitx5-diagnose.sh:874
+msgid "Environment variable ${1} is not set."
+msgstr "環境變數 ${1} 未設定。"
+
+#: data/fcitx5-diagnose.sh:878
+msgid "Environment variable ${1} is set to ${2}."
+msgstr "環境變數 ${1} 被設定為 ${2}。"
+
+#: data/fcitx5-diagnose.sh:882
+msgid "Current value of ${1} is ${2} (${3})."
+msgstr "${1} 目前的值為 ${2} (${3})。"
+
+#: data/fcitx5-diagnose.sh:886
+msgid "${1} Settings Directory:"
+msgstr "${1} 設定目錄："
+
+#: data/fcitx5-diagnose.sh:888
+msgid "Current ${1} settings directory is ${2} (${3})."
+msgstr "目前的 ${1} 設定目錄為 ${2} (${3})。"
+
+#: data/fcitx5-diagnose.sh:894
+msgid "Current user:"
+msgstr "目前使用者："
+
+#: data/fcitx5-diagnose.sh:895
+msgid "The script is run as ${1} (${2})."
+msgstr "此腳本以 ${1} (${2}) 執行。"
+
+#: data/fcitx5-diagnose.sh:900
+msgid "${1} Environment Variables:"
+msgstr "${1} 環境變數："
+
+#: data/fcitx5-diagnose.sh:906
+msgid "${1} is set to ${2}."
+msgstr "${1} 被設定為 ${2}。"
+
+#: data/fcitx5-diagnose.sh:909
+msgid "${1} is not set."
+msgstr "${1} 未設定。"
+
+#: data/fcitx5-diagnose.sh:916
+msgid "Running as root:"
+msgstr "以 root 執行："
+
+#: data/fcitx5-diagnose.sh:919
 msgid ""
-"Xim server name: \"${1}\" is different from that set in the environment "
-"variable: \"${2}\"."
-msgstr "Xim 服務名稱：「${1}」與環境變數設定的值「${2}」不同。"
+"You are probably using ${1} to run this script. This means the result of "
+"this script may not be accurate. See ${2} for more information."
+msgstr ""
+"您可能正以 ${1} 執行這個腳本。這表示此腳本的結果可能不準確。詳情請參照 ${2}。"
 
-#: data/script/fcitx-diagnose.sh:874
+#: data/fcitx5-diagnose.sh:921 data/fcitx5-diagnose.sh:927
+msgid "sudo environment variables"
+msgstr "sudo 的環境變數"
+
+#: data/fcitx5-diagnose.sh:924
 msgid ""
 "You are probably logging in as ${1} or using ${2} to run this script. This "
 "either means you have security problems or the result of this script may not "
@@ -3160,65 +2750,147 @@ msgstr ""
 "您可能正登入為 ${1} 或以 ${2} 執行這個腳本。這可能表示有安全問題或是此腳本的"
 "結果不準確。詳情請參照 ${3} 或 ${4}。"
 
-#: data/script/fcitx-diagnose.sh:869
+#: data/fcitx5-diagnose.sh:926
+msgid "Why is it bad to run as root"
+msgstr "以 root 執行是不好的原因"
+
+#: data/fcitx5-diagnose.sh:935
+msgid "Fcitx State:"
+msgstr "Fcitx 狀態："
+
+#: data/fcitx5-diagnose.sh:936
+msgid "executable:"
+msgstr "可執行檔："
+
+#: data/fcitx5-diagnose.sh:938
+msgid "Cannot find fcitx5 executable!"
+msgstr "找不到 fcitx5 可執行檔！"
+
+#: data/fcitx5-diagnose.sh:940
+msgid "Please check ${1} for how to install fcitx5."
+msgstr "如何安裝 fcitx5 請查閱 ${1}。"
+
+#: data/fcitx5-diagnose.sh:944
+msgid "Found ${1} at ${2}."
+msgstr "在 ${2} 找到了 ${1}。"
+
+#: data/fcitx5-diagnose.sh:946
+msgid "version:"
+msgstr "版本："
+
+#: data/fcitx5-diagnose.sh:949
+msgid "Fcitx version: ${1}"
+msgstr "Fcitx 版本：${1}"
+
+#: data/fcitx5-diagnose.sh:950
+msgid "process:"
+msgstr "處理程序："
+
+#: data/fcitx5-diagnose.sh:960
+msgid "${1} is not running."
+msgstr "${1} 未執行。"
+
+#: data/fcitx5-diagnose.sh:962
 msgid ""
-"You are probably using ${1} to run this script. This means the result of "
-"this script may not be accurate. See ${2} for more information."
+"Please check the Configure link of your distribution in ${1} for how to "
+"setup ${2} autostart."
+msgstr "請在 ${1} 檢查您的發行版的設定連結是如何設定 ${2}自動啟動。"
+
+#: data/fcitx5-diagnose.sh:967
+msgid "Found ${1} ${2} processes:"
+msgstr "找到 ${1} 個 ${2} 程序："
+
+#: data/fcitx5-diagnose.sh:969
+msgid "Found ${1} ${2} process:"
+msgstr "找到 ${1} 個 ${2} 程序："
+
+#: data/fcitx5-diagnose.sh:975
+msgid "Cannot connect to ${1} correctly."
+msgstr "無法正確連接 ${1}。"
+
+#: data/fcitx5-diagnose.sh:977
+msgid "${1} works properly."
+msgstr "${1} 運作正常。"
+
+#: data/fcitx5-diagnose.sh:983
+msgid "DBus interface:"
+msgstr "DBus 介面："
+
+#: data/fcitx5-diagnose.sh:986
+msgid "Using ${1} to check dbus."
+msgstr "使用 ${1}檢查 dbus。"
+
+#: data/fcitx5-diagnose.sh:991
+msgid "Owner of DBus name ${1} is ${2}."
+msgstr "DBus 名稱 ${1} 的擁有者是 ${2}。"
+
+#: data/fcitx5-diagnose.sh:995
+msgid "Cannot find DBus name ${1} owner."
+msgstr "找不到 DBus 名稱 ${1} 的擁有者。"
+
+#: data/fcitx5-diagnose.sh:999
+msgid "PID of DBus name ${1} owner is ${2}."
+msgstr "DBus 名稱 ${1} PID 的擁有者是 ${2}。"
+
+#: data/fcitx5-diagnose.sh:1003
+msgid "Cannot find pid of DBus name ${1} owner."
+msgstr "找不到 DBus 名稱 ${1} PID 的擁有者。"
+
+#: data/fcitx5-diagnose.sh:1007
+msgid "Debug information from dbus:"
+msgstr "來自 dbus 的除錯訊息："
+
+#: data/fcitx5-diagnose.sh:1011
+msgid "Unable to find a program to check dbus."
+msgstr "找不到程式檢查 dbus。"
+
+#: data/fcitx5-diagnose.sh:1021
+msgid "Environment variable ${1} is set to \"${2}\" correctly."
+msgstr "環境變數 ${1} 正確地設定為「${2}」。"
+
+#: data/fcitx5-diagnose.sh:1027
+msgid ""
+"Environment variable ${1} is \"${2}\" instead of \"${3}\". Please check if "
+"you have exported it incorrectly in any of your init files."
 msgstr ""
-"您可能正以 ${1} 執行這個腳本。這表示此腳本的結果可能不準確。詳情請參照 ${2}。"
+"環境變數 ${1} 的值為「${2}」而不是「${3}」。請檢查您是否在某個初始化檔中設定"
+"了錯誤的值。"
 
-#: data/script/fcitx-diagnose.sh:1140
-msgid "You are using xim in ${1} programs."
-msgstr "你在 ${1} 程式使用 xim。"
+#: data/fcitx5-diagnose.sh:1036
+msgid "XMODIFIERS is not set"
+msgstr "XMODIFIERS 未設定"
 
-#: data/script/fcitx-diagnose.sh:1578
-msgid "You don't have any input methods enabled."
-msgstr "你沒有啟用任何輸入法。"
+#: data/fcitx5-diagnose.sh:1049
+msgid "Cannot interpret XMODIFIERS: ${1}."
+msgstr "無法解析 XMODIFIERS：${1}。"
 
-#: data/script/fcitx-diagnose.sh:1590
+#: data/fcitx5-diagnose.sh:1057
+msgid "Xim Server Name from Environment variable is ${1}."
+msgstr "從環境變數中取得的 Xim 伺服器名稱為 ${1}。"
+
+#: data/fcitx5-diagnose.sh:1059
+msgid "XIM_SERVERS on root window:"
+msgstr "在根視窗的 XIM_SERVERS："
+
+#: data/fcitx5-diagnose.sh:1069
+msgid "Xim server name is the same with that set in the environment variable."
+msgstr "Xim 伺服器名稱與環境變數中設定的名稱相同。"
+
+#: data/fcitx5-diagnose.sh:1071
 msgid ""
-"You have a keyboard input method \"${1}\" correctly added as your default "
-"input method."
-msgstr "您使用鍵盤輸入法 ${1}，正確加入作為您的預設輸入法。"
+"Xim server name: \"${1}\" is different from that set in the environment "
+"variable: \"${2}\"."
+msgstr "xim 伺服器名稱：\"${1}\" 與環境變量中設置的不同：\"${2}\"。"
 
-#: data/script/fcitx-diagnose.sh:1145
-msgid "You may have trouble using fcitx in ${1} programs."
-msgstr "在 ${1} 程式使用 fcitx 你可能會遇到一些問題。"
+#: data/fcitx5-diagnose.sh:1075
+msgid "Cannot find xim_server on root window."
+msgstr "在 root 視窗找不到 xim_server。"
 
-#: data/script/fcitx-diagnose.sh:1584
-msgid ""
-"You only have one input method enabled, please add a keyboard input method "
-"as the first one and your main input method as the second one."
-msgstr ""
-"您只有啟用一個輸入法。請加入一個鍵盤輸入法作為第一個輸入法，以及將你主要的輸"
-"入法作為第二個輸入法。"
+#: data/fcitx5-diagnose.sh:1083
+msgid "XIM for Emacs:"
+msgstr "用於 Emacs 的 XIM："
 
-#: data/script/fcitx-diagnose.sh:1582
-msgid ""
-"You only have one keyboard input method enabled. You may want to add another "
-"input method to input other languages."
-msgstr "您只有啟用一個鍵盤輸入法。您可能會想加入其他的輸入法以輸入其他語言。"
-
-#: data/script/fcitx-configtool.sh:147
-msgid ""
-"You're currently running Fcitx with GUI, but fcitx-configtool couldn't be "
-"found, the package name is usually fcitx-config-gtk, fcitx-config-gtk3 or "
-"fcitx-configtool. Now it will open config file with default text editor."
-msgstr ""
-"您正在 GUI 下執行 Fcitx，但找不到 fcitx-configtool，該套件名稱通常為 fcitx-"
-"config-gtx、fcitx-config-gtk3 或 fcitx-configtool。現在將使用預設文字編輯器開"
-"啟設定檔。"
-
-#: data/script/fcitx-configtool.sh:144
-msgid ""
-"You're currently running KDE, but KCModule for fcitx couldn't be found, the "
-"package name of this KCModule is usually kcm-fcitx or kde-config-fcitx. Now "
-"it will open config file with default text editor."
-msgstr ""
-"您正在執行 KDE，但找不到 fcitx 的 KCModule，此 KCModule 的套件名稱通常為 kcm-"
-"fcitx 或 kde-config-fcitx。現在將使用預設文字編輯器開啟設定檔。"
-
-#: data/script/fcitx-diagnose.sh:1115
+#: data/fcitx5-diagnose.sh:1085
 msgid ""
 "Your LC_CTYPE is set to ${1} instead of one of zh, ja, ko. You may not be "
 "able to use input method in emacs because of an really old emacs bug that "
@@ -3227,7 +2899,11 @@ msgstr ""
 "您的 LC_CTYPE 設定為 ${1} 而不是 zh, ja, ko 其中之一。您可能無法在 Emacs 中使"
 "用輸入法，原因是上游多年來拒絕修復的一個古老 bug。"
 
-#: data/script/fcitx-diagnose.sh:1120
+#: data/fcitx5-diagnose.sh:1088
+msgid "XIM encoding:"
+msgstr "XIM 編碼："
+
+#: data/fcitx5-diagnose.sh:1090
 msgid ""
 "Your LC_CTYPE is set to ${1} whose encoding is not UTF-8. You may have "
 "trouble committing strings using XIM."
@@ -3235,68 +2911,259 @@ msgstr ""
 "您的 LC_CTYPE 設定為 ${1}，它的編碼不是 UTF-8。您可能會在使用 XIM 提交字串時"
 "遇到問題。"
 
-#: data/script/fcitx-diagnose.sh:1594
+#: data/fcitx5-diagnose.sh:1105
 msgid ""
-"Your first (default) input method is ${1} instead of a keyboard input "
-"method. You may have trouble deactivate fcitx."
+"It is OK to use ${1} built-in Wayland im module if your compositor fully "
+"supports text-input protocol used by ${1}."
 msgstr ""
-"您第一個（預設）輸入法使用 ${1} 代替鍵盤輸入法。您可能會有無法使用 fcitx 的問"
-"題。"
+"如果您的混成器完全支持 ${1}使用的 text-input 協議，您也可以使用 ${1} 內置的 "
+"Wayland 模塊。"
 
-#: src/im/pinyin/fcitx-pinyin.desc:8
-msgid "Zhongwenzhixing"
-msgstr "中文之星"
+#: data/fcitx5-diagnose.sh:1113
+msgid "You are using xim in ${1} programs."
+msgstr "您正在 ${1}程式中使用 xim。"
 
-#: src/im/pinyin/fcitx-pinyin.desc:6
-msgid "Ziguang"
-msgstr "紫光"
+#: data/fcitx5-diagnose.sh:1118
+msgid "You may have trouble using fcitx in ${1} programs."
+msgstr "您可能會在 ${1}程式中使用 fcitx 時遇到問題。"
 
-#: src/im/table/data/zrm.conf.in:3 src/im/pinyin/fcitx-pinyin.desc:4
-msgid "Ziranma"
-msgstr "自然碼"
+#: data/fcitx5-diagnose.sh:1149
+msgid "Qt IM module files:"
+msgstr "Qt IM 模組檔案："
 
-#: data/script/fcitx-diagnose.sh:886
-msgid "executable:"
-msgstr "可執行檔："
+#: data/fcitx5-diagnose.sh:1163 data/fcitx5-diagnose.sh:1168
+msgid "Found ${3} im module for ${2}: ${1}."
+msgstr "找到了 ${2} 的 ${3} 輸入法模組：${1}。"
 
-#: data/script/fcitx-diagnose.sh:706
-msgid "here"
-msgstr "在此"
+#: data/fcitx5-diagnose.sh:1176
+msgid "Found ${1} ${2} module: ${3}."
+msgstr "找到了 ${1} 的 ${2} 模組：${3}。"
 
-#: src/lib/fcitx/ime.c:1806
-msgid "min Num of Characters: "
-msgstr "分 字元數："
+#: data/fcitx5-diagnose.sh:1179
+msgid "Found unknown ${1} qt module: ${2}."
+msgstr "找到未知的 ${1} qt 模組：${2}。"
 
-#: src/lib/fcitx-config/fcitx-config.c:1200
-#, c-format
-msgid "no default option for %s/%s"
-msgstr "選項 %s/%s 沒有預設選項"
+#: data/fcitx5-diagnose.sh:1184
+msgid ""
+"Following error may not be accurate because guessing Qt version from path "
+"depends on how your distribution packages Qt. It is not a critical error if "
+"you do not use any Qt application with certain version of Qt or you are "
+"using text-input support by Qt under Wayland."
+msgstr ""
+"下列錯誤也許並不準確，因為對 Qt 版本的猜測取決於發行版如何打包 Qt。如果您不使"
+"用任何對應版本的 Qt 應用程式，或者您在 Wayland 下使用 Qt 的 text-input 支援，"
+"那麼下列錯誤不是嚴重問題。"
 
-#: src/ui/cairostuff/font.c:121
-msgid "no valid font."
-msgstr "無可用的字型"
+#: data/fcitx5-diagnose.sh:1188 data/fcitx5-diagnose.sh:1193
+#: data/fcitx5-diagnose.sh:1198
+msgid "Cannot find ${1} input method module for ${2}."
+msgstr "找不到 ${2} 的 ${1} 輸入法模組。"
 
-#: data/script/fcitx-diagnose.sh:900
-msgid "process:"
-msgstr "程序："
+#: data/fcitx5-diagnose.sh:1261
+msgid "Gtk ${1} immodule file ${2} does not exist."
+msgstr "Gtk ${1} 輸入法模組檔案 ${2} 不存在。"
 
-#: src/lib/fcitx/instance.c:531
-msgid "pthread mutex init failed"
-msgstr "pthread mutex 初始化失敗"
+#: data/fcitx5-diagnose.sh:1267
+msgid "All found Gtk ${1} immodule files exist."
+msgstr "所有找到的 gtk ${1} 輸入法模組檔案皆存在。"
 
-#: data/script/fcitx-diagnose.sh:871 data/script/fcitx-diagnose.sh:877
-msgid "sudo environment variables"
-msgstr "sudo 環境變數"
+#: data/fcitx5-diagnose.sh:1300
+msgid "Found ${3} for gtk ${1} at ${2}."
+msgstr "在 ${2} 找到 gtk ${1} 的 ${3}。"
 
-#: data/script/fcitx-diagnose.sh:896
-msgid "version:"
-msgstr "版本："
+#: data/fcitx5-diagnose.sh:1305 data/fcitx5-diagnose.sh:1389
+msgid "Version Line:"
+msgstr "版本行："
 
-#: src/module/xkb/fcitx-xkb.desc:15
-msgid "xmodmap command"
-msgstr "xmodmap 指令"
+#: data/fcitx5-diagnose.sh:1308
+msgid "Found ${2} for unknown gtk version at ${1}."
+msgstr "在 ${1} 找到未知 gtk 版本的 ${2}。"
 
-#: src/ui/cairostuff/font.c:119
-#, c-format
-msgid "your current font is: %s"
-msgstr "目前使用的字型：%s"
+#: data/fcitx5-diagnose.sh:1316 data/fcitx5-diagnose.sh:1400
+msgid "Found ${1} im modules for gtk ${2}."
+msgstr "找到了 gtk ${2} 的 ${1} 輸入法模組。"
+
+#: data/fcitx5-diagnose.sh:1322
+msgid "Failed to find ${1} in the output of ${2}"
+msgstr "無法在 ${2} 的輸出中找到 ${1}。"
+
+#: data/fcitx5-diagnose.sh:1328
+msgid "Cannot find ${2} for gtk ${1}"
+msgstr "找不到 gtk ${1} 的 ${2}"
+
+#: data/fcitx5-diagnose.sh:1334
+msgid "Cannot find ${1} im module for gtk ${2}."
+msgstr "找不到 gtk ${2} 的 ${1} 輸入法模組。"
+
+#: data/fcitx5-diagnose.sh:1385
+msgid "Found immodules cache for gtk ${1} at ${2}."
+msgstr "在 ${2} 找到 gtk ${1} 的輸入法模組快取。"
+
+#: data/fcitx5-diagnose.sh:1393
+msgid "Found immodule cache for unknown gtk version at ${1}."
+msgstr "在 ${1} 找到未知 gtk 版本的輸入法模組快取。"
+
+#: data/fcitx5-diagnose.sh:1406
+msgid "Failed to find ${1} in immodule cache at ${2}"
+msgstr "無法在 ${2} 的輸入法模組快取中找到 ${1}"
+
+#: data/fcitx5-diagnose.sh:1412
+msgid "Cannot find immodules cache for gtk ${1}"
+msgstr "找不到 gtk ${1} 的輸入法模組快取"
+
+#: data/fcitx5-diagnose.sh:1417
+msgid "Cannot find ${1} im module for gtk ${2} in cache."
+msgstr "在快取中找不到 gtk ${2} 的 ${1} 輸入法模組。"
+
+#: data/fcitx5-diagnose.sh:1445
+msgid "Gtk IM module cache:"
+msgstr "Gtk 輸入法模組快取："
+
+#: data/fcitx5-diagnose.sh:1450
+msgid "Gtk IM module files:"
+msgstr "Gtk 輸入法模組檔案："
+
+#: data/fcitx5-diagnose.sh:1464
+msgid "Fcitx Addons:"
+msgstr "Fcitx 附加元件："
+
+#: data/fcitx5-diagnose.sh:1465
+msgid "Addon Config Dir:"
+msgstr "附加元件設定目錄："
+
+#: data/fcitx5-diagnose.sh:1484
+msgid "Cannot find ${1} addon config directory."
+msgstr "找不到附加元件 ${1} 設定目錄。"
+
+#: data/fcitx5-diagnose.sh:1487
+msgid "Found ${1} addon config directory: ${2}."
+msgstr "找到 ${1} 附加元件設定目錄：${2}。"
+
+#: data/fcitx5-diagnose.sh:1493
+msgid "Addon List:"
+msgstr "附加元件清單："
+
+#: data/fcitx5-diagnose.sh:1499
+msgid "Invalid addon config file ${1}."
+msgstr "不正確的附加元件設定檔：${1}。"
+
+#: data/fcitx5-diagnose.sh:1531
+msgid "Found ${1} enabled addons:"
+msgstr "找到 ${1} 個啟用的附加元件："
+
+#: data/fcitx5-diagnose.sh:1540
+msgid "Found ${1} disabled addons:"
+msgstr "找到 ${1} 個停用的附加元件："
+
+#: data/fcitx5-diagnose.sh:1550
+msgid "Addon Libraries:"
+msgstr "附加元件函式庫："
+
+#: data/fcitx5-diagnose.sh:1558
+msgid "Cannot find file ${1} of addon ${2}."
+msgstr "找不到附加元件 ${2} 的檔案 ${1}。"
+
+#: data/fcitx5-diagnose.sh:1568
+msgid "Cannot find following required libraries for ${1} of addon ${2}."
+msgstr "找不到附加元件 ${2} 的 ${1} 所需之以下函式庫。"
+
+#: data/fcitx5-diagnose.sh:1576
+msgid "All libraries for all addons are found."
+msgstr "找到了所有附加元件的函式庫。"
+
+#: data/fcitx5-diagnose.sh:1577
+msgid "User Interface:"
+msgstr "使用者介面："
+
+#: data/fcitx5-diagnose.sh:1579
+msgid "Cannot find enabled ${1} user interface!"
+msgstr "找不到啟用的 ${1} 使用者介面！"
+
+#: data/fcitx5-diagnose.sh:1581
+msgid "Found ${1} enabled user interface addons:"
+msgstr "找到 ${1} 個啟用的使用者介面附加元件："
+
+#: data/fcitx5-diagnose.sh:1590
+msgid "Kimpanel process:"
+msgstr "Kimpanel 程序："
+
+#: data/fcitx5-diagnose.sh:1598
+msgid ""
+"Cannot find kimpanel dbus interface or enabled non-kimpanel user interface."
+msgstr "找不到 kimpanel dbus 介面或非 kimpanel 使用者介面。"
+
+#: data/fcitx5-diagnose.sh:1604
+msgid "Input Methods:"
+msgstr "輸入法："
+
+#: data/fcitx5-diagnose.sh:1684
+msgid "Frontends setup:"
+msgstr "前端設定："
+
+#: data/fcitx5-diagnose.sh:1685
+#, sh-format
+msgid ""
+"The environment variable checked by this script only shows the environment "
+"under current shell. It is still possible that you did not set the "
+"environment to the whole graphic desktop session. You may inspect the actual "
+"environment variable of a certain process by using `xargs -0 -L1 /proc/$PID/"
+"environ` for a certain process that you find not working."
+msgstr ""
+"本腳本所檢查之環境變數僅包含目前殼層的環境。仍可能出現您並未將環境套用至整個"
+"圖形桌面。您可以對某個無法正常工作的行程執行 `xargs -0 -L1 /proc/$PID/"
+"environ` 以檢查其實際環境變數。"
+
+#: data/fcitx5-diagnose.sh:1692
+msgid "Configuration:"
+msgstr "設定："
+
+#: data/fcitx5-diagnose.sh:1698
+msgid "Log:"
+msgstr "日誌："
+
+#: data/fcitx5-diagnose.sh:1703
+msgid ""
+"Warning: the output of fcitx5-diagnose contains sensitive information, "
+"including the distribution name, kernel version, name of currently running "
+"programs, etc."
+msgstr ""
+"警告：fcitx5-diagnose 輸出包含敏感訊息，包括發行版名稱、內核版本、正在執行程"
+"式的名稱... 等。"
+
+#: data/fcitx5-diagnose.sh:1704
+msgid ""
+"Though such information can be helpful to developers for diagnostic purpose, "
+"please double check and remove as necessary before posting it online "
+"publicly."
+msgstr ""
+"儘管這些訊息對開發人員的診斷有幫助，但在公開發佈到網上之前，請仔細檢查並根據"
+"需要刪除信息。"
+
+#: data/fcitx5-configtool.sh:138
+msgid ""
+"You're currently running KDE, but the configuration tool for fcitx5 couldn't "
+"be found. The package name of the configuration tool is usually kcm-fcitx5, "
+"kde-config-fcitx5, or fcitx5-configtool. Now it will open the configuration "
+"directory."
+msgstr ""
+"您正在使用 KDE，但是 fcitx5 的配置工具未被找到。對應的軟體包名稱通常是 kcm-"
+"fcitx5、kde-config-fcitx5 或 fcitx5-configtool。現在將打開配置目錄。"
+
+#: data/fcitx5-configtool.sh:141
+msgid ""
+"You're currently running UKUI desktop environment, but the configuration "
+"tool for fcitx5 couldn't be found. The package name of the configuration "
+"tool is usually ukui-control-center, or fcitx5-configtool. Now it will open "
+"the configuration directory."
+msgstr ""
+"您正在使用 UKUI，但是 fcitx5 的配置工具未被找到。對應的軟體包名稱通常是 ukui-"
+"control-center 或者 fcitx5-configtool。現在將打開配置目錄。"
+
+#: data/fcitx5-configtool.sh:144
+msgid ""
+"You're currently running Fcitx5 with GUI, but fcitx5-config-qt couldn't be "
+"found. The package name of the configuration tool is usually fcitx5-"
+"configtool. Now it will open the configuration directory."
+msgstr ""
+"您正在圖形界面下運行 Fcitx 5，但是 fcitx5-config-qt 未被找到。該軟體包的名稱"
+"通常為 fcitx5-configtool。現在將打開配置目錄。"

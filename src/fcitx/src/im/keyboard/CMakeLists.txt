@@ -1,24 +1,13 @@
-include_directories (
-  ${LIBINTL_INCLUDE_DIR}
-  ${LIBICONV_INCLUDE_DIR}
-  )
-set(FCITX_KEYBOARD_LINK_LIBS ${LIBICONV_LIBRARIES})
-if(ENABLE_XKB)
-  include_directories(${LIBXML2_INCLUDE_DIR})
-  set(FCITX_KEYBOARD_LINK_LIBS ${FCITX_KEYBOARD_LINK_LIBS} ${LIBXML2_LIBRARIES})
+add_library(keyboard STATIC keyboard.cpp isocodes.cpp xkbrules.cpp xmlparser.cpp longpress.cpp compose.cpp)
+target_link_libraries(keyboard Fcitx5::Core Expat::Expat LibIntl::LibIntl Fcitx5::Module::Spell Fcitx5::Module::Notifications XKBCommon::XKBCommon Fcitx5::Module::QuickPhrase nlohmann_json::nlohmann_json)
+if (ENABLE_X11)
+    target_link_libraries(keyboard Fcitx5::Module::XCB)
 endif()
-
-set(FCITX_KEYBOARD_SOURCES
-  keyboard.c
-  keyboardconfig.c
-  )
-
-if(ENABLE_XKB)
-  set(FCITX_KEYBOARD_SOURCES ${FCITX_KEYBOARD_SOURCES} isocodes.c)
-  set(FCITX_KEYBOARD_LINK_LIBS ${FCITX_KEYBOARD_LINK_LIBS} PkgConfig::JsonC)
+if (TARGET Fcitx5::Module::Emoji)
+    target_link_libraries(keyboard Fcitx5::Module::Emoji)
 endif()
-
-fcitx_add_addon_full(keyboard DESC
-  SOURCES ${FCITX_KEYBOARD_SOURCES}
-  LINK_LIBS ${FCITX_KEYBOARD_LINK_LIBS} XKBCommon::XKBCommon
-  EXTRA_PO isocodes.c isocodes.h keyboard.h)
+configure_file(keyboard.conf.in.in keyboard.conf.in @ONLY)
+fcitx5_translate_desktop_file(${CMAKE_CURRENT_BINARY_DIR}/keyboard.conf.in keyboard.conf)
+install(FILES "${CMAKE_CURRENT_BINARY_DIR}/keyboard.conf" DESTINATION "${FCITX_INSTALL_PKGDATADIR}/addon"
+        COMPONENT config)
+fcitx5_export_module(Keyboard TARGET keyboard BUILD_INCLUDE_DIRECTORIES "${CMAKE_CURRENT_SOURCE_DIR}" HEADERS keyboard_public.h)

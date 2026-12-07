@@ -9,20 +9,15 @@
 # present in libc. Must have more robust system for release, where Gettext
 # functionality can also reside in standalone Gettext library, or the one
 # embedded within kdelibs (cf. gettext.m4 from Gettext source).
-
+#
 # Copyright (c) 2006, Chusslove Illich, <caslav.ilic@gmx.net>
 # Copyright (c) 2007, Alexander Neundorf, <neundorf@kde.org>
+# Copyright (c) 2016, Xuetian Weng <wengxt@gmail.com>
 #
 # Redistribution and use is allowed according to the terms of the BSD license.
 # For details see the accompanying COPYING-CMAKE-SCRIPTS file.
 
-if(PTHREAD_INCLUDE_DIR AND PTHREAD_LIB_FOUND)
-  set(Pthread_FIND_QUIETLY TRUE)
-endif(PTHREAD_INCLUDE_DIR AND PTHREAD_LIB_FOUND)
-
-find_path(PTHREAD_INCLUDE_DIR pthread.h)
-
-set(PTHREAD_LIB_FOUND FALSE)
+find_path(PTHREAD_INCLUDE_DIR NAMES pthread.h)
 
 if(PTHREAD_INCLUDE_DIR)
   include(CheckFunctionExists)
@@ -41,6 +36,24 @@ if(PTHREAD_INCLUDE_DIR)
 endif(PTHREAD_INCLUDE_DIR)
 
 include(FindPackageHandleStandardArgs)
-find_package_handle_standard_args(Pthread  DEFAULT_MSG  PTHREAD_INCLUDE_DIR  PTHREAD_LIB_FOUND)
+find_package_handle_standard_args(Pthread
+    FOUND_VAR
+        PTHREAD_FOUND
+    REQUIRED_VARS
+        PTHREAD_INCLUDE_DIR  PTHREAD_LIB_FOUND
+)
+
+if(PTHREAD_FOUND AND NOT TARGET Pthread::Pthread)
+    if (PTHREAD_LIBRARIES)
+        add_library(Pthread::Pthread UNKNOWN IMPORTED)
+        set_target_properties(Pthread::Pthread PROPERTIES
+            IMPORTED_LOCATION "${PTHREAD_LIBRARIES}")
+    else()
+        add_library(Pthread::Pthread INTERFACE IMPORTED )
+    endif()
+    set_target_properties(Pthread::Pthread PROPERTIES
+        INTERFACE_INCLUDE_DIRECTORIES "${PTHREAD_INCLUDE_DIR}"
+    )
+endif()
 
 mark_as_advanced(PTHREAD_INCLUDE_DIR  PTHREAD_LIBRARIES  PTHREAD_LIBC_HAS_PTHREAD_CREATE  PTHREAD_LIB_FOUND)

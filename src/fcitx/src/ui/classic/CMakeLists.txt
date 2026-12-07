@@ -1,60 +1,61 @@
-set(FCITX_CLASSIC_UI_LINK_LIBS)
-if(_ENABLE_CAIRO)
-  include_directories(${CAIRO_XLIB_INCLUDE_DIRS})
-  link_directories(${CAIRO_XLIB_LIBRARY_DIRS})
-  set(FCITX_CLASSIC_UI_LINK_LIBS ${FCITX_CLASSIC_UI_LINK_LIBS} ${X11_Xext_LIB}
-    ${X11_LIBRARIES} ${CAIRO_XLIB_LIBRARIES})
-  if(_ENABLE_PANGO)
-    include_directories(${PANGOCAIRO_INCLUDE_DIRS})
-    link_directories(${PANGOCAIRO_LIBRARY_DIRS})
-    set(FCITX_CLASSIC_UI_LINK_LIBS ${FCITX_CLASSIC_UI_LINK_LIBS}
-      ${PANGOCAIRO_LIBRARIES})
-  else()
-    include_directories(${FONTCONFIG_INCLUDE_DIRS})
-    link_directories(${FONTCONFIG_LIBRARY_DIRS})
-    set(FCITX_CLASSIC_UI_LINK_LIBS ${FCITX_CLASSIC_UI_LINK_LIBS}
-      ${FONTCONFIG_LIBRARIES})
-  endif()
-  include_directories(${X11_Xshape_INCLUDE_PATH})
-  add_custom_target(installer-desktopfile ALL
-    DEPENDS "${CMAKE_CURRENT_BINARY_DIR}/fcitx-skin-installer.desktop")
+if (ENABLE_X11 OR WAYLAND_FOUND)
 
-  install(FILES fcitx-skin-installer.sh RENAME fcitx-skin-installer
-    DESTINATION "${bindir}"
-    PERMISSIONS OWNER_READ OWNER_WRITE OWNER_EXECUTE
-    GROUP_READ GROUP_EXECUTE WORLD_READ WORLD_EXECUTE)
-  fcitx_translate_add_apply_source(
-    "fcitx-skin-installer.desktop.in"
-    "${CMAKE_CURRENT_BINARY_DIR}/fcitx-skin-installer.desktop")
-  install(FILES "${CMAKE_CURRENT_BINARY_DIR}/fcitx-skin-installer.desktop"
-    DESTINATION share/applications/)
-  install(FILES x-fskin.xml DESTINATION share/mime/packages/)
-  set(classicui_noinstall)
+add_subdirectory(themes)
+
+set(CLASSICUI_SRCS)
+set(CLASSICUI_LIBS)
+if (WAYLAND_FOUND)
+    set(CLASSICUI_SRCS ${CLASSICUI_SRCS}
+        waylandui.cpp waylandwindow.cpp waylandshmwindow.cpp
+        waylandpointer.cpp buffer.cpp waylandinputwindow.cpp waylandcandidatemenu.cpp
+        waylandcursor.cpp waylandcursortheme.cpp)
+    set(CLASSICUI_LIBS ${CLASSICUI_LIBS}
+        Fcitx5::Module::Wayland Fcitx5::Module::WaylandIM Wayland::Client Fcitx5::Wayland::Core
+        Wayland::Cursor
+        Fcitx5::Wayland::InputMethod Fcitx5::Wayland::InputMethodV2
+        Fcitx5::Wayland::ExtBackgroundEffect
+        Fcitx5::Wayland::FractionalScale Fcitx5::Wayland::Viewporter
+        Fcitx5::Wayland::CursorShape)
 else()
-  set(classicui_noinstall NO_INSTALL)
 endif()
 
-set(FCITX_CLASSIC_UI_SOURCES
-  ../cairostuff/font.c
-  ../cairostuff/cairostuff.c
-  classicui.c
-  classicuiconfig.c
-  XlibWindow.c
-  InputWindow.c
-  MainWindow.c
-  MenuWindow.c
-  TrayWindow.c
-  tray.c
-  skinconfig.c
-  skin.c
-  )
+if (ENABLE_X11)
+    set(CLASSICUI_SRCS ${CLASSICUI_SRCS}
+        xcbui.cpp xcbwindow.cpp xcbtraywindow.cpp xcbinputwindow.cpp
+        xcbcandidatemenu.cpp xcbmenu.cpp)
+    set(CLASSICUI_LIBS ${CLASSICUI_LIBS} PkgConfig::CairoXCB Fcitx5::Module::XCB
+        XCB::AUX XCB::ICCCM XCB::XINERAMA XCB::RANDR XCB::EWMH)
+endif()
 
-fcitx_add_addon_full(classic-ui DESC SCAN SCAN_PRIV ${classicui_noinstall}
-  HEADER_DIR classicui
-  FXADDON_SRC fcitx-classicui.fxaddon
-  FXADDON_GEN fcitx-classicui.h
-  SOURCES ${FCITX_CLASSIC_UI_SOURCES}
-  HEADERS classicuiinterface.h
-  LINK_LIBS ${FCITX_CLASSIC_UI_LINK_LIBS}
-  EXTRA_DESC skin.desc
-  EXTRA_PO fcitx-skin-installer.desktop.in fcitx-skin-installer.sh)
+if (ENABLE_DBUS)
+    set(CLASSICUI_SRCS ${CLASSICUI_SRCS} portalsettingmonitor.cpp)
+    set(CLASSICUI_LIBS ${CLASSICUI_LIBS} Fcitx5::Module::DBus)
+endif()
+
+add_fcitx5_addon(classicui
+    classicui.cpp window.cpp theme.cpp inputwindow.cpp candidatemenu.cpp candidatemenulayout.cpp
+    plasmathemewatchdog.cpp colorhelper.cpp ${CLASSICUI_SRCS}
+    )
+
+if (ENABLE_X11)
+target_compile_definitions(classicui PRIVATE -DFCITX_XCB_EWMH)
+endif()
+
+target_link_libraries(classicui
+    Fcitx5::Core
+    PkgConfig::Cairo PkgConfig::Pango
+    PkgConfig::GdkPixbuf PkgConfig::Rsvg PkgConfig::GioUnix
+    Fcitx5::Module::NotificationItem
+    ${YOGA_TARGET}
+    ${CLASSICUI_LIBS}
+   )
+
+install(TARGETS classicui DESTINATION "${FCITX_INSTALL_ADDONDIR}")
+configure_file(classicui.conf.in.in classicui.conf.in @ONLY)
+fcitx5_translate_desktop_file(${CMAKE_CURRENT_BINARY_DIR}/classicui.conf.in classicui.conf)
+install(FILES "${CMAKE_CURRENT_BINARY_DIR}/classicui.conf" DESTINATION "${FCITX_INSTALL_PKGDATADIR}/addon"
+        COMPONENT config)
+
+endif()
+
+fcitx5_export_module(ClassicUI TARGET classicui BUILD_INCLUDE_DIRECTORIES "${CMAKE_CURRENT_SOURCE_DIR}" HEADERS classicui_public.h)

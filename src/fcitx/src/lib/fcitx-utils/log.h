@@ -1,124 +1,350 @@
-/***************************************************************************
- *   Copyright (C) 2010~2010 by CSSlayer                                   *
- *   wengxt@gmail.com                                                      *
- *                                                                         *
- *   This program is free software; you can redistribute it and/or modify  *
- *   it under the terms of the GNU General Public License as published by  *
- *   the Free Software Foundation; either version 2 of the License, or     *
- *   (at your option) any later version.                                   *
- *                                                                         *
- *   This program is distributed in the hope that it will be useful,       *
- *   but WITHOUT ANY WARRANTY; without even the implied warranty of        *
- *   MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the         *
- *   GNU General Public License for more details.                          *
- *                                                                         *
- *   You should have received a copy of the GNU General Public License     *
- *   along with this program; if not, write to the                         *
- *   Free Software Foundation, Inc.,                                       *
- *   51 Franklin St, Fifth Floor, Boston, MA 02110-1301, USA.              *
- ***************************************************************************/
-
-/**
- * @addtogroup FcitxUtils
- * @{
- */
-
-/**
- * @file log.h
+/*
+ * SPDX-FileCopyrightText: 2017-2017 CSSlayer <wengxt@gmail.com>
  *
- * Fcitx provides a simply log function in order to record usually message for developers.
- *
- * A common use case for log function will like this:
- *
- * @code
- * FcitxLog(INFO, "Log for %s", str);
- * @endcode
- *
- * FcitxLog uses printf style argument, please make sure you don't use format string with some
- * unsafe string, for example, contains percent symbol.
+ * SPDX-License-Identifier: LGPL-2.1-or-later
  *
  */
-#ifndef _FCITX_LOG_H_
-#define _FCITX_LOG_H_
+#ifndef _FCITX_UTILS_LOG_H_
+#define _FCITX_UTILS_LOG_H_
 
-#include <stddef.h>
-#include <stdarg.h>
+/// \addtogroup FcitxUtils
+/// \{
+/// \file
+/// \brief Log utilities.
 
-#ifdef __cplusplus
-extern "C" {
-#endif
+#include <iostream>
+#include <list>
+#include <map>
+#include <memory>
+#include <optional>
+#include <set>
+#include <string>
+#include <tuple>
+#include <type_traits>
+#include <unordered_map>
+#include <unordered_set>
+#include <utility>
+#include <vector>
+#include <fcitx-utils/fcitxutils_export.h>
+#include <fcitx-utils/fs.h>
+#include <fcitx-utils/key.h>
+#include <fcitx-utils/macros.h>
+#include <fcitx-utils/metastring.h>
+#include <fcitx-utils/misc.h>
+#include <fcitx-utils/tuplehelpers.h>
+#include <source_location> // IWYU pragma: keep
+#include <span>
 
+namespace fcitx {
+
+/// \brief LogLevel from high to low.
+enum LogLevel : int {
+    NoLog = 0,
+    /// Fatal will always abort regardless of log or not.
+    Fatal = 1,
+    Error = 2,
+    Warn = 3,
+    Info = 4,
+    Debug = 5,
+    LastLogLevel = Debug
+};
+
+#define FCITX_SIMPLE_LOG(TYPE)                                                 \
+    inline LogMessageBuilder &operator<<(TYPE v) {                             \
+        out_ << v;                                                             \
+        return *this;                                                          \
+    }
+
+class LogCategoryPrivate;
+class FCITXUTILS_EXPORT LogCategory {
+public:
+    LogCategory(const char *name, LogLevel level = LogLevel::Info);
+    ~LogCategory();
+
+    LogLevel logLevel() const;
+    bool checkLogLevel(LogLevel l) const;
+    void setLogLevel(LogLevel l);
+    void setLogLevel(std::underlying_type_t<LogLevel> l);
+    void resetLogLevel();
+    const std::string &name() const;
+
+    // Helper function
+    bool fatalWrapper(LogLevel l) const;
+    static bool fatalWrapper2(LogLevel l);
+
+private:
+    FCITX_DECLARE_PRIVATE(LogCategory);
+    std::unique_ptr<LogCategoryPrivate> d_ptr;
+};
+
+class FCITXUTILS_EXPORT Log {
+public:
+    static const LogCategory &defaultCategory();
+    static void setLogRule(const std::string &rule);
     /**
-     * @brief ErrorLevel, DEBUG will not be printed if -DENABLE_DEBUG=On is not specified while compiling
-     **/
-    typedef enum _FcitxLogLevel
-    {
-        FCITX_DEBUG = 0,
-        FCITX_ERROR = 1,
-        FCITX_INFO = 2,
-        FCITX_FATAL = 3,
-        FCITX_WARNING = 4,
-        FCITX_NONE = 5
-    } FcitxLogLevel, ErrorLevel;
-
-/**
- * a convenient macro for log, it will automatically printed current file and code line number.
- */
-#define FcitxLog(e, fmt...) FcitxLogFunc(FCITX_##e, __FILE__, __LINE__, fmt)
-
+     * @brief set the global log stream to be used by default.
+     *
+     * This function is not thread safe.
+     * Please ensure there is no other thread using it at the same time.
+     * By default is std::cerr. When you pass a stream into it, you need to
+     * ensure it out-live the last call to the function. You may reset it to
+     * std::cerr when you don't want to keep the old stream anymore.
+     *
+     * @param stream
+     * @since 5.0.6
+     */
+    static void setLogStream(std::ostream &stream);
     /**
-     * print a log string to stderr, should use FcitxLog instead of this function
+     * @brief Return the default log stream to be used.
      *
-     * @param level log level
-     * @param filename current filename
-     * @param line line number
-     * @param fmt printf fmt
-     * @param  ...
-     * @return void
-     **/
-    void FcitxLogFunc(FcitxLogLevel level, const char* filename,
-                      const int line, const char* fmt, ...);
+     * @return std::ostream&
+     * @since 5.0.6
+     */
+    static std::ostream &logStream();
+};
 
-    /**
-     * print a log string to stderr, may used to hook into other log system.
-     *
-     * @param level log level
-     * @param filename current filename
-     * @param line line number
-     * @param fmt printf fmt
-     * @param ap va_list
-     * @return void
-     *
-     * @since 4.2.7
-     **/
-    void FcitxLogFuncV(FcitxLogLevel e, const char* filename, const int line,
-                       const char* fmt, va_list ap);
+class FCITXUTILS_EXPORT LogMessageBuilder {
+public:
+    LogMessageBuilder(std::ostream &out, LogLevel l, const char *filename,
+                      int lineNumber);
+    ~LogMessageBuilder();
 
-    /**
-     * set log level
-     *
-     * @param e log level
-     * @return void
-     *
-     * @since 4.2.7
-     **/
-    void FcitxLogSetLevel(FcitxLogLevel e);
+    LogMessageBuilder &self() { return *this; }
 
-    /**
-     * get log level
-     *
-     * @return FcitxLogLevel
-     **/
-    FcitxLogLevel FcitxLogGetLevel();
+    LogMessageBuilder &operator<<(const std::string &s) {
+        *this << s.c_str();
+        return *this;
+    }
 
-#ifdef __cplusplus
-}
-#endif
+    LogMessageBuilder &operator<<(const Key &key) {
+        out_ << "Key(" << key.toString()
+             << " states=" << key.states().toInteger() << ")";
+        return *this;
+    }
 
-#endif
+    FCITX_SIMPLE_LOG(char)
+    FCITX_SIMPLE_LOG(bool)
+    FCITX_SIMPLE_LOG(signed short)
+    FCITX_SIMPLE_LOG(unsigned short)
+    FCITX_SIMPLE_LOG(signed int)
+    FCITX_SIMPLE_LOG(unsigned int)
+    FCITX_SIMPLE_LOG(signed long)
+    FCITX_SIMPLE_LOG(unsigned long)
+    FCITX_SIMPLE_LOG(float)
+    FCITX_SIMPLE_LOG(double)
+    FCITX_SIMPLE_LOG(char *)
+    FCITX_SIMPLE_LOG(const char *)
+    FCITX_SIMPLE_LOG(const void *)
+    FCITX_SIMPLE_LOG(long double)
+    FCITX_SIMPLE_LOG(signed long long)
+    FCITX_SIMPLE_LOG(unsigned long long)
 
-/**
- * @}
- */
+    // For some random type, use ostream.
+    template <typename T>
+    FCITX_SIMPLE_LOG(T)
 
-// kate: indent-mode cstyle; space-indent on; indent-width 0;
+    template <typename T>
+    LogMessageBuilder &operator<<(const std::optional<T> &opt) {
+        *this << "optional(has_value=" << opt.has_value() << " ";
+        if (opt.has_value()) {
+            *this << *opt;
+        }
+        *this << ")";
+        return *this;
+    }
+
+    template <typename T>
+    LogMessageBuilder &operator<<(const std::unique_ptr<T> &ptr) {
+        *this << "unique_ptr(" << ptr.get() << ")";
+        return *this;
+    }
+
+    template <typename T>
+    LogMessageBuilder &operator<<(const std::vector<T> &vec) {
+        *this << "[";
+        printRange(vec.begin(), vec.end());
+        *this << "]";
+        return *this;
+    }
+
+    template <typename T>
+    LogMessageBuilder &operator<<(const std::span<T> &vec) {
+        *this << "span[";
+        printRange(vec.begin(), vec.end());
+        *this << "]";
+        return *this;
+    }
+
+    template <typename T>
+    LogMessageBuilder &operator<<(const std::list<T> &lst) {
+        *this << "list[";
+        printRange(lst.begin(), lst.end());
+        *this << "]";
+        return *this;
+    }
+
+    template <typename K, typename V>
+    LogMessageBuilder &operator<<(const std::pair<K, V> &pair) {
+        *this << "(" << pair.first << ", " << pair.second << ")";
+        return *this;
+    }
+
+    template <typename... Args>
+    LogMessageBuilder &operator<<(const std::tuple<Args...> &tuple) {
+        typename MakeSequence<sizeof...(Args)>::type a;
+        *this << "(";
+        printWithIndices(a, tuple);
+        *this << ")";
+        return *this;
+    }
+
+    template <typename K, typename V>
+    LogMessageBuilder &operator<<(const std::unordered_map<K, V> &vec) {
+        *this << "{";
+        printRange(vec.begin(), vec.end());
+        *this << "}";
+        return *this;
+    }
+
+    template <typename V>
+    LogMessageBuilder &operator<<(const std::unordered_set<V> &vec) {
+        *this << "{";
+        printRange(vec.begin(), vec.end());
+        *this << "}";
+        return *this;
+    }
+
+    template <typename K, typename V>
+    LogMessageBuilder &operator<<(const std::map<K, V> &vec) {
+        *this << "{";
+        printRange(vec.begin(), vec.end());
+        *this << "}";
+        return *this;
+    }
+
+    template <typename V>
+    LogMessageBuilder &operator<<(const std::set<V> &vec) {
+        *this << "{";
+        printRange(vec.begin(), vec.end());
+        *this << "}";
+        return *this;
+    }
+
+    template <typename K, typename V>
+    LogMessageBuilder &operator<<(const std::multimap<K, V> &vec) {
+        *this << "{";
+        printRange(vec.begin(), vec.end());
+        *this << "}";
+        return *this;
+    }
+
+    template <typename V>
+    LogMessageBuilder &operator<<(const std::multiset<V> &vec) {
+        *this << "{";
+        printRange(vec.begin(), vec.end());
+        *this << "}";
+        return *this;
+    }
+
+    template <typename K, typename V>
+    LogMessageBuilder &operator<<(const std::unordered_multimap<K, V> &vec) {
+        *this << "{";
+        printRange(vec.begin(), vec.end());
+        *this << "}";
+        return *this;
+    }
+
+    template <typename V>
+    LogMessageBuilder &operator<<(const std::unordered_multiset<V> &vec) {
+        *this << "{";
+        printRange(vec.begin(), vec.end());
+        *this << "}";
+        return *this;
+    }
+
+private:
+    template <typename Iterator>
+    void printRange(Iterator begin, Iterator end) {
+        bool first = true;
+        for (auto &item : MakeIterRange(begin, end)) {
+            if (first) {
+                first = false;
+            } else {
+                *this << ", ";
+            }
+            *this << item;
+        }
+    }
+
+    template <typename... Args, int... S>
+    void printWithIndices(Sequence<S...> /*unused*/,
+                          const std::tuple<Args...> &tuple) {
+        using swallow = int[];
+        (void)swallow{
+            0,
+            (void(*this << (S == 0 ? "" : ", ") << std::get<S>(tuple)), 0)...};
+    }
+
+    std::ostream &out_;
+};
+
+template <typename MetaStringFileName, int N>
+class LogMessageBuilderWrapper {
+public:
+    LogMessageBuilderWrapper(LogLevel l)
+        : builder_(Log::logStream(), l, MetaStringFileName::data(), N) {}
+
+    LogMessageBuilder &self() { return builder_; }
+
+private:
+    LogMessageBuilder builder_;
+};
+
+} // namespace fcitx
+
+// Use meta string for file name to avoid having full path in binary.
+#define FCITX_LOGC_IF(CATEGORY, LEVEL, CONDITION)                              \
+    for (bool fcitxLogEnabled =                                                \
+             (CONDITION) && CATEGORY().fatalWrapper(::fcitx::LogLevel::LEVEL); \
+         fcitxLogEnabled;                                                      \
+         fcitxLogEnabled = CATEGORY().fatalWrapper2(::fcitx::LogLevel::LEVEL)) \
+    ::fcitx::LogMessageBuilderWrapper<                                         \
+        fcitx::MetaStringBasenameType<fcitxMakeMetaString(                     \
+            std::source_location::current().file_name())>,                     \
+        std::source_location::current().line()>(::fcitx::LogLevel::LEVEL)      \
+        .self()
+
+#define FCITX_LOGC(CATEGORY, LEVEL)                                            \
+    for (bool fcitxLogEnabled =                                                \
+             CATEGORY().fatalWrapper(::fcitx::LogLevel::LEVEL);                \
+         fcitxLogEnabled;                                                      \
+         fcitxLogEnabled = CATEGORY().fatalWrapper2(::fcitx::LogLevel::LEVEL)) \
+    ::fcitx::LogMessageBuilderWrapper<                                         \
+        fcitx::MetaStringBasenameType<fcitxMakeMetaString(                     \
+            std::source_location::current().file_name())>,                     \
+        std::source_location::current().line()>(::fcitx::LogLevel::LEVEL)      \
+        .self()
+
+#define FCITX_LOG(LEVEL) FCITX_LOGC(::fcitx::Log::defaultCategory, LEVEL)
+
+#define FCITX_DEBUG() FCITX_LOG(Debug)
+#define FCITX_WARN() FCITX_LOG(Warn)
+#define FCITX_INFO() FCITX_LOG(Info)
+#define FCITX_ERROR() FCITX_LOG(Error)
+#define FCITX_FATAL() FCITX_LOG(Fatal)
+
+#define FCITX_LOG_IF(LEVEL, CONDITION)                                         \
+    FCITX_LOGC_IF(::fcitx::Log::defaultCategory, LEVEL, CONDITION)
+
+#define FCITX_ASSERT(...)                                                      \
+    FCITX_LOG_IF(Fatal, !(__VA_ARGS__)) << #__VA_ARGS__ << " failed. "
+
+#define FCITX_DEFINE_LOG_CATEGORY(name, ...)                                   \
+    const ::fcitx::LogCategory &name() {                                       \
+        static const ::fcitx::LogCategory category(__VA_ARGS__);               \
+        return category;                                                       \
+    }
+
+#define FCITX_DECLARE_LOG_CATEGORY(name) const ::fcitx::LogCategory &name()
+
+#endif // _FCITX_UTILS_LOG_H_

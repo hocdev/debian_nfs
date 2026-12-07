@@ -104,13 +104,7 @@ gnome-calculator
 gedit
 gparted
 im-config
-fcitx
-fcitx-pinyin
-fcitx-ui-classic
-fcitx-frontend-gtk2
-fcitx-frontend-gtk3
-fcitx-frontend-qt5
-fcitx-config-gtk
+fcitx5
 curl
 wget
 nano

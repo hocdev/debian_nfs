@@ -1,61 +1,63 @@
-/***************************************************************************
- *   Copyright (C) 2012~2012 by CSSlayer                                   *
- *   wengxt@gmail.com                                                      *
- *                                                                         *
- *   This program is free software; you can redistribute it and/or modify  *
- *   it under the terms of the GNU General Public License as published by  *
- *   the Free Software Foundation; either version 2 of the License, or     *
- *   (at your option) any later version.                                   *
- *                                                                         *
- *   This program is distributed in the hope that it will be useful,       *
- *   but WITHOUT ANY WARRANTY; without even the implied warranty of        *
- *   MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the         *
- *   GNU General Public License for more details.                          *
- *                                                                         *
- *   You should have received a copy of the GNU General Public License     *
- *   along with this program; if not, write to the                         *
- *   Free Software Foundation, Inc.,                                       *
- *   51 Franklin St, Fifth Floor, Boston, MA 02110-1301, USA.              *
- ***************************************************************************/
+/*
+ * SPDX-FileCopyrightText: 2012-2015 CSSlayer <wengxt@gmail.com>
+ *
+ * SPDX-License-Identifier: LGPL-2.1-or-later
+ *
+ */
 
 #ifndef FCITX_UTILS_KEYSYM_H
 #define FCITX_UTILS_KEYSYM_H
 
-#include <fcitx-utils/keysymgen.h>
+/// \addtogroup FcitxUtils
+/// \{
+/// \file
+/// \brief Key sym related types.
 
-#ifdef __cplusplus
-extern "C" {
-#endif
+#include <cstdint>
+#include <fcitx-utils/keysymgen.h> // IWYU pragma: export
+#include <fcitx-utils/macros.h>
 
+namespace fcitx {
+/// \brief KeyState to represent modifier keys.
+enum class KeyState : uint32_t {
+    NoState = 0,
+    Shift = 1U << 0,
+    CapsLock = 1U << 1,
+    Ctrl = 1U << 2,
+    Alt = 1U << 3,
+    Mod1 = Alt,
+    Alt_Shift = Alt | Shift,
+    Ctrl_Shift = Ctrl | Shift,
+    Ctrl_Alt = Ctrl | Alt,
+    Ctrl_Alt_Shift = Ctrl | Alt | Shift,
+    NumLock = 1U << 4,
+    Mod2 = NumLock,
+    Hyper = 1U << 5,
+    Mod3 = Hyper,
+    Super = 1U << 6,
+    Mod4 = Super,
+    Mod5 = 1U << 7,
+    MousePressed = 1U << 8,
+    HandledMask = 1U << 24,
+    IgnoredMask = 1U << 25,
+    Super2 = 1U << 26, // Gtk virtual Super
+    Hyper2 = 1U << 27, // Gtk virtual Hyper
+    Meta = 1U << 28,
+    /*
+     * Key state that used internally for virtual key board.
+     *
+     * @since 5.1.0
+     */
+    Virtual = 1U << 29,
     /**
-     * fcitx key state (modifier keys)
-     **/
-    typedef enum _FcitxKeyState {
-        FcitxKeyState_None = 0,
-        FcitxKeyState_Shift = 1 << 0,
-        FcitxKeyState_CapsLock = 1 << 1,
-        FcitxKeyState_Ctrl = 1 << 2,
-        FcitxKeyState_Alt = 1 << 3,
-        FcitxKeyState_Alt_Shift = FcitxKeyState_Alt | FcitxKeyState_Shift,
-        FcitxKeyState_Ctrl_Shift = FcitxKeyState_Ctrl | FcitxKeyState_Shift,
-        FcitxKeyState_Ctrl_Alt = FcitxKeyState_Ctrl | FcitxKeyState_Alt,
-        FcitxKeyState_Ctrl_Alt_Shift = FcitxKeyState_Ctrl | FcitxKeyState_Alt | FcitxKeyState_Shift,
-        FcitxKeyState_NumLock = 1 << 4,
-        FcitxKeyState_Super = 1 << 6,
-        FcitxKeyState_ScrollLock = 1 << 7,
-        FcitxKeyState_MousePressed = 1 << 8,
-        FcitxKeyState_HandledMask = 1 << 24,
-        FcitxKeyState_IgnoredMask = 1 << 25,
-        FcitxKeyState_Super2    = 1 << 26,
-        FcitxKeyState_Hyper    = 1 << 27,
-        FcitxKeyState_Meta     = 1 << 28,
-        FcitxKeyState_UsedMask = 0x5c001fff,
-        FcitxKeyState_SimpleMask = FcitxKeyState_Ctrl_Alt_Shift | FcitxKeyState_Super | FcitxKeyState_Super2 | FcitxKeyState_Hyper | FcitxKeyState_Meta,
-    } FcitxKeyState;
-
-
-#ifdef __cplusplus
-}
-#endif
+     * Whether a Key Press is from key repetition.
+     *
+     * @since 5.0.4
+     */
+    Repeat = 1U << 31,
+    UsedMask = 0x5c001fff,
+    SimpleMask = Ctrl_Alt_Shift | Super | Super2 | Hyper | Meta,
+};
+} // namespace fcitx
 
 #endif

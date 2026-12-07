@@ -46,10 +46,10 @@ for panel in info-privacy info-protocol online-accounts; do
 done
 ninja -C "$work/build" -j6 shell/found-control-center "${desktop_targets[@]}"
 install -D -s -m 0755 "$work/build/shell/found-control-center" "$target"
-for library in libcupsfilters libppd; do
+for source_dir in libcupsfilters-2.0.0 libppd-2.1.1; do
     for notice in LICENSE NOTICE COPYING; do
-        install -D -m 0644 "$work/printing/$library-2.0.0/$notice" \
-            "$(dirname "$target")/../share/doc/found-control-center/$library/$notice"
+        install -D -m 0644 "$work/printing/$source_dir/$notice" \
+            "$(dirname "$target")/../share/doc/found-control-center/$source_dir/$notice"
     done
 done
 for desktop in "${desktop_targets[@]}"; do
