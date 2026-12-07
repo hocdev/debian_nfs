@@ -27,6 +27,13 @@ for elf in stage.rglob("*"):
         if contents.read(4) != b"\x7fELF":
             continue
     dynamic = subprocess.check_output(["readelf", "-d", elf], text=True)
+    rpath = re.search(r"\((?:RPATH|RUNPATH)\).*\[([^\]]+)\]", dynamic)
+    if rpath is not None:
+        entries = rpath.group(1).split(":")
+        runtime = [entry for entry in entries if not Path(entry).is_relative_to(stage)]
+        if entries != runtime:
+            args = ["--set-rpath", ":".join(runtime)] if runtime else ["--remove-rpath"]
+            subprocess.run(["patchelf", *args, elf], check=True)
     needed = set(re.findall(r"\(NEEDED\).*\[([^\]]+)\]", dynamic))
     if not needed:
         continue
@@ -57,17 +64,18 @@ rm -rf "$stage/usr/include" "$lib/cmake" "$lib/pkgconfig" "$stage/usr/share/pkgc
 find "$lib" -maxdepth 1 -type l -name '*.so' -delete
 cat >"$stage/DEBIAN/control" <<EOF
 Package: fcitx5
-Version: 5.1.25-1+vos1
+Version: 5.1.25-1+vos2
 Architecture: $(dpkg-architecture -qDEB_HOST_ARCH)
 Maintainer: VOS Desktop
 Section: utils
 Priority: optional
 Depends: $depends
-Provides: fcitx5-pinyin (= 5.1.16), fcitx5-modules, fcitx5-data, fcitx5-frontend-gtk2, fcitx5-frontend-gtk3, fcitx5-frontend-qt5, libxcb-imdkit1 (= 1.0.9)
-Conflicts: fcitx, fcitx-bin, fcitx5-pinyin, fcitx5-modules, fcitx5-data, fcitx5-frontend-gtk2, fcitx5-frontend-gtk3, fcitx5-frontend-qt5, libxcb-imdkit1
-Replaces: fcitx5-pinyin, fcitx5-modules, fcitx5-data, fcitx5-frontend-gtk2, fcitx5-frontend-gtk3, fcitx5-frontend-qt5, libxcb-imdkit1
+Provides: fcitx5-pinyin (= 5.1.16), fcitx5-config-qt (= 5.0.16), fcitx5-modules, fcitx5-data, fcitx5-frontend-gtk2, fcitx5-frontend-gtk3, fcitx5-frontend-qt5, libxcb-imdkit1 (= 1.0.9)
+Conflicts: fcitx, fcitx-bin, fcitx5-pinyin, fcitx5-config-qt, fcitx5-modules, fcitx5-data, fcitx5-frontend-gtk2, fcitx5-frontend-gtk3, fcitx5-frontend-qt5, libxcb-imdkit1
+Replaces: fcitx5-pinyin, fcitx5-config-qt, fcitx5-modules, fcitx5-data, fcitx5-frontend-gtk2, fcitx5-frontend-gtk3, fcitx5-frontend-qt5, libxcb-imdkit1
 Description: Fcitx 5 input framework with offline Pinyin for VOS
- Includes the X11 input framework, LibIME, Pinyin, and GTK and Qt frontends.
+ Includes the X11 input framework, LibIME, Pinyin, GTK and Qt frontends,
+ and the Qt configuration tool.
 EOF
 
-dpkg-deb --root-owner-group --build "$stage" "$output/fcitx5_5.1.25-1+vos1_$(dpkg-architecture -qDEB_HOST_ARCH).deb"
+dpkg-deb --root-owner-group --build "$stage" "$output/fcitx5_5.1.25-1+vos2_$(dpkg-architecture -qDEB_HOST_ARCH).deb"

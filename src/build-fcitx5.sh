@@ -21,6 +21,10 @@ fetch libime 1.1.18 96e8a5c3800877a084263d712b37ee5364188e813d51e409078acb1c31a1
 fetch fcitx5-gtk 5.1.8 30624b941effec61e45c6f3e7012ae819c9f8809e34ee8bc39eba9d237bf6b11
 fetch fcitx5-qt 5.1.17 47e5ca4b93489b60e3f51c464b06c15bc9c2447d83a224c6709e5333f7a1df8a
 fetch fcitx5-chinese-addons 5.1.16 348569662db6f694b05f5fc5522d686b305213f155f31876a1440436e03aec73
+curl --fail --location --retry 3 -o fcitx5-configtool.tar.xz \
+    https://deb.debian.org/debian/pool/main/f/fcitx5-configtool/fcitx5-configtool_5.0.16.orig.tar.xz
+printf '%s\n' 'ee2bce5a65508b804ac8eb6b2ec06b200ed548e0ea830d2d01b956352bf4c81a  fcitx5-configtool.tar.xz' | sha256sum --check
+tar -xf fcitx5-configtool.tar.xz
 
 # Bookworm's GCC 12 lacks std::format and cannot lower the braced vector
 # initializer inside the IBus frontend coroutine.
@@ -81,12 +85,20 @@ build libime-1.1.18 -DENABLE_TEST=OFF
 find "$stage/usr/lib/$multiarch/cmake" -path '*/LibIME*/*Config.cmake' -exec \
     sed -i "/IMPORTED_LOCATION /s|\"/usr/bin/|\"$stage/usr/bin/|" {} +
 build fcitx5-gtk-5.1.8 -DENABLE_GTK4_IM_MODULE=OFF -DENABLE_GIR=OFF
-build fcitx5-qt-5.1.17 -DENABLE_QT6=OFF -DBUILD_ONLY_PLUGIN=ON
+build fcitx5-qt-5.1.17 -DENABLE_QT6=OFF
 # This package builds the offline Pinyin engine without Lua extensions.
 sed -i '/^find_package(Fcitx5ModuleLuaAddonLoader)$/d' fcitx5-chinese-addons-5.1.16/CMakeLists.txt
 build fcitx5-chinese-addons-5.1.16 -DENABLE_TEST=OFF -DENABLE_GUI=OFF -DENABLE_CLOUDPINYIN=OFF
+# New Fcitx headers no longer include stringutils transitively.
+while IFS= read -r source; do
+    if ! grep -Fq '#include <fcitx-utils/stringutils.h>' "$source"; then
+        sed -i '1i#include <fcitx-utils/stringutils.h>' "$source"
+    fi
+done < <(grep -rlF --include='*.cpp' 'stringutils::' fcitx5-configtool-5.0.16/src)
+build fcitx5-configtool-5.0.16 -DENABLE_KCM=OFF
+test -x "$stage/usr/bin/fcitx5-config-qt"
 
-for component in fcitx5-5.1.25 xcb-imdkit-1.0.9 libime-1.1.18 fcitx5-gtk-5.1.8 fcitx5-qt-5.1.17 fcitx5-chinese-addons-5.1.16; do
+for component in fcitx5-5.1.25 xcb-imdkit-1.0.9 libime-1.1.18 fcitx5-gtk-5.1.8 fcitx5-qt-5.1.17 fcitx5-chinese-addons-5.1.16 fcitx5-configtool-5.0.16; do
     doc="$stage/usr/share/doc/fcitx5/$component"
     mkdir -p "$doc"
     find "$component" -maxdepth 1 \( -name 'COPYING*' -o -name 'LICENSE*' \) \
